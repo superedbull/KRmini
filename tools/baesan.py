@@ -154,6 +154,11 @@ align={
 }
 from register_roads import register
 register(scene,align)
+import youngman as ym
+school=ym.plan(B[ym.ID])
+foot=school['points']
+old[ym.ID]=Polygon(list(zip(foot[::2],foot[1::2])))
+crossing=ym.street(scene,align)
 extra=[
  [-4611,954,-4584,887,-4550,851,-4510,755,-4498,718],
  [-4502,996,-4469,915,-4442,858,-4408,774],
@@ -161,13 +166,18 @@ extra=[
  [-4678,1112,-4778,1072],[-4656,1026,-4748,988],
  [-4404,1038,-4420,1086,-4526,1043],[-4445,1152,-4357,1191],
  [-4723,1338,-4830,1286,-4808,1243,-4701,1297],
- [-4743,1488,-4816,1465,-4846,1534,-4860,1569,-4870,1631,-4891,1683,-4910,1741,-4890,1791,-4834,1777],
+ [-4743,1488,-4816,1465,*crossing,-4891,1683,-4910,1741,-4890,1791,-4834,1777],
  [-4816,1465,-4794,1409,-4820,1373,-4760,1273,-4741,1210],
- [-4846,1534,-4940,1505,-4926,1471,-4917,1450,-4830,1476],
+ [*crossing[:2],-4940,1505,-4926,1471,-4917,1450,-4830,1476],
  [-4890,1682,-4929,1697,-5000,1676],[-4908,1740,-5012,1711,-5022,1737],
  [-4815,1577,-4808,1558,-4760,1574],
  ]
+# Two old detached houses at the present frontage of Jangsin 101 and
+# 102. Check the exact records instead of masking every road collision.
 retired=set()
+for j,lot in [(35314,'장신리 106-11'),(35325,'장신리 106-21')]:
+    assert B[j][14]==lot and B[j][15]=='단독주택' and B[j][5]==1
+    retired.add(j)
 for g in regions:
     for j in index.query(g,predicate='intersects'):
         b=B[j]
@@ -214,8 +224,8 @@ yards=[
  *[[round(v,2) for p in list(g.exterior.coords)[:-1] for v in p] for g in regions[3:7]],
  [-4398,716,-4355,584,-4260,616,-4304,748],
  [-3944,2276,-3930,2231,-3833,2261,-3848,2307],
- [-5021,1613,-4998,1544,-4862,1585,-4882,1654]]
-fields=[[-4353,692,63,32,.31],[-4904,1615,33,39,.31]]
+ school['outline']]
+fields=[[-4353,692,63,32,.31],]
 parked=sh.STRtree(used+[slab(x,z,w+8,h+8,a) for x,z,w,h,a in fields])
 lawn=sh.union_all([Polygon(list(zip(v[::2],v[1::2]))).buffer(-3.3) for v in yards])
 sh.prepare(lawn)
@@ -226,7 +236,8 @@ for x in range(-5022,-3832,8):
         pt=Point(xx,zz)
         if any(t.query(pt,predicate='dwithin',distance=r).size for t,r in [(idx,4.1),(rd,2.8),(parked,2.7)]):continue
         trees.append([xx,zz,round(rng.uniform(2.4,4.9),2)])
-sceneOut=dict(yards=yards,fields=fields,buildings=new,styles=styles,shops=shops,retired=sorted(retired),roads=align,widths=widths,
+ym.gardens(trees,parking,bays,rd,idx,slab)
+sceneOut=dict(youngman=school,yards=yards,fields=fields,buildings=new,styles=styles,shops=shops,retired=sorted(retired),roads=align,widths=widths,
               drives=traces,bays=bays,parking=parking,trees=trees)
 print(len(new),len(retired),len(traces),len(parking),len(trees))
 

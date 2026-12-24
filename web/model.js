@@ -30,6 +30,7 @@ function city(){
  for(let i=0;i<D.buildings.length;i++){
   let [type,name,x,z,h,f,src,floorObs,a,t,len,dep,theta,n]=D.buildings[i],y=roofs[i],apt=type==='apartments',commercial=type==='retail'||type==='commercial'
   if(retiredParts.has(i))continue
+  if(typeof ym!=='undefined'&&ym&&i===ym.id){youngmanModel(i,y,h);continue}
   if(i===2466){coveredWalk(i);continue}
   if(i===681){madong(i,D.buildings[i]);continue}
   if(apt){apartment(i,D.buildings[i]);continue}

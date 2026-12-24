@@ -116,6 +116,12 @@ with (out/'building-review.csv').open('w',encoding='utf-8-sig',newline='') as fp
             date,pano,pan,obs,est=notes[i]
             url=f'https://map.kakao.com/?panoid={pano}&pan={pan}&zoom=0&map_attribute=ROADVIEW'
             check='일부 대조'
+        elif i==35586:
+            check='일부 대조'
+            date='2024-05'
+            url='https://map.kakao.com/link/map/8012072'
+            obs='영만초등학교 정문, 기둥 통로, 팔각창, 유리창과 노란 벽, 스카이뷰 건물 배치·태양광·회차부'
+            est='연결부와 지붕 치수, 남쪽 외벽, 교내 주차면, 운동장 라인'
         elif i>=35610:
             check='자료 대조'
             obs='지도 동 번호와 최고층' if b[0]=='apartments' else '지도 시설 위치'

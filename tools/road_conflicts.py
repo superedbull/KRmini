@@ -43,8 +43,15 @@ print('Selected links',[(i,a['r'][i][1],len({q[0]for q in cross if q[1]==i})) fo
 if '--baseline' not in sys.argv:
     west=d('data/baesan')
     print('West',len(west['buildings']),len(west['retired']),len(west['roads']),len(west['routes']))
-    assert not [q for q in collide if q[0]>=35610 or q[1]>=3341]
+    start=len(a['r'])-len(west['drives'])
+    assert [r[2] for r in a['r'][start:]]==west['drives']
+    assert not [q for q in collide if q[0]>=35610 or q[1]>=start]
     assert not [q for q in cross if q[1] in (1450,1451)]
+    assert not [q for q in collide if q[0] in (35586,35314,35325) or q[1]==2983]
+    assert {35314,35325}.issubset(skip)
+    wing=west['youngman']['extension']
+    assert shapes[35586].covers(Polygon(list(zip(wing[::2],wing[1::2]))))
+    assert not any(j!=35586 and shapes[35586].intersection(shapes[j]).area>.01 for j in tree.query(shapes[35586]))
     assert not [q for q in collide if q[1] in (1387,2026)]
     for j,b in enumerate(west['buildings'],35610):
         assert B[j][1]==b[1] and j not in skip and shapes[j].is_valid

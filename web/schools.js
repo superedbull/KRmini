@@ -13,6 +13,7 @@ for(let [name,source,outline,keys,field,paths,garden] of campusPlans){
 function schoolGround(g,near,line,density){
  for(const {field,paths,outline,source} of campusViews){
   if(!near(extents(outline)))continue
+  if(source==='youngman')ymGround(g,near,line,density)
   if(source==='sky-layout'){
    line(outline,0,'#9fac81',true)
    g.save()

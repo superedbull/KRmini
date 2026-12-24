@@ -8,6 +8,9 @@ if(infillWest){
   if(b[0]==='apartments'||b[5]>5||retiredParts.has(i))throw Error('배산 부지 재검토 '+i)
   retiredParts.add(i);oldFootprints.add(b)
  }
+ const school=g.youngman,bld=D.buildings[school.id]
+ if(bld[14]!=='장신리 1129'||bld[0]!=='school')throw Error('영만초 건물 기준 불일치')
+ D.buildings[school.id]=[bld[0],school.name,...bld.slice(2,8),school.points,school.tri,81,57,school.angle,school.points.length/2,...bld.slice(14)]
  D.buildings.push(...g.buildings)
  for(const [j,k,names] of g.shops){
   const id=base+j,b=D.buildings[id]

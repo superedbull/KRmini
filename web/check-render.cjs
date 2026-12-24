@@ -211,9 +211,17 @@ const check=String.raw`
     assert.equal(blocks.length,76)
     assert.equal(new Set(blocks.map(b=>b[14])).size,10)
     assert(blocks.every(b=>styleFor(b).num&&styleFor(b).name))
-    for(const key of ['#tunnel','#tunnel-west','#baesan-lh','#baesan-o2','#jangsin','#ezium','#baesan-wide','#gaon','#ubless']){
+    for(const key of ['#tunnel','#tunnel-west','#baesan-lh','#baesan-o2','#jangsin','#ezium','#baesan-wide','#gaon','#ubless','#youngman','#youngman-gate']){
      location.hash=key;openingView();prepareCamera()
-     assert(!eye&&visibleBatches(list,view).length&&Number.isFinite(cam.x),key)
+     assert(visibleBatches(list,view).length&&Number.isFinite(cam.x),key)
+     if(key==='#youngman-gate'){
+      assert(mode==='drone'&&eye.agl>5&&facingFacade(eye))
+      assert(!facingFacade(null)&&!facingFacade({...eye,a:eye.a+PI}))
+      assert(!facingFacade({...eye,x:eye.x+18})&&!facingFacade({...eye,agl:30}))
+      const [u,v]=ymAt(37.5,-56)
+      const [x,y]=project(u,roofs[ym.id]-15,v)
+      assert(x>w*.25&&x<w*.75&&y>h*.3&&y<h*.8)
+     }else assert(!eye,key)
      labels();prepareStill(viewStamp());exteriorDetail()
      assert(stillMesh.every(Number.isFinite)&&architecturalMesh.every(Number.isFinite),key)
      if(key==='#baesan-wide'){
@@ -222,6 +230,12 @@ const check=String.raw`
       assert(names.includes('익산더샵')&&names.includes('배산휴먼시아 5단지'))
      }
     }
+    const elem=schoolWings.get(35586)
+    assert(elem.name==='영만초등학교'&&elem.field[4]>PI/2)
+    assert(hitsLot(...ymAt(61,-50),.3)&&hitsLot(...ymAt(12,-35),.3))
+    assert(!hitsLot(...ymAt(69,-18),.4)&&!hitsLot(...ymAt(46,-74),.4))
+    assert(panels.some(p=>p.index===35586&&p.siteText===elem.name))
+    ptr=0;football(elem.field,true);assert(buf.subarray(0,ptr).every(Number.isFinite))
     location.hash='#tunnel-drive';openingView()
     assert.equal(mode,'passage')
     for(const s of [6,24,eastMouth+5,135,288,395,westMouth-6,westMouth+24,passageEnd-7]){

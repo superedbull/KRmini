@@ -273,6 +273,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
  }
  paintJunctions(g,x,z,size,density)
  paintSeonhwa(g,x,z,size)
+ if(typeof ym!=='undefined'&&ym)ymStreet(g,near,line)
  if(hypot(x+511,z-684)<size+40){
   g.save();g.translate(-511.04,684.2);g.rotate(1.54)
   g.fillStyle='#f6edd8';g.fillRect(-1.76,-2.74,3.52,5.48)

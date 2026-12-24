@@ -62,13 +62,18 @@ function pickAt(x,y){
 }
 const labelHeight=p=>p.y??altitude(p.x,p.z)
 let compassAngle=NaN,metricsKey=''
+// Keep the entrance and its sign clear of labels projected through the facade.
+function facingFacade(view){
+ const f=view?.facadeView
+ return !!f&&hypot(view.x-f.x,view.z-f.z)<12&&view.agl<20&&cos(view.a-f.a)>.66
+}
 function labels(){
  const c=lc
  hits=[];dots=[]
  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,width,heightPx)
  c.textAlign='center';c.textBaseline='middle';c.lineJoin='round'
  let small=width<=750
- if(showLand&&mode!=='passage')drawEstateLabels(c,small)
+ if(showLand&&mode!=='passage'&&!facingFacade(eye))drawEstateLabels(c,small)
  if(eye){eyeLabels(c);return}
  if(compassAngle!==cam.a){
   compassAngle=cam.a
