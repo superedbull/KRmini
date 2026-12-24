@@ -1,0 +1,152 @@
+{
+  "source": "국토교통부 GIS건물통합정보 (공공누리 제1유형) https://www.data.go.kr/data/15083092/fileData.do",
+  "input": "AL_D010_52_20261209.zip",
+  "sha256": "982d5ee04b9e216bb920d5c33a5578d3ec4a0ee1b7a90c751fc15ae1b6f5a9be",
+  "areas": [
+    {
+      "code": "52111",
+      "name": "전주시 완산구",
+      "file": "AL_D010_52111_20261209.zip",
+      "count": 44866,
+      "bytes": 7161751,
+      "sha256": "22e7536ccd6ba2823a99dab1c1d234ffe738ce161b3f194ce8e407f99d0a0b13"
+    },
+    {
+      "code": "52113",
+      "name": "전주시 덕진구",
+      "file": "AL_D010_52113_20261209.zip",
+      "count": 47354,
+      "bytes": 7464723,
+      "sha256": "217ca6220170cc44b5128774e203906d7933b69ea9c4e267f5d3eff904ca0539"
+    },
+    {
+      "code": "52130_county",
+      "name": "군산시 읍면 지역",
+      "file": "AL_D010_52130_county_20261209.zip",
+      "count": 45217,
+      "bytes": 6273303,
+      "sha256": "25ae92347e0853fece13bc976ca651a2a944f3d8e54ea75458075ecdbb76a1ba"
+    },
+    {
+      "code": "52130_urban",
+      "name": "군산시 동 지역",
+      "file": "AL_D010_52130_urban_20261209.zip",
+      "count": 42343,
+      "bytes": 6733132,
+      "sha256": "4d567238506ab46cfb0d807e4dd04c665fd8a7483a8fe7dc56b55497d8be3380"
+    },
+    {
+      "code": "52140_county",
+      "name": "익산시 읍면 지역",
+      "file": "AL_D010_52140_county_20261209.zip",
+      "count": 78009,
+      "bytes": 10568414,
+      "sha256": "cae5ab5605360f120c93acc5c92aecd5db1b083a86f4f290d280bef30d2f7074"
+    },
+    {
+      "code": "52140_urban",
+      "name": "익산시 동 지역",
+      "file": "AL_D010_52140_urban_20261209.zip",
+      "count": 41646,
+      "bytes": 6330637,
+      "sha256": "e5d0baeac3c02e5ce7f97309b6f770417e19cb2f6d26191dea5076c9e451cedd"
+    },
+    {
+      "code": "52180_county",
+      "name": "정읍시 읍면 지역",
+      "file": "AL_D010_52180_county_20261209.zip",
+      "count": 73085,
+      "bytes": 9537749,
+      "sha256": "9cff4f82ce258512185af79af154806d3566009b9d0728b182828d8050917a65"
+    },
+    {
+      "code": "52180_urban",
+      "name": "정읍시 동 지역",
+      "file": "AL_D010_52180_urban_20261209.zip",
+      "count": 25642,
+      "bytes": 3749847,
+      "sha256": "3ed84d1011e16eedc2e9d525e21caf00b42264cbc78f9b266b52dbe3c15d7dd4"
+    },
+    {
+      "code": "52190",
+      "name": "남원시",
+      "file": "AL_D010_52190_20261209.zip",
+      "count": 76676,
+      "bytes": 11022399,
+      "sha256": "17d5e72d816c68b4bbbbdcf40ce76d02869225efa8654df66d90f618b6a99ffd"
+    },
+    {
+      "code": "52210",
+      "name": "김제시",
+      "file": "AL_D010_52210_20261209.zip",
+      "count": 91795,
+      "bytes": 12541321,
+      "sha256": "ef63a800ee1bbaad6733e545ffc413382b5d3e7aa1c0a1aabe40b3473fc91c96"
+    },
+    {
+      "code": "52710",
+      "name": "완주군",
+      "file": "AL_D010_52710_20261209.zip",
+      "count": 72261,
+      "bytes": 10686598,
+      "sha256": "3bf2e502775b4bb98296d7126f096677d9587497daadea87e1017d56b9a561c8"
+    },
+    {
+      "code": "52720",
+      "name": "진안군",
+      "file": "AL_D010_52720_20261209.zip",
+      "count": 36634,
+      "bytes": 5222970,
+      "sha256": "dbc308b3879131bf3578982ee03d60ba2c713df4243f927c8aa92f437bc3d298"
+    },
+    {
+      "code": "52730",
+      "name": "무주군",
+      "file": "AL_D010_52730_20261209.zip",
+      "count": 29301,
+      "bytes": 4222826,
+      "sha256": "2e0934aaf8c55c8f6c795179b8f3e146361c41aaf2387e2151e81e11bbe80b0b"
+    },
+    {
+      "code": "52740",
+      "name": "장수군",
+      "file": "AL_D010_52740_20261209.zip",
+      "count": 31667,
+      "bytes": 4733716,
+      "sha256": "38cc89e2f0d674f995e3c82ea4c55ad1c4cd618e8b677eb0f9018eb02debcf92"
+    },
+    {
+      "code": "52750",
+      "name": "임실군",
+      "file": "AL_D010_52750_20261209.zip",
+      "count": 44321,
+      "bytes": 6006455,
+      "sha256": "e0f9ee70ff972fedaba81212a82c3190767c2c13ba3521212823fd4c09d4dbc4"
+    },
+    {
+      "code": "52770",
+      "name": "순창군",
+      "file": "AL_D010_52770_20261209.zip",
+      "count": 39105,
+      "bytes": 5451685,
+      "sha256": "be83122647d41af57c33a333a4731f27d6776cedb71a4bef83c634e961f9c0d0"
+    },
+    {
+      "code": "52790",
+      "name": "고창군",
+      "file": "AL_D010_52790_20261209.zip",
+      "count": 71399,
+      "bytes": 9424869,
+      "sha256": "e50d4d795e2433bfd38f09d9a2582baf8461ea8553ad8804cfaec1c0e6bf8e40"
+    },
+    {
+      "code": "52800",
+      "name": "부안군",
+      "file": "AL_D010_52800_20261209.zip",
+      "count": 63897,
+      "bytes": 8808456,
+      "sha256": "601e18cffc8242b8896f0cf1553e8ddceaa844245b4833ca36e09d440e6e5bef"
+    }
+  ],
+  "records": 955218
+}
