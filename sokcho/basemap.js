@@ -1,6 +1,6 @@
 // V-World base map as the ground. Tiles are requested while the map is used and are never stored in Git.
 // Without a key or a connection the locally prepared ground.webp and road paint are used.
-const tiles=new Map(),TILE_LIMIT=700
+const tiles=new Map(),TILE_LIMIT=900,TILES_PER_VIEW=320
 let tileWaiting=0,tileTimer=0,tileFailed=0,tilesShown=false,overviewTiles=false
 const tileX=(lon,z)=>(lon+180)/360*2**z,tileY=(lat,z)=>(1-Math.asinh(Math.tan(lat*PI/180))/PI)/2*2**z
 const tileLon=(x,z)=>x/2**z*360-180,tileLat=(y,z)=>Math.atan(Math.sinh(PI*(1-2*y/2**z)))*180/PI
@@ -49,10 +49,14 @@ function buildStreetMap(){
 }
 const metresPerPixel=156543.034*cos(D.lat*PI/180)
 function drawTiles(g,x,z,size,density,overview){
- const level=overview?16:clamp(round(Math.log2(density*metresPerPixel)+.15),14,19)
+ let level=overview?16:clamp(round(Math.log2(density*metresPerPixel)+.15),14,19)
  const [north,west]=wgs(max(-D.w,x-size/2),max(-D.h,z-size/2)).map(Number),[south,east]=wgs(min(D.w,x+size/2),min(D.h,z+size/2)).map(Number)
- const x0=floor(tileX(west,level)),x1=floor(tileX(east,level)),y0=floor(tileY(north,level)),y1=floor(tileY(south,level))
- if((x1-x0+1)*(y1-y0+1)>420)return false
+ let x0,x1,y0,y1
+ // A large window can need more tiles than is reasonable. Step to a coarser level, never to an empty sea.
+ for(;;level--){
+  x0=floor(tileX(west,level));x1=floor(tileX(east,level));y0=floor(tileY(north,level));y1=floor(tileY(south,level))
+  if((x1-x0+1)*(y1-y0+1)<=TILES_PER_VIEW||level<=12)break
+ }
  let complete=true
  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
   const t=tileAt(level,i,j)
@@ -68,45 +72,50 @@ function drawTiles(g,x,z,size,density,overview){
  }
  return complete
 }
-// Sharp lane paint for close views, where even the finest tile is blurred.
-function closePaint(g,near){
- g.lineCap='butt'
- for(const b of fineRoads){
-  if(b.trail||b.w<9||b.k==='motorway'||!near(b))continue // The expressway runs in a tunnel under Cheongdaesan.
-  const a=b.a
-  const stroke=(offset,w,col,dash)=>{
-   g.beginPath();g.setLineDash(dash||[])
-   for(let j=2;j<a.length;j+=2){
-    const l=hypot(a[j]-a[j-2],a[j+1]-a[j-1])||1,X=-(a[j+1]-a[j-1])/l*offset,Z=(a[j]-a[j-2])/l*offset
-    if(j===2)g.moveTo(a[0]+X,a[1]+Z)
-    g.lineTo(a[j]+X,a[j+1]+Z)
-   }
-   g.lineWidth=w;g.strokeStyle=col;g.stroke()
+// Roads in their real colours: asphalt, kerbs and paint over the base map, whose roads are cream.
+function roadPaint(g,near,x,z,size,overview,density){
+ const segments=fineRoads.filter(b=>!b.trail&&b.k!=='motorway'&&near(b)) // The expressway runs in tunnels.
+ const stroke=(a,offset,w,col,dash)=>{
+  g.beginPath();g.setLineDash(dash||[])
+  for(let j=2;j<a.length;j+=2){
+   const l=hypot(a[j]-a[j-2],a[j+1]-a[j-1])||1,X=-(a[j+1]-a[j-1])/l*offset,Z=(a[j]-a[j-2])/l*offset
+   if(j===2)g.moveTo(a[0]+X,a[1]+Z)
+   g.lineTo(a[j]+X,a[j+1]+Z)
   }
-  if(!b.one)for(const t of [-.15,.15])stroke(t,.13,'#f0b43a')
+  g.lineWidth=w;g.strokeStyle=col;g.stroke()
+ }
+ g.lineCap='round'
+ // Pavement beside wide roads, then the carriageway. Old concrete lanes are paler than fresh asphalt.
+ for(const b of segments)if(b.w>=8)stroke(b.a,0,b.w+4.6,'#c9c6bd')
+ for(const b of segments)stroke(b.a,0,b.w+(b.w>=8?.5:.2),'#3f4549')
+ for(const b of segments)stroke(b.a,0,b.w,b.w<5?'#8b8d89':b.w<8?'#6c7174':'#565d62')
+ g.lineCap='butt'
+ // Keep thin paint visible from far away without widening it up close.
+ const hair=clamp(.75/density,.13,.5)
+ if(!overview&&density>.55)for(const b of segments){
+  if(b.w<6)continue
   const n=max(2,b.n)
-  for(let i=1;i<n;i++)if(b.one||abs(i/n-.5)>.01)stroke(b.w*(i/n-.5),.14,'#9aa3a8',[3.1,5])
+  for(const side of [-1,1])stroke(b.a,side*(b.w*.5-.3),hair,b.w>=8?'#e9e6da':'#d8d5c8')
+  if(!b.one){
+   if(b.w>=11&&density>3)for(const t of [-.16,.16])stroke(b.a,t,hair*.8,'#f2b52f')
+   else stroke(b.a,0,hair*1.15,'#f2b52f')
+  }
+  if(b.w>=8&&density>.9)for(let i=1;i<n;i++)if(b.one||abs(i/n-.5)>.01)stroke(b.a,b.w*(i/n-.5),hair*.9,'#eceae0',[3,5])
  }
  g.setLineDash([])
+ if(density>.55)paintJunctions(g,x,z,size,density)
 }
 function drawStreetMap(g,x,z,size,overview,density=.55){
  const near=b=>b.u>=x-size*.5-25&&b.v>=z-size*.5-25&&b.x<=x+size*.5+25&&b.z<=z+size*.5+25
  g.lineJoin='round'
  let complete=false
  if(VWORLD_KEY){
-  g.fillStyle='#bfe3f5';g.fillRect(-D.w-200,-D.h-200,2*D.w+400,2*D.h+400)
-  if(!tilesShown)g.drawImage(groundImg,-D.w,-D.h,2*D.w,2*D.h)
+  // The local ground stays underneath, so a missing tile shows land and water, not a blank.
+  g.drawImage(groundImg,-D.w,-D.h,2*D.w,2*D.h)
   complete=drawTiles(g,x,z,size,density,overview)
  }
- if(!VWORLD_KEY||!tilesShown&&!complete){
-  g.drawImage(groundImg,-D.w,-D.h,2*D.w,2*D.h)
-  g.lineCap='round'
-  const road=(b,w,col)=>{g.beginPath();g.moveTo(b.a[0],b.a[1]);for(let j=2;j<b.a.length;j+=2)g.lineTo(b.a[j],b.a[j+1]);g.lineWidth=w;g.strokeStyle=col;g.stroke()}
-  const segments=fineRoads.filter(near)
-  for(const b of segments)road(b,b.w+(b.w>=8?3.4:1.4),'#ddd2bd')
-  for(const b of segments)road(b,b.w,b.w<6?'#979994':b.w<8?'#868b89':'#626c72')
- }
- if(!overview&&density>5)closePaint(g,near)
+ if(!VWORLD_KEY||!tilesShown&&!complete)g.drawImage(groundImg,-D.w,-D.h,2*D.w,2*D.h)
+ roadPaint(g,near,x,z,size,overview,density)
  if(!overview&&density>1.05){
   for(const [u,v,r] of TREES)if(abs(x-u)<size*.54&&abs(z-v)<size*.54){
    const shade=g.createRadialGradient(u,v,0,u,v,r*1.7)

@@ -1,12 +1,15 @@
 // Last file: function declarations here replace the shared versions of the same name.
-function homeCam(){const [x,z]=loc(128.5945,38.2035);return {x,z,e:.72,a:-.3,k:calcScale(off()?1500:2300),px:0,py:0}}
+function homeCam(){
+ const [lon,lat,a,e,w]=REGION.home||[D.lon,D.lat,-.25,.74,2600],[x,z]=loc(lon,lat)
+ return {x,z,e,a,k:calcScale(off()?w*.65:w),px:0,py:0}
+}
 function resetTowns(town=''){
  exitMode();closeMenu();closePanel();stopRotate()
- activeTown=town==='전체'?'':town;overview=town==='전체';query.value=categoryEl.value=''
+ activeTown='';overview=town==='전체';query.value=categoryEl.value=''
  showShops=false;sightFocus=estateFocus=-1;filter()
- const p={'동명동':[128.5965,38.2110],'중앙동':[128.5903,38.2045],'조양동':[128.5975,38.1905],'교동':[128.5815,38.2035],'대포동':[128.6050,38.1765]}[town]
+ const p=(REGION.towns||[]).find(t=>t[0]===town)
  if(!p){fly(overview?fullCam():homeCam());return}
- const [x,z]=loc(...p);fly({x,z,e:.78,a:-.2,k:calcScale(off()?700:1150)})
+ const [x,z]=loc(p[1],p[2]);fly({x,z,e:.78,a:-.2,k:calcScale(off()?700:1150)})
 }
 function openingView(){
  const key=location.hash.slice(1)

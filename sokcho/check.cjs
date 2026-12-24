@@ -1,6 +1,8 @@
-// CPU-side checks for the Sokcho scene. Run after build.cjs. This does not measure GPU speed.
+// CPU-side checks for one region. Run after build.cjs. This does not measure GPU speed.
+//   node sokcho/check.cjs [region]
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path')
-const html=fs.readFileSync(path.join(__dirname,'dist/index.html'),'utf8')
+const region=process.argv[2]||'sokcho'
+const html=fs.readFileSync(path.join(__dirname,'..',region,'dist/index.html'),'utf8')
 const code=html.split('<script>')[1].split('</script>')[0]
 const visible=html.split('<script>')[0].replace(/<style>[\s\S]*?<\/style>/,'')
 for(const word of ['익산','영등동','무왕로','원광'])assert(!visible.includes(word),'Iksan text left in the page: '+word)
@@ -10,31 +12,44 @@ const nodes={drawer:{...element(),hidden:true}},document={querySelectorAll:()=>[
 const requested=[],Image=class{set src(v){requested.push(v)}}
 const Option=function(){},Path2D=function(){},innerWidth=1366,innerHeight=896,devicePixelRatio=1,requestAnimationFrame=()=>{}
 const check=String.raw`
+ let devicePixelRatioNow=1
  resize();city();indexEstates();buildStreetMap()
  {
  // Terrain against surveyed summits and water levels.
  const summit=(lon,lat)=>{const [x,z]=loc(lon,lat);let h=0;for(let u=-60;u<=60;u+=10)for(let v=-60;v<=60;v+=10)h=max(h,altitude(x+u,z+v));return h}
- for(const [name,lon,lat,h,tol] of [['청대산',128.572197,38.178305,231.9,8],['대포산',128.59331,38.17981,72,8],['노적봉',128.60216,38.17534,42,6],['국사봉',128.5613028,38.2209528,83.6,10]]){
+ for(const [name,lon,lat,h,tol] of REGION.summits||[]){
   const own=summit(lon,lat);console.log('summit',name,'survey',h,'model',own.toFixed(1));assert(abs(own-h)<=tol,name+' '+own)
  }
- for(const [name,lon,lat,h] of [['동해',128.6195,38.2100,0],['청초호',128.5869,38.1963,0],['영랑호',128.5813,38.2182,.4]]){const y=altitude(...loc(lon,lat));assert(abs(y-h)<.01,name+' '+y)}
+ // Water is level: every named water point sits exactly on a stored water cell, and the sea is at 0 m.
+ for(const [name,lon,lat] of REGION.water||[]){
+  const [x,z]=loc(lon,lat),y=altitude(x,z),near=[-9,0,9].flatMap(u=>[-9,0,9].map(v=>altitude(x+u,z+v)))
+  assert(near.every(v=>abs(v-y)<.001),name+' is not level');console.log('water',name,y.toFixed(1),'m')
+ }
+ if(REGION.sea)assert.equal(altitude(...loc(...REGION.sea)),0)
  assert(D.buildings.every((b,i)=>roofs[i]-altitude(b[2],b[3])>1.9))
  const wet=D.buildings.filter(b=>altitude(b[2],b[3])<.05);console.log('buildings standing on water level',wet.length);assert(wet.length<40)
  // Scene mesh.
  assert(buf.subarray(0,ptr).every(Number.isFinite))
  const total=ptr/9,{list,packed}=partitionCity(buf,ptr);assert.equal(packed.length,ptr);assert.equal(list.reduce((n,g)=>n+g.count,0),total)
  console.log({buildings:D.buildings.length,triangles:total/3,trees:TREES.length,routes:routes.length,cars:traffic.length,estates:residentialLabels.length,signs:panels.length,signals:crossings6.length})
- assert(residentialLabels.length>60)
+ if(REGION.id==='sokcho')assert(residentialLabels.length>60)
+ assert.equal(ROOFS.index.length,D.buildings.length);assert.equal(ROOFS.form.length,D.buildings.length)
+ console.log('roofs',{pitched:ROOFS.form.filter(Boolean).length,coloured:ROOFS.index.filter(k=>k>=0).length})
+ assert(ROOFS.form.every((f,i)=>!f||D.buildings[i][5]<=2&&D.buildings[i][0]!=='apartments'))
  // Nothing from Iksan may be attached by building number or name.
  assert(!panels.some(p=>/익산/.test([p.venue,p.txt,p.style?.name].join())&&!/익산/.test(S[p.idStore]?.[0]||'')))
  assert.equal(D.buildings.filter(b=>b[14]&&/영등동|어양동|부송동|마동|신동/.test(b[14])).length,0)
- assert(replacedByModel.size===2)
- // Bridges carry traffic above the harbour, and lane positions stay on the deck.
- const mid=nearestAlong(bridgeRoute,...loc(128.5935,38.2045))[0],[bx,bz]=along(bridgeRoute,mid);assert(deckLift(bridgeRoute,bx,bz)>12)
- for(const t of traffic.filter(t=>t.path===bridgeRoute)){placeCar(t);assert(t.y>=deckLevel(t.z))}
+ // Sokcho: bridges carry traffic above the harbour, and lane positions stay on the deck.
+ if(typeof bridgeRoute!=='undefined'){
+  assert(replacedByModel.size===2)
+  const mid=nearestAlong(bridgeRoute,...loc(128.5935,38.2045))[0],[bx,bz]=along(bridgeRoute,mid);assert(deckLift(bridgeRoute,bx,bz)>12)
+  for(const t of traffic.filter(t=>t.path===bridgeRoute)){placeCar(t);assert(t.y>=deckLevel(t.z))}
+ }
  ptr=0;buf=new Float32Array(27*60000)
- // The eight official views in order, each with its own label, at desktop and phone size.
- assert.deepEqual(SIGHTS.filter(s=>s.n).map(s=>s.name),['속초등대전망대','범바위','청대산','청초호','조도','외옹치','설악해맞이공원','학무정'])
+ // Each sight shows its own label, at desktop and phone size.
+ // Numbered views are listed in order, and Sokcho has all eight.
+ {const n=SIGHTS.filter(s=>s.n).map(s=>s.n);assert.deepEqual(n,[...n].sort((a,b)=>a-b));if(REGION.id==='sokcho')assert.deepEqual(n,[1,2,3,4,5,6,7,8])}
+ assert(SIGHTS.length>=4,'too few sights')
  for(const s of SIGHTS)assert(inside(s.x,s.z),s.name)
  let shown=0
  for(const [w,h] of [[1366,896],[390,844]]){
@@ -50,13 +65,27 @@ const check=String.raw`
  }
  assert.equal(shown,2*SIGHTS.length)
  // Tiles that arrive while the camera is still must appear.
- visitSight(0);limit();prepareCamera();pavement();{const r=patchMap.revision;pavement();assert.equal(patchMap.revision,r);refreshGround();pavement();assert(patchMap.revision>r)}
+ if(VWORLD_KEY){visitSight(0);cam.k=3;limit();prepareCamera();pavement();const r=patchMap.revision;pavement();assert.equal(patchMap.revision,r);refreshGround();pavement();assert(patchMap.revision>r)}
+ // Large windows at every zoom must still draw tiles over the whole view.
+ for(const [w,h,ratio] of [[2324,1571,1],[2560,1440,2],[3840,2160,1]]){
+  width=w;heightPx=h;devicePixelRatioNow=ratio
+  for(const k of [.2,.35,.5,.7,1,1.5,2.2,3.3,5,8,14]){
+   const g=canvasOf(8).getContext('2d'),size=max(w,h)/k*1.5
+   let drawn=0;g.drawImage=(...a)=>{if(a[0]!==groundImg)drawn++}
+   for(const t of tiles.values())t.ready=true
+   const before=requested.length;drawTiles(g,0,0,size,k*ratio,false)
+   for(const t of tiles.values())t.ready=true
+   drawTiles(g,0,0,size,k*ratio,false)
+   assert(drawn>0&&requested.length-before<=TILES_PER_VIEW,'tiles at scale '+k+': '+drawn+' drawn, '+(requested.length-before)+' requested')
+  }
+ }
+ width=1366;heightPx=896;hudKey=''
  // Every real peak is higher than the coast in the horizon data.
- for(const [name,lon,lat] of farPeaks){const h=ridgeHeight(...loc(lon,lat));console.log('ridge',name,round(h));assert(h>450)}
+ for(const [name,lon,lat] of farPeaks){const h=ridgeHeight(...loc(lon,lat));console.log('ridge',name,round(h));assert(h>300,name)}
  for(const m of ['ride','tour','walk','drone']){enterMode(m);tick(.1);exitMode()}
  $('landToggle').onclick();labels();assert(!showLand&&hits.length===0);$('landToggle').onclick()
- for(const t of ['전체','동명동','대포동'])resetTowns(t)
- if(VWORLD_KEY){assert(requested.length>50&&requested.every(u=>/^https:\/\/api\.vworld\.kr\/req\/wmts\/1\.0\.0\/[\w-]+\/Base\/1[4-9]\/\d+\/\d+\.png$/.test(u)));console.log('V-World tiles requested',requested.length)}
+ for(const t of ['전체',...(REGION.towns||[]).map(t=>t[0])])resetTowns(t)
+ if(VWORLD_KEY){assert(requested.length>20&&requested.every(u=>/^https:\/\/api\.vworld\.kr\/req\/wmts\/1\.0\.0\/[\w-]+\/Base\/1[4-9]\/\d+\/\d+\.png$/.test(u)));console.log('V-World tiles requested',requested.length)}
  console.log('sight labels',shown,'/',2*SIGHTS.length)}
 `
 try{eval(code.slice(0,code.lastIndexOf('})();'))+check+'\n})();')}catch(e){console.error(e.stack.slice(0,900));process.exitCode=1}

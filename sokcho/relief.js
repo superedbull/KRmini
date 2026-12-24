@@ -1,17 +1,18 @@
 // Terrain. The shared grid is averaged over 5×5 cells, which lifts beaches and lowers hills.
-// The Sokcho grid is already cleaned, so use a light 3×3 filter and keep water flat.
+// This grid is already cleaned, so use a light 3×3 filter and keep water flat.
 {
- const wet=v=>v===0||v===4
+ // Water cells keep their exact level. D.wet holds run lengths of dry and wet cells, starting with dry.
+ const wet=new Uint8Array(D.dem.length)
+ for(let k=0,at=0;k<D.wet.length;at+=D.wet[k++])if(k&1)wet.fill(1,at,at+D.wet[k])
  for(let j=0;j<D.m;j++)for(let i=0;i<D.n;i++){
   const k=j*D.n+i,own=D.dem[k]
   let total=0,n=0
-  for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){
-   if(i+x<0||j+y<0||i+x>=D.n||j+y>=D.m)continue
-   const v=D.dem[k+y*D.n+x],w=(2-abs(x))*(2-abs(y))
-   if(wet(v))continue
-   total+=w*v;n+=w
+  if(!wet[k])for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){
+   if(i+x<0||j+y<0||i+x>=D.n||j+y>=D.m||wet[k+y*D.n+x])continue
+   const w=(2-abs(x))*(2-abs(y))
+   total+=w*D.dem[k+y*D.n+x];n+=w
   }
-  grid[k]=wet(own)||!n?own:total/n
+  grid[k]=n?total/n:own
  }
  for(let i=0;i<roofs.length;i++)roofs[i]=altitude(D.buildings[i][2],D.buildings[i][3])+D.buildings[i][4]
 }
@@ -41,8 +42,8 @@ function groundMesh(){
  join(edge.map(([x,y,z])=>[x,-31,z]),edge.map(([x,y,z])=>[x,-22,z]),slate)
 }
 
-// Seoraksan stands outside the map. Draw its ridges on the sky in walking and drone views.
-const farPeaks=[['울산바위',128.4735,38.1957],['대청봉',128.4655,38.1191],['달마봉',128.5030,38.1790]]
+// Mountains outside the map. Draw their ridges on the sky in walking and drone views.
+const farPeaks=REGION.peaks||[]
 const ridgeBands=[[3300,5200],[5200,7600],[7600,10500],[10500,19000]]
 function ridgeHeight(x,z){
  const u=(x-RIDGE.x)/RIDGE.dx,v=(z-RIDGE.z)/RIDGE.dz
@@ -85,6 +86,7 @@ function drawPeakNames(c){
  c.font='700 13px "Malgun Gothic",sans-serif'
  for(const [name,lon,lat] of farPeaks){
   const [x,z]=loc(lon,lat),d=hypot(x-eye.x,z-eye.z),y=ridgeHeight(x,z)-dropAt(d)
+  if(inside(x,z)||!ridgeHeight(x,z))continue
   // Hide a name when nearer ground is higher.
   let hidden=false
   for(let t=150;t<d-900;t+=150){
