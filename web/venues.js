@@ -5,6 +5,29 @@ function venueArt(g,key,fill,text){
   g.clearRect(0,0,1,1)
   text(key,.5,.505,.963,.685,key==='전자랜드 세일'?'#26459c':'#f6f2e7');return
  }
+ if(key==='muwang-guide'){
+  fill(0,0,1,1,'#faf9ee')
+  fill(.009,.018,.982,.341,'#10715b')
+  fill(.009,.38,.982,.602,'#1d509a')
+  for(let x of [.319,.602])fill(x,.051,.004,.27,'white')
+  text('← 군산',.16,.19,.275,.167,'white')
+  text('↑ 삼기',.46,.19,.243,.167,'white')
+  text('종합운동장 →',.799,.19,.348,.15,'white')
+  text('무왕로',.5,.587,.58,.303,'white')
+  text('Muwang-ro',.5,.854,.63,.133,'white')
+  for(let sign of [-1,1]){
+   g.beginPath();g.moveTo(.5+sign*.33,.49);g.lineTo(.5+sign*.433,.68);g.lineTo(.5+sign*.33,.87)
+   g.strokeStyle='white';g.lineWidth=.025;g.stroke()
+  }
+  return
+ }
+ if(key==='speed50'){
+  g.clearRect(0,0,1,1)
+  for(let [r,c] of [[.495,'#fefcf6'],[.475,'#cd262d'],[.38,'white']]){
+   g.beginPath();g.arc(.5,.5,r,0,TAU);g.fillStyle=c;g.fill()
+  }
+  text('50',.5,.505,.66,.525,'#191d20');return
+ }
  if(key==='keepRight'){
   g.clearRect(0,0,1,1);g.fillStyle='#1d5c9e';g.beginPath();g.arc(.5,.5,.48,0,TAU);g.fill()
   text('↘',.5,.49,.8,.81,'white');return

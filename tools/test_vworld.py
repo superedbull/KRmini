@@ -92,4 +92,60 @@ class TestProbe(TestCase):
             with patch.object(v,'probe',side_effect=OSError()):
                 with self.assertRaises(OSError):v.run_once('never-print-me',lambda i,k:None,folder)
             self.assertNotIn('VWORLD_API_KEY',os.environ)
+class TestComparison(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import vworld_compare as compare
+        cls.city=json.loads(compare.SCENE.read_text('utf8'))
+    def ll(self,coords):
+        d=self.city
+        return [[d['lon']+x/d['dx'],d['lat']-z/d['dy']] for x,z in zip(coords[::2],coords[1::2])]
+    def test_unnamed_crossing_and_parallel_lines(self):
+        features=[]
+        for index in (0,1130,1130):
+            _,name,xz,n,*_=self.city['roads'][index]
+            pts=self.ll(xz)
+            if len(features)==2:pts=[[x,y+.000045] for x,y in pts]
+            features.append({'geometry':{'type':'LineString','coordinates':pts},
+                             'properties':{'rdnm':'','rdln':n,'rvwd':n*3.2,'memo':'never-print-me'}})
+        result=v.spatial_report('roads',features,v.pilot_bbox())
+        self.assertEqual(result['status'],'review_only')
+        for key,arm in result['arms'].items():
+            self.assertEqual(len(arm),6)
+            for sample in arm:
+                matched=sample['near'][0]
+                self.assertFalse(matched['name_match'])
+                self.assertEqual(matched['offset_m'],0)
+                self.assertEqual(matched['lanes'],6 if key in ('west','east') else 8)
+                if key in ('west','east'):self.assertEqual(sample['candidates'],2)
+        self.assertNotIn('coordinates',json.dumps(result))
+        self.assertNotIn('never-print-me',json.dumps(result))
+    def test_ambiguous_road_skipped_and_unique_footprints_counted_once(self):
+        import vworld_compare as compare
+        one={'candidates':1,'m':60,'near':[{'offset_m':0,'width_m':120}]}
+        arms={'west':[one,one,{'candidates':2},{'candidates':0}]}
+        first=compare.width_check(self.city,{'west':[one]})
+        result=compare.width_check(self.city,arms)
+        self.assertEqual(result['tested'],2)
+        self.assertGreater(first['scene_center_hits'],0)
+        self.assertEqual(first['scene_center_hits'],result['scene_center_hits'])
+        self.assertEqual(result['scene_center_hits'],result['source_center_hits'])
+    def test_building_pair_and_duplicate(self):
+        row=self.city['buildings'][7334]
+        ring=self.ll(row[8][:row[13]*2])
+        feature={'geometry':{'type':'Polygon','coordinates':[ring+[ring[0]]]},
+                 'properties':{'gro_flo_co':row[5]+1,'unrelated':'never-print-me'}}
+        result=v.spatial_report('buildings',[feature,feature],v.pilot_bbox())
+        self.assertEqual(result['status'],'review_only')
+        self.assertEqual(result['matched'],1)
+        self.assertEqual(result['matches'][0]['scene_id'],7334)
+        self.assertEqual(result['matches'][0]['iou'],1)
+        self.assertEqual(result['level_differences'][0]['level_delta'],-1)
+        self.assertTrue(result['check_source'][0]['overlaps_existing'])
+        self.assertNotIn('coordinates',json.dumps(result))
+        self.assertNotIn('never-print-me',json.dumps(result))
+    def test_incorrect_crs(self):
+        result=v.spatial_report('roads',[{'geometry':{'type':'LineString','coordinates':[[200000,450000],[200001,450001]]},'properties':{}}],v.pilot_bbox())
+        self.assertEqual(result['status'],'no_local_geometry')
+
 if __name__=='__main__':main()

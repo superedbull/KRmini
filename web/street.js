@@ -30,6 +30,7 @@ const mainRoad=routes.find(r=>r.name==='무왕로'&&r.w>18)
 function along(route,s,lateral=0,vehicle=false){
  s=clamp(s,0,route.len)
  let a=route.a.find(p=>s<=p.s+p.l)||route.a.at(-1)
+ if(vehicle&&route.pilot)lateral=followPocket(route,s,lateral)
  if(vehicle&&isFinite(a.bound)){
   let cap=max(0,min(a.bound,a.start+(s-a.s)*.24,a.end+(a.s+a.l-s)*.24))
   lateral=clamp(lateral,-cap,cap)

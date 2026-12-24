@@ -97,7 +97,20 @@ def number(x):
     except (TypeError,ValueError):pass
     return None
 
-def summarize(layer,payload):
+def spatial_report(layer,features,bbox):
+    # The Windows launcher uses Python isolated mode. Load the sibling module
+    # explicitly, without enabling untrusted imports from the working directory.
+    import importlib.util
+    try:
+        path=Path(__file__).with_name('vworld_compare.py')
+        spec=importlib.util.spec_from_file_location('vworld_compare',path)
+        module=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.compare(layer,features,bbox)
+    except ImportError:return {'status':'needs_geo_packages'}
+    except Exception:return {'status':'comparison_failed'}
+
+def summarize(layer,payload,bbox=None):
     resp=payload.get('response',{})
     status=resp.get('status')
     if status=='NOT_FOUND':return {'status':'no_features_in_box'}
@@ -117,6 +130,8 @@ def summarize(layer,payload):
             match=[r for r in rows if r.get('rdnm')==street]
             out[street]={'hits':len(match),'lane_width_pairs':sorted(set(
                 (a,b) for r in match if (a:=number(r.get('rdln'))) and (b:=number(r.get('rvwd')))))}
+    if bbox and fs and layer in ('roads','addresses','buildings'):
+        out['comparison']=spatial_report(layer,fs,bbox)
     return out
 
 def probe(layer,bbox,domain,connection=http.client.HTTPSConnection):
@@ -142,7 +157,7 @@ def probe(layer,bbox,domain,connection=http.client.HTTPSConnection):
             return error
         raw=res.read(16_777_217)
         if len(raw)>16_777_216:return {'status':'response_too_large'}
-        return summarize(layer,json.loads(raw))
+        return summarize(layer,json.loads(raw),bbox)
     except TimeoutError:return {'status':'timeout'}
     except ssl.SSLError:return {'status':'tls_failure'}
     except OSError:return {'status':'connection_failed'}
@@ -195,7 +210,7 @@ def window():
     import queue
     q=queue.Queue()
     root=tk.Tk()
-    root.title('미니 익산  ·  브이월드 연결 2')
+    root.title('미니 익산  ·  브이월드 좌표 대조')
     root.resizable(False,False)
     bg='#f5f8f7'
     root.configure(bg=bg,padx=26,pady=22)
@@ -215,7 +230,7 @@ def window():
     except ValueError:initial=PROJECT_URL
     address.insert(0,initial)
     address.pack(fill='x',ipady=5,pady=(1,7))
-    label('인증키는 브이월드 공식 서버(api.vworld.kr)에만 보냅니다.\n이 PC에는 키와 등록 주소를 제외한 결과 요약만 남습니다.',9)
+    label('인증키는 브이월드 공식 서버(api.vworld.kr)에만 보냅니다.\n이 PC에 도로·건물 대조 결과만 남기고 키와 원본 도형은 저장하지 않습니다.',9)
     state=label('입력을 기다리고 있어요.',10,True)
     state.configure(wraplength=435)
     def worker(secret,domain):

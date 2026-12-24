@@ -45,12 +45,12 @@ function locateJunctions(){
    b.pocket=b.sampled&&b.name==='무왕로'
    if(b.sampled){
     b.l=67
-    b.stopAt=hypot(b.survey.node[0]-r.x,b.survey.node[1]-r.z)+3.39
+    b.stopAt=hypot(b.survey.node[0]-r.x,b.survey.node[1]-r.z)+6.04
    }
    else if(b.w>=12&&b.l>9)b.l=max(b.l,34)
   }
   r.phase=crossings6.length*7%32
-  if(arms[0].sampled)trimPilotTrees(r)
+  if(arms[0].sampled){trimPilotTrees(r);bindPilotTraffic(r)}
   crossings6.push(r)
  }
 }
@@ -60,7 +60,8 @@ function signalState(r,b){
 }
 function paintJunctions(g,x,z,size,density=1){
  for(let r of crossings6){
-  if(abs(r.x-x)>size*.52+62||abs(r.z-z)>size*.52+62)continue
+  const reach=size*.52+(r.arms[0].sampled?103:62)
+  if(abs(r.x-x)>reach||abs(r.z-z)>reach)continue
   if(r.arms[0].sampled){pilotPaint(g,r,clamp(.72/density,.138,.39));continue}
   for(let b of r.arms){
    let {w,cross:d}=b
@@ -130,7 +131,7 @@ function setupSignals(){
    let x=a[j-2],z=a[j-1],dx=a[j]-x,dz=a[j+1]-z,l=hypot(dx,dz),ang=Math.atan2(dz,dx),n=ceil(l/2.35)
    for(let i=0;i<n;i++){
     let u=x+dx*(i+.5)/n,v=z+dz*(i+.5)/n
-    if(u>-417&&u< -315&&abs(v-379)<18)continue
+    if(u>-436&&u< -315&&abs(v-379)<18)continue
     if(u<-1314||u>-379&&u< -331||u> -20||ST.points.some(q=>q[0]==='crossing'&&hypot(q[1]-u,q[2]-v)<4.2)||crossings6.some(r=>hypot(r.x-u,r.z-v)<max(...r.arms.map(q=>q.cross))+7))continue
     let y=altitude(u,v)
     box(u,y-.08,v,l/n+.014,.28,.465,slate,ang)

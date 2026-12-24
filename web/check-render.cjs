@@ -11,18 +11,49 @@ const check=String.raw`
   const J=crossings6.find(t=>t.arms[0].sampled)
   assert(J&&J.arms.length===4)
   assert(!TREES.some(([x,z])=>hypot(x-J.x,z-J.z)<29))
+  const guided=routes.filter(q=>q.pilot)
+  assert.equal(guided.length,2)
+  for(const q of guided)for(const dir of [-1,1]){
+   const mid=q.pilot.mid,{spec,w}=q.pilot.arms[dir<0?0:1]
+   for(const lat of (q===mainRoad?[1.62,4.92,7.9,8.22]:[6.864])){
+    const lateral=-dir*lat
+    assert.equal(followPocket(q,mid+dir*98,lateral),lateral)
+    assert.equal(followPocket(q,mid-dir*35,lateral),lateral)
+    let last=lateral
+    for(let u=0;u<=98;u++){
+     const cur=followPocket(q,mid+dir*u,lateral)
+     assert(abs(cur-last)<.32)
+     if(u>=22&&u<82){
+      const edges=spec.lanes.map((_,k)=>laneField(spec,q.w/2,w,k,u))
+      assert(edges.slice(1).some((v,k)=>edges[k]+1.28<=dir*cur&&dir*cur<=v-1.28))
+     }
+     last=cur
+    }
+   }
+  }
   const legends=[]
   ctx.fillText=t=>legends.push(t)
   for(let b of J.arms){
    let spec=b.survey, at=approachAt(J,b),d=hypot(spec.node[0]-J.x,spec.node[1]-J.z)
    assert(hypot(...at(d).slice(0,2).map((v,k)=>v-spec.node[k]))<.01)
-   assert(abs(b.stopAt-d-3.39)<.001)
+   assert(abs(b.stopAt-d-6.04)<.001)
+   assert.equal(spec.lanes.length,b.name==='무왕로'?4:5)
+   const half=b.w/2,incoming=spec.lanes.reduce((n,t)=>n+t[0],0)
+   for(let u=25;u<=approachEnd;u+=1){
+    let pos=spec.lanes.map((_,j)=>laneField(spec,half,incoming,j,u))
+    assert(pos.slice(1).every((v,k)=>v-pos[k]>2.8))
+    assert(pos.at(-1)<=.00001)
+    if(u===approachEnd)assert(abs(pos.at(-1))<.001)
+   }
    assert(spec.lanes.every(t=>t[0]>=2.5&&t[0]<=3.8))
   }
   for(let zoom of [.5,2,8,23])pilotPaint(ctx,J,clamp(.72/zoom,.138,.39))
+  assert(legends.includes('50'))
   assert(legends.includes('영등')&&legends.includes('중학교')&&!legends.includes('어린이보호'))
   assert.equal(panels.filter(p=>p.venue==='keepRight').length,8)
+  for(let key of ['speed50','muwang-guide'])assert.equal(panels.filter(p=>p.venue===key).length,1)
   for(let p of panels)if(p.venue)drawBoard(p,canvasOf(512))
+  assert(legends.includes('무왕로')&&legends.includes('Muwang-ro'))
   for(let j of [26,53,54]){visitStreet(j);prepareCamera();assert(Number.isFinite(cam.k))}
  }
  {let count=0,numbered=0,ref={},signs=0

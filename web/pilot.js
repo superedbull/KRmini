@@ -1,4 +1,8 @@
 // Muwang-ro × Hana-ro, local metres (x east, z south).
+// Cross-checked 2026-12-24 with NGII LT_L_N3A0020000 via VWorld (24 transects)
+// and address-road names. Seven lanes on Muwang near the median turn bay,
+// eight basic lanes on Hana plus a local pocket. The width attribute is
+// NOT used for vehicle pavement. Use the images for markings and transitions.
 // OSM crossing nodes are fixed control points. The photos constrain layouts,
 // NOT centimetre dimensions. No third-party imagery is embedded in this file.
 const pilotSite={x:-357.65,z:379.10,radius:65,observed:'2024-05',source:'Kakao roadview',
@@ -8,8 +12,8 @@ const pilotSite={x:-357.65,z:379.10,radius:65,observed:'2024-05',source:'Kakao r
   // incoming lanes in curb-to-median order. Tuples are width, arrow, red pavement.
   west:{pano:1179788373,node:[-380.33,379.50],lanes:[[3.1,'R',0],[3.13,'S',1],[3.12,'S',1],[3.01,'L',0]],rail:59,red:54},
   east:{pano:1179788476,node:[-339.39,376.97],lanes:[[3.03,'R',0],[3.14,'S',1],[3.15,'S',1],[3.02,'L',0]],rail:43,red:54},
-  north:{pano:1179943234,node:[-360.60,362.58],lanes:[[3.34,'SR',0],[3.31,'S',1],[3.28,'S',1],[3.27,'L',1]],rail:47,red:58},
-  south:{pano:1179943141,node:[-353.87,395.94],lanes:[[3.44,'SR',0],[3.23,'S',1],[3.28,'S',1],[3.25,'L',1]],rail:62,red:58,legend:['영등','중학교']}
+  north:{pano:1179943234,node:[-360.60,362.58],lanes:[[3.12,'SR',0],[3.08,'S',1],[3.06,'S',1],[3.06,'S',1],[2.96,'L',0]],rail:47,red:58},
+  south:{pano:1179943141,node:[-353.87,395.94],lanes:[[3.06,'SR',0],[3.03,'S',1],[3.03,'S',1],[3.03,'S',1],[2.94,'L',0]],rail:62,red:58,legend:['영등','중학교']}
  },
  // Inset from the four OSM turning links. Corner furniture and kerbs are estimates.
  islands:[
@@ -41,6 +45,46 @@ function approachAt(r,b){
   return [e.x+(u-e.d)*e.c-v*e.s,e.z+(u-e.d)*e.s+v*e.c,Math.atan2(e.s,e.c)]
  }
 }
+const approachEnd=98
+function pocketWeight(u){
+ const t=clamp((u-59)/(approachEnd-59),0,1)
+ return 1-t*t*(3-2*t)
+}
+// The centre pocket narrows to zero. The through lanes remain at driving width.
+function laneField(s,half,incoming,j,u){
+ let left=0
+ for(let k=0;k<j;k++)left+=s.lanes[k][0]
+ const normal=-half*max(0,1-j/(s.lanes.length-1))
+ return normal+(left-incoming-normal)*pocketWeight(u)
+}
+// Bind the driving curve only where its centre and the two surveyed arms agree.
+// This is for the through traffic animation, not a prediction of turn movements.
+function bindPilotTraffic(r){
+ for(const path of routes){
+  if(path.walk||path.one||!r.arms.some(b=>b.name===path.name))continue
+  const [mid,d]=nearestAlong(path,r.x,r.z)
+  if(d>.05||min(mid,path.len-mid)<approachEnd)continue
+  const arms=[]
+  for(const dir of [-1,1]){
+   let [x,z]=along(path,mid+dir*45)
+   let arm=r.arms.find(b=>b.name===path.name&&abs(b.w-path.w)<.01&&
+    hypot(approachAt(r,b)(45)[0]-x,approachAt(r,b)(45)[1]-z)<.05)
+   if(!arm)break
+   arms.push({spec:arm.survey,w:arm.survey.lanes.reduce((v,l)=>v+l[0],0)})
+  }
+  if(arms.length===2)path.pilot={mid,arms}
+ }
+}
+function followPocket(route,s,lateral){
+ const delta=s-route.pilot.mid,u=abs(delta)
+ if(u>=approachEnd||delta*lateral>=0)return lateral
+ const {spec,w}=route.pilot.arms[delta<0?0:1]
+ const n=spec.lanes.length-1,half=route.w/2
+ const j=n-1-clamp(floor(abs(lateral)*n/half),0,n-1)
+ const v=-(laneField(spec,half,w,j,u)+laneField(spec,half,w,j+1,u))*.5
+ const t=clamp(u/21,0,1),f=clamp((approachEnd-u)/14,0,1)
+ return mix(lateral,lateral<0?-v:v,t*t*(3-2*t)*f*f*(3-2*f))
+}
 function pilotPaint(g,r,hair){
  const paint='#fffdf2',tar='#60696d',mixRed='#a25754'
  const footprints=[]
@@ -59,7 +103,7 @@ function pilotPaint(g,r,hair){
  const arms=r.arms.map(b=>{
   const at=approachAt(r,b),s=b.survey,d=hypot(s.node[0]-r.x,s.node[1]-r.z)
   const incoming=s.lanes.reduce((n,t)=>n+t[0],0),half=b.w/2
-  const edge=u=>-incoming+(incoming-half)*clamp((u-48)/28,0,1)
+  const edge=u=>laneField(s,half,incoming,0,u)
   function strip(a,c,v,w,col){
    const points=[]
    for(let k=a;k<c;k+=1.6)points.push(at(k,v(k)))
@@ -68,7 +112,7 @@ function pilotPaint(g,r,hair){
    points.push(at(a,w(a)))
    polygon(points,col)
   }
-  strip(0,76,edge,()=>half-.05,tar)
+  strip(0,approachEnd,edge,()=>half-.05,tar)
   stopPoints.push(at(d,edge(d)),at(d,half))
   return {at,s,d,b,half,incoming,edge,strip}
  })
@@ -77,37 +121,56 @@ function pilotPaint(g,r,hair){
  if(!g)return footprints
  // Faint lane guides through the box. No duplicate centre stripes in it.
  for(let {at,s,d,b,half,incoming,edge,strip} of arms){
-  const start=d+3.42,stop=d+2.96,exitCount=b.name==='무왕로'?3:4
+  const start=d+6.04,stop=d+5.61,exitCount=s.lanes.length-1
   for(let k=1;k<exitCount;k++){
    const v=half*k/exitCount
    const out=[]
-   for(let u=d+2.41;u<76;u+=1.28)out.push(at(u,v))
+   for(let u=d+4.61;u<=approachEnd;u+=1.28)out.push(at(u,v))
    mark(out,paint,hair,[3.2,5])
-   if(k<3)mark([at(.05,v),at(d-2.92,v)],'#d6dbd7',max(.108,hair*.74),[1.55,2.24])
+   if(k<3)mark([at(.05,v),at(d-4.52,v)],'#d6dbd7',max(.108,hair*.74),[1.55,2.24])
   }
-  const field=(v)=>u=>edge(u)*(1-v/incoming)
+  const field=j=>u=>laneField(s,half,incoming,j,u)
+  for(let j=0;j<s.lanes.length;j++){
+   if(s.lanes[j][2])strip(start,start+s.red,field(j),field(j+1),mixRed)
+  }
   let t=0
-  for(let [w,arrow,red] of s.lanes){
-   if(red)strip(start,start+s.red,field(t),field(t+w),mixRed)
-   t+=w
-  }
   const path=(u,c,v)=>{let p=[];for(let l=u;l<c;l+=1.13)p.push(at(l,v(l)));p.push(at(c,v(c)));return p}
-  for(let j of [-1,1])mark(path(d+2.56,76,()=>j*.17),'#fac655',max(.139,hair))
-  mark(path(37,76,u=>edge(u)+.2),'#ffce65',hair)
+  for(let j of [-1,1])mark(path(d+4.31,approachEnd,()=>j*.17),'#fac655',max(.139,hair))
+  mark(path(42,approachEnd,u=>edge(u)+.2),'#ffce65',hair)
   const v0=-incoming
-  // Blue cycle strip, transverse crossing, then a separate stop bar.
-  strip(d-3.36,d-2.23,edge,()=>half,'#5389aa')
-  for(let v=v0+.35;v<half-.5;v+=1.08){
-   strip(d-2,d+1.94,()=>v,()=>v+.51,paint)
-   if((v-v0)%2.16<1.08)strip(d-3.34,d-3.11,()=>v,()=>v+.53,paint)
+  // Two zebra banks separated by the blue strip visible on all four arms.
+  strip(d-4.28,d+4.28,edge,()=>half,'#656e70')
+  strip(d-.59,d+.59,edge,()=>half,'#376e93')
+  for(let v=v0+.33;v<half-.55;v+=1.07){
+   for(let side of [-1,1]){
+    let mid=d+side*2.46
+    strip(mid-1.72,mid+1.72,()=>v,()=>v+.52,paint)
+   }
   }
   strip(stop,stop+.43,()=>v0+.14,()=>-.18,paint)
-  t=0
+  // Outbound speed paint. Scale the glyph in the travel direction.
+  function roadText(u,v,txt,dir=1){
+   const [x,z,a]=at(u,v)
+   g.save();g.translate(x,z);g.rotate(a+dir*PI/2);g.scale(1,2.36)
+   g.fillStyle=paint;g.font='bold 1.54px "Arial",sans-serif'
+   g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,0,2.21);g.restore()
+  }
+  const speedAt={north:39,south:42,west:85,east:38}[s.k]
+  for(let j=0;j<exitCount;j++)roadText(speedAt,half*(j+.5)/exitCount,'50')
+  if(s.k==='north')for(let j=0;j<s.lanes.length;j++){
+   const u=64,v=(field(j)(u)+field(j+1)(u))/2
+   mark([at(u-2.3,v),at(u,v-.74),at(u+2.3,v),at(u,v+.74),at(u-2.3,v)],paint,.17)
+  }
   for(let j=0;j<s.lanes.length;j++){
    let [w,arrow,red]=s.lanes[j],v=v0+t+w/2
    if(j){
-    mark(path(start,start+16.73,field(t)),paint,hair)
-    mark(path(start+16.73,72,field(t)),paint,hair,[3.07,4.74])
+    const lane=field(j),last=j===s.lanes.length-1
+    if(s.k==='east'){
+     const zig=[]
+     for(let h=0;h<=16;h++)zig.push(at(start+h*2.12,lane(start+h*2.12)+(h%2?.30:-.30)))
+     mark(zig,paint,hair)
+    }else mark(path(start,start+26,lane),paint,hair)
+    mark(path(start+(s.k==='east'?33.92:26),last?approachEnd-9:approachEnd,lane),paint,hair,last?[1.1,.86]:[3.07,4.74])
    }
    g.save()
    const [x,z,a]=at(start+7.68,v)
@@ -165,7 +228,7 @@ function trimPilotTrees(r){
  }
  for(let j=TREES.length-1;j>=0;j--){
   const [x,z,size]=TREES[j],d=hypot(x-r.x,z-r.z)
-  if(d<84&&(d<29||surfaces.some(p=>touches(p,x,z,max(.68,.48*size)))))TREES.splice(j,1)
+  if(d<104&&(d<29||surfaces.some(p=>touches(p,x,z,max(.68,.48*size)))))TREES.splice(j,1)
  }
 }
 function pilotFittings(r){
@@ -179,6 +242,23 @@ function pilotFittings(r){
  }
  for(let b of r.arms){
   const s=b.survey,at=approachAt(r,b)
+  // Letters and sign colours from the south and west panoramas. Heights estimated.
+  if(s.k==='south'){
+   const [x,z,a]=at(41,-15.88),y=altitude(x,z)
+   box(x,y-.22,z,.205,8.16,.205,steel,a)
+   const [X,Z]=at(41,-12.45)
+   for(let h of [5.67,7.33]){
+    const [u,v]=at(40.82,-12.98)
+    box(u,y+h,v,.18,.13,5.95,silverPaint,a)
+   }
+   box(X,y+5.25,Z,.14,2.52,5.07,slate,a)
+   board({x:X,z:Z,dx:-sin(a),dz:cos(a)},0,y+5.3,5,2.42,.092,{index:-1,venue:'muwang-guide'})
+  }
+  if(s.k==='west'){
+   const [x,z,a]=at(86,11.15),y=altitude(x,z)
+   box(x,y-.14,z,.102,4.08,.102,steel,a)
+   board({x,z,dx:sin(a),dz:-cos(a)},0,y+3.29,1.12,1.12,.072,{index:-1,venue:'speed50'})
+  }
   if(s.k==='north'||s.k==='south'){
    for(let u=25;u<s.rail;u+=3.11){
     let [x,z,a]=at(u),y=altitude(x,z)
