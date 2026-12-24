@@ -64,6 +64,8 @@ python -m http.server 8080 --bind 127.0.0.1 --directory dist
 - 건물과 도로 입력을 바꾸면 `python align.py`, `python align-roads.py` 순으로 보정 파일을 다시 생성한 후 빌드와 검사를 반복합니다. 두 명령은 기존 익산 보정 파일을 갱신하므로 변경 내역을 확인합니다. 두 번째 명령은 SciPy가 필요합니다.
 - `check-render.cjs`의 표본 번호와 개수는 현재 익산 장면 기준입니다. 지역을 추가할 때 새 지역의 표본과 기대값을 따로 만듭니다.
 
+속초 지도는 [sokcho](sokcho/README.md)에 따로 있습니다. `web`의 공용 모듈을 읽어 속초용으로 바꿔 쓰므로, `web`을 고친 뒤에는 `node sokcho/build.cjs`와 `node sokcho/check.cjs`도 실행합니다. 바꿔 쓸 문구가 달라지면 빌드가 오류로 알려 줍니다.
+
 ## 4. 전북 원본 갱신하기
 
 원본은 [국토교통부 GIS건물통합정보](https://www.data.go.kr/data/15083092/fileData.do)의 전북 `AL_D010_52_YYYYMMDD.zip`입니다. 기존 자료를 보존하도록 새 출력 경로를 사용합니다.
