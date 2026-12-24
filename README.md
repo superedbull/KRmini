@@ -1,5 +1,7 @@
 # KRmini
 
+[마스터 프롬프트 원문](MASTER_PROMPT.md) · 익산시 14개 행정동 전체가 대상입니다. 읍·면은 검수 대상에서 제외합니다. 다음 작업에서도 이 문서의 범위, 자료 확인 기준, 성능 측정 조건과 검수 대장을 먼저 확인합니다.
+
 [동천로 석축과 경사로](https://iksan-seasons.nearbyclove128.chatgpt.site/?v=37#dongcheon-wall) · [그린팰리스와 물길](https://iksan-seasons.nearbyclove128.chatgpt.site/?v=37#dongcheon-grade) · [지형 자료와 검사 방법](TERRAIN.md)
 
 [영만초등학교 전경](https://iksan-seasons.nearbyclove128.chatgpt.site/#youngman) · [정문 앞에서 보기](https://iksan-seasons.nearbyclove128.chatgpt.site/#youngman-gate) · [학교 자료와 재현 범위](BAESAN.md#영만초등학교)
