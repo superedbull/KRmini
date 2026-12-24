@@ -1,5 +1,7 @@
 # KRmini
 
+[동천로 석축과 경사로](https://iksan-seasons.nearbyclove128.chatgpt.site/?v=37#dongcheon-wall) · [그린팰리스와 물길](https://iksan-seasons.nearbyclove128.chatgpt.site/?v=37#dongcheon-grade) · [지형 자료와 검사 방법](TERRAIN.md)
+
 [영만초등학교 전경](https://iksan-seasons.nearbyclove128.chatgpt.site/#youngman) · [정문 앞에서 보기](https://iksan-seasons.nearbyclove128.chatgpt.site/#youngman-gate) · [학교 자료와 재현 범위](BAESAN.md#영만초등학교)
 
 [배산휴먼시아 5단지에서 익산더샵까지](https://iksan-seasons.nearbyclove128.chatgpt.site/#baesan-wide) · [장신지구](https://iksan-seasons.nearbyclove128.chatgpt.site/#jangsin) · [익산역에서 송학동까지 지하차도 주행](https://iksan-seasons.nearbyclove128.chatgpt.site/#tunnel-drive) · [보완 내역과 도로 중첩 검사 방법](BAESAN.md)

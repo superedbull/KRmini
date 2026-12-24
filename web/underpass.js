@@ -32,12 +32,8 @@ const rampCuts=[[0,eastMouth],[westMouth,passageEnd]].map(([s,t])=>{
 function onRamp(x,z){
  return x< -3484&&x> -4126&&z>2228&&z<2460&&rampCuts.some(c=>x>=c.x&&x<=c.u&&z>=c.z&&z<=c.v&&c.edges.every(f=>f([x,0,z])>=0))
 }
-function cutTerrain(a,b,c,d,m,v){
- const cut=rampCuts.find(q=>a[0]<q.u&&b[0]>q.x&&a[2]<q.v&&d[2]>q.z)
- if(!cut){quad(a,b,c,d,m,v);return}
- // Preserve the original two terrain planes. At each half-plane emit its
- // exterior once, passing only the remaining convex polygon to the next edge.
- for(let p of [[a,b,c],[c,d,a]]){
+function cutTriangle(p,cut,m,v){
+ // Clip each adaptive face on its own plane to preserve the two portals.
   for(const side of cut.edges){
    let inside=[],outside=[]
    for(let j=0;j<p.length;j++){
@@ -52,7 +48,6 @@ function cutTerrain(a,b,c,d,m,v){
    p=inside
    if(p.length<3)break
   }
- }
 }
 function makeUnderpass(){
  const tile=swatch('e1e2de'),line=swatch('234065'),cement=swatch('adaeaa'),base=swatch('454b50')
@@ -147,7 +142,8 @@ function tunnelCars(time){
   if(!eye&&s>eastMouth+8&&s<westMouth-8)continue
   const q=crossAt(s),[x,y,z]=q.p((j%2?2.19:5.81)*d,.04)
   if(eye&&hypot(x-eye.x,z-eye.z)>195)continue
-  carMesh({x,y,z,id:65600+j,a:q.a+(d>0?0:PI),col:cars[(j*5+4+d)%cars.length]})
+  const slope=d*(crossAt(min(passageEnd,s+2)).y-crossAt(max(0,s-2)).y)/(min(passageEnd,s+2)-max(0,s-2))
+  carMesh({x,y,z,slope,id:65600+j,a:q.a+(d>0?0:PI),col:cars[(j*5+4+d)%cars.length]})
  }
 }
 function followUnderpass(dt){

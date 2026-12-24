@@ -116,7 +116,7 @@ function inspect(p,focus=true){
  let url='https://map.kakao.com/link/map/'+encodeURIComponent(title.replace(/,/g,' '))+','+lat+','+lon
  detail.innerHTML='<h2 id="detailTitle">'+esc(title)+'</h2><p>'+subtitle+'</p>'+
  '<div class="links"><a rel="noopener noreferrer" target="_blank" href="'+address+'">위성사진 비교 ↗</a><a rel="noopener noreferrer" target="_blank" href="'+url+'">카카오맵 ↗</a></div><div class="links"><a rel="noopener noreferrer" target="_blank" href="https://map.kakao.com/link/roadview/'+(b===681?'35.945007,126.962133':lat+','+lon)+'">주변 로드뷰 비교 ↗</a></div>'+
- '<p style="margin:10px 0 3px"><span class="small">'+lat+', '+lon+'</span><br>지표면 표고 약 '+altitude(x,z,D.dem).toFixed(1)+' m · GLO-30</p>'+
+ '<p style="margin:10px 0 3px"><span class="small">'+lat+', '+lon+'</span><br>모형 표고 약 '+altitude(x,z).toFixed(1)+' m</p>'+
  (r||b>=0?sourceInfo(b):'')+
   (a.length?'<h3>'+(r?'같은 주소의 전체 상가':'건물에 좌표가 포함된 상가')+' '+a.length+'건</h3>'+a.map(j=>row(j,true)).join(''):b>=0?'<p>이 외곽선에 포함된 상가 좌표가 없습니다.</p>':'')+
   (moreHere.length?'<h3>같은 좌표에 등록된 다른 주소</h3>'+moreHere.map(j=>row(j)).join(''):'')

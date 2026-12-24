@@ -8,7 +8,7 @@ const isRoad=k=>!['footway','path','pedestrian','steps','cycleway','stream'].inc
 for (const k of [...Object.keys(CLEAR.roads),...Object.keys(CLEAR.widths)])assert(!isRoad(D.roads[k][0]),'Road override '+k)
 assert.deepEqual(CLEAR.lanes,[{},{}])
 const partial=(name,until)=>read(name).split(until)[0]
-const src=[read('survey'),read('urban'),partial('engine','const world='),partial('street','function streets('),read('pilot'),read('streetFinish'),read('identity'),read('frontage'),read('venues'),read('madong'),read('paint6'),read('residences'),read('architecture'),read('medical'),read('retail'),read('districts'),read('roofSurvey'),read('campuses'),read('schools'),partial('model',' courtObjects();schoolObjects()').replace('  let [type,name','  flush(i-1);let [type,name')+'flush(D.buildings.length-1)}'].join('\n')
+const src=[read('survey'),read('urban'),read('relief'),partial('engine','const world='),partial('street','function streets('),read('pilot'),read('streetFinish'),read('identity'),read('frontage'),read('venues'),read('madong'),read('paint6'),read('residences'),read('architecture'),read('medical'),read('retail'),read('districts'),read('roofSurvey'),read('campuses'),read('schools'),partial('model',' courtObjects();schoolObjects()').replace('  let [type,name','  flush(i-1);let [type,name')+'flush(D.buildings.length-1)}'].join('\n')
 const points=new Function(...Object.keys(data),'const document={getElementById:()=>null};\n'+src+`
 let ids=[]
 function flush(i){

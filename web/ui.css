@@ -60,7 +60,7 @@ body{--m:10px}#transport{top:auto;bottom:101px;right:10px;padding:3px;border-rad
 body.open #dock,body.open #transport{display:none}#credit{height:27px}#toast{bottom:163px}
 .head{padding:9px 10px}.head .chip{font-size:11px}.towns button{font-size:13px}
 }
-@media(max-height:640px){#menu{top:8px;bottom:70px;max-height:unset}#dock{bottom:39px}#transport{bottom:39px;top:auto;right:64px}#stick{bottom:45px!important}#light{display:none}#side{max-height:calc(100dvh - 48px)!important}}
+@media(max-height:640px){#menu{top:8px;bottom:70px;max-height:unset}#dock{bottom:39px}#transport{bottom:39px;top:auto;right:64px}.exploring #transport{top:10px;left:10px;right:auto;bottom:auto}#stick{bottom:45px!important}#light{display:none}#side{max-height:calc(100dvh - 48px)!important}}
 .facts .sourceMark{display:inline-block;font-size:13px;font-weight:700;color:#72561c;margin:12px 0 2px}
 .facts .sourceMark.individual,.facts .sourcePhoto{color:#106656}
 .facts .sourceMark.shared{color:#425776}

@@ -7,7 +7,7 @@ data.CLEAR={roads:{},widths:{},points:{},lanes:[{},{}],foot:[{},{}],parks:[{},{}
 if(!process.argv.includes('--raw'))data.SETBACKS=require('./data/setbacks.json')
 const testing=process.argv.includes('--check')
 if(testing)data.CLEAR=require('./data/clearance.json')
-const src=[use('survey'),use('urban'),use('engine','const world='),use('street','function streets('),use('architecture','function normalStrip'),use('madong','function churchPaving'),use('pavement','function pavement('),use('pilot'),use('junctions','function signalState')].join('\n')
+const src=[use('survey'),use('urban'),use('relief'),use('engine','const world='),use('street','function streets('),use('architecture','function normalStrip'),use('madong','function churchPaving'),use('pavement','function pavement('),use('pilot'),use('junctions','function signalState')].join('\n')
 const result=new Function(...Object.keys(data),'const document={getElementById:()=>null};\n'+src+`
 mdGroundData()
 locateJunctions()

@@ -85,6 +85,6 @@ function labels(){
  let delta=[1,2,5,10,20,50,100,200,500,1000,2000].filter(i=>i*scale<(small?58:94)).pop()||1
  $('meters').textContent=delta>=1000?delta/1000+' km':delta+' m'
  $('scale').style.width=delta*scale+'px'
- $('center').textContent='  '+wgs(cam.x,cam.z).map(n=>Number(n).toFixed(5)).join('°, ')+'°  ·  지표면 '+round(altitude(cam.x,cam.z,D.dem))+' m'
+ $('center').textContent='  '+wgs(cam.x,cam.z).map(n=>Number(n).toFixed(5)).join('°, ')+'°  ·  모형 표고 '+round(altitude(cam.x,cam.z))+' m'
  $('flat').textContent=cam.e>1.557?'3D':'2D'
 }

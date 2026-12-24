@@ -12,7 +12,7 @@ for(let i=0;i<grid.length;i++){
  }
  grid[i]=total/n
 }
-function altitude(x,z,arr=grid){
+function sourceAltitude(x,z,arr=grid){
  let u=clamp((x-D.start[0])/D.step[0],0,D.n-1.001),v=clamp((z-D.start[1])/D.step[1],0,D.m-1.001)
  let i=floor(u)+D.n*floor(v);u-=floor(u);v-=floor(v)
  return mix(mix(arr[i],arr[i+1],u),mix(arr[i+D.n],arr[i+D.n+1],u),v)*.1
@@ -25,4 +25,4 @@ function pointOnGround(px,py){
  return [x,z]
 }
 const inside=inIksan
-const roofs=D.buildings.map(b=>altitude(b[2],b[3])+b[4])
+// Building elevations are assigned once the surface has been triangulated.

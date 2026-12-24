@@ -211,7 +211,7 @@ const check=String.raw`
     assert.equal(blocks.length,76)
     assert.equal(new Set(blocks.map(b=>b[14])).size,10)
     assert(blocks.every(b=>styleFor(b).num&&styleFor(b).name))
-    for(const key of ['#tunnel','#tunnel-west','#baesan-lh','#baesan-o2','#jangsin','#ezium','#baesan-wide','#gaon','#ubless','#youngman','#youngman-gate']){
+    for(const key of ['#tunnel','#tunnel-west','#baesan-lh','#baesan-o2','#jangsin','#ezium','#baesan-wide','#gaon','#ubless','#youngman','#youngman-gate','#dongcheon-grade','#dongcheon-wall']){
      location.hash=key;openingView();prepareCamera()
      assert(visibleBatches(list,view).length&&Number.isFinite(cam.x),key)
      if(key==='#youngman-gate'){
@@ -221,6 +221,13 @@ const check=String.raw`
       const [u,v]=ymAt(37.5,-56)
       const [x,y]=project(u,roofs[ym.id]-15,v)
       assert(x>w*.25&&x<w*.75&&y>h*.3&&y<h*.8)
+     }else if(key==='#dongcheon-wall'){
+      assert.equal(mode,'drone')
+      assert(facingFacade(eye))
+      const [u,Y,v]=dongcheon(441,4.8)
+      assert(walkHeight(u,v)>Y+1.1)
+      const [x,y,z]=dongcheon(441,0)
+      assert.equal(walkHeight(x,z),y)
      }else assert(!eye,key)
      labels();prepareStill(viewStamp());exteriorDetail()
      assert(stillMesh.every(Number.isFinite)&&architecturalMesh.every(Number.isFinite),key)

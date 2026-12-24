@@ -95,7 +95,9 @@ const walks=[
  ['모현동','유블레스 랜드마크 47',-3888,2265,-.19,.55,308,65],
  ['모현동','익산가온초등학교',-4333,659,.09,.85,225,9],
  ['오산면','영만초등학교와 장신휴먼시아',-4921,1594,.047,.91,202,9],
- ['오산면','영만초등학교 정문',-4922,1567,3.26,.37,96,7]
+ ['오산면','영만초등학교 정문',-4922,1567,3.26,.37,96,7],
+ ['동산동','동천로 석축과 경사로',-1795,3686,-2.36,.025,92,3],
+ ['동산동','그린팰리스 단차와 동천로',-1812,3700,-.68,.54,146,7]
 ]
 let walkTag='',originPos=[0,0],tagSince=-1,streetName=''
 function whereWalking(){
@@ -111,6 +113,14 @@ function visitStreet(j){
  $('roadStep').hidden=true
  $('hops').hidden=true;closeMenu();closePanel();exitMode()
  let [town,name,x,z,a,e,h,extra]=walks[j]
+ if(j===97&&dongcheon){
+  const [u,,v]=dongcheon(409,-1.2),[X,,Z]=dongcheon(429,6.9)
+  cam.x=u;cam.z=v;enterMode('drone')
+  const yaw=Math.atan2(X-u,v-Z)
+  Object.assign(eye,{x:u,z:v,a:yaw,e:.012,agl:3.15,zoom:off()?.50:.79,facadeView:{x:u,z:v,a:yaw}})
+  originPos=[u,v];walkTag=town+'　'+name
+  tick(0);prepareCamera();dirty=true;return
+ }
  if(j===96&&ym){
   const [u,v]=ymAt(37.6,-82)
   cam.x=u;cam.z=v;enterMode('drone')

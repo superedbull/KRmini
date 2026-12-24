@@ -142,7 +142,7 @@ function parkedLayer(){
  if(!eye&&scale<.52)return
  for(let [x,z,a,c] of cameraRows(F.parking,14,max(235,(eye?.agl||0)*1.86+18))){
   if(!showObject(x,z,3.3))continue
-  let y=altitude(x,z)+.06,m=cars[c%cars.length],near=eye?hypot(x-eye.x,z-eye.z)<102:scale>6
+  let y=altitude(x,z)+.018,m=cars[c%cars.length],near=eye?hypot(x-eye.x,z-eye.z)<102:scale>6
   if(!eye&&scale<.52)continue
   if(near)carMesh({x,z,y,a,col:m})
   else{

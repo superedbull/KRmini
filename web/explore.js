@@ -95,7 +95,7 @@ function tick(dt){
   ;[eye.x,eye.z]=clampIksan(eye.x+(right*cos(eye.a)+forward*sin(eye.a))*speed,
    eye.z+(right*sin(eye.a)-forward*cos(eye.a))*speed,2)
   if(mode==='drone')eye.agl=clamp(eye.agl+h*speed*.77,3,2200)
-  eye.y=altitude(eye.x,eye.z)+eye.agl
+  eye.y=(mode==='walk'?walkHeight(eye.x,eye.z):altitude(eye.x,eye.z))+eye.agl
  }
  let az=(round(eye.a*180/PI)%360+360)%360
  $('hud').textContent=mode==='ride'?focusCar.path.name+'　'+(focusCar.bus?'버스':'차량')+' 추적 · '+(motion?rate+'×':'정지'):mode==='walk'?whereWalking():((walkTag&&hypot(eye.x-originPos[0],eye.z-originPos[1])<42?walkTag:'드론')+'　'+round(eye.agl)+' m')

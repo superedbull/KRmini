@@ -47,7 +47,7 @@ function buildStreetMap(){
 // Invert the projection over the actual viewport, including panel/target offsets.
 // Terrain can slope either way. Bound it with the vertices of every overlapping
 // DEM cell, tightening the bounds twice before allocating the road texture.
-const terrainRange=grid.reduce((r,v)=>[min(r[0],.1*v),max(r[1],.1*v)],[Infinity,-Infinity])
+const terrainRange=[relief.low,relief.high]
 function groundFrame(){
  let u0=(-sx-2)/scale,u1=(width-sx+2)/scale
  let [low,high]=terrainRange
@@ -59,13 +59,7 @@ function groundFrame(){
   z=centerZ+si*(u0+u1)*.5+co*(v0+v1)*.5
   if(step===2)break
   let rx=(abs(co)*w+abs(si)*h)*.5,rz=(abs(si)*w+abs(co)*h)*.5
-  let l=clamp(floor((x-rx-D.start[0])/D.step[0]),0,D.n-1),r=clamp(ceil((x+rx-D.start[0])/D.step[0]),0,D.n-1)
-  let t=clamp(floor((z-rz-D.start[1])/D.step[1]),0,D.m-1),b=clamp(ceil((z+rz-D.start[1])/D.step[1]),0,D.m-1)
-  low=Infinity;high=-Infinity
-  for(let j=t;j<=b;j++)for(let i=l;i<=r;i++){
-   let y=grid[j*D.n+i]*.1
-   low=min(low,y);high=max(high,y)
-  }
+  ;[low,high]=relief.range(x-rx,z-rz,x+rx,z+rz)
  }
  return {x,z,w,h}
 }
@@ -166,6 +160,11 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   for(const area of western.waters)if(near(extents(area)))line(area,0,'#7db5bb',true)
  }
  if(typeof SOUTH!=='undefined')for(const area of SOUTH.greens)if(near(extents(area)))line(area,0,'#9cb58a',true)
+ if(waterfront&&near({x:-1892,u:-1370,z:3611,v:3940})){
+  line(waterfront,33,'#88aa79')
+  line(waterfront,24,'#79997b');line(waterfront,21,'#709897')
+  line(waterfront,18.5,'#58848b');line(waterfront,14.2,'#527e86')
+ }
  if(infillWest)baesanGround(g,near,line,density)
  estateGround(near,line)
  schoolGround(g,near,line,density)
@@ -290,6 +289,14 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
  }
  for(let [u,v,a] of gridAround(F.parking,x,z,size*.54,size*.54))if(abs(x-u)<size*.53&&abs(z-v)<size*.53){
   g.save();g.translate(u+.13,v-.11);g.rotate(a);g.fillStyle='#1821286a';g.fillRect(-2.45,-1.05,4.95,2.26);g.restore()
+ }
+ if(waterfront&&near({x:-1884,u:-1637,z:3626,v:3899})){
+  line(D.roads[1376][2].slice(10),max(.14,hair),'#e3b449')
+  const local=(s,d)=>{const [X,,Z]=dongcheon(s,d);return [X,Z]}
+  for(let i=-3;i<=3;i++)line([...local(377+i*.9,-2.72),...local(377+i*.9,2.72)],.44,'#f8f5e8')
+  for(let s of [397,458]){
+   for(let k=-4;k<=4;k++)line([...local(s-.99,k*.53-.45),...local(s+.99,k*.53+.45)],.46,k%2?'#faf6da':'#e5b653')
+  }
  }
  if(hypot(x-pitchX,z-pitchZ)<size+82)drawPitch(g)
  g.setTransform(1,0,0,1,0,0)

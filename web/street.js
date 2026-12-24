@@ -69,7 +69,7 @@ function placeCar(t){
  let d=t.path.len,u=t.start+simTime*t.speed*t.sign
  let s=(u%d+d)%d
  let [x,z,a,blocked]=along(t.path,s,t.shift,true);t.blocked=blocked||!!(typeof infillWest!=="undefined"&&infillWest&&(onRamp(x,z)||vehicleClips(x,z,a,t.bus,t.walk)));if(t.sign<0)a+=PI
- t.x=x;t.z=z;t.a=a;t.s=s;t.y=altitude(x,z)+.10+(typeof overpassRise==='function'?overpassRise(x,z):0)
+ t.x=x;t.z=z;t.a=a;t.s=s;t.y=altitude(x,z)+.018+(typeof overpassRise==='function'?overpassRise(x,z):0)
 }
 function streets(){
  for(let [k,x,z,a,w] of ST.points){
@@ -94,7 +94,29 @@ function streets(){
  }
  setupSignals();trafficSetup()
 }
+// Apply the same rigid rotation to wheels, body, glass and lights. Use
+// explicit tunnel grades below the surface, never the ground above a portal.
 function carMesh(t){
+ const first=ptr
+ carBody(t)
+ if(t.walk||(!eye&&scale<1.42))return
+ const {x,y,z,a}=t,C=cos(a),S=sin(a),d=t.bus?3.2:1.4
+ function deck(u,v){
+  const X=x+C*u-S*v,Z=z+S*u+C*v
+  return altitude(X,Z)+(typeof overpassRise==='function'?overpassRise(X,Z):0)
+ }
+ const grade=clamp(t.slope??((deck(d,0)-deck(-d,0))/(2*d)),-.25,.25)
+ const bank=t.slope!=null?0:clamp((deck(0,.9)-deck(0,-.9))/1.8,-.08,.08)
+ if(abs(grade)+abs(bank)<.001)return
+ const ca=1/sqrt(1+grade*grade),sa=ca*grade,cb=1/sqrt(1+bank*bank),sb=cb*bank
+ for(let j=first;j<ptr;j+=9)for(let k=j;k<=j+3;k+=3){
+  const px=k===j?x:0,py=k===j?y:0,pz=k===j?z:0
+  const u=(buf[k]-px)*C+(buf[k+2]-pz)*S,v=(buf[k+2]-pz)*C-(buf[k]-px)*S,h=buf[k+1]-py
+  const Y=cb*h+sb*v,V=cb*v-sb*h,U=ca*u-sa*Y
+  buf[k]=px+C*U-S*V;buf[k+1]=py+sa*u+ca*Y;buf[k+2]=pz+S*U+C*V
+ }
+}
+function carBody(t){
  let {x,z,a,y,bus,col,walk}=t
  if(walk){
   person(x,z,a,simTime*t.speed*4+t.id,col,1,false,1-(t.actual??t.speed)/t.speed);return

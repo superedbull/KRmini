@@ -16,6 +16,9 @@ dist/
 web/media/
 web/data/south.json
 web/data/west.json
+web/data/local-dtm.json
+web/data/local-dtm.json.tmp
+*.img
 
 # Keep local credentials and unreviewed spatial inputs out of releases.
 *.pem

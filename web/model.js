@@ -5,19 +5,9 @@ const facades=['f7efdc','dfd9c9','f4f2e4','ebd4bb','fff2df','c8d6d8','e8e3d8','f
 roofColors.push(...['737e85','678daf','b09174','73726d'].map(v=>paint(v+' '+v+' '+v+' e9eff0')))
 function city(){
  mdGroundData();clearParking();if(typeof infillWest!=="undefined"&&infillWest){indexLots();fitWestYards()}estateYardObjects();locateJunctions();addConvenience()
- let boundary=[],prev=null
+ const boundary=[],xs=relief.X,zs=relief.Z
  glow=-1000
- const xs=[westEdge,-D.w,southRight,D.w],zs=[-D.h,westTop,D.h,southEdge]
- for(let i=0;i<D.n;i++){let x=D.start[0]+D.step[0]*i;if(x>westEdge&&x<D.w)xs.push(x)}
- for(let i=0;i<D.m;i++){let z=D.start[1]+D.step[1]*i;if(z>-D.h&&z<southEdge)zs.push(z)}
- xs.sort((a,b)=>a-b);zs.sort((a,b)=>a-b)
- for(let z of zs){
-  let row=xs.map(x=>[x,altitude(x,z),z])
-  if(prev)for(let i=1;i<row.length;i++){
-   if(inIksan((xs[i]+xs[i-1])/2,(z+prev[0][2])/2))(typeof infillWest!=="undefined"&&infillWest?cutTerrain:quad)(prev[i-1],prev[i],row[i],row[i-1],whiteMap,.91)
-  }
-  prev=row
- }
+ relief.draw()
  glow=0
  for(let j=0;j<perimeter.length;j++){
   const [x,z]=perimeter[j],[u,v]=perimeter[(j+1)%perimeter.length]
@@ -106,7 +96,7 @@ function city(){
   }
  }
  courtObjects();schoolObjects()
- setupRail();if(infillWest)makeUnderpass();civicParking();parkFurniture()
+ setupRail();if(infillWest)makeUnderpass();if(western)buildTerraces();civicParking();parkFurniture()
  seonhwaDetail();streets()
  cityParks();populateFronts()
  grove()
