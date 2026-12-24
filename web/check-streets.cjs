@@ -1,13 +1,14 @@
-// Run after align.py and align-roads.py (no browser needed).
+// Validate the current scene without rewriting any input (no browser needed).
 const fs=require('node:fs'),assert=require('node:assert/strict'),read=f=>fs.readFileSync(f+'.js','utf8')
 const load=f=>require('./data/'+f+'.json')
 const data=Object.fromEntries(Object.entries({D:'district',S:'stores',ST:'streets',F:'fronts',OBS:'observations',TREES:'trees',CLEAR:'clearance',SETBACKS:'setbacks'}).map(([k,f])=>[k,load(f)]))
+data.REVIEWED=load('verified-widths')
 const {D,CLEAR}=data
 const isRoad=k=>!['footway','path','pedestrian','steps','cycleway','stream'].includes(k)
 for (const k of [...Object.keys(CLEAR.roads),...Object.keys(CLEAR.widths)])assert(!isRoad(D.roads[k][0]),'Road override '+k)
 assert.deepEqual(CLEAR.lanes,[{},{}])
 const partial=(name,until)=>read(name).split(until)[0]
-const src=[read('survey'),read('urban'),partial('engine','const world='),partial('street','function streets('),read('streetFinish'),read('identity'),read('frontage'),read('venues'),read('madong'),read('paint6'),read('residences'),read('architecture'),read('medical'),partial('model',' seonhwaDetail();streets()').replace('  let [type,name','  flush(i-1);let [type,name')+'flush(D.buildings.length-1)}'].join('\n')
+const src=[read('survey'),read('urban'),partial('engine','const world='),partial('street','function streets('),read('pilot'),read('streetFinish'),read('identity'),read('frontage'),read('venues'),read('madong'),read('paint6'),read('residences'),read('architecture'),read('medical'),read('retail'),partial('model',' seonhwaDetail();streets()').replace('  let [type,name','  flush(i-1);let [type,name')+'flush(D.buildings.length-1)}'].join('\n')
 const points=new Function(...Object.keys(data),'const document={getElementById:()=>null};\n'+src+`
 let ids=[]
 function flush(i){
@@ -35,6 +36,13 @@ rows,j=BT.query(sh.points(v[:,1:]),predicate='within')
 assert not len(rows),[(int(v[k,0]),int(r))for k,r in zip(rows,j)][:20]
 actual=json.loads(subprocess.check_output(['node','geometry-input.cjs']))
 a=np.array([shape(b) for b in actual['buildings']])
+pilot=sh.union_all([Polygon(coords).buffer(0) for coords in actual["pilotPavement"]])
+assert 1000<pilot.area<10000 and pilot.is_valid
+trees=np.array([t[:2] for t in actual['trees']])
+assert not sh.contains_xy(pilot,trees[:,0],trees[:,1]).any()
+paintconflicts=conflicts(a,sh.STRtree([pilot]))
+assert not paintconflicts,paintconflicts[:10]
+assert not sh.contains_xy(pilot,v[:,1],v[:,2]).any(),np.unique(v[sh.contains_xy(pilot,v[:,1],v[:,2]),0]).tolist()[:10]
 overlaps=conflicts(a,BT)
 assert not overlaps,overlaps[:10]
 old={(i,j):area for i,j,area in conflicts(polys,T)}

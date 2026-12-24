@@ -11,3 +11,18 @@ build/
 dist/
 !web/data/
 !web/data/*
+
+# Keep local credentials and unreviewed spatial inputs out of releases.
+*.pem
+*.key
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.gpkg
+*.tif
+*.tiff
+*.las
+*.laz
+*.pbf

@@ -87,6 +87,7 @@ function makeGL(){
  layout(location=0) in vec3 pos;
  layout(location=1) in vec3 norm;
  layout(location=2) in vec3 data;
+ layout(location=3) in vec3 offsetRail;
  uniform mat4 view,light;
  uniform vec3 sun;
  uniform float day, evening;
@@ -98,14 +99,14 @@ function makeGL(){
  out vec3 attributeV;
  out vec3 faceN;
  void main(){
- wp=pos;faceN=norm;
+ wp=pos+offsetRail;faceN=norm;
  attributeV=vec3(data.z,dot(pos.xz,vec2(-norm.z,norm.x)),data.x);
  if(data.z< -2000.)attributeV.yz=data.xy;
  if(data.z< -780.&&data.z> -990.)attributeV.yz=vec2(fract(data.x)*2.,(data.y-1.)/.135);
- gl_Position=view*vec4(pos,1.);
+ gl_Position=view*vec4(wp,1.);
  vec3 base=texelFetch(palette,ivec2(int(data.x),0),0).rgb*data.y;
  float N=max(dot(norm,sun),0.);
- spot=(light*vec4(pos+norm*.112,1.)).xyz*.5+.5;
+ spot=(light*vec4(wp+norm*.112,1.)).xyz*.5+.5;
  vec3 warm=mix(vec3(1.0,.99,.93),vec3(1.2,.74,.43),evening);
  vec3 ambient=mix(vec3(.24,.32,.52),vec3(.64,.68,.73),day)*(.86+norm.y*.14);
  vec3 lit=warm*(.20+day*.32)*(.20+.8*N);
@@ -253,7 +254,7 @@ function makeGL(){
   }
   G.linkProgram(p);if(!G.getProgramParameter(p,G.LINK_STATUS))throw Error(G.getProgramInfoLog(p));return p
  }
- let main=program(vs,fs),shadow=program('#version 300 es\nlayout(location=0) in vec3 pos;uniform mat4 light;void main(){gl_Position=light*vec4(pos,1.);}','#version 300 es\nprecision highp float;void main(){}')
+ let main=program(vs,fs),shadow=program('#version 300 es\nlayout(location=0) in vec3 pos;layout(location=3) in vec3 offsetRail;uniform mat4 light;void main(){gl_Position=light*vec4(pos+offsetRail,1.);}','#version 300 es\nprecision highp float;void main(){}')
  const locations=new Map([[main,new Map()],[shadow,new Map()]])
  function u(s,p=main){
   const cache=locations.get(p)
@@ -271,6 +272,26 @@ function makeGL(){
  bind(mesh);G.bufferData(G.ARRAY_BUFFER,partition.packed,G.STATIC_DRAW)
  partition.packed=null
  let still=G.createBuffer(),stationary=-1,stillBytes=0,lastCam='',ranges=[],streamSize=0
+ // Three boxes per post, one shared WebGL2 geometry. Cull rows in ~100 m batches.
+ const posts=G.createBuffer(),instances=G.createBuffer(),rows=[],groups=new Map()
+ for(let k=0;k<railTranslations.length;k+=3){
+  const [x,y,z]=railTranslations.slice(k,k+3),id=floor(x/96)*1000+floor(z/96)
+  if(!groups.has(id))groups.set(id,[])
+  groups.get(id).push(x,y,z)
+ }
+ let offsets=[]
+ for(let a of groups.values()){
+  let start=offsets.length/3
+  offsets.push(...a)
+  rows.push({x:a[0],y:a[1],z:a[2],w:97,h:44,depth:97,start,count:a.length/3})
+ }
+ G.bindBuffer(G.ARRAY_BUFFER,instances)
+ G.bufferData(G.ARRAY_BUFFER,new Float32Array(offsets),G.STATIC_DRAW)
+ const saved=buf,oldPtr=ptr
+ ptr=0;buf=new Float32Array(27*36)
+ railPost(0,0,0);bind(posts);G.bufferData(G.ARRAY_BUFFER,buf,G.STATIC_DRAW)
+ const postVertices=ptr/9
+ buf=saved;ptr=oldPtr
  function drawStatic(m,shadowPass=false){
   if(shadowPass||lastCam!==stillFrame){
    ranges=visibleBatches(partition.list,m)
@@ -278,6 +299,16 @@ function makeGL(){
   }
   bind(mesh)
   for(let [start,count] of ranges)G.drawArrays(G.TRIANGLES,start,count)
+  if(!rows.length||!eye&&scale<.67)return
+  const active=visibleBatches(rows,m)
+  if(!active.length)return
+  bind(posts);G.bindBuffer(G.ARRAY_BUFFER,instances)
+  G.enableVertexAttribArray(3);G.vertexAttribDivisor(3,1)
+  for(let [start,count] of active){
+   G.vertexAttribPointer(3,3,G.FLOAT,false,12,start*12)
+   G.drawArraysInstanced(G.TRIANGLES,0,postVertices,count)
+  }
+  G.vertexAttribDivisor(3,0);G.disableVertexAttribArray(3);G.vertexAttrib3f(3,0,0,0)
  }
  let res=min(G.getParameter(G.MAX_TEXTURE_SIZE),width<700?2048:4096)
  let tex=G.createTexture(),fbo=G.createFramebuffer()
@@ -298,6 +329,8 @@ function makeGL(){
  param(G.TEXTURE_WRAP_S,G.CLAMP_TO_EDGE);param(G.TEXTURE_WRAP_T,G.CLAMP_TO_EDGE)
  param(G.TEXTURE_MIN_FILTER,G.LINEAR_MIPMAP_LINEAR);param(G.TEXTURE_MAG_FILTER,G.LINEAR)
  G.generateMipmap(G.TEXTURE_2D)
+ const groundAniso=G.getExtension('EXT_texture_filter_anisotropic')
+ if(groundAniso)G.texParameterf(G.TEXTURE_2D,groundAniso.TEXTURE_MAX_ANISOTROPY_EXT,min(8,G.getParameter(groundAniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
  if(G.getError()!==G.NO_ERROR)throw Error('ground map')
  G.uniform1i(u('ground'),2);G.uniform2f(u('bounds'),2*D.w,2*D.h)
  G.activeTexture(G.TEXTURE1)
