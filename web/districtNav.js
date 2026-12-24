@@ -41,8 +41,21 @@ function indexEstates(){
  }
 }
 let estateFocus=-1,layoutStamp='',typeBoxes=[]
+let hudBounds=[],hudKey=''
+function reservedUI(){
+ const key=[width,heightPx,!!eye,frameStats.enabled,drawer.hidden].join()
+ if(hudKey!==key){
+  hudKey=key
+  // Read layout once per breakpoint or UI mode, never on every rotation.
+  const selectors='header .head,header .towns,#side,#transport,#light,#dock'
+  hudBounds=Array.from(document.querySelectorAll(selectors),el=>el.getBoundingClientRect()).filter(b=>b.width&&b.height)
+  if(frameStats.enabled)hudBounds.push({left:width-252,right:width,top:heightPx-127,bottom:heightPx-92})
+ }
+ return hudBounds
+}
 function drawEstateLabels(c,small){
- let stamp=stillFrame+'|'+estateFocus
+ const reserved=reservedUI()
+ let stamp=stillFrame+'|'+estateFocus+'|'+hudKey
  const font='700 '+(small?12:13)+'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif'
  c.font=font
  if(stamp!==layoutStamp){
@@ -68,6 +81,7 @@ function drawEstateLabels(c,small){
    if(o.apt&&abs(x-o.x)>w+36)return
    if(x-w<pad||x+w>width-pad||y<27||y>heightPx-(small?142:99))return
    if(x-w<(small?width-50:379)&&y<(small?110:90)||x+w>width-76&&y<379)return
+   if(reserved.some(b=>x+w+5>b.left&&x-w-5<b.right&&y+19>b.top&&y-15<b.bottom))return
    if(typeBoxes.some(v=>abs(x-v.x)<v.w+w+(o.apt?13:26)&&abs(y-v.y)<(o.apt?42:60)))return
    typeBoxes.push({...o,w,x,anchor:o.x})
   }

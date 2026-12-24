@@ -37,6 +37,10 @@ const check=String.raw`
    exteriorDetail();prepareStill(viewStamp());let r=stillRevision
    prepareStill(viewStamp());assert.equal(r,stillRevision)
    moving();labels()
+   const pool=stillPool
+   prepareStill(viewStamp()+'-rebuild')
+   assert.equal(pool,stillPool)
+   assert(stillMesh.every(Number.isFinite))
    assert(architecturalMesh.every(Number.isFinite)&&stillMesh.every(Number.isFinite))
    assert(buf.subarray(0,ptr).every(Number.isFinite))
    let b=D.buildings[i],matched=typeBoxes.find(o=>o.apt&&o.name===styleFor(b).name)
@@ -46,6 +50,11 @@ const check=String.raw`
    $('landToggle').onclick();labels();assert(!showLand&&hits.length===0);$('landToggle').onclick()
   }
  }
+ // Rotating from a close-up to an overview must not rebuild an empty layer.
+ scale=1;eye=null;exteriorDetail()
+ let farRev=meshRevision
+ for(let a=0;a<12;a++){yaw+=.1;exteriorDetail()}
+ assert.equal(farRev,meshRevision);assert.equal(architecturalMesh.length,0)
  console.log('Target estate labels shown',n,'/14')
  assert.equal(n,14)}
 `

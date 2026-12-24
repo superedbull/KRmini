@@ -254,7 +254,12 @@ function makeGL(){
   G.linkProgram(p);if(!G.getProgramParameter(p,G.LINK_STATUS))throw Error(G.getProgramInfoLog(p));return p
  }
  let main=program(vs,fs),shadow=program('#version 300 es\nlayout(location=0) in vec3 pos;uniform mat4 light;void main(){gl_Position=light*vec4(pos,1.);}','#version 300 es\nprecision highp float;void main(){}')
- const u=(s,p=main)=>G.getUniformLocation(p,s)
+ const locations=new Map([[main,new Map()],[shadow,new Map()]])
+ function u(s,p=main){
+  const cache=locations.get(p)
+  if(!cache.has(s))cache.set(s,G.getUniformLocation(p,s))
+  return cache.get(s)
+ }
  G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL)
  const mesh=G.createBuffer(),moving=G.createBuffer(),detail=G.createBuffer()
  let oldRevision=-1
@@ -265,7 +270,7 @@ function makeGL(){
  const partition=partitionCity(buf,ptr)
  bind(mesh);G.bufferData(G.ARRAY_BUFFER,partition.packed,G.STATIC_DRAW)
  partition.packed=null
- let still=G.createBuffer(),stationary=-1,lastCam='',ranges=[],streamSize=0
+ let still=G.createBuffer(),stationary=-1,stillBytes=0,lastCam='',ranges=[],streamSize=0
  function drawStatic(m,shadowPass=false){
   if(shadowPass||lastCam!==stillFrame){
    ranges=visibleBatches(partition.list,m)
@@ -333,7 +338,14 @@ function makeGL(){
   if(architecturalMesh.length){bind(detail);G.drawArrays(G.TRIANGLES,0,architecturalMesh.length/9)}
   if(stillMesh.length){
    bind(still)
-   if(stationary!==stillRevision){G.bufferData(G.ARRAY_BUFFER,stillMesh,G.DYNAMIC_DRAW);stationary=stillRevision}
+   if(stationary!==stillRevision){
+    if(stillMesh.byteLength>stillBytes){
+     stillBytes=Math.ceil(stillMesh.byteLength/262144)*262144
+     G.bufferData(G.ARRAY_BUFFER,stillBytes,G.DYNAMIC_DRAW)
+    }
+    G.bufferSubData(G.ARRAY_BUFFER,0,stillMesh)
+    stationary=stillRevision
+   }
    G.drawArrays(G.TRIANGLES,0,stillMesh.length/9)
   }
   if(ptr){

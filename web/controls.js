@@ -15,6 +15,7 @@ function limit(){
  if(overview&&drawer.hidden)cam.py+=off()?26:12
 }
 function resize(){
+ hudKey=layoutStamp=metricsKey=""
  width=innerWidth;heightPx=innerHeight;dpr=min(devicePixelRatio||1,gl?3:1.65,(gl?4800:3100)/max(width,heightPx),sqrt((gl?9500000:3700000)/(width*heightPx)))
  for(let el of [back,world,overlay]){el.width=round(width*dpr);el.height=round(heightPx*dpr)}
  if(!cam)cam=homeCam()

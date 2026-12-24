@@ -14,7 +14,7 @@ function exposedEnd(e,upper){
  }
  return !inside
 }
-let architecturalMesh=new Float32Array(0),focusKey='',meshRevision=0,apartCount=0
+let detailPool=null,architecturalMesh=new Float32Array(0),focusKey='',meshRevision=0,apartCount=0
 const hashUnit=n=>{let k=Math.imul(n^(n>>>16),0x45d9f3b);k=Math.imul(k^(k>>>16),0x45d9f3b);return ((k^(k>>>16))>>>0)/4294967296}
 function normalStrip(e,u,y,w,h,d,m,out=0,top=m){
  if(e.reach&&d+out>e.reach){d=e.reach-out;if(d<.018)return}
@@ -174,12 +174,19 @@ function apartment(i,b){
 
 // A cache confined to the street or block in view keeps small fittings out of the city mesh.
 function exteriorDetail(){
+ // An empty detail layer stays empty throughout an overview rotation.
+ if(!eye&&scale<1.46){
+  if(focusKey!=='far'){
+   focusKey='far'
+   if(architecturalMesh.length){architecturalMesh=new Float32Array(0);meshRevision++}
+  }
+  return
+ }
  let key=[round(centerX/14),round(centerZ/14),round(yaw*12),round(pitch*12),eye?round(eye.y/15):round(scale*1.7),width,heightPx,eye?1:0].join()
  if(focusKey===key)return
  focusKey=key;meshRevision++
- if(!eye&&scale<1.46){architecturalMesh=new Float32Array(0);return}
  let old=buf,oldptr=ptr
- buf=new Float32Array(27*45000);ptr=0
+ buf=detailPool||new Float32Array(27*45000);ptr=0
  function seen(x,y,z,r){
   let u=x-centerX,v=z-centerZ,d=eye?(u*si-v*co)*cp-(y-eye.y)*sp:1
   if(eye&&(d< -r||d>420+r))return 0
@@ -338,7 +345,7 @@ function exteriorDetail(){
    }
   }
  }
- architecturalMesh=buf.subarray(0,ptr);buf=old;ptr=oldptr
+ detailPool=buf;architecturalMesh=buf.subarray(0,ptr);buf=old;ptr=oldptr
 }
 function crown(x,y,z,r,m,s,n=6){
  r*=.54

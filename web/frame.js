@@ -46,14 +46,14 @@ function visibleBatches(list,m){
  }
  return ranges
 }
-let stillFrame='',stillRevision=0,stillMesh=new Float32Array(),frameLight=null
+let stillFrame='',stillRevision=0,stillMesh=new Float32Array(),stillPool=null
 function viewStamp(){return [width,heightPx,dpr,centerX,centerZ,sx,sy,scale,yaw,pitch,eye?.y,focal,minutes,season,meshRevision,patchMap.revision].join('|')}
 function prepareStill(stamp){
  if(stillFrame===stamp)return
  let old=buf,offset=ptr
- ptr=0;buf=new Float32Array(max(270000,stillMesh.length))
+ ptr=0;buf=stillPool||new Float32Array(270000)
  parkedLayer();foliageLayer();addBoards()
- stillMesh=buf.subarray(0,ptr);stillRevision++;buf=old;ptr=offset
+ stillPool=buf;stillMesh=buf.subarray(0,ptr);stillRevision++;buf=old;ptr=offset
  stillFrame=stamp
 }
 const frameStats={start:0,count:0,since:0,ms:[],el:null,enabled:new URLSearchParams(location.search).has('fps')}
