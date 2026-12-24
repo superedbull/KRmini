@@ -1,0 +1,156 @@
+const walks=[
+ ['영등동','고봉로30길',-1361.3,611.16,1.52,-.105,2.12],
+ ['어양동','부송1로',-140.38,559.95,1.84,-.105,2.1],
+ ['부송동','무왕로25길',675.9,65.01,6.64,-.10,2.03],
+ ['영등동','제일1차',-1356,596,1.75,.22,36,'제일아파트 106동'],
+ ['어양동','어양주공 4단지',-158,538,1.48,.18,27,'어양주공 4단지 401동'],
+ ['부송동','부영5차',641,-109,-1.14,.28,35,'부영아파트 502동'],
+ ['어양동','어양공원',0,0,0,0,2.0,2],
+ ['부송동','부송공원',0,0,0,0,2.0,9],
+ ['어양동','중앙체육공원 축구장',103,1498,.01,.34,16],
+ ['영등동','무왕로',-847,396.1,1.54,-.09,2.35],
+ ['영등동','익산시민공원',0,0,0,0,2.0,4],
+ ['어양동','이편한세상어양',-91,918,1.06,.53,282,46],
+ ['어양동','쌍용아파트',-303,1036,-.91,.605,224,10],
+ ['부송동','포레나 익산부송',335,209,-.52,.49,268,52],
+ ['부송동','부송 데시앙',452,-402,-.35,.56,309,24],
+ ['부송동','부송 아이파크',463,-216,-.54,.56,329,23],
+ ['부송동','하나리움',106,-180,.2,.51,259,23],
+ ['어양동','하나로 가로수길',-171,1122,-.306,-.095,2.2],
+ ['부송동','부송도서관',677,-176,-.42,.61,186,9],
+ ['어양동','쌍용 108동 앞',-205,1053,-1.16,.199,13],
+ ['어양동','이편한세상 105동',-119,774,-3.07,-.135,64],
+ ['영등동','무왕로 대로변',-1113,393,.28,.65,328,15],
+ ['영등동','맥도날드 영등DT',-1140,391,-2.81,-.018,5.9],
+ ['영등동','롯데마트 익산점',-1075,411,.638,-.123,13],
+ ['영등동','홈플러스 익산점',-1200,420,-.35,-.183,12],
+ ['영등동','CGV 익산',-1102,382,2.66,-.15,8],
+ ['어양동','무왕로와 하나로',-358,379,.38,.91,176,3],
+ ['어양동','예안교회',293,748,-.62,.52,160,9],
+ ['영등동','제일1차 단지 안길',-1232,548,-.22,.88,284,8],
+ ['어양동','어양공원 산책로',-219,689,-.15,.76,209,6],
+ ['영등동','신호등 앞에서',-1158,398,1.55,-.056,2.1],
+ ['마동','마동교회 전경',-2156.6,1871,.293,.426,83,13.2],
+ ['마동','마동교회 정면',-2136.81,1910,-.366,-.274,5.39],
+ ['마동','교회 주차장과 서쪽 입구',-2175.8,1899,.636,-.267,5.95],
+ ['어양동','무왕로20길 GS25',-508.6,671.7,-2.04,-.095,1.87],
+ ['마동','종탑과 십자가',-2146.8,1874.1,.07,.36,32,23.7],
+ ['영등동','동신 111동',-1056.6,865.4,1.216,.397,86,21.9],
+ ['영등동','우남그랜드타운 101동',-644.4,143,.899,.395,80,19.5],
+ ['부송동','우미 102동',632,513,1.04,.36,72,14.8],
+ ['어양동','이편한세상 102동',-179.45,897.8,1.916,.414,146,41],
+ ['영등동','약촌로 신일아파트 앞',-1064,1126,.078,1.48,198,5],
+ ['신동','신동로 청솔아파트 앞',-1737,326,-.34,1.48,189,7],
+ ['부송동','우남아파트 안길',1174,216,.135,1.522,201,7],
+ ['신동','원광대학교병원',-2352,-283,.119,.384,161,18.5],
+ ['신동','익산시보건소',-1738,114,.454,.381,97,7.8],
+ ['신동','익산병원',-1739,29,.56,.435,115,16.2],
+ ['신동','원광대병원 정문',-2354,-251,-.192,.36,67,8.6]
+]
+let walkTag='',originPos=[0,0],tagSince=-1,streetName=''
+function whereWalking(){
+ if(walkTag&&hypot(eye.x-originPos[0],eye.z-originPos[1])<44)return walkTag
+ if(abs(simTime-tagSince)>.75||!streetName){
+  let best=50;streetName='거리 산책'
+  for(let r of routes)if(!r.walk&&r.name!=='이면도로'){let d=nearestAlong(r,eye.x,eye.z)[1];if(d<best){best=d;streetName=r.name}}
+  tagSince=simTime
+ }
+ return streetName
+}
+function visitStreet(j){
+ $('hops').hidden=true;closeMenu();closePanel();exitMode()
+ let [town,name,x,z,a,e,h,extra]=walks[j]
+ if(j>=11&&j<=18&&j!==17||j===21||j>=26&&j<=29||j===31||j>=35){
+  stopRotate();move=null;overview=false;activeTown=town
+  cam={x,z,a,e,k:calcScale(off()?(j>=43?h*.89:j===31?h*.81:h*.66):h),px:0,py:0,lift:extra}
+  limit();prepareCamera();dirty=true;return
+ }
+ if(typeof extra==='number'){
+  const w=walkers.find(w=>w.path===parkPaths[extra]&&w.kind==='dog')
+  const t=simTime+w.seed,d=w.phase+(floor(t/17)*12.8+min(t%17,12.8))*.82*(1+w.seed*.015)
+  let here=parkPosition(w.path,d-5.2,-.45),there=parkPosition(w.path,d+1)
+  x=here[0];z=here[1];a=Math.atan2(there[0]-x,z-there[1]);e=.13
+ }else if(typeof extra==='string'){
+  let i=D.buildings.findIndex(b=>b[1]===extra)
+  const p=panels.filter(p=>p.index===i&&p.apt&&p.style.role!=='lower'&&p.style.part!=='lower').sort((p,q)=>hypot(p.x-x,p.z-z)-hypot(q.x-x,q.z-z))[0]
+  if(p){
+   let side=j===5?.95:-.90
+   x=p.x+p.dz*34+p.dx*side*34;z=p.z-p.dx*34+p.dz*side*34
+   a=Math.atan2(p.x-x,z-p.z)-side*.265
+   h=p.y-altitude(x,z)+6;e=.32
+  }
+ }
+ cam.x=x;cam.z=z
+ enterMode(h>4?'drone':'walk')
+ Object.assign(eye,{x,z,a,e,agl:h,zoom:1})
+ originPos=[x,z];walkTag=town+'　'+name
+ tick(0);dirty=true
+}
+$('hops').innerHTML='<div class="row"><h2>동네 둘러보기</h2><span class="grow"></span><button id="hopClose" aria-label="장소 닫기">✕</button></div>'+[31,32,33,35,43,44,45,46,40,41,42,21,22,23,24,25,26,30,34,27,28,29,36,37,38,39,11,12,19,20,13,14,15,16,17,18,0,1,2,3,4,5,6,7,8,9,10].map(j=>{let [t,s]=walks[j];return (j===31?'<h3>마동교회</h3>':j===43?'<h3>병원과 보건소</h3>':j===40?'<h3>위에서 본 도로와 건물</h3>':j===21?'<h3>무왕로와 동네 안길</h3>':j===0?'<h3>상가 거리</h3>':j===3?'<h3>아파트 단지</h3>':j===6?'<h3>공원과 경기장</h3>':j===9?'<h3>다른 풍경</h3>':j===36?'<h3>사진과 대조한 아파트 외벽</h3>':j===11?'<h3>단지와 거리 자세히 보기</h3>':'')+
+ '<button class="hop" data-walk="'+j+'"><span>'+t+'</span>'+s+'<b>↗</b></button>'}).join('')
+$('neighbour').onclick=()=>{closePanel();closeMenu();$('hops').hidden=!$('hops').hidden}
+$('hops').onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.walk!==undefined)visitStreet(Number(b.dataset.walk));else $('hops').hidden=true}
+overlay.addEventListener('pointerdown',()=>{$('hops').hidden=true})
+
+const roadRules=new Map(),carQueues=new Map()
+function respectQueue(){
+ for(let row of carQueues.values()){
+  if(row.length<2)continue
+  let length=row[0].path.len
+  for(let t of row)t.progress=((t.start*t.sign+simTime*t.speed)%length+length)%length
+  row.sort((a,b)=>b.progress-a.progress)
+  for(let i=0;i<row.length;i++){
+   let t=row[i],ahead=row[(i+row.length-1)%row.length]
+   let gap=ahead.progress+(i===0?length:0)-t.progress,margin=6.5+3.0*(Number(t.bus)+Number(ahead.bus))
+   if(gap<margin&&length>row.length*margin){
+    t.start-=(margin-gap)*t.sign;t.progress-=margin-gap;t.actual=min(t.actual,ahead.actual)
+   }
+  }
+ }
+}
+function cityFlow(dt){
+ if(!dt)return
+ if(!roadRules.size)for(let t of traffic)if(!t.walk){
+  let id=t.path.id+'-'+t.sign+'-'+round(t.shift*.5)
+  if(!carQueues.has(id))carQueues.set(id,[])
+  carQueues.get(id).push(t)
+ }
+ if(!roadRules.size)for(let path of routes){
+  let stops=[]
+  for(let [k,x,z] of ST.points)if(k==='bus_stop'&&path===mainRoad){
+   let [s,d]=nearestAlong(path,x,z);if(d<path.w*.6+5)stops.push([s,k==='bus_stop'])
+  }
+  if(!path.walk)for(let r of crossings6){
+   let [at,d]=nearestAlong(path,r.x,r.z)
+   if(d>path.w*.41+2)continue
+   let a=along(path,at)[2]
+   for(let sign of [1,-1]){
+    let b=r.arms.find(q=>q.incoming&&cos(q.a-a)*sign<-.78)
+    if(b)stops.push([at,false,r,b,sign])
+   }
+  }
+  roadRules.set(path,stops)
+ }
+ for(let t of traffic){
+  let target=t.speed,walk=t.walk
+  let s=(t.start+simTime*t.speed*t.sign+t.path.len*2000)%t.path.len
+  if(walk){
+   let cycle=(simTime+t.id*6.4)%32
+   if(cycle<2.5)target=0
+  }else for(let [at,bus,r,b,sign] of roadRules.get(t.path)){
+   if(!bus&&sign!==t.sign)continue
+   if(bus&&!t.bus)continue
+   let d=(at-s)*t.sign+t.speed*dt-(bus?1:b.cross+6.45+(t.bus?5.17:2.24))
+   if(d<0||d>45)continue
+   if(bus){
+    if(d<1&&!t.pass){t.wait=simTime+4;t.pass=at||.001}
+    if(t.pass&&t.wait<=simTime)continue
+   }
+   if(bus||signalState(r,b)<=1)target=min(target,max(0,d-.35)*.85)
+  }
+  if(t.pass&&simTime>t.wait+3)t.pass=0
+  t.actual=mix(t.actual??t.speed,target,1-exp(-dt*4))
+  t.start+=(t.actual-t.speed)*t.sign*dt
+ }
+ respectQueue()
+}

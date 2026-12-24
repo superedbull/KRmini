@@ -1,0 +1,132 @@
+// Name the complex once. Keep anchor selection independent of source polygon order.
+const blocksByEstate=new Map(),residentialLabels=[],blockLinks={forena:11435,koaroo:11469,raon:11451,hillstate:11474,desian:11440,xi:7425,jeil:5981,areum:10249,hyundai:6799,donga:9430}
+function indexEstates(){
+ const nav=document.createElement('div')
+ nav.id='blockNav'
+ nav.innerHTML='<select id="estatePicker" aria-label="아파트 단지 선택"><option value="">아파트 단지별 보기</option></select><div id="blockRow" hidden><select id="blockPicker" aria-label="동 선택"></select><button id="visitBlock">외벽 보기 ↗</button></div>'
+ $('hops').firstElementChild.after(nav)
+ let choose=$('estatePicker'),unit=$('blockPicker')
+ D.buildings.forEach((b,i)=>{
+  if(b[0]!=='apartments')return
+  const s=styleFor(b),town=b[14].split(' ')[0],key=town+' '+s.name
+  if(!blocksByEstate.has(key))blocksByEstate.set(key,[])
+  blocksByEstate.get(key).push({i,town,name:s.name,num:s.num,photo:apartmentEvidence(b).kind==='individual',x:b[2],z:b[3],y:roofs[i],skip:s.profile==='plain'})
+ })
+ let last,group
+ for(let key of [...blocksByEstate.keys()].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}))){
+  let list=blocksByEstate.get(key),{town,name}=list[0]
+  if(last!==town){
+   group=document.createElement('optgroup');group.label=town;choose.append(group);last=town
+  }
+  list.sort((a,b)=>a.num.localeCompare(b.num,'ko',{numeric:true}))
+  group.append(new Option(name,key))
+  if(!list[0].skip){
+   let x=0,z=0
+   for(let p of list){x+=p.x/list.length;z+=p.z/list.length}
+   residentialLabels.push({key,name,list,x,z})
+  }
+ }
+ choose.onchange=()=>{
+  unit.replaceChildren();$('blockRow').hidden=!choose.value
+  if(!choose.value)return
+  let list=blocksByEstate.get(choose.value)
+  for(let {i,num} of list)unit.append(new Option(num?num+'동':list.length===1?'전경':'건물 '+(unit.length+1),i))
+  unit.value=(list.find(b=>b.photo)||list[0]).i
+ }
+ $('visitBlock').onclick=()=>{
+  let i=Number(unit.value)
+  if(unit.value==='')return
+  try{history.replaceState(null,'','#apt-'+i)}catch{}
+  visitBlock(i)
+ }
+}
+let estateFocus=-1,layoutStamp='',typeBoxes=[]
+function drawEstateLabels(c,small){
+ let stamp=stillFrame+'|'+estateFocus
+ const font='700 '+(small?12:13)+'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif'
+ c.font=font
+ if(stamp!==layoutStamp){
+  layoutStamp=stamp;typeBoxes=[]
+  const opts=[],pad=small?14:23
+  for(let g of residentialLabels){
+   let best,priority=Infinity
+   for(let p of g.list){
+    let dist=eye?hypot(p.x-centerX,p.z-centerZ):0
+    if(eye&&dist>600)continue
+    let [x,y]=project(p.x,p.y+1.6,p.z)
+    if(x<20||x>width-20||y<35||y>heightPx-90)continue
+    let q=abs(x-width*.5)+abs(y-heightPx*.39)*.62+dist*.2+min(2,scale)*hypot(p.x-g.x,p.z-g.z)*.73
+    if(p.i===estateFocus)q-=width*1.6
+    if(q<priority){priority=q;best={x,y:y-16,p,key:g.key,name:g.name,priority:q-min(11,g.list.length)*7,apt:true}}
+   }
+   if(best)opts.push(best)
+  }
+  opts.sort((a,b)=>a.priority-b.priority)
+  function add(o){
+   const y=o.y,w=c.measureText(o.name).width*.5+(o.apt?10:4)
+   const x=o.apt?clamp(o.x,pad+w+1,width-w-(y<379?78:pad+1)):o.x
+   if(o.apt&&abs(x-o.x)>w+36)return
+   if(x-w<pad||x+w>width-pad||y<27||y>heightPx-(small?142:99))return
+   if(x-w<(small?width-50:379)&&y<(small?110:90)||x+w>width-76&&y<379)return
+   if(typeBoxes.some(v=>abs(x-v.x)<v.w+w+(o.apt?13:26)&&abs(y-v.y)<(o.apt?42:60)))return
+   typeBoxes.push({...o,w,x,anchor:o.x})
+  }
+  for(let o of opts)if(typeBoxes.length<(small?7:21))add(o)
+  if(scale>.78||eye)for(let p of [...roadNames,...landmarks]){
+   if(!['road','park','water','hospital','school','university'].includes(p.t))continue
+   if(eye&&hypot(centerX-p.x,centerZ-p.z)>400)continue
+   let [x,y]=project(p.x,p.y,p.z)
+   if(x<20||x>width-20||y<40||y>heightPx-95)continue
+   add({x,y,name:p.name})
+   if(typeBoxes.length>(small?12:35))break
+  }
+ }
+ for(let o of typeBoxes){
+  let x=round(o.x),y=round(o.y),w=ceil(o.w)
+  if(o.apt){
+   c.fillStyle='#163d452b';c.beginPath();c.roundRect(x-w,y-10,w*2,24,8);c.fill()
+   c.fillStyle='#fcfffcf5';c.beginPath();c.roundRect(x-w,y-12,w*2,24,8);c.fill()
+   let tip=clamp(o.anchor,x-w+10,x+w-10)
+   c.beginPath();c.moveTo(tip-4,y+11);c.lineTo(tip,y+16);c.lineTo(tip+4,y+11);c.fill()
+   c.fillStyle='#154b45';c.fillText(o.name,x,y+.5)
+   hits.push([x-w,y-12,x+w,y+12,{b:o.p.i,x:o.p.x,z:o.p.z,y:o.p.y}])
+  }else{
+   c.strokeStyle='#ffffffe8';c.lineWidth=4;c.strokeText(o.name,x,y)
+   c.fillStyle='#294748';c.fillText(o.name,x,y)
+  }
+ }
+}
+function blockView(i){
+ let b=D.buildings[i],high=b[4],angle=.45
+ if(i===11435)return {x:351,z:217,a:-.839,e:.363,k:calcScale(off()?117:226),px:0,py:0,lift:61}
+ let ranked=panels.filter(q=>q.apt&&q.index===i&&(q.style.role==='primary'||q.style.part==='title'))
+ let best=Infinity,view
+ for(let p of ranked)for(let side of [-1,1]){
+  let a=Math.atan2(-p.dz,-p.dx)+side*.79
+  let x=p.x+(b[2]-p.x)*.42,z=p.z+(b[3]-p.z)*.42
+  let score=-p.w*.25-p.y*.18-cos(a)*3
+  for(let j=0;j<D.buildings.length;j++){
+   if(j===i)continue
+   const q=D.buildings[j],u=q[2]-p.x,v=q[3]-p.z,depth=-sin(a)*u+cos(a)*v
+   if(depth<=0||depth>190||roofs[j]<p.y-high*.53+depth*.42)continue
+   let spread=abs(cos(a-q[12]))*q[10]*.5+abs(sin(a-q[12]))*q[11]*.5
+   let gap=abs(cos(a)*u+sin(a)*v)-spread
+   if(gap<7)score+=(gap<0?3:1)*max(0,roofs[j]-p.y+high*.53-depth*.42)
+  }
+  if(score<best){best=score;view={x,z,a}}
+ }
+ let {x,z,a}=view||{x:b[2],z:b[3],a:.49}
+ let wide=min(b[10],68),span=max(68,wide*.95+32,high*1.99+18)
+ if(off())span=max(48,wide*.82,high*1.03)
+ let lift=roofs[i]-altitude(x,z)-high*(high>70?.41:.43)
+ return {x,z,a,e:angle,k:calcScale(span),px:0,py:0,lift}
+}
+function visitBlock(i){
+ let b=D.buildings[i]
+ if(!b||b[0]!=='apartments')return false
+ $('hops').hidden=true;closeMenu();closePanel();exitMode();stopRotate();move=null;overview=false
+ activeTown=b[14].split(' ')[0];cam=blockView(i);estateFocus=i
+ $('estatePicker').value=activeTown+' '+styleFor(b).name
+ $('estatePicker').onchange();$('blockPicker').value=i
+ limit();prepareCamera();dirty=true;return true
+}

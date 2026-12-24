@@ -1,0 +1,12 @@
+const fs=require('node:fs')
+const read=p=>fs.readFileSync(p,'utf8')
+const js=['survey','urban','engine','cpu','street','identity','frontage','venues','madong','streetFinish','pavement','junctions','trees6','paint6','residences','life','sidewalk','architecture','medical','model','search','overlay','explore','neighborhood','districtNav','frame','controls'].map(f=>read(f+'.js')).join('\n')
+const code="(function(){'use strict';\nconst D="+read('data/district.json')+',S='+read('data/stores.json')+',TREES='+read('data/trees.json')+',ST='+read('data/streets.json')+',OBS='+read('data/observations.json')+',F='+read('data/fronts.json')+',SETBACKS='+read('data/setbacks.json')+',CLEAR='+read('data/clearance.json')+';\n'+js+'\n})();'
+new Function(code)
+if(code.includes('</script>'))throw Error('escape')
+const page=read('template.html').replace('{{style}}',()=>read('ui.css')).replace('{{tools}}',()=>read('tools.html')).replace('{{code}}',()=>code)
+fs.mkdirSync('dist',{recursive:true})
+fs.copyFileSync('data/ground.webp','dist/ground.webp')
+fs.writeFileSync('dist/index.html',page.replace('{{src}}','ground.webp'))
+if(process.argv[2])fs.writeFileSync(process.argv[2],page.replace('{{src}}',()=>'data:image/webp;base64,'+fs.readFileSync('data/ground.webp').toString('base64')))
+console.log('page',Buffer.byteLength(page))

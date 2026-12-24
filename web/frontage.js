@@ -1,0 +1,235 @@
+const panels=[],artSlots=[],paperSize=4096,boardInk=paint('26383c'),storeGlass=paint('354757')
+const hashText=t=>[...t].reduce((a,s)=>(a*31+s.codePointAt(0))>>>0,7)
+function canvasOf(w,h=w){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function sectionOf(face,j){
+ let p=face[j],q=face[(j+1)%face.length],dx=q[0]-p[0],dz=q[2]-p[2],l=hypot(dx,dz)||.01
+ return {x:(p[0]+q[0])/2,z:(p[2]+q[2])/2,dx:dx/l,dz:dz/l,a:Math.atan2(dz,dx),l}
+}
+function surface(e,u,y,w,h,m,out=.04){
+ let at=(du,v)=>[e.x+(u+du)*e.dx+out*e.dz,v,e.z+(u+du)*e.dz-out*e.dx]
+ quad(at(w/2,y),at(w/2,y+h),at(-w/2,y+h),at(-w/2,y),m)
+}
+function board(e,u,y,w,h,out,meta){
+ panels.push({...meta,x:e.x+e.dx*u+out*e.dz,z:e.z+e.dz*u-out*e.dx,y:y+h/2,dx:e.dx,dz:e.dz,w,h,id:panels.length})
+}
+const apartments=[
+ ['0d696a','edece4','578381'],['a45b3b','f4ede1','6f8b8c'],['345477','ecece7','799098'],['4c788d','e9ecec','638b86'],['976852','eee7db','8f9d9a'],['b4653d','f2eae0','719487'],['446456','e6e5da','5c897c']
+].map(([c,w,r])=>({accent:'#'+c,wall:paint(w),band:paint(c),top:paint(r+' '+r+' '+r+' e8f0f2')}))
+const ashTrim=paint('95a4af'),warmGrey=paint('bdb8aa'),honeyTrim=paint('dba148')
+function housing(name,b){
+ let num=(name.match(/(?:제)?(\d{1,4})동|(?:^|\s)([가나다])동$|\s(\d{3})$/)||[]).slice(1).find(Boolean)||''
+ if(/[,~\-]\d+동$/.test(name))num=''
+ name=name.replace(/\s(?:[가나다]동|\d{3})$|명칭없음/g,'')
+ let title=name.replace(/제?\d{1,4}동/g,'').replace(/아파트|APT|제\d+단지$/gi,'').trim()
+ if(/관리[소동]|상가|경비|창고/.test(name))title=''
+ let id=/부영/.test(name)?5:/제일/.test(name)?2:/우남/.test(name)?4:/주공/.test(name)?6:/자이/.test(name)?0:/동아/.test(name)?3:hashText(title||b[14])%7
+ let style={...apartments[id],num,title}
+ if(b[14]==='영등동 768-1'&&b[4]>8&&/제일/.test(name))Object.assign(style,{top:white,band:ashTrim,wall:facades[6],word:'Jeil',accent:'#32475e',title:'제일'})
+ if(b[14]==='부송동 1108'&&/부영/.test(name))Object.assign(style,{top:grey,band:warmGrey,wall:facades[2],word:'Booyoung',accent:'#443f39'})
+ if(b[14]==='어양동 621'&&/어양주공 4단지/.test(name))Object.assign(style,{band:ashTrim,wall:facades[6],word:'LH',accent:'#38434a'})
+ if(/어양주공|우미아파트|아름드리/.test(name))style.top=roofColors[2]
+ return style
+}
+const tones=['#b53f29','#233754','#29564c','#384751','#fbf4de','#8a3230','#e8a639','#fef7e5','#192c38','#166489','#476a58','#d76430','#363450','#efe8da']
+const swatches=tones.map(t=>paint(t.slice(1)))
+function businessFronts(face,b,i){
+ const groups=new Map()
+ for(let [j,f,id] of F.shops[i]){
+  let key=j+'_'+f
+  if(!groups.has(key))groups.set(key,[])
+  groups.get(key).push(id)
+ }
+ for(let [key,ids] of groups){
+  let [j,fl]=key.split('_').map(Number),e=sectionOf(face,j),pitch=b[4]/b[5]
+  let base=roofs[i]-b[4]+pitch*(fl-1),slot=e.l/ids.length
+  const reach=typeof CLEAR==='undefined'?.55:CLEAR.frontage?.[i]?.[j]??.55
+  ids.forEach((id,k)=>{
+   let r=S[id],idx=hashText(r[0])%tones.length
+   if(r[3]==='보건의료')idx=7
+   if(r[3]==='부동산')idx=6
+   let w=min(slot-.12,13),h=min(pitch-.1,4.5),u=(.5-(k+.5)/ids.length)*e.l
+   if(h<1.55)return
+   let head=min(1.28,h*.326)
+   let meta={brand:shopBrand(id),idStore:id,index:i,fl,txt:r[0].replace(/(롯데마트|홈플러스)(도서)?문화비/,'$1'),category:r[3],tone:tones[idx],head:head/h}
+   surface(e,u,base+.015,w,h,storeGlass,.075)
+   surface(e,u,base+h-head,w,head,meta.brand?.paint??swatches[idx],.10)
+   for(let j of [-1,1])surface(e,u+j*(w*.5-.06),base,.12,h,steel,.13)
+   let cx=e.x+e.dx*u,cz=e.z+e.dz*u
+   const ledge=min(reach,.36),visor=min(reach,.54)
+   box(cx+e.dz*ledge/2,base+h-.075,cz-e.dx*ledge/2,w,.086,ledge,boardInk,e.a)
+   if(fl===1){
+    box(cx+e.dz*visor/2,base+h-head-.08,cz-e.dx*visor/2,w,.103,visor,meta.brand?.paint??swatches[idx],e.a)
+    surface(e,u,base-.2,w,.39,slate,.115)
+   }
+   board(e,u,base+.035,w-.10,h-.07,.158,meta)
+  })
+ }
+}
+function drawBoard(p,c){
+ const g=c.getContext('2d'),R=c.width
+ g.setTransform(R,0,0,R,0,0)
+ const fill=(x,y,w,h,v)=>{g.fillStyle=v;g.fillRect(x,y,w,h)}
+ function textFit(s,x,y,w,h,color,face='sans-serif'){
+  if(!s)return
+  g.save();g.setTransform(1,0,0,1,0,0);g.textAlign='center';g.textBaseline='middle'
+  g.font='bold '+Math.round(h*R)+'px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",'+face
+  g.fillStyle=color
+  let stretch=clamp(p.h/p.w,.20,p.venue==='vertical'?4:1.55)
+  g.translate(x*R,y*R);g.scale(stretch,1);g.fillText(s,0,0,w*R/stretch);g.restore()
+ }
+ if(p.venue){venueArt(g,p.venue,fill,textFit);return}
+ if(p.apt){
+  // Clear the reused atlas tile so the bare wall shows through painted characters.
+  g.clearRect(0,0,1,1)
+  if(p.style.role){residenceArt(g,p,fill,textFit);return}
+  if(p.style.part){endText(g,p,textFit);return}
+  if(p.style.design){paintWord(g,p.style,fill,textFit);return}
+  let {accent,title,num}=p.style
+  if(p.style.word==='ss'){
+   textFit('쌍용',.50,.255,.73,.21,'#3e514d')
+   textFit(num,.5,.758,.65,.188,'#393a35');return
+  }
+  if(p.style.word==='eco'){
+   textFit(num,.50,.49,.83,.356,'#34393e');return
+  }
+  if(p.style.word){
+   let key=p.style.word
+   if(key==='number'){textFit(num,.5,.5,.88,.59,accent);return}
+   if(key==='Booyoung'){
+    fill(.325,.082,.35,.198,'#c58a3e')
+    for(let j of [1,-1]){
+     g.save();g.translate(.5,.20);g.scale(j,1);g.fillStyle='white'
+     g.beginPath();g.moveTo(.006,0);g.bezierCurveTo(.032,-.056,.04,.013,.075,-.056)
+     g.lineTo(.147,-.056);g.bezierCurveTo(.10,-.005,.10,.088,.006,0);g.fill();g.restore()
+    }
+    textFit(key,.5,.445,.83,.166,accent);textFit(num,.5,.73,.73,.206,accent)
+   }else if(key==='LH'){
+    textFit('LH',.5,.356,.46,.238,accent);textFit(num,.5,.627,.57,.19,accent)
+   }else{
+    g.save();g.setTransform(1,0,0,1,0,0);g.textAlign='center';g.fillStyle=accent;g.font='italic '+round(R*.347)+'px Georgia, serif';g.fillText('Jeil',R*.5,R*.39,R*.80);g.restore()
+    textFit(title,.5,.565,.73,.129,accent);textFit(num,.5,.814,.74,.205,accent)
+   }
+   return
+  }
+  let label=(title.includes('501,512-')?'제일':title).replace('익산 ','').replace('익산','').replace('부송 ','').replace('어양 ','').replace('어양동 ','')
+  textFit(label,.5,.365,.94,.176,accent)
+  textFit(num,.50,.698,.79,.245,accent)
+  return
+ }
+ let {tone,head:t,fl,txt,category}=p
+ const pale=['#fbf4de','#fef7e5','#efe8da','#e8a639'].includes(tone),ink=pale?'#222e38':'#fffaf0'
+ fill(0,0,1,1,'#1d262f')
+ const grad=g.createLinearGradient(0,t,0,1)
+ grad.addColorStop(0,'#202731');grad.addColorStop(.11,'#3e525c');grad.addColorStop(.5,'#85a1ae');grad.addColorStop(.53,'#576c73');grad.addColorStop(1,'#26323a')
+ let n=clamp(round(p.w/1.33),2,10),m=1/n
+ fill(.01,t+.008,.98,1-t-.03,grad)
+ for(let j=0;j<n;j++){
+  let x=j*m
+  fill(x+.012,t+.032,m-.024,.012,'#fef6d3')
+  fill(x+.01,t+.078,m-.02,.012,'#bbc8c8')
+  if(fl===1&&j!==floor(n/2)){
+   fill(x+.01,.739,m-.02,.176,'#213139a8')
+   for(let l=0;l<4;l++){
+    let h=.022+.088*((j*31+l*13+p.idStore)%8)/8
+    fill(x+m*(.10+l*.196),.79-h,m*.14,h,l===1?tone:'#d5ba8b')
+   }
+   fill(x+.007,.790,m-.014,.011,'#e7d6bf')
+   fill(x+.014,.872,m-.028,.026,tone)
+  }
+  fill(x,t,.009,1-t,'#22272b');fill(x+.009,t,.003,1-t,'#9aa5a6')
+ }
+ g.beginPath();g.moveTo(.23,t);g.lineTo(.43,t);g.lineTo(.12,.91);g.lineTo(0,.91);g.closePath();g.fillStyle='#ffffff11';g.fill()
+ if(fl===1){
+  let x=floor(n/2)*m
+  fill(x+.018,t+.154,m*.55,.047,'#faf4e0')
+  fill(x+m*.77,.574,.008,.205,'#f6e8ce')
+  fill(x+.005,.918,m-.005,.062,'#3f4a4b')
+ }
+ fill(0,0,1,t,tone);fill(.01,t-.017,.98,.006,ink);fill(0,t,1,.022,'#15242ccf')
+ let health=category==='보건의료'
+ if(health){fill(.058,t*.40,.077,t*.172,'#d84c50');fill(.084,t*.241,.024,t*.48,'#d84c50')}
+ textFit(txt,health?.558:.5,t*.49,health?.767:.914,t*.52,health?'#154a7a':ink)
+ if(p.brand)brandFace(g,p.brand,t,fill,textFit)
+ if(fl>1){fill(.81,.788,.16,.145,tone);textFit(fl+'F',.89,.865,.128,.089,ink)}
+}
+function addBoards(){
+ if(!eye&&scale<.67)return
+ let candidates=[]
+ for(let p of panels){
+  let u=p.x-centerX,v=p.z-centerZ
+  let depth=eye?(u*si-v*co)*cp-(p.y-eye.y)*sp:1
+  if(eye&&(depth<.1||depth>410))continue
+  let dir=eye?(p.dx*v-p.dz*u)/(hypot(u,v)||1):-(p.dz*si+p.dx*co)
+  if(dir<=.022)continue
+  let [x,y]=project(p.x,p.y,p.z),k=eye?focal/depth:scale,w=k*p.w,h=k*p.h
+  if(w<7||h<2||x< -w||x>width+w||y< -w-h||y>heightPx+w+h)continue
+  candidates.push({p,score:(w*h*dir)*(p.venue?20:p.brand?4:p.apt?(p.style.role==="primary"?5:1.75):1)/(1+.65*abs(x-width/2)/width)})
+ }
+ candidates.sort((a,b)=>b.score-a.score)
+ let keep=new Set(candidates.slice(0,44).map(q=>q.p.id))
+ for(let j=0;j<min(candidates.length,44);j++){
+  let {p}=candidates[j]
+  let lo=j<4?0:4,hi=j<4?4:44,slot=-1
+  for(let s=lo;s<hi;s++){
+   if(artSlots[s]?.id===p.id){slot=s;break}
+   if(slot<0&&(!artSlots[s]||!keep.has(artSlots[s].id)||!candidates.slice(lo,hi).some(t=>t.p.id===artSlots[s].id)))slot=s
+  }
+  if(slot<0)continue
+  let big=slot<4,R=big?1024:512,left=big?slot*1024:(slot-4)%8*512,top=big?0:1024+floor((slot-4)/8)*512
+  if(artSlots[slot]?.id!==p.id){
+   let c=artSlots[slot]?.canvas||canvasOf(R)
+   drawBoard(p,c)
+   artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,R}
+  }
+  let at=(r,t)=>[p.x+p.w*p.dx*(.5-r),p.y+p.h*(.5-t),p.z+p.w*p.dz*(.5-r),(left+1+(R-2)*r)/4096,(top+1+(R-2)*t)/4096]
+  glow=(p.apt?-3200:-3000)-slot;quad(at(0,0),at(0,1),at(1,1),at(1,0),white);glow=0
+ }
+}
+function bindArtwork(g,u){
+ function add(unit,name,n){
+  g.activeTexture(g.TEXTURE0+unit)
+  g.bindTexture(g.TEXTURE_2D,g.createTexture())
+  g.texImage2D(g.TEXTURE_2D,0,g.RGBA,n,n,0,g.RGBA,g.UNSIGNED_BYTE,null)
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR)
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE)
+  g.uniform1i(u(name),unit)
+ }
+ add(3,'artwork',4096);add(4,'localMap',1)
+ let sizeX=1,sizeY=1,revision=-1
+ const ranges=new Float32Array(16)
+ const an=g.getExtension('EXT_texture_filter_anisotropic')
+ if(an)g.texParameterf(g.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,min(8,g.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+ g.activeTexture(g.TEXTURE1)
+ return ()=>{
+  g.activeTexture(g.TEXTURE3)
+  for(let s of artSlots)if(s?.dirty){
+   g.texSubImage2D(g.TEXTURE_2D,0,s.left,s.top,g.RGBA,g.UNSIGNED_BYTE,s.canvas);s.dirty=false
+  }
+  if(revision!==patchMap.revision){
+   revision=patchMap.revision
+   const layers=patchMap.layers,n=patchMap.count,p=layers[0]
+   g.uniform1i(u('mapLevels'),n)
+   if(p){
+    g.activeTexture(g.TEXTURE4)
+    let span=n===1?1:2,X=p.W*span,Y=p.H*span
+    let resize=X!==sizeX||Y!==sizeY
+    if(resize){
+     g.texImage2D(g.TEXTURE_2D,0,g.RGBA,X,Y,0,g.RGBA,g.UNSIGNED_BYTE,null)
+     sizeX=X;sizeY=Y
+    }
+    for(let i=0;i<n;i++){
+     let q=layers[i]
+     ranges.set([q.x,q.z,1/q.w,1/q.h],i*4)
+     if(!q.dirty&&!resize)continue
+     g.texSubImage2D(g.TEXTURE_2D,0,(i%2)*q.W,(i>>1)*q.H,g.RGBA,g.UNSIGNED_BYTE,q.canvas)
+     q.dirty=false
+    }
+    g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)
+    g.generateMipmap(g.TEXTURE_2D)
+    g.uniform2f(u('roadAxis'),p.co,p.si)
+    g.uniform4fv(u('roadArea[0]'),ranges)
+   }
+  }
+  g.activeTexture(g.TEXTURE1)
+ }
+}

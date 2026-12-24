@@ -1,0 +1,79 @@
+let treeSeason=-1
+function foliageAtlas(){
+ if(season===treeSeason)return
+ treeSeason=season
+ for(let j=0;j<8;j++){
+  let R=512,canvas=canvasOf(R),g=canvas.getContext('2d'),seed=1403+971*j
+  const random=()=>{seed=seed*16807%2147483647;return seed/2147483647}
+  let bloom=season===0&&j<3,snow=season===3,fall=season===2&&j<6
+  let tone=bloom?[220,147,164]:fall?(j%2?[191,83,30]:[209,146,33]):snow?[167,187,194]:[[60,123,65],[78,124,52],[65,110,56],[47,101,50],[86,134,48],[53,110,45],[34,87,59],[49,100,59]][j]
+  const tint=v=>'rgb('+tone.map((t,i)=>clamp(round(t*v+max(0,v-1)*[59,38,19][i]),0,255)).join(',')+')'
+  function twig(x,y,a,l,d){
+   let u=x+l*cos(a),v=y+l*sin(a)
+   g.strokeStyle=d>=3?'#554234':'#756450';g.lineWidth=1+d*d*.43;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()
+   if(d>0)for(let k of [-1,1])twig(u,v,a+k*(.28+.53*random()),l*(.59+.27*random()),d-1)
+  }
+  for(let n=0;n<9;n++)twig(256,400,-PI/2+(n-4)*.254,69+random()*29,4)
+  let clusters=[]
+  for(let n=0;n<122;n++){
+   let a=2.40*n+random()*.27,d=sqrt(random()),r=26+random()*35
+   let x=256+185*d*cos(a),y=242+164*d*sin(a)
+   clusters.push({x,y,r,d,v:.70-d*.25-(x-256)*.00069-(y-243)*.00158+random()*.35})
+  }
+  clusters.sort((a,b)=>b.y-a.y+(b.d-a.d)*165)
+  for(let {x,y,r,d,v} of clusters){
+   if(snow&&j<6&&random()>.33)continue
+   if(snow&&j>=6)v*=.84
+   let sparse=snow&&j<6
+   if(!sparse){
+    g.fillStyle=tint(v*.71)
+    g.beginPath();g.ellipse(x,y,r*.82,r*.66,0,0,TAU);g.fill()
+   }
+   for(let l=0;l<(sparse?29:119);l++){
+    let a=random()*TAU,L=r*sqrt(random()),u=x+L*cos(a),dy=L*.8*sin(a),v1=y+dy
+    let q=(sparse?2.3:4.2)+random()*(sparse?4.4:8.48)
+    g.fillStyle=tint(v+random()*.358-dy/r*.31-L/r*.085)
+    g.beginPath();g.ellipse(u,v1,q,q*(.41+random()*.45),random()*PI,0,TAU);g.fill()
+   }
+  }
+  artSlots[44+j]={canvas,id:-11-j,left:j*512,top:3584,R,dirty:true}
+ }
+}
+function foliageLayer(){
+ foliageAtlas()
+ if(!eye&&scale<.32)return
+ for(let [x,y,z,r,m,s] of facadeTrees){
+  let h=y+1.83*r,d=(x-centerX)*si-(z-centerZ)*co
+  if(eye){d=d*cp-(h-eye.y)*sp;if(d<.9||d>730)continue}
+  let k=eye?focal/d:scale,b=r*k*1.65
+  if(b<1.1)continue
+  let [u,v]=project(x,h,z)
+  if(u< -b||u>width+b||v< -b||v>heightPx+b)continue
+  let j=floor(s*8),rad=r*(1.29+.26*hashUnit(floor(s*78132)))
+  if(eye&&k>8){
+   for(let l=0;l<4;l++){
+    let a=l*1.57+s*11,dx=cos(a)*r*.47,dz=sin(a)*r*.47,Y=h-r*.94
+    let q=ring(x,Y,z,.074,.076,4,a),p=ring(x+dx,h-.11*r,z+dz,.042,.046,4,a)
+    join(q,p,bark)
+   }
+  }
+  let at=(a,b)=>[x+rad*(a*co+b*si*sp-si*cp*.43),h+rad*(b*cp+.43*sp),z+rad*(a*si-b*co*sp+.43*co*cp),(j+.5+a*.496)/8,(7.5-b*.496)/8]
+  glow=-4044-j
+  quad(at(-1,1),at(-1,-1),at(1,-1),at(1,1),white);glow=0
+ }
+}
+function seasonalWeather(c){
+ if(season!==0&&season!==3)return
+ let snow=season===3,amount=eye?1:clamp(scale/6,0,1)
+ if(amount<.17)return
+ let t=simTime,n=round((snow?335:92)*width*heightPx/880000*amount)
+ c.save();c.setTransform(dpr,0,0,dpr,0,0)
+ for(let i=0;i<n;i++){
+  let a=hashUnit(i*19867+423),s=hashUnit(i*116601+151),scale=(.56+1.68*a)*(.67+.33*amount)
+  let x=(s*(width+106)+t*(17+a*20)+25*sin(t*1.69+i*312))%(width+106)-53
+  let y=((hashUnit(i*3557+347)*(heightPx+40)+t*(24+a*47)+(snow?1:8)*cos(t*1.87+i))%(heightPx+40))-16
+  c.fillStyle=snow?'#ffffff':i%3?'#ffc1d9':'#fff0f5';c.globalAlpha=.41+.46*a
+  c.beginPath();c.ellipse(x,y,scale*(snow?.73:1.7),scale*(snow?.92:.29+.7*abs(sin(i+t*3))),i+t*1.76,0,TAU);c.fill()
+ }
+ c.restore()
+}

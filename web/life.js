@@ -1,0 +1,150 @@
+const faint=paint('838b88'),skin=paint('dfa780'),nut=paint('9e6740'),dogHair=paint('f2d6a4'),trousers=paint('2d4054'),kitA=paint('e9402e'),kitB=paint('1566c8'),ballWhite=paint('fffbee'),walkers=[],parkPaths=[]
+const peopleColors=[kitA,kitB,white,blue,cream,slate,steel,red,brick,busTeal,gold,nightBlue]
+function stroke3(a,b,r,col,n=4){
+ const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=hypot(dx,dz),m=hypot(l,dy)
+ if(m<.0001)return
+ let u=l?dz/l:1,v=l?-dx/l:0,p=v*dy/m,q=l/m,s=-u*dy/m
+ let poly=x=>Array.from({length:n},(_,j)=>{let c=cos(j*TAU/n)*r,h=sin(j*TAU/n)*r;return [x[0]+u*c+p*h,x[1]+q*h,x[2]+v*c+s*h]})
+ let A=poly(a),B=poly(b);join(A,B,col);hull(A,col);hull(B,col)
+}
+function person(x,z,a,phase,col,size=1,jog=false,rest=0){
+ const y=altitude(x,z)+.044,ca=cos(a),sa=sin(a),beat=sin(phase)*(1-rest)
+ let lift=abs(beat)*(jog?.074:.032)
+ function pt(u,h,v){return [x+size*(ca*u-sa*v),y+h*size,z+size*(sa*u+ca*v)]}
+ function limb(u,h,v,t,l,d,r,m){stroke3(pt(u,h,v),pt(t,l,d),r*size,m)}
+ let lean=jog?.12:.032
+ for(let side of [-1,1]){
+  let t=beat*side,bend=max(0,cos(phase)*side)*(1-rest),swing=(jog?.51:.32)*t
+  let h=.12+bend*(jog?.38:.14),u=.05+swing*.44+bend*(jog?.26:.09)
+  limb(0,.91+lift,side*.108,u,.513+lift,side*.115,.09,trousers)
+  limb(u,.513+lift,side*.115,swing,h,side*.116,.075,jog?skin:trousers)
+  limb(swing-.04,h-.026,side*.116,swing+.151,h-.045,side*.116,.07,jog?white:nightBlue)
+  let elbow=lean-swing*.57-.05,e=1.103+lift
+  limb(lean,1.397+lift,side*.197,elbow,e,side*.254,.077,col)
+  limb(elbow,e,side*.254,elbow+(jog?.30:.085)-swing*.3,e-(jog?-.047:.245)+abs(t)*.05,side*.241,.062,skin)
+ }
+ let body=pt(lean*.4,.831+lift,0)
+ box(...body,.28*size,.615*size,.39*size,col,a,.33*size,.462*size)
+ let head=pt(lean+.045,1.60+lift,0)
+ box(...head.map((v,j)=>j===1?v-.155*size:v),.25*size,.276*size,.244*size,skin,a)
+ let cap=pt(lean+.007,1.655+lift,0)
+ box(...cap,(jog?.368:.28)*size,.11*size,.267*size,jog?white:black,a)
+}
+function dogAt(x,z,a,phase,amount,hand){
+ const y=altitude(x,z)+.055
+ const pt=(u,h,v)=>[x+cos(a)*u-sin(a)*v,y+h,z+sin(a)*u+cos(a)*v]
+ let s=sin(phase*1.9)*(1-amount),h=.60-amount*.31
+ box(...pt(0,.30,0),.68,.32,.29,dogHair,a)
+ for(let f of [-1,1])for(let j of [-1,1])stroke3(pt(.24*f,.38,j*.10),pt(.24*f+j*f*s*.146,.028,j*.11),.056,nut)
+ stroke3(pt(.24,.47,0),pt(.38,h,0),.125,dogHair)
+ box(...pt(.41,h-.07,0),.27,.25,.27,dogHair,a)
+ box(...pt(.584,h-.033,0),.113,.085,.12,black,a)
+ for(let i of [-1,1])box(...pt(.335,h-.007,i*.127),.125,.201,.07,nut,a)
+ stroke3(pt(-.28,.55,0),pt(-.48,.81,.16*sin(phase*1.3)),.052,nut)
+ stroke3(hand,pt(.25,.61,0),.018,red)
+}
+function fieldPt(x,z){return [pitchX+x*cos(pitchA)-z*sin(pitchA),pitchZ+x*sin(pitchA)+z*cos(pitchA)]}
+function cityParks(){
+ for(let [n,pts] of F.parks){
+  // Keep a constant walking speed even when the path has extra bends.
+  let arc=[0],N=pts.length,j=0
+  for(let k=0;k<N;k+=2)arc.push(arc.at(-1)+hypot(pts[(k+2)%N]-pts[k],pts[(k+3)%N]-pts[k+1]))
+  let l=max(4,round(arc.at(-1)/1.48)),walk=[]
+  for(let h=0;h<l;h++){
+   let d=arc.at(-1)*h/l
+   while(j+2<arc.length&&arc[j+1]<d)j++
+   let f=(d-arc[j])/max(.0001,arc[j+1]-arc[j])
+   for(let i=0;i<2;i++)walk.push(mix(pts[2*j+i],pts[(2*j+2+i)%N],f))
+  }
+  pts=walk
+  let path={n,l,pts};parkPaths.push(path)
+  let count=clamp(floor(l/24),5,64)
+  for(let j=0;j<count;j++)walkers.push({path,j,seed:rand()*9,phase:j/count*l,kind:j%5===0?'dog':j%3===1?'run':'walk',col:peopleColors[j%peopleColors.length],sign:j%3===1?-1:1})
+ }
+ for(let side of [-1,1]){
+  let top=[]
+  for(let u of [-3.66,3.66]){
+   let [x,z]=fieldPt(u,side*51),y=altitude(x,z)
+   stroke3([x,y,z],[x,y+2.44,z],.089,white)
+   top.push([x,y+2.44,z])
+   let [a,b]=fieldPt(u,side*52.7)
+   stroke3([x,y+2.44,z],[a,altitude(a,b)+.06,b],.046,white)
+  }
+  stroke3(...top,.091,white)
+  for(let u=-3.65;u<3.66;u+=.38){
+   let [x,z]=fieldPt(u,side*51),[a,b]=fieldPt(u,side*52.7)
+   stroke3([x,altitude(x,z)+2.38,z],[a,altitude(a,b),b],.014,white,3)
+  }
+ }
+}
+function parkPosition(path,t,offset=0){
+ let {l,pts}=path;t=(t%l+l)%l
+ let i=floor(t),q=(i+1)%l,u=(i+l-1)%l,v=(i+2)%l
+ let x=mix(pts[2*i],pts[2*q],t-i),z=mix(pts[2*i+1],pts[2*q+1],t-i)
+ let a=Math.atan2(pts[2*v+1]-pts[2*u+1],pts[2*v]-pts[2*u])
+ return [x-sin(a)*offset,z+cos(a)*offset,a]
+}
+function showObject(x,z,R=2){
+ let d=hypot(x-centerX,z-centerZ)
+ if(eye&&d>max(210,eye.agl*1.86)+R*4)return false
+ let [u,v]=project(x,altitude(x,z)+1,z)
+ let b=eye?clamp(focal*R/max(d,1),12,245):scale*R+6
+ return u>=-b&&v>=-b&&u<width+b&&v<heightPx+b
+}
+function stroll(w){
+ let t=simTime+w.seed,pet=w.kind==='dog',jog=w.kind==='run',period=pet?17:jog?33:26,stop=pet?4.2:jog?0:2.2
+ let s=t%period,p=period-stop
+ let duration=floor(t/period)*p+min(s,p),pause=jog?0:smooth(clamp(min(s-p,period-s)*2,0,1))
+ let ride=duration*(jog?2.18:pet?.82:1.08)*(1+w.seed*.015)
+ let path=w.path,dist=w.phase+ride*w.sign
+ let [x,z,a]=parkPosition(path,dist,.54*w.sign+.12*sin(.8*t))
+ if(!showObject(x,z,3))return
+ if(w.sign<0)a+=PI
+ let beat=ride*(jog?4.6:5.3)
+ person(x,z,a+pause*.31,beat,w.col,.91+w.seed*.015,jog,pause)
+ if(pet){
+  let [u,v,c]=parkPosition(path,dist+1.05*w.sign,-.41*w.sign+sin(t*1.5)*.24)
+  dogAt(u,v,c+(w.sign<0?PI:0)+pause*.83,beat+t*.3,pause,[x,yFor(x,z),z])
+ }
+}
+function yFor(x,z){return altitude(x,z)+1.08}
+const formation=[[0,-48],[-20,-29],[0,-31],[20,-29],[-16,-8],[4,-9],[21,1],[-21,12],[-3,17],[16,26],[2,32]]
+const passes=[1,4,5,8,9,14,16,18,19,20,2,3,6,9,10,11,13,15,18,19,21,0]
+function football(){
+ let t=simTime,step=t/2.8,k=floor(step)%passes.length,from=passes[k],to=passes[(k+1)%passes.length],f=step%1
+ let move=smooth(clamp((f-.44)/.56,0,1))
+ function player(i){
+  let [x,z]=formation[i%11],side=i<11?1:-1
+  return [x*side+(i%11?4:2)*sin(i*6.36+t*.62),z*side+(i%11?5.5:1)*cos(i*3.28+t*.43)]
+ }
+ let a=player(from),b=player(to),bx=mix(a[0],b[0],move),bz=mix(a[1],b[1],move)
+ for(let i=0;i<22;i++){
+  let [u,v]=player(i),dist=hypot(u-bx,v-bz)
+  let chase=i===from||i===to||i%11===0?0:clamp(.64-dist/54,.05,.53)
+  u=mix(u,bx,chase);v=mix(v,bz,chase)
+  let [x,z]=fieldPt(u,v);if(!showObject(x,z))continue
+  let face=dist<1?Math.atan2(b[1]-a[1],b[0]-a[0]):Math.atan2(bz-v,bx-u)
+  person(x,z,face+pitchA,t*(chase>.2?10:6)+i*7,i%11===0?gold:i<11?kitA:kitB,1,true,i%11===0?.55:0)
+ }
+ let [x,z]=fieldPt(bx+.5,bz),y=altitude(x,z)+.19+sin(PI*move)*clamp(hypot(a[0]-b[0],a[1]-b[1])*.05,.36,2.2)
+ let l=ring(x,y-.09,z,.106,.106,8,t),h=ring(x,y+.077,z,.123,.123,8,t)
+ join(l,h,ballWhite);hull(h,black)
+}
+function parkedLayer(){
+ for(let [x,z,a,c] of F.parking){
+  if(!showObject(x,z,3.3))continue
+  let y=altitude(x,z)+.06,m=cars[c%cars.length],near=eye?hypot(x-eye.x,z-eye.z)<102:scale>6
+  if(!eye&&scale<.52)continue
+  if(near)carMesh({x,z,y,a,col:m})
+  else{
+   box(x,y+.06,z,4.37,.8,1.86,m,a)
+   box(x,y+.86,z,2.95,.61,1.77,nightBlue,a,1.98,1.62,m)
+  }
+ }
+}
+function scenery(){
+ if(!eye&&scale<1.1)return
+ errands()
+ for(let w of walkers)stroll(w)
+ if(hypot(centerX-pitchX,centerZ-pitchZ)<(eye?max(260,eye.agl*2):width/scale+260))football()
+}
