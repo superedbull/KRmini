@@ -42,7 +42,7 @@ function foliageAtlas(){
 function foliageLayer(){
  foliageAtlas()
  if(!eye&&scale<.32)return
- for(let [x,y,z,r,m,s] of facadeTrees){
+ for(let [x,y,z,r,m,s] of cameraRows(facadeTrees,14,920)){
   let h=y+1.83*r,d=(x-centerX)*si-(z-centerZ)*co
   if(eye){d=d*cp-(h-eye.y)*sp;if(d<.9||d>730)continue}
   let k=eye?focal/d:scale,b=r*k*1.65

@@ -180,6 +180,11 @@ function goldenRoof(b,face,y,num){
 const southEstates=new Map()
 if(typeof SOUTH!=='undefined'){
  const palettes={
+  '동산동 1139':['그린팰리스','frame','e9e6d8 b6c1b2 698677 917865 7da784 305442','그린팰리스'],
+  '동산동 1140':['동산여울휴먼시아 3단지','frame','eee8db d5bd87 9dafad 888a85 589a7e 426574','휴먼시아'],
+  '동산동 1148':['수도산 광신프로그레스','progress','eeefed 94a2ac 526778 696e72 d9dad7 3b5062','광신프로그레스'],
+  '마동 434':['익산자이 그랜드파크','xiPark','eeeae0 637483 45566a 74787d e4ded2 174d5e','xi'],
+  '인화동2가 109-2':['익산인화행복주택','happy','f3f1e7 eac581 8999a2 8c8680 dcdedc 38657c','lh'],
   '인화동2가 54':['인화 제이파크','frame','ecece7 a2adae 788b91 878c89 879494 384658','제이파크',1179939258,295,'회백색 발코니와 좁은 실외기 열'],
   '동산동 995-5':['동산 우남','stripe','efedea d2a389 a69e94 96928b 989c99 534337','우 남',1180000829,293,'살구색 띠와 회색 하단'],
   '동산동 1058':['동산 비사벌','low','f0eeee d9c0bf c5b3b0 a48383 c9c6c1 534443','비사벌',1179955705,83,'흰색 긴 띠창과 옅은 분홍 수직면'],
@@ -193,7 +198,7 @@ if(typeof SOUTH!=='undefined'){
   '동산동 87-2':['삼호 2차','stripe','eeeae8 afb6b4 a38679 88827c 729886 505051','삼 호'],
   '동산동 1061':['동산 한성','low','e6e4df b0b4ac ada392 787667 839983 4a514f','한 성']
  }
- for(const b of [...SOUTH.buildings,...Object.values(SOUTH.replace)]){
+ for(const b of [...SOUTH.buildings,...Object.values(SOUTH.replace),...estateShapes]){
   if(b[0]!=='apartments'||estatePlans.has(b[14]))continue
   let label=b[1].replace(/(?:주건축물|주)?제?(\d{1,4}|[가나다A-Z])동$|\s\d{3}$/,'').replace(/아파트|명칭없음/g,'').trim()
   if(['가동','나동','다동'].includes(b[1])||!label||label==='상우')label=b[14]
@@ -233,6 +238,15 @@ roofRun('동산동 667-1',201,[4,5,4,2],'709781','cross')
 roofRun('동산동 1053',1,[3,3,3],'d5d5c8','stairs')
 roofRun('인화동2가 54',301,[3,1,1],'54896a','frame')
 for(const [num,n] of [['가',3],['나',4],['다',5]])roofLedger.set('어양동 511-16/'+num,{groups:n,form:'stairs',ink:'599e7c',top:swatch('599e7c 599e7c 599e7c e9eeee')})
+if(typeof SOUTH!=='undefined'){
+ roofRun('동산동 1139',201,[2,2,2],'58976d','stairs')
+ roofRun('동산동 1139',204,[0,0,0,0,0,0],'816d67','ridge')
+ roofRun('동산동 1139',210,[1],'70847b','stairs')
+ roofRun('동산동 1140',301,[2,2,2],'548d73','band')
+ roofRun('동산동 1148',101,[2,2,1,2,2],'d6dcdb','panels')
+ roofRun('인화동2가 109-2',101,[2,3,3,2],'d3d4ca','band')
+ roofRun('마동 434',101,[2,2,2,3,3,3,3,2,2],'dedcd0','panels')
+}
 function roofStudy(b,s){
  const [x,z]=roofOrigins.get(b)||[b[2],b[3]]
  return roofLedger.get(b[14]+'/'+s.num)||aerialRoofs.get(roofPoint(b[14],s.num,x,z))

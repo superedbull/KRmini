@@ -23,7 +23,7 @@ function flush(i){
  }
  ptr=0
 }
-let locateJunctions=()=>{},clearParking=()=>{}
+let locateJunctions=()=>{},clearParking=()=>{},estateYardObjects=()=>{}
 city()
 for(let i of [2313,2316,2443,2460])if(!panels.some(p=>p.index===i&&p.venue))throw Error('Missing sign at '+i)
 return new Float64Array(ids)

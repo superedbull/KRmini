@@ -29,7 +29,9 @@ const routes=ST.routes.map(([name,walk,w,one,coords],id)=>{
 const mainRoad=routes.find(r=>r.name==='무왕로'&&r.w>18)
 function along(route,s,lateral=0,vehicle=false){
  s=clamp(s,0,route.len)
- let a=route.a.find(p=>s<=p.s+p.l)||route.a.at(-1)
+ let lo=0,hi=route.a.length-1
+ while(lo<hi){let j=(lo+hi)>>>1,p=route.a[j];if(s>p.s+p.l)lo=j+1;else hi=j}
+ let a=route.a[lo]
  if(vehicle&&route.pilot)lateral=followPocket(route,s,lateral)
  if(vehicle&&isFinite(a.bound)){
   let cap=max(0,min(a.bound,a.start+(s-a.s)*.24,a.end+(a.s+a.l-s)*.24))
@@ -98,6 +100,11 @@ function carMesh(t){
   person(x,z,a,simTime*t.speed*4+t.id,col,1,false,1-(t.actual??t.speed)/t.speed);return
  }
  let l=bus?10.3:4.45,w=bus?2.43:1.83
+ if(!eye&&scale<1.85){
+  box(x,y+.15,z,l,bus?1.24:.70,w,col,a)
+  box(x,y+(bus?1.39:.85),z,bus?10.1:3.1,bus?1.53:.67,w-.06,nightBlue,a,bus?10.1:2,w-.19,bus?white:col)
+  return
+ }
  function part(u,v,h,L,H,W,m){box(x+u*cos(a)-v*sin(a),y+h,z+u*sin(a)+v*cos(a),L,H,W,m,a)}
  if(!bus && (eye?hypot(x-eye.x,z-eye.z)<115:scale>=5.3)){
   let seed=hashUnit(t.id??floor(x*831+z*17)),suv=seed<.37
@@ -162,7 +169,9 @@ function carMesh(t){
 }
 function moving(){
  ptr=0;carHits.length=0
+ routesInView()
  for(let t of traffic){
+  if(t!==focusCar&&(!t.path.onScreen||t.walk&&!eye&&scale<.59))continue
   placeCar(t)
   if(t.blocked)continue
   let [x,y]=project(t.x,t.y+1,t.z)

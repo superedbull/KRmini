@@ -159,7 +159,7 @@ function addBoards(){
  posterBounds=null
  if(!eye&&scale<.67)return
  let candidates=[]
- for(let p of panels){
+ for(let p of cameraRows(panels,80,540,175)){
   let u=p.x-centerX,v=p.z-centerZ
   let depth=eye?(u*si-v*co)*cp-(p.y-eye.y)*sp:1
   if(eye&&(depth<.1||depth>410))continue

@@ -1,3 +1,65 @@
+// Indices are built after the map, park and shop passes populate the arrays.
+// Return conservative candidates; each caller still does the exact screen test.
+const sceneGrids=new WeakMap()
+function gridAround(data,x,z,rx,rz){
+ if(rx>3200&&rz>3200)return data
+ let grid=sceneGrids.get(data)
+ if(!grid||grid.size!==data.length){
+  const bins=new Map()
+  for(let row of data){
+   const p=row.e||row.p||row,X=p.x??p[0],Z=p.z??p[data===facadeTrees||data===D.buildings?2:1]
+   const key=floor((data===D.buildings?p[2]:X)/128)*2048+floor((data===D.buildings?p[3]:Z)/128)
+   let cell=bins.get(key)
+   if(!cell){cell=[];bins.set(key,cell)}
+   cell.push(row)
+  }
+  grid={size:data.length,bins};sceneGrids.set(data,grid)
+ }
+ const l=floor((x-rx)/128),r=floor((x+rx)/128),t=floor((z-rz)/128),b=floor((z+rz)/128)
+ if(grid.l===l&&grid.r===r&&grid.t===t&&grid.b===b)return grid.cache
+ const cache=[]
+ for(let i=l;i<=r;i++)for(let j=t;j<=b;j++){
+  const rows=grid.bins.get(i*2048+j)
+  if(rows)for(let row of rows)cache.push(row)
+ }
+ Object.assign(grid,{l,r,t,b,cache})
+ return cache
+}
+function cameraRows(data,margin,eyeRange,high=55){
+ if(eye)return gridAround(data,centerX,centerZ,eyeRange,eyeRange)
+ const dx=width*.5-sx,dy=heightPx*.5-sy
+ const a=dx/scale,b=(dy/scale+high*.5*cp)/sp
+ const u=(width*.5+90)/scale,v=((heightPx*.5+90)/scale+(high*.5+55)*cp)/sp
+ return gridAround(data,centerX+co*a-si*b,centerZ+si*a+co*b,
+  abs(co)*u+abs(si)*v+margin,abs(si)*u+abs(co)*v+margin)
+}
+// A route is a conservative bounding box for every car moving along it.
+// Off-screen agents keep their clock, spacing, stops and queue positions.
+function routesInView(){
+ if(routeFrame===stillFrame&&routeFrame!=='')return
+ routeFrame=stillFrame
+ for(let r of routes){
+  if(!r.bounds){
+   let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
+   for(let e of r.a){
+    const x=e.x+e.l*e.dx,z=e.z+e.l*e.dz
+    left=min(left,e.x,x);right=max(right,e.x,x)
+    top=min(top,e.z,z);bottom=max(bottom,e.z,z)
+   }
+   r.bounds=[(left+right)/2,(top+bottom)/2,(right-left)/2+25,(bottom-top)/2+25]
+  }
+  const [x,z,h,v]=r.bounds,X=x-centerX,Z=z-centerZ
+  if(eye)r.onScreen=abs(X)<=h+820&&abs(Z)<=v+820
+  else{
+   const u=sx+(X*co+Z*si)*scale,w=sy+(Z*co-X*si)*sp*scale
+   const a=(abs(co)*h+abs(si)*v)*scale+90
+   const b=((abs(si)*h+abs(co)*v)*sp+90*cp)*scale+90
+   r.onScreen=u>=-a&&u<=width+a&&w>=-b&&w<=heightPx+b
+  }
+ }
+}
+let routeFrame=''
+
 // Spatial batches for the large static mesh. Preserve triangle ordering inside a
 // batch and use the *actual* bounds, including upper floors and long roads.
 function partitionCity(src,length){
@@ -57,16 +119,17 @@ function prepareStill(stamp){
  stillPool=buf;stillMesh=buf.subarray(0,ptr);stillRevision++;buf=old;ptr=offset
  stillFrame=stamp
 }
-const frameStats={start:0,count:0,since:0,ms:[],el:null,enabled:new URLSearchParams(location.search).has('fps')}
+const frameStats={hits:0,start:0,count:0,since:0,ms:[],el:null,enabled:new URLSearchParams(location.search).has('fps')}
 function showPerformance(t){
  const f=frameStats
  if(!f.enabled)return
  if(!f.el){f.el=document.createElement('output');f.el.id='perfReadout';f.el.setAttribute('aria-label','렌더링 속도');document.body.append(f.el)}
- if(!f.start||t-f.since>1600){f.start=f.since=t;f.count=0;f.ms.length=0;return}
+ if(!f.start||t-f.since>1600){f.hits=0;f.start=f.since=t;f.count=0;f.ms.length=0;return}
  f.ms.push(t-f.since);f.since=t;f.count++
  if(t-f.start>=1100){
   f.ms.sort((a,b)=>a-b)
-  f.el.textContent=round(1000*f.count/(t-f.start))+' fps  ·  P95 '+f.ms[floor((f.ms.length-1)*.95)].toFixed(1)+' ms  ·  '+(gl?'WebGL2':'CPU')
+  f.el.textContent=round(1000*f.count/(t-f.start))+' fps  ·  P95 '+f.ms[floor((f.ms.length-1)*.95)].toFixed(1)+' ms  ·  '+(gl?'WebGL2':'CPU')+(f.hits?' · 캐시 '+round(100*min(f.count,f.hits)/f.count)+'%':'')
+  f.hits=0
   f.start=t;f.count=0;f.ms.length=0
  }
 }

@@ -10,6 +10,25 @@ const check=String.raw`
  let start=performance.now()
  city()
  let cityMs=performance.now()-start
+ if(process.argv.includes('--pan')){
+ const oldBuffer=buf,oldPtr=ptr
+ indexEstates()
+ buf=new Float32Array(27*62000);ptr=0
+ const samples=[]
+ for(const [x,z,k] of [[-1380,1990,2.8],[-2760,3870,6.4],[-370,365,5.8],[-920,650,1.2]]){
+ const results=[]
+ for(let j=-4;j<27;j++){
+  cam={x:x+2*j,z,a:.6+j*.009,e:.8,k,lift:0,px:0,py:0}
+  limit();prepareCamera()
+  let last=performance.now(),t=[],mark=()=>{const now=performance.now();t.push(now-last);last=now}
+  pavement();mark();exteriorDetail();mark();prepareStill(viewStamp());mark();moving();mark();labels();mark()
+  if(j>=0)results.push(t)
+ }
+ const cost=results.map(t=>t.reduce((n,v)=>n+v,0)).sort((a,b)=>a-b)
+ samples.push([x,k,...results[0].map((_,j)=>+(results.reduce((a,t)=>a+t[j],0)/results.length).toFixed(2)),+cost[13].toFixed(2),+cost[25].toFixed(2)])
+ }
+ console.log('x scale ground detail still moving hud median p95',samples)
+buf=oldBuffer;ptr=oldPtr;}
  const {list,packed}=partitionCity(buf,ptr)
  const timing=[],batches=[]
  for(let j=0;j<240;j++){

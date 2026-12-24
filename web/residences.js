@@ -104,7 +104,8 @@ estate('영등동 227-10|영등동 252-9|영등동 544-1|영등동 759-6|부송�
 function elevation(b,s){
  if(typeof SOUTH!=='undefined'&&southEstates.has(b)){
   let r=southEstates.get(b)
-  return {...s,...r,newer:false,low:b[5]<=5,design:null,repeat:false,vertical:false,photo:!!r.url,seen:[],gable:null}
+  const modern=['xiPark','happy','progress'].includes(r.profile)
+  return {...s,...r,tower:modern,newer:modern,low:b[5]<=5,design:null,repeat:false,vertical:false,photo:!!r.url,seen:[],gable:null}
  }
  const q=estatePatterns.find(([re])=>re.test(b[1]))?.[1]||estatePlans.get(b[14])
  if(!q)return {...s,name:s.title||b[14],foot:veil,detail:s.band,profile:'plain',mark:s.title||'digits',seen:[]}
@@ -120,6 +121,9 @@ function elevation(b,s){
 }
 function bayPaint(s,col,bays,front){
  let j=col%6,{profile:p,band:B,wall:W,detail:D}=s
+ if(p==='xiPark')return j===0||j===4?B:j===1?D:W
+ if(p==='progress')return j===1||j===2?D:W
+ if(p==='happy')return col===0||col===bays-1?B:j===3?D:W
  if(p==='golden')return j===2?D:W
  if(p==='ss')return front&&j%3!==1?D:W
  if(p==='eld')return front&&j%3===1?B:W
@@ -146,6 +150,17 @@ function endFinish(e,base,H,w,s,levels){
  const {band:B,detail:D,foot:F,wall:W,profile:p}=s
  const tile=(x,y,l,h,m,d=.106)=>segmentPanel(e,(.5-x-l/2)*w,base+y*H,l*w,h*H,m,d)
  const full=(v,h,c,d=.083)=>tile(0,v,1,h,c,d)
+ if(['xiPark','happy','progress'].includes(p)){
+  const xi=p==='xiPark',lh=p==='happy'
+  full(0,1,W)
+  tile(0,0,xi?.26:.13,1,xi?D:B)
+  tile(xi?.27:.15,0,xi?.058:.042,1,xi?B:D)
+  tile(.935,0,.065,1,B)
+  full(0,lh?.10:.06,F,.137)
+  for(let j=1;j<levels;j++)tile(.35,j/levels,.57,.045/H,sill,.143)
+  if(xi)normalStrip(e,0,base+H-.14,w,.95,.48,W,-.32)
+  return
+ }
  if(p==='golden'){
   full(0,.25,F);full(.25,.6,W)
   tile(.12,.25,.728,.523,B,.114);tile(.791,.25,.085,.523,F,.126)

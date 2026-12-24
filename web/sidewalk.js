@@ -27,7 +27,7 @@ function populateFronts(){
 }
 function errands(){
  if(!eye&&scale<2.9)return
- for(let o of outings){
+ for(let o of cameraRows(outings,20,136)){
   let {at,p,angle,phase,size,col,index}=o
   let d=hypot(p.x-centerX,p.z-centerZ)
   if(d>(eye?124:width/scale*.66)||!showObject(p.x,p.z,6))continue

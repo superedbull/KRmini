@@ -14,6 +14,10 @@ function baseMap(L){
   }
   return
  }
+ // A fully internal ground view completely hides the model rim and sky.
+ const reach=(hypot(max(sx,width-sx),max(sy,heightPx-sy))/scale+94)/sp
+ if(centerX-reach>westEdge&&centerX+reach<D.w&&centerZ-reach>-D.h&&centerZ+reach<southEdge&&
+    (centerX-reach>-D.w||centerZ-reach>westTop)&&(centerX+reach<southRight||centerZ+reach<D.h))return
  bg.beginPath();for(let [u,v] of perimeter)bg.lineTo(...project(u,-45,v))
  bg.closePath();bg.shadowColor='#183f4480';bg.shadowBlur=26*dpr;bg.fillStyle='#23496342';bg.fill();bg.shadowBlur=0
 }
@@ -29,6 +33,7 @@ function buildingAt(px,py){
  }
  function xyz(x,y,z){return [...project(x,y,z),(-x*si+z*co)*cp+y*sp]}
  for(let i=0;i<D.buildings.length;i++){
+  if(retiredParts.has(i))continue
   const b=D.buildings[i],a=b[8],tri=b[9],h=roofs[i],n=b[13]
   let [cx,cy]=project(b[2],h,b[3])
   if(abs(cx-px)>scale*(b[10]+b[11]+10)||abs(cy-py)>scale*(b[10]+b[11]+b[4]+18))continue

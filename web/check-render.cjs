@@ -107,7 +107,7 @@ const check=String.raw`
  }
  assert.equal(D.buildings.slice(0,coreCount).filter(b=>b[0]==='apartments').length,415)
  assert(count>=415&&numbered>=399)
- assert.equal(D.buildings.length,coreCount+2+(SOUTH?.buildings.length||0))
+ assert.equal(D.buildings.length,coreCount+2+(SOUTH?.buildings.length||0)+(SOUTH?estateShapes.length+1:0))
  assert.equal(styleFor(D.buildings[6053]).num,'501')
  assert(panels.some(p=>p.apt&&p.index===6053&&p.style.num==='501'))
  assert.equal(D.buildings[sparkID][5],6);assert.equal(D.buildings[sparkID+1][5],14)
@@ -124,14 +124,27 @@ const check=String.raw`
  const applied=countMethod('aerial-reference')+countMethod('aerial-colour')
  console.log('Roof layout',countMethod('aerial-reference'),'colour only',countMethod('aerial-colour'),'fit review',audit.filter(r=>r.review.includes('roof-fit')).length)
  if(SOUTH)assert.equal(applied,roofLedger.size+aerialRoofs.size)
+ if(SOUTH){
+  assert.equal(estateIds.size,31)
+  for(const [i,p] of estateSites.entries()){
+   const rows=audit.filter(r=>r.lot===p.lot)
+   assert.equal(rows.length,[10,3,5,4,9][i])
+   assert(rows.every(r=>r.roof&&r.block&&!retiredParts.has(r.id)))
+   assert(p.spaces>0,p.name+' parking')
+  }
+  console.log('New yards',estateSites.map(p=>[p.spaces,p.treeCount]))
+  if(process.argv.includes('--geometry'))fs.writeFileSync('yard-check.json',JSON.stringify({b:D.buildings,r:D.roads,hidden:[...retiredParts],areas:estateSites,parking:F.parking,trees:TREES,bays:F.bays,walk:parkPaths.map(p=>[p.n,p.l]),width:fineRoads.map(r=>[r.id,r.w])}))
+  for(const {id} of estateVisits.values())assert(visitBlock(id,true))
+  for(const [key,n] of [['동산동 1139/210',3],['동산동 1139/209',13],['마동 434/103',36],['인화동2가 109-2/102',20]])assert.equal(D.buildings[estateIds.get(key)][5],n)
+ }
  for(const r of audit){
-  if(r.roof?.shape==='ridge')assert.equal(r.complex,'동신')
+  if(r.roof?.shape==='ridge')assert(['동신','그린팰리스'].includes(r.complex))
   if(r.roof?.method==='aerial-colour')assert.equal(r.roof.groups,null)
   assert(!r.review.includes('roof-fit'),r.id+' roof equipment did not fit')
   const v=aerialBlockView(r.id)
   assert([v.x,v.z,v.k,v.lift,v.a,v.e].every(Number.isFinite)&&v.k>0)
  }
- if(SOUTH)assert.equal(audit.filter(r=>r.roof?.shape==='ridge').length,14)
+ if(SOUTH)assert.equal(audit.filter(r=>r.roof?.shape==='ridge').length,20)
  assert(visitBlock(6053,true));assert.equal(cam.e,1.31)
  assert(visitBlock(6053));assert.notEqual(cam.e,1.31)
  assert(!visitBlock(-1,true))

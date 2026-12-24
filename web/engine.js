@@ -340,6 +340,86 @@ function makeGL(){
  G.uniform1i(u('ground'),2);G.uniform4f(u('bounds'),westEdge,-D.h,D.w-westEdge,southEdge+D.h)
  G.activeTexture(G.TEXTURE1)
  const updatePaper=bindArtwork(G,u)
+ // The static city is resolved only after the camera has stopped. A cached
+ // depth texture keeps moving agents behind buildings and trees. Never reuse
+ // a snapshot across edits, art uploads, seasons, resizes or camera changes.
+ function createStillTarget(){
+  const target=G.FRAMEBUFFER,T=G.TEXTURE_2D,R=G.RENDERBUFFER
+  const samples=G.getParameter(G.SAMPLES)
+  if(samples&&![G.RGBA8,G.DEPTH_COMPONENT24].every(fmt=>
+   G.getInternalformatParameter(R,fmt,G.SAMPLES).includes(samples)))return null
+  const vao=G.createVertexArray()
+  const blit=program(`#version 300 es
+  void main(){
+   vec2 v=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+   gl_Position=vec4(v,0.,1.);
+  }`,`#version 300 es
+  precision highp float;
+  uniform highp sampler2D sceneImage,sceneDepth;
+  out vec4 color;
+  void main(){
+   ivec2 p=ivec2(gl_FragCoord.xy);
+   color=texelFetch(sceneImage,p,0);
+   gl_FragDepth=texelFetch(sceneDepth,p,0).r;
+  }`)
+  G.useProgram(blit)
+  G.uniform1i(G.getUniformLocation(blit,'sceneImage'),5)
+  G.uniform1i(G.getUniformLocation(blit,'sceneDepth'),6)
+  G.useProgram(main)
+  const resolved=G.createFramebuffer(),ms=samples?G.createFramebuffer():resolved
+  const layers=[[G.COLOR_ATTACHMENT0,G.RGBA8,5],[G.DEPTH_ATTACHMENT,G.DEPTH_COMPONENT24,6]]
+   .map(([point,fmt,unit])=>({point,fmt,unit,buffer:samples?G.createRenderbuffer():null,tex:null}))
+  let w=0,h=0,ready=-1,candidate=-1,broken=false
+  function reserve(W,H){
+   if(w===W&&h===H)return true
+   for(let l of layers){
+    if(l.tex)G.deleteTexture(l.tex)
+    G.activeTexture(G.TEXTURE0+l.unit)
+    l.tex=G.createTexture();G.bindTexture(T,l.tex)
+    G.texStorage2D(T,1,l.fmt,W,H)
+    param(G.TEXTURE_MIN_FILTER,G.NEAREST);param(G.TEXTURE_MAG_FILTER,G.NEAREST)
+    G.bindFramebuffer(target,resolved)
+    G.framebufferTexture2D(target,l.point,T,l.tex,0)
+    if(samples){
+     G.bindFramebuffer(target,ms);G.bindRenderbuffer(R,l.buffer)
+     G.renderbufferStorageMultisample(R,samples,l.fmt,W,H)
+     G.framebufferRenderbuffer(target,l.point,R,l.buffer)
+    }
+   }
+   G.activeTexture(G.TEXTURE1);G.bindRenderbuffer(R,null)
+   for(let fb of [ms,resolved]){
+    G.bindFramebuffer(target,fb)
+    if(G.checkFramebufferStatus(target)!==G.FRAMEBUFFER_COMPLETE)broken=true
+   }
+   G.bindFramebuffer(target,null)
+   if(broken||G.getError()!==G.NO_ERROR){broken=true;return false}
+   w=W;h=H;return true
+  }
+  return function draw(drawCity){
+   const rev=stillRevision,W=world.width,H=world.height
+   if(broken||W*H*8*(samples+1)>136*1024*1024||candidate!==rev){
+    candidate=rev;drawCity();return
+   }
+   if(ready!==rev){
+    if(!reserve(W,H)){drawCity();return}
+    G.bindFramebuffer(target,ms)
+    G.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT)
+    drawCity()
+    if(samples){
+     G.bindFramebuffer(G.READ_FRAMEBUFFER,ms);G.bindFramebuffer(G.DRAW_FRAMEBUFFER,resolved)
+     G.blitFramebuffer(0,0,W,H,0,0,W,H,G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT,G.NEAREST)
+    }
+    G.bindFramebuffer(target,null)
+    ready=rev
+   }
+   G.useProgram(blit);G.bindVertexArray(vao)
+   G.drawArrays(G.TRIANGLES,0,3)
+   G.bindVertexArray(null);G.useProgram(main)
+   frameStats.hits++
+  }
+ }
+ let savedView
+ try{savedView=createStillTarget()}catch{G.useProgram(main)}
  let last=-1,light
  return L=>{
   if(last!==season){
@@ -352,13 +432,14 @@ function makeGL(){
   }
   let span=eye?max(395,(eye.agl||0)*3):min(3420,Math.ceil((max(width,heightPx)/scale*.94+176)/100)*100)
   let cx=span>=3420?0:round(centerX/62)*62,cz=span>=3420?0:round(centerZ/62)*62
-  let key=L.sun.join()+[span,cx,cz,oldRevision].join()
+  // Only the permanent massing casts a distant sun shadow. Small detail
+  // changes during a pan do not invalidate the full depth texture.
+  let key=L.sun.join()+[span,cx,cz].join()
   if(mapKey!==key){
    let s=1/span,j=1/3600
    light=new Float32Array([z/r*s,-x*y/r*s,-x*j,0,0,r*s,-y*j,0,-x/r*s,-z*y/r*s,-z*j,0,(-z*cx+x*cz)*s/r,(x*cx+z*cz)*y/r*s,0,1])
    G.bindFramebuffer(G.FRAMEBUFFER,fbo);G.viewport(0,0,res,res);G.clear(G.DEPTH_BUFFER_BIT)
    G.useProgram(shadow);G.uniformMatrix4fv(u('light',shadow),false,light);drawStatic(light,true)
-   if(architecturalMesh.length){bind(detail);G.drawArrays(G.TRIANGLES,0,architecturalMesh.length/9)}
    G.bindFramebuffer(G.FRAMEBUFFER,null);mapKey=key
   }
   G.viewport(0,0,world.width,world.height)
@@ -372,20 +453,24 @@ function makeGL(){
   G.uniform3fv(u('fogColor'),L.sky2.map(v=>v/255))
   G.uniformMatrix4fv(u('view'),false,view);G.uniformMatrix4fv(u('light'),false,light);G.uniform3fv(u('sun'),L.sun);G.uniform1f(u('day'),L.day);G.uniform1f(u('evening'),L.dusk)
   G.clear(G.DEPTH_BUFFER_BIT|G.COLOR_BUFFER_BIT)
-  drawStatic(view)
-  if(architecturalMesh.length){bind(detail);G.drawArrays(G.TRIANGLES,0,architecturalMesh.length/9)}
-  if(stillMesh.length){
-   bind(still)
-   if(stationary!==stillRevision){
-    if(stillMesh.byteLength>stillBytes){
-     stillBytes=Math.ceil(stillMesh.byteLength/262144)*262144
-     G.bufferData(G.ARRAY_BUFFER,stillBytes,G.DYNAMIC_DRAW)
+  function drawCity(){
+   drawStatic(view)
+   if(architecturalMesh.length){bind(detail);G.drawArrays(G.TRIANGLES,0,architecturalMesh.length/9)}
+   if(stillMesh.length){
+    bind(still)
+    if(stationary!==stillRevision){
+     if(stillMesh.byteLength>stillBytes){
+      stillBytes=Math.ceil(stillMesh.byteLength/262144)*262144
+      G.bufferData(G.ARRAY_BUFFER,stillBytes,G.DYNAMIC_DRAW)
+     }
+     G.bufferSubData(G.ARRAY_BUFFER,0,stillMesh)
+     stationary=stillRevision
     }
-    G.bufferSubData(G.ARRAY_BUFFER,0,stillMesh)
-    stationary=stillRevision
+    G.drawArrays(G.TRIANGLES,0,stillMesh.length/9)
    }
-   G.drawArrays(G.TRIANGLES,0,stillMesh.length/9)
   }
+  if(savedView)savedView(drawCity)
+  else drawCity()
   if(ptr){
    bind(moving)
    if(ptr>streamSize){streamSize=max(ptr,streamSize*2,81000);G.bufferData(G.ARRAY_BUFFER,streamSize*4,G.STREAM_DRAW)}

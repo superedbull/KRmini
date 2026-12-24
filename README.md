@@ -2,6 +2,8 @@
 
 동네의 건물과 거리를 3D로 둘러보는 웹 지도입니다. 첫 지도는 전북 익산의 영등동·어양동·부송동과 인근 지역을 담았습니다. 전북의 다른 동네도 함께 만들 수 있도록 **14개 시군 건물 SHP 955,218건**과 지도 제작 코드를 공개합니다.
 
+[인화행복주택](https://iksan-seasons.nearbyclove128.chatgpt.site/?v=23#inhwa-happy) · [그린팰리스](https://iksan-seasons.nearbyclove128.chatgpt.site/?v=23#green-palace) · [남부 단지와 검사 방법](SOUTH.md)
+
 [미니 익산 열기](https://iksan-seasons.nearbyclove128.chatgpt.site/) · [아파트 외벽 보기](https://iksan-seasons.nearbyclove128.chatgpt.site/#koaroo) · [전북 건물 자료](jeonbuk/README.md) · [지역 추가 방법](CONTRIBUTING.md)
 
 [무왕로 × 하나로 시범 구간](https://iksan-seasons.nearbyclove128.chatgpt.site/#pilot) · [실측 자료 연결과 검증](PILOT.md)

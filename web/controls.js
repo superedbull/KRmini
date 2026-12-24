@@ -176,6 +176,11 @@ function loop(t){
 }
 function openingView(){
  const key=location.hash.slice(1)
+ const estate=estateVisits.get(key)
+ if(estate&&visitBlock(estate.id)){
+  Object.assign(cam,{x:estate.x,z:estate.z,e:.85,a:estate.angle,k:calcScale(off()?estate.span*.81:estate.span),lift:32})
+  limit();prepareCamera();dirty=true;return
+ }
  if(changeTrip(key))return
  if(/^roof-\d+$/.test(key)&&visitBlock(Number(key.slice(5)),true))return
  if(visitBlock(key.startsWith('apt-')?Number(key.slice(4)):blockLinks[key]))return

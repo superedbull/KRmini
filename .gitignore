@@ -31,3 +31,4 @@ web/data/south.json
 *.laz
 *.pbf
 web/apartment-check.json
+web/yard-check.json

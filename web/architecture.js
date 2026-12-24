@@ -149,6 +149,7 @@ function apartment(i,b){
   }else if(studied?.form==='ridge'){
    gableSurface(face,t,y,theta,studied.top)
   }else if(studied&&studied.groups!==null&&end===f){
+   if(style.profile==='happy')inHwaDeck(b,face,y,style.num)
    const built=roofFurniture(face,y,studied)
    roofBuilt.set(b,(roofBuilt.get(b)||0)+built)
   }else if(style.profile==='global'){
@@ -243,7 +244,7 @@ function exteriorDetail(){
   return k
  }
  let list=[]
- for(let p of modules){
+ for(let p of cameraRows(modules,340,850,180)){
   let {e,H,y}=p,x=e.x,z=e.z
   let dir=eye?(centerX-x)*e.dz-(centerZ-z)*e.dx:-e.dz*si-e.dx*co
   if(dir<(eye?-12:-.19))continue

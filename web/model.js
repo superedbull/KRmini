@@ -4,7 +4,7 @@ const whiteMap=paint('ffffff'),roofColors=['9bb4ac','a6b3ac','77aca1','a9aca4','
 const facades=['f7efdc','dfd9c9','f4f2e4','ebd4bb','fff2df','c8d6d8','e8e3d8','fdf9ed'].map(paint)
 roofColors.push(...['737e85','678daf','b09174','73726d'].map(v=>paint(v+' '+v+' '+v+' e9eff0')))
 function city(){
- mdGroundData();clearParking();locateJunctions();addConvenience()
+ mdGroundData();clearParking();estateYardObjects();locateJunctions();addConvenience()
  let boundary=[],prev=null
  glow=-1000
  const xs=[westEdge,-D.w,southRight,D.w],zs=[-D.h,westTop,D.h,southEdge]

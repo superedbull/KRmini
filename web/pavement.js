@@ -162,6 +162,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   g.fillStyle=col;g.fill()
  }
  if(typeof SOUTH!=='undefined')for(const area of SOUTH.greens)if(near(extents(area)))line(area,0,'#9cb58a',true)
+ estateGround(near,line)
  schoolGround(g,near,line,density)
  for(let [a,w] of erased)if(near(extents(a)))line(a,w+2.1,'#c8c4b8')
  for(let [i,pts] of D.paths5.entries())if(near(extents(pts))){
@@ -169,7 +170,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   street(pts,3.48,p,.37,'#968f7d');street(pts,3.48,p,0,'#d6c6a7')
  }
  for(let b of fieldLots)if(near(b))line(b.a,1,'#8a928e',true)
- if(!overview&&density>1.05)for(let [u,v,r] of TREES)if(abs(x-u)<size*.54&&abs(z-v)<size*.54){
+ if(!overview&&density>1.05)for(let [u,v,r] of gridAround(TREES,x,z,size*.54,size*.54))if(abs(x-u)<size*.54&&abs(z-v)<size*.54){
   let grad=g.createRadialGradient(u,v,0,u,v,r*1.82)
   grad.addColorStop(0,'#132f1c72');grad.addColorStop(1,'#1c331800')
   g.fillStyle=grad;g.fillRect(u-r*2,v-r*2,r*4,r*4)
@@ -190,7 +191,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
  }
  courtGround(g,near,line,density)
  churchPaving(g,x,z,size)
- for(let [u,v,a] of F.bays){
+ for(let [u,v,a] of gridAround(F.bays,x,z,size*.52,size*.52)){
   if(abs(x-u)>size*.51||abs(z-v)>size*.51)continue
   g.save();g.translate(u,v);g.rotate(a);g.fillStyle='#969991';g.fillRect(-1.3,-2.52,2.6,5.04);g.strokeStyle='#f9f8ea';g.lineWidth=.10;g.strokeRect(-1.285,-2.39,2.57,4.78);g.restore()
  }
@@ -272,13 +273,14 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   for(let j=-2;j<=2;j++){let y=j*1.05;g.beginPath();g.moveTo(-1.76,y-.55);g.lineTo(-1.76,y+.03);g.lineTo(1.76,y+.55);g.lineTo(1.76,y-.03);g.fill()}
   g.restore()
  }
- if(!overview&&density>1.05)for(let b of D.buildings){
+ if(!overview&&density>1.05)for(let b of gridAround(D.buildings,x,z,size*.5+80,size*.5+80)){
   if(abs(b[2]-x)>size*.5+78||abs(b[3]-z)>size*.5+78)continue
+  if(oldFootprints.has(b))continue
   let a=b[8].slice(0,2*b[13]);a.push(a[0],a[1])
   line(a,.58,'#c4bdb0')
   line(a,8,'#25291f0c');line(a,4.5,'#25291f14');line(a,2.1,'#25292622')
  }
- for(let [u,v,a] of F.parking)if(abs(x-u)<size*.53&&abs(z-v)<size*.53){
+ for(let [u,v,a] of gridAround(F.parking,x,z,size*.54,size*.54))if(abs(x-u)<size*.53&&abs(z-v)<size*.53){
   g.save();g.translate(u+.13,v-.11);g.rotate(a);g.fillStyle='#1821286a';g.fillRect(-2.45,-1.05,4.95,2.26);g.restore()
  }
  if(hypot(x-pitchX,z-pitchZ)<size+82)drawPitch(g)
