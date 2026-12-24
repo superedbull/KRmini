@@ -22,7 +22,10 @@ ap.add_argument('--dem',type=Path,required=True)
 ap.add_argument('--shops',type=Path,required=True)
 ap.add_argument('--osm',type=Path,required=True)
 ap.add_argument('--out',type=Path,default=root/'build'/'south-review')
+ap.add_argument('--west-base',type=Path,help='v23 yard-check.json to extend west of the southern release')
 args=ap.parse_args()
+if args.west_base and args.out.name=='south-review':
+    ap.error('Use a separate build directory for the western extension')
 dest=args.out.resolve()
 if not dest.is_relative_to((root/'build').resolve()) or '.sites-checkout' in dest.parts:
     ap.error('Use a private directory under build, outside the site source.')
@@ -33,6 +36,14 @@ C=json.loads(subprocess.check_output(['node','geometry-input.cjs','--core','--ra
 W,H=D['w'],D['h']
 west,south,upper,east=-4240,5440,-620,-845
 extra=sh.union_all([box(west,upper,-W,H),box(west,H,east,south)])
+if args.west_base:
+    prior=json.loads(args.west_base.read_text('utf8'))
+    if len(prior['b'])!=31236:ap.error('Expected v23 base geometry')
+    west,upper=-5810,-1420
+    extra=sh.union_all([box(west,upper,-4240,south),box(-4240,upper,-W,-620)])
+    widths_v23=dict(prior['width'])
+    C['roads']=[[*r[:3],widths_v23.get(i,4)] for i,r in enumerate(prior['r'])]
+    C['buildings']=[[None]*4+[b[8][:b[13]*2]] for i,b in enumerate(prior['b']) if i not in prior['hidden']]
 def pt(lon,lat):
     return round((float(lon)-D['lon'])*D['dx'],2),round((D['lat']-float(lat))*D['dy'],2)
 def project(a):
@@ -64,7 +75,14 @@ dem[:D['m'],cols:]=np.array(D['dem']).reshape(-1,D['n'])
 world=dict(west=west,south=south,upper=upper,east=east,cols=cols,m=m,
            dem=np.concatenate([dem[:D['m'],:cols].ravel(),dem[D['m']:].ravel()]).tolist())
 
+if args.west_base:
+    prev=json.loads((web/'data/south.json').read_text(encoding='utf8'))
+    assert prev['m']==m and prev['west']==-4240 and prev['upper']==-620
+    cols-=prev['cols']
+    world.update(cols=cols,dem=dem[:,:cols].ravel().tolist(),base=len(prior['b']))
 osm=ET.parse(args.osm).getroot()
+if args.west_base:
+    world['osmDate']=osm.find('meta').get('osm_base')
 if osm.findtext('remark'):raise ValueError('OSM returned a warning')
 nodes={n.get('id'):pt(n.get('lon'),n.get('lat')) for n in osm.findall('node')}
 widths=dict(secondary=19.8,tertiary=13.2,unclassified=5.45,tertiary_link=4.6,service=3.53,residential=5.68,living_street=4.02,track=2.9)
@@ -218,7 +236,7 @@ stats=dict(review_only=True,approved=False,buildings=len(buildings),shops=len(st
            roads=len(roads),roads_with_width=sum(bool(q['width_tag_m']) for q in roadEvidence),
            flagged=sum(bool(q['flags']) for q in audit),reasons=hold,towns=towns,
            deferred=len(skipped),triangles=sum(len(b[9])//3 for b in buildings))
-for name,data in [('south.json',world),('audit.json',dict(stats=stats,buildings=audit,roads=roadEvidence,skipped=skipped))]:
+for name,data in [('west.json' if args.west_base else 'south.json',world),('audit.json',dict(stats=stats,buildings=audit,roads=roadEvidence,skipped=skipped))]:
     (dest/name).write_text(json.dumps(data,ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<',r'\u003c'),encoding='utf8',newline='\n')
 print({k:v for k,v in stats.items() if k!='towns'})
-for name in ('마동','동산동','인화동'):print(name,dict(towns[name]))
+for name in (('모현동1가','모현동2가','송학동','신동') if args.west_base else ('마동','동산동','인화동')):print(name,dict(towns[name]))

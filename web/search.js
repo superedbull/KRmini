@@ -44,7 +44,7 @@ function filter(){
  term=query.value.trim();category=categoryEl.value||''
  let q=term.toLowerCase().replace(/^전북(?:특별자치도)?\s*/,'').split(/\s+/).map(norm).filter(Boolean),joined=q.join('')
  const ok=s=>q.every(t=>s.includes(t))||s.includes(joined)
- visible=shops.filter(({i,search})=>(!activeTown||activeTown===S[i][2]||activeTown==='인화동'&&S[i][2].startsWith('인화동'))&&(!category||S[i][3]===category)&&ok(search))
+ visible=shops.filter(({i,search})=>(!activeTown||activeTown===S[i][2]||activeTown==='모현동'&&S[i][2].startsWith('모현동')||activeTown==='인화동'&&S[i][2].startsWith('인화동'))&&(!category||S[i][3]===category)&&ok(search))
  function score(p){let n=norm(nameOf(S[p.i]));return (joined&&n.startsWith(joined)?300:0)+p.rank}
  visible.sort((a,b)=>score(b)-score(a))
  let map=new Map(),addressCounts=new Map()

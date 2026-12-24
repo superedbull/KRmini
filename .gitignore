@@ -15,6 +15,7 @@ dist/
 # Optional local artwork is supplied by the publisher only.
 web/media/
 web/data/south.json
+web/data/west.json
 
 # Keep local credentials and unreviewed spatial inputs out of releases.
 *.pem
@@ -32,3 +33,4 @@ web/data/south.json
 *.pbf
 web/apartment-check.json
 web/yard-check.json
+web/frontage-check.json

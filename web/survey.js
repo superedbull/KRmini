@@ -157,9 +157,10 @@ for(let [j,bay] of [...shopCourt,...cafeCourt].entries()){
 const coreCount=D.buildings.length
 const retiredParts=new Set(typeof SOUTH==='undefined'?[]:SOUTH.hidden)
 if(D.buildings[6053]?.[1]==='영등3차제일아파트 501,512-516동')D.buildings[6053][1]='영등3차제일아파트 501동'
-const westEdge=typeof SOUTH==='undefined'?-D.w:SOUTH.west
+const western=typeof WEST==='undefined'?null:WEST
+const westEdge=western?western.west:typeof SOUTH==='undefined'?-D.w:SOUTH.west
 const southEdge=typeof SOUTH==='undefined'?D.h:SOUTH.south
-const westTop=typeof SOUTH==='undefined'?-D.h:SOUTH.upper
+const westTop=western?western.upper:typeof SOUTH==='undefined'?-D.h:SOUTH.upper
 const southRight=typeof SOUTH==='undefined'?D.w:SOUTH.east
 const perimeter=[[-D.w,-D.h],[D.w,-D.h],[D.w,D.h],[southRight,D.h],[southRight,southEdge],[westEdge,southEdge],[westEdge,westTop],[-D.w,westTop]]
 function inIksan(x,z){

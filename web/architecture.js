@@ -243,6 +243,7 @@ function exteriorDetail(){
   if((d>0||!eye)&&(cx< -k*r-138||cy< -k*r-138||cx>width+k*r+138||cy>heightPx+k*r+138))return 0
   return k
  }
+ if(typeof facadeRows!=="undefined")frontageDetail(seen)
  let list=[]
  for(let p of cameraRows(modules,340,850,180)){
   let {e,H,y}=p,x=e.x,z=e.z

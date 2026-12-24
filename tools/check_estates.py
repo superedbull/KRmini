@@ -21,7 +21,7 @@ tree=sh.STRtree(blocks)
 roads=[LineString(points(row[2])) for row in scene['r']]
 street=sh.STRtree(roads)
 width=dict(scene['width'])
-checks=[18679,18680]+list(range(31206,len(blocks)))
+checks=[18679,18680]+list(range(31206,31236))
 assert len(checks)==32
 for i in checks:
     block=blocks[i]

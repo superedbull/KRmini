@@ -161,6 +161,10 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   }
   g.fillStyle=col;g.fill()
  }
+ if(western){
+  for(const area of western.greens)if(near(extents(area)))line(area,0,'#97b289',true)
+  for(const area of western.waters)if(near(extents(area)))line(area,0,'#7db5bb',true)
+ }
  if(typeof SOUTH!=='undefined')for(const area of SOUTH.greens)if(near(extents(area)))line(area,0,'#9cb58a',true)
  estateGround(near,line)
  schoolGround(g,near,line,density)

@@ -104,7 +104,7 @@ estate('영등동 227-10|영등동 252-9|영등동 544-1|영등동 759-6|부송�
 function elevation(b,s){
  if(typeof SOUTH!=='undefined'&&southEstates.has(b)){
   let r=southEstates.get(b)
-  const modern=['xiPark','happy','progress'].includes(r.profile)
+  const modern=['xiPark','happy','progress','westV','westPanel','westCorner'].includes(r.profile)
   return {...s,...r,tower:modern,newer:modern,low:b[5]<=5,design:null,repeat:false,vertical:false,photo:!!r.url,seen:[],gable:null}
  }
  const q=estatePatterns.find(([re])=>re.test(b[1]))?.[1]||estatePlans.get(b[14])
@@ -121,6 +121,9 @@ function elevation(b,s){
 }
 function bayPaint(s,col,bays,front){
  let j=col%6,{profile:p,band:B,wall:W,detail:D}=s
+ if(p==='westPanel')return j===0||j===3?D:j===2?B:W
+ if(p==='westV')return j===1?D:j===4?B:W
+ if(p==='westCorner')return j===0?B:j===5?D:W
  if(p==='xiPark')return j===0||j===4?B:j===1?D:W
  if(p==='progress')return j===1||j===2?D:W
  if(p==='happy')return col===0||col===bays-1?B:j===3?D:W

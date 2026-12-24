@@ -15,7 +15,7 @@ const check=String.raw`
  indexEstates()
  buf=new Float32Array(27*62000);ptr=0
  const samples=[]
- for(const [x,z,k] of [[-1380,1990,2.8],[-2760,3870,6.4],[-370,365,5.8],[-920,650,1.2]]){
+ for(const [x,z,k] of [western?[-4444,1659,13]:[-1330,540,13],[-1380,1990,2.8],[-2760,3870,6.4],[-370,365,5.8],[-920,650,1.2]]){
  const results=[]
  for(let j=-4;j<27;j++){
   cam={x:x+2*j,z,a:.6+j*.009,e:.8,k,lift:0,px:0,py:0}

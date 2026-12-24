@@ -180,6 +180,11 @@ function goldenRoof(b,face,y,num){
 const southEstates=new Map()
 if(typeof SOUTH!=='undefined'){
  const palettes={
+  '모현동1가 883':['배산제일풍경채 에듀파크','westV','e5e5df c6c7bc 879392 908579 987b75 484948','제일풍경채'],
+  '모현동2가 577':['배산휴먼시아 5단지','frame','e5e4dc b4c3be 879696 83827d 525c61 424854','휴먼시아'],
+  '송학동 908':['익산라송센트럴카운티','westPanel','eae9e2 697985 455661 686967 d7d7ce 46576a','라송'],
+  '송학동 330':['익산더샵','westCorner','e7e7e4 a9b7b8 586676 827c78 dadbd6 405369','더샵'],
+  '송학동 890':['송학 지안리즈','westCorner','e3dfd7 c8b7a3 9a8d80 8d8883 dcd7c8 635043','지안리즈'],
   '동산동 1139':['그린팰리스','frame','e9e6d8 b6c1b2 698677 917865 7da784 305442','그린팰리스'],
   '동산동 1140':['동산여울휴먼시아 3단지','frame','eee8db d5bd87 9dafad 888a85 589a7e 426574','휴먼시아'],
   '동산동 1148':['수도산 광신프로그레스','progress','eeefed 94a2ac 526778 696e72 d9dad7 3b5062','광신프로그레스'],
@@ -198,7 +203,7 @@ if(typeof SOUTH!=='undefined'){
   '동산동 87-2':['삼호 2차','stripe','eeeae8 afb6b4 a38679 88827c 729886 505051','삼 호'],
   '동산동 1061':['동산 한성','low','e6e4df b0b4ac ada392 787667 839983 4a514f','한 성']
  }
- for(const b of [...SOUTH.buildings,...Object.values(SOUTH.replace),...estateShapes]){
+ for(const b of [...SOUTH.buildings,...Object.values(SOUTH.replace),...estateShapes,...(western?.buildings||[])]){
   if(b[0]!=='apartments'||estatePlans.has(b[14]))continue
   let label=b[1].replace(/(?:주건축물|주)?제?(\d{1,4}|[가나다A-Z])동$|\s\d{3}$/,'').replace(/아파트|명칭없음/g,'').trim()
   if(['가동','나동','다동'].includes(b[1])||!label||label==='상우')label=b[14]
@@ -239,6 +244,16 @@ roofRun('동산동 1053',1,[3,3,3],'d5d5c8','stairs')
 roofRun('인화동2가 54',301,[3,1,1],'54896a','frame')
 for(const [num,n] of [['가',3],['나',4],['다',5]])roofLedger.set('어양동 511-16/'+num,{groups:n,form:'stairs',ink:'599e7c',top:swatch('599e7c 599e7c 599e7c e9eeee')})
 if(typeof SOUTH!=='undefined'){
+ if(western){
+  // Aerial colour and roof families. Service boxes and panel dimensions are estimates.
+  roofRun('모현동1가 883',101,[1,2,2,1,1,2,2,1,1,2,2,1],
+   ['c7c9c5','946e68','93716e','c6c8c4','c6c9c4','91746e','916f6a','c4c8c2','c7cac4','8d6c6a','926e69','c3c6c0'],'hub')
+  roofRun('모현동2가 577',501,[2,2,2,2],'485457','panels')
+  roofRun('모현동2가 577',505,[1,1,1,1],'414e51','frame')
+  roofRun('송학동 908',101,[2,2,2,2,1,2,2,2,2,2],'d5d7ce','panels')
+  roofRun('송학동 330',101,[2,2,2,2,1,2,2,2],'d5d7cf','frame')
+  roofRun('송학동 890',101,[2,1,1,2,1,2,1],'d9d5c9','hub')
+ }
  roofRun('동산동 1139',201,[2,2,2],'58976d','stairs')
  roofRun('동산동 1139',204,[0,0,0,0,0,0],'816d67','ridge')
  roofRun('동산동 1139',210,[1],'70847b','stairs')

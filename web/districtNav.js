@@ -3,7 +3,7 @@ const blocksByEstate=new Map(),residentialLabels=[],blockLinks={'o2-101':global1
 function indexEstates(){
  const nav=document.createElement('div')
  nav.id='blockNav'
- nav.innerHTML='<select class="tripSelect" id="schoolPicker" aria-label="학교 둘러보기"><option value="">학교와 운동장 둘러보기</option></select><select class="tripSelect" id="roadPicker" aria-label="거리별 건물 둘러보기"><option value="">길 따라 건물 둘러보기</option></select><select id="estatePicker" aria-label="아파트 단지 선택"><option value="">아파트 단지별 보기</option></select><div id="blockRow" hidden><select id="blockPicker" aria-label="동 선택"></select><button id="visitBlock">외벽 보기</button><button id="visitRoof">옥상 보기</button></div>'
+ nav.innerHTML='<select class="tripSelect" id="schoolPicker" aria-label="학교 둘러보기"><option value="">학교와 운동장 둘러보기</option></select><input id="roadQuery" class="tripSelect" type="search" aria-label="도로명 필터" placeholder="도로명 또는 동네 이면도로" autocomplete="off"><select class="tripSelect" id="roadPicker" aria-label="거리별 건물 둘러보기"><option value="">길 따라 건물 둘러보기</option></select><select id="estatePicker" aria-label="아파트 단지 선택"><option value="">아파트 단지별 보기</option></select><div id="blockRow" hidden><select id="blockPicker" aria-label="동 선택"></select><button id="visitBlock">외벽 보기</button><button id="visitRoof">옥상 보기</button></div>'
  $('hops').firstElementChild.after(nav)
  tripPickers()
  let choose=$('estatePicker'),unit=$('blockPicker')
@@ -159,19 +159,44 @@ function visitBlock(i,roof=false){
  limit();prepareCamera();dirty=true;return true
 }
 
-// Address sequence along both sides of six streets. No floating shop labels.
-const frontageRuns=avenueNames.map(street=>[...streetFronts].filter(([i,p])=>p.street===street)
- .sort((p,q)=>p[1].address.localeCompare(q[1].address,'ko',{numeric:true})||p[0]-q[0]))
+const frontageRuns=collectFrontages()
+let sideFilter=''
+function followStreet(arg,step,info){
+ const list=frontageRuns[arg],name=info.street
+ const label=info.address.startsWith(name+' ')?info.address:info.review?name+' 부근':name
+ const both=list.some(r=>r[1].side==='왼쪽')&&list.some(r=>r[1].side==='오른쪽')
+ if(!both)sideFilter=''
+ const count=$('streetCounter'),side=$('sideFilter')
+ const numbers=[]
+ for(let n=0;n<list.length;n++)if(!sideFilter||list[n][1].side===sideFilter)numbers.push(n)
+ const at=numbers.indexOf(step)
+ count.textContent=label+' · '+(info.side||'구간')+' '+(at+1)+' / '+numbers.length
+ count.title=info.address
+ side.hidden=!both;side.textContent=sideFilter||'양쪽'
+ side.onclick=()=>{
+  sideFilter=sideFilter===''?'왼쪽':sideFilter==='왼쪽'?'오른쪽':''
+  let n=step
+  while(sideFilter&&list[n][1].side!==sideFilter)n=(n+1)%list.length
+  goTrip('road-'+arg+'-'+n)
+ }
+ for(let [id,n] of [['previousAddress',-1],['nextAddress',1]]){
+  $(id).hidden=numbers.length<2
+  $(id).onclick=()=>goTrip('road-'+arg+'-'+numbers[(at+n+numbers.length)%numbers.length])
+ }
+}
 function changeTrip(key){
  if(!/^(school-\d+|road-\d+-\d+)$/.test(key))return false
  const [kind,arg,step]=key.split('-'),school=kind==='school'
  const plan=school?campusViews[+arg]:frontageRuns[+arg]?.[+step]
  if(!plan)return false
  const i=school?plan.ids[0]:plan[0],b=D.buildings[i]
- let x=b[2],z=b[3],a=.22,e=.43,span=max(58,b[10]*1.77,b[4]*2.55),lift=b[4]*.47
+ let x,z,a=.22,e=.43,span,lift
+ if(b){x=b[2];z=b[3];span=max(45,b[10]*1.65,b[4]*2.55);lift=b[4]*.47}
  if(school){
   const o=extents(plan.outline);x=(o.x+o.u)/2;z=(o.z+o.v)/2
   span=max(o.u-o.x,o.v-o.z)*(off()?1.37:2.14);e=.915;lift=5
+ }else if(!b){
+  x=plan[1].x;z=plan[1].z;e=.87;lift=2;span=167
  }else{
   let pts=Array.from({length:b[13]},(_,k)=>[b[8][2*k],0,b[8][2*k+1]])
   const f=[...plan[1].edges].filter(j=>pts[j]).map(j=>sectionOf(pts,j)).sort((p,q)=>q.l-p.l)[0]
@@ -182,11 +207,8 @@ function changeTrip(key){
  const nav=$('roadStep')
  nav.hidden=school
  if(!school){
-  const list=frontageRuns[+arg]
-  $('streetCounter').textContent=plan[1].address+'  ·  '+(+step+1)+' / '+list.length
-  for(let [id,n] of [['previousAddress',-1],['nextAddress',1]]){
-   $(id).onclick=()=>goTrip('road-'+arg+'-'+((+step+n+list.length)%list.length))
-  }
+  if(sideFilter&&sideFilter!==plan[1].side)sideFilter=''
+  followStreet(+arg,+step,plan[1])
  }
  return true
 }
@@ -197,11 +219,28 @@ function goTrip(key){
 function tripPickers(){
  const school=$('schoolPicker'),road=$('roadPicker')
  for(let [j,v] of [...campusViews.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko')))school.append(new Option(v.name,j))
- frontageRuns.forEach((list,j)=>{if(list.length)road.append(new Option(avenueNames[j],j))})
+ const search=$('roadQuery')
+ function filterRoads(){
+  road.replaceChildren(new Option('길 따라 건물 둘러보기',''))
+  const text=search.value.trim().replace(/\\s/g,'')
+  let matches=0
+  frontageRuns.forEach((list,j)=>{
+   if(!list.length||!avenueNames[j].replace(/\\s/g,'').includes(text))return
+   const count=list.filter(r=>r[0]>=0).length
+   const label=count?count.toLocaleString('ko')+'개 건물':'도로 전경'
+   road.append(new Option(avenueNames[j]+' · '+label,j));matches++
+  })
+  if(!matches)road.replaceChildren(new Option('일치하는 도로가 없습니다',''))
+  road.disabled=!matches
+ }
+ filterRoads();search.oninput=filterRoads
+ search.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing&&road.options.length===2){road.selectedIndex=1;road.onchange()}
+ }
  school.onchange=()=>{if(school.value!=='')goTrip('school-'+school.value);school.value=''}
  road.onchange=()=>{
   const n=road.value;if(n==='')return
-  let k=frontageRuns[n].findIndex(([i,a])=>a.observed)
+  sideFilter='';let k=frontageRuns[n].findIndex(([i])=>i>=0)
   goTrip('road-'+n+'-'+max(0,k));road.value=''
  }
  $('tripClose').onclick=()=>{$('roadStep').hidden=true}

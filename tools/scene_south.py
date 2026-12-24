@@ -11,6 +11,7 @@ ap=argparse.ArgumentParser()
 ap.add_argument('--web',type=Path,default=ROOT/'web')
 ap.add_argument('--src',type=Path,default=ROOT/'build/south-review')
 ap.add_argument('--osm',type=Path,default=ROOT/'build/iksan-south.osm')
+ap.add_argument('--west-base',type=Path,help='v23 yard-check.json for the west release')
 args=ap.parse_args()
 def load(p):return json.loads(p.read_text('utf8'))
 def save(p,d):p.write_text(json.dumps(d,ensure_ascii=False,allow_nan=False,separators=(',',':')),encoding='utf8')
@@ -20,10 +21,18 @@ def poly(b):return Polygon(xy(b[8][:b[13]*2])).buffer(0)
 def p2(x,z):return [round(x,2),round(z,2)]
 data=args.web/'data'
 base=load(data/'district.json')
-s=load(args.src/'south.json')
+s=load(args.src/('west.json' if args.west_base else 'south.json'))
 audit=load(args.src/'audit.json')
 old=base['buildings']
-orig=sh.STRtree([poly(b) for b in old])
+retired=set()
+if args.west_base:
+    prior=load(args.west_base)
+    old=prior['b']
+    assert len(old)==s['base']==31236
+    retired=set(prior['hidden'])
+    from west_sites import apply_west_sites
+    yards=apply_west_sites(s,audit)
+orig=sh.STRtree([poly(b) if i not in retired else Polygon() for i,b in enumerate(old)])
 storelinks=load(data/'fronts.json')['shops']
 core=[];replace={};hidden=[];mapping={};audit_map=[]
 # Match by lot AND coverage of the old clipped piece. Keep bookmarks intact.
@@ -49,15 +58,37 @@ for n,b in enumerate(s['buildings']):
         mapping[n]=len(core)
         core.append(b)
 for r in s['shops']:r[0]=mapping[r[0]]
+if args.west_base:
+    hidden.extend(s['base']+mapping[i] for i in s.pop('retiredLocal'))
+    s['sitesStart']=mapping[s['sitesStart']]
 s.update(buildings=core,replace=replace,hidden=hidden)
 for k,v in replace.items():old[k]=v
-buildings=[b for k,b in enumerate(old) if k not in hidden]+core
+buildings=[b for k,b in enumerate(old) if k not in hidden and k not in retired]+[b for j,b in enumerate(core) if s.get('base',0)+j not in hidden]
 shapes=sh.STRtree([poly(b) for b in buildings])
 rng=random.Random(524)
 links=[LineString(xy(r[2])) for r in s['roads']]
 widths=[r['check_width_m'] for r in audit['roads']]
 beds=sh.STRtree([l.buffer(w/2) for l,w in zip(links,widths)])
 trees=[];routes=[];greens=[];points=[];bays=[];cars=[]
+if args.west_base:
+    # Limit the extra land cover to the new extent. Keep water separate.
+    from shapely.geometry import box
+    land=sh.union_all([box(s['west'],s['upper'],-4240,s['south']),
+                       box(-4240,s['upper'],-base['w'],-620)])
+    osm=ET.parse(args.osm)
+    nodes={n.get('id'):((float(n.get('lon'))-base['lon'])*base['dx'],
+                         (base['lat']-float(n.get('lat')))*base['dy']) for n in osm.findall('node')}
+    s['waters']=[]
+    for way in osm.findall('way'):
+        tags={t.get('k'):t.get('v') for t in way.findall('tag')}
+        if not ('leisure' in tags or tags.get('natural') in ['water','wood'] or tags.get('landuse') in ['forest','grass']):continue
+        coords=[nodes[n.get('ref')] for n in way.findall('nd')]
+        if len(coords)<4 or coords[0]!=coords[-1]:continue
+        for g in sh.get_parts(Polygon(coords).buffer(0).intersection(land)):
+            if g.geom_type!='Polygon' or g.area<9 or g.interiors:continue
+            (s['waters'] if tags.get('natural')=='water' else greens).append(flat(g.exterior.coords))
+    s['observedGreenCount']=len(greens)
+    greens.extend(flat(p.exterior.coords) for p in yards)
 slots=set()
 def free(tree,p,r):return not len(tree.query(p,predicate='dwithin',distance=r))
 def plant(x,z):
@@ -148,5 +179,8 @@ stats=dict(merged=len(replace),aliases=hidden,new=len(core),new_apt=sum(b[0]=='a
            duplicate_numbers=len(duplicates),unknown=len(review))
 save(args.src/'scene-audit.json',dict(stats=stats,boundary=audit_map,review=review,duplicates=duplicates,
     road_checks=[[buildings[j][14],buildings[j][2:4],v]for j,v in risk.items()]))
-save(data/'south.json',s)
+if args.west_base:
+    assert not any('<' in str(row) for row in s['shops']+s['buildings'])
+    save(data/'west.json',s)
+else:save(data/'south.json',s)
 print(stats)

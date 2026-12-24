@@ -93,6 +93,7 @@ function city(){
    }
   }
   if(i===6342||i===7188||i===7306||i===7334)pilotFacade(i,face,y,h,f)
+  if(western&&F.shops[i]?.some(r=>S[r[2]][5]==='배산로3길 42')){flowerBuilding(i,face,y,h);continue}
   if(schoolWings.has(i))schoolWing(i,face,y,h,f)
   else if(streetFronts.has(i))dressFront(i,face,y,h,f)
   if(F.shops[i])businessFronts(face,b,i)

@@ -83,6 +83,24 @@ const check=String.raw`
   for(let j of [26,53,54]){visitStreet(j);prepareCamera();assert(Number.isFinite(cam.k))}
  }
  {let count=0,numbered=0,ref={},signs=0
+ const surveyRows=frontageRuns.flat(),onRoad=new Set(surveyRows.map(([,s])=>s.road))
+ const buildings=new Set(surveyRows.map(([i])=>i).filter(i=>i>=0))
+ assert.equal(buildings.size,D.buildings.length-retiredParts.size)
+ assert([...buildings].every(i=>!retiredParts.has(i)&&roadByBuilding[i]))
+ assert([...roadSurvey].every(([k,r])=>!r.mid||onRoad.has(k)))
+ assert(surveyRows.every(([i,s])=>Number.isFinite(s.position)&&(i<0?Number.isFinite(s.x+s.z):[...s.edges].every(j=>j>=0&&j<D.buildings[i][13]))))
+ if(western){
+  for(const [lot,count] of [['모현동1가 883',12],['송학동 908',10],['송학동 330',8]]){
+   const rows=D.buildings.filter(b=>b[14]===lot&&b[0]==='apartments')
+   assert.equal(rows.length,count)
+   assert(rows.every(b=>styleFor(b).num&&roofStudy(b,styleFor(b))))
+  }
+  assert(panels.some(p=>p.siteText==='COFFEE FLOWER'))
+ }
+ console.log('Network',onRoad.size,'links',surveyRows.filter(([i])=>i<0).length,'road-only views',surveyRows.filter(([,r])=>r.review).length,'remote matches')
+ if(process.argv.includes('--streets')){
+  fs.writeFileSync('frontage-check.json',JSON.stringify(frontageRuns.map((run,id)=>({name:avenueNames[id],id,stops:run.map(([i,r])=>[i,r.road,r.side,r.source,r.gap,!!r.observed,!!r.review,[...r.edges]])}))))
+ }
  const audit=[], seen=new Set()
  assert(showLand)
  for(let [i,b] of D.buildings.entries()){
@@ -107,7 +125,7 @@ const check=String.raw`
  }
  assert.equal(D.buildings.slice(0,coreCount).filter(b=>b[0]==='apartments').length,415)
  assert(count>=415&&numbered>=399)
- assert.equal(D.buildings.length,coreCount+2+(SOUTH?.buildings.length||0)+(SOUTH?estateShapes.length+1:0))
+ assert.equal(D.buildings.length,coreCount+2+(western?.buildings.length||0)+(SOUTH?.buildings.length||0)+(SOUTH?estateShapes.length+1:0))
  assert.equal(styleFor(D.buildings[6053]).num,'501')
  assert(panels.some(p=>p.apt&&p.index===6053&&p.style.num==='501'))
  assert.equal(D.buildings[sparkID][5],6);assert.equal(D.buildings[sparkID+1][5],14)
@@ -153,13 +171,14 @@ const check=String.raw`
  ptr=0;buf=new Float32Array(27*60000)
  let n=0
  if(SOUTH)assert.equal(campusViews.length,campusPlans.length)
- console.log('Schools',campusViews.length,'frontages',frontageRuns.map(r=>r.length))
+ console.log('Schools',campusViews.length,'routes',frontageRuns.length,'indexed',roadByBuilding.filter(Boolean).length,'facades',facadeRows.length)
  for(let [w,h] of [[1366,896],[390,844]]){
   width=w;heightPx=h
-  for(let j of [...(SOUTH?[56,57,58]:[]),59,60,61,62]){
+  for(let j of [...(western?[63,64,65,66,67,68,69]:[]),...(SOUTH?[56,57,58]:[]),59,60,61,62]){
    visitStreet(j);limit();prepareCamera()
    const [town,,x,z]=walks[j]
    assert(inside(x,z)&&hypot(cam.x-x,cam.z-z)<1)
+   if(j>=63)assert(D.buildings.some(b=>b[14].startsWith(town)&&hypot(b[2]-x,b[3]-z)<120))
    if(j<59)assert(SOUTH.buildings.some(b=>b[14].startsWith(town)&&hypot(b[2]-x,b[3]-z)<120))
    const ranges=visibleBatches(list,view)
    assert(ranges.length&&ranges.every(([i,n])=>i>=0&&i+n<=total))
