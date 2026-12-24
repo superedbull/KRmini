@@ -1,5 +1,7 @@
 # KRmini
 
+[익산역 KTX 따라가기](https://iksan-seasons.nearbyclove128.chatgpt.site/#ktx-ride) · [롯데시네마](https://iksan-seasons.nearbyclove128.chatgpt.site/#lotte-cinema) · [배산라움엘포레](https://iksan-seasons.nearbyclove128.chatgpt.site/#raum) · [철도와 랜드마크, 건물별 대조 방법](LANDMARKS.md)
+
 [모현동](https://iksan-seasons.nearbyclove128.chatgpt.site/#mohyeon) · [송학동](https://iksan-seasons.nearbyclove128.chatgpt.site/#songhak) · [신동](https://iksan-seasons.nearbyclove128.chatgpt.site/#sindong-campus) · [서부 확장과 도로별 검사 방법](WEST.md)
 
 25판은 동네 둘러보기에서 지도 내 419개 도로명과 동네별 이면도로·산책로를 지원합니다. 왼쪽과 오른쪽을 따로 살펴볼 수 있습니다. 전체 확장판 실행에는 남부와 서부 자료가 모두 필요합니다.

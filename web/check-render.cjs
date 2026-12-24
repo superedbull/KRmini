@@ -95,6 +95,25 @@ const check=String.raw`
    assert.equal(rows.length,count)
    assert(rows.every(b=>styleFor(b).num&&roofStudy(b,styleFor(b))))
   }
+  assert.equal(D.buildings[mohCafe][14],'모현동1가 320')
+  assert.equal(D.buildings[27089][14],'모현동2가 289')
+  assert.equal(railRuns.length,2)
+  assert.equal(RAIL.platforms.length,5)
+  assert(railRuns.every(r=>r.len>6800&&r.s0>2000))
+  assert(panels.some(p=>p.index===cinemaId&&p.venue==='brand/cinema'))
+  assert(panels.some(p=>p.index===raumId&&p.siteText==='RAUM'))
+  assert(ktxDistance(-4)===0)
+  assert.equal(ktxDistance(4),0)
+  for(const track of railRuns){
+   for(let s=10;s<track.len-10;s+=8){
+    let [x,y,z,a,h]=ktxPose(track,s)
+    assert([x,y,z,a,h].every(Number.isFinite))
+    assert(abs(h)<.2)
+   }
+  }
+  assert(panels.some(p=>p.index===12357&&p.siteText==='익 산 역'))
+  assert(panels.some(p=>p.index===19438&&p.siteText==='emart'))
+  for(let i of [19247,29444,mohCafe])assert(panels.some(p=>p.index===i&&p.venue==='brand/siren'))
   const cafe=panels.find(p=>p.siteText==='COFFEE FLOWER')
   assert(cafe)
   const front=D.buildings[cafe.index][8]
@@ -131,7 +150,7 @@ const check=String.raw`
  }
  assert.equal(D.buildings.slice(0,coreCount).filter(b=>b[0]==='apartments').length,415)
  assert(count>=415&&numbered>=399)
- assert.equal(D.buildings.length,coreCount+2+(western?.buildings.length||0)+(SOUTH?.buildings.length||0)+(SOUTH?estateShapes.length+1:0))
+ assert.equal(D.buildings.length,coreCount+2+(western?.buildings.length||0)+(western?3:0)+(SOUTH?.buildings.length||0)+(SOUTH?estateShapes.length+1:0))
  assert.equal(styleFor(D.buildings[6053]).num,'501')
  assert(panels.some(p=>p.apt&&p.index===6053&&p.style.num==='501'))
  assert.equal(D.buildings[sparkID][5],6);assert.equal(D.buildings[sparkID+1][5],14)
@@ -180,6 +199,33 @@ const check=String.raw`
  console.log('Schools',campusViews.length,'routes',frontageRuns.length,'indexed',roadByBuilding.filter(Boolean).length,'facades',facadeRows.length)
  for(let [w,h] of [[1366,896],[390,844]]){
   width=w;heightPx=h
+  if(western){
+   for(const key of ['#building-29440','#building-'+cinemaId,'#building-'+raumId,'#ktx-north','#ktx','#raum','#lotte-cinema']){
+    location.hash=key;openingView();assert(Number.isFinite(cam.a)&&inside(cam.x,cam.z),key)
+    if(key.startsWith('#building-'))assert.equal(cam.x,D.buildings[+key.slice(10)][2])
+    if(key.startsWith('#ktx')){ptr=0;ktxTraffic(simTime);assert(ptr>0,key)}
+   }
+   location.hash=''
+   for(let j=70;j<=84;j++){
+    visitStreet(j);limit();prepareCamera()
+    assert(inside(cam.x,cam.z)&&visibleBatches(list,view).length)
+    prepareStill(viewStamp());exteriorDetail();labels()
+    assert(stillMesh.every(Number.isFinite)&&architecturalMesh.every(Number.isFinite))
+    if(j===84){
+     const x0=cam.x,z0=cam.z
+     simTime+=3;followKTX();prepareCamera();ptr=0;ktxTraffic(simTime)
+     assert(hypot(cam.x-x0,cam.z-z0)>25&&ptr>0)
+     userMove();assert(!railFollowing);simTime-=3
+    }
+    if(j===74){
+     for(let t of [0,8,13,22,27,37,45,57]){
+      ptr=0;ktxTraffic(t+ktxEpoch)
+      assert(buf.subarray(0,ptr).every(Number.isFinite))
+      if(t<23)assert(ptr>0,'missing KTX at '+t)
+     }
+    }
+   }
+  }
   for(let j of [...(western?[63,64,65,66,67,68,69]:[]),...(SOUTH?[56,57,58]:[]),59,60,61,62]){
    visitStreet(j);limit();prepareCamera()
    const [town,,x,z]=walks[j]

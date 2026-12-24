@@ -195,6 +195,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
  }
  courtGround(g,near,line,density)
  churchPaving(g,x,z,size)
+ landmarkGround(g,near,line,density)
  for(let [u,v,a] of gridAround(F.bays,x,z,size*.52,size*.52)){
   if(abs(x-u)>size*.51||abs(z-v)>size*.51)continue
   g.save();g.translate(u,v);g.rotate(a);g.fillStyle='#969991';g.fillRect(-1.3,-2.52,2.6,5.04);g.strokeStyle='#f9f8ea';g.lineWidth=.10;g.strokeRect(-1.285,-2.39,2.57,4.78);g.restore()
@@ -202,6 +203,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
  for(let [i,b] of gardenWalks.entries())if(near(b)){
   let a=b.a.concat(b.a.slice(0,2)),p=CLEAR.parks[1][i];street(a,3.1,p,.26,'#968971');street(a,3.1,p,0,'#d4b189')
  }
+
  const segments=fineRoads.filter(near)
  // Preserve the coverage of subpixel road paint at district scale.
  const hair=clamp(.75/density,.13,.54),stripe=max(hair,.145)

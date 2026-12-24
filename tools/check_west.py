@@ -19,7 +19,8 @@ west = load('data/west.json')
 blocks = scene['b']
 skip = set(scene['hidden'])
 first = west['base'] + west['sitesStart']
-assert len(blocks) == west['base'] + len(west['buildings'])
+end = west['base'] + len(west['buildings'])
+assert [b[14] for b in blocks[end:]] == ['모현동1가 320','모현동1가 876','모현동1가 20-11']
 assert west['siteCount']==30 and first+30 == west['base']+west['countyStart'] <= len(blocks)
 def coords(flat):
     return list(zip(flat[::2], flat[1::2]))
@@ -30,7 +31,7 @@ tree = sh.STRtree(shapes)
 links = sh.STRtree([LineString(coords(r[2])) for r in scene['r']])
 widths = dict(scene['width'])
 fail = []
-for i in range(first,first+west['siteCount']):
+for i in [*range(first,first+west['siteCount']),19247,*range(end,len(blocks))]:
     g = shapes[i]
     assert not g.is_empty and g.area > 20
     for j in tree.query(g):
@@ -41,7 +42,7 @@ for i in range(first,first+west['siteCount']):
         if distance < widths.get(int(j),0)/2:
             fail.append((i,'road',int(j),round(distance,2)))
 assert not fail, fail
-print('Restored 30 towers, no intersecting footprints or road width buffers')
+print('Restored 30 towers and checked 4 landmark footprints, no intersecting footprints or road width buffers')
 covered = set()
 observations = set()
 links_seen = set()

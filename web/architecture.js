@@ -140,6 +140,14 @@ function apartment(i,b){
      glow=0;storeyPitch=0
      for(let l=0;l<=bays;l+=style.tower?2:3)normalStrip(e,l*pitchX-w*.5,base-.12,style.tower?.372:.235,H+.3,.245,porcelain,-.055)
     }
+    if(!start&&w>5&&b[14]==='동산동 1139'&&e.dx<-.34){
+     for(let k=0;k<=bays;k++)normalStrip(e,k*pitchX-w/2,base-.18,.47,pitch+.38,.49,swatch('777f88'))
+     for(let level=1;level<=2;level++){
+      let sillY=base+level*pitch+.21
+      for(let dh of [0,.84])normalStrip(e,0,sillY+dh,w,.085,.1,porcelain,.51)
+      for(let k=0;k<=bays*4;k++)normalStrip(e,k*pitchX/4-w/2,sillY,.044,.86,.064,porcelain,.51)
+     }
+    }
     modules.push({e,base,y,H,start,end,bays,pitch,i,style,front,code:seq++,phase:round((e.dx+1)*2+e.dz),ground,height:h})
    }
   }

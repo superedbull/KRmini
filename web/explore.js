@@ -66,6 +66,7 @@ function eyeZoom(steps){
 }
 function tick(dt){
  if(motion){simTime+=dt*rate;cityFlow(dt*rate)}
+ if(railFollowing)followKTX()
  if(touring){
   tourTime+=dt
   if(tourTime>=views.length*6){exitMode();return}

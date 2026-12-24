@@ -47,6 +47,7 @@ function flash(s){
  toastTimer=setTimeout(()=>$('toast').hidden=true,3600)
 }
 function stopRotate(){
+ railFollowing=false
  rotating=false;$('cycle').textContent='자동 회전';$('cycle').classList.remove('active')
 }
 function userMove(){if(touring)exitMode();move=null;stopRotate();overview=false;dirty=true}
@@ -76,7 +77,7 @@ function timeSet(t){
 function setSwitch(id,value){$(id).classList.toggle('active',value);$(id).setAttribute('aria-pressed',String(value))}
 $('shopToggle').onclick=()=>{showShops=!showShops;setSwitch('shopToggle',showShops);if(!showShops&&(term||category)){query.value=categoryEl.value='';filter();closePanel()}dirty=true}
 $('landToggle').onclick=()=>{showLand=!showLand;setSwitch('landToggle',showLand);dirty=true}
-$('cycle').onclick=()=>{if(rotating){stopRotate();return}rotating=true;$('cycle').textContent='회전 정지';$('cycle').classList.add('active')}
+$('cycle').onclick=()=>{railFollowing=false;if(rotating){stopRotate();return}rotating=true;$('cycle').textContent='회전 정지';$('cycle').classList.add('active')}
 $('night').onclick=()=>timeSet(minutes>=1120?870:1250)
 $('time').oninput=e=>timeSet(+e.target.value)
 $('home').onclick=()=>resetTowns()
@@ -181,11 +182,23 @@ function openingView(){
   Object.assign(cam,{x:estate.x,z:estate.z,e:.85,a:estate.angle,k:calcScale(off()?estate.span*.81:estate.span),lift:32})
   limit();prepareCamera();dirty=true;return
  }
+ if(/^building-[0-9]+$/.test(key)){
+  const i=Number(key.slice(9)),b=D.buildings[i]
+  if(b&&!retiredParts.has(i)){
+   const [,,x,z,h,,,,,,L,W]=b
+   $('roadStep').hidden=true;$('hops').hidden=true;closeMenu();closePanel();exitMode()
+   stopRotate();move=null;overview=false
+   const r=roadByBuilding[i],j=r&&[...r.edges][0],a=b[8],k=(j+1)%b[13]
+   const yaw=j==null?-.45:Math.atan2(a[2*j+1]-a[2*k+1],a[2*j]-a[2*k])
+   cam={x,z,a:yaw-.19,e:.49,k:calcScale(max(42,1.46*L,1.86*h+.5*W)),px:0,py:0,lift:h*.46}
+   limit();prepareCamera();dirty=true;return
+  }
+ }
  if(changeTrip(key))return
  if(/^roof-\d+$/.test(key)&&visitBlock(Number(key.slice(5)),true))return
  if(visitBlock(key.startsWith('apt-')?Number(key.slice(4)):blockLinks[key]))return
  const views=new Map([['wonkwang',43],['health-center',44],['iksan-hospital',45],['outpatient',46],['yakchon',40],['sindong',41],['unam',42],['madong',31],['global-county',47],['lotte',23],['lotte-ad',55],['spark',59],['lotte-parking',60],['jeil501',61],['golden',62],['ma-south',56],['dongsan',57],['inhwa',58],['homeplus',24],['muwang',21],['pilot',26],['pilot-west',53],['pilot-south',54],['onmart',48],['starbucks-busong',49],['starbucks-dt',50],['starbucks-cgv',51],['starbucks-eoyang',52]])
- if(western)for(const [name,j] of [['mohyeon',66],['songhak',67],['sindong-campus',65],['the-sharp',68],['baesan',63],['jian',64],['baesan-road',69]])views.set(name,j)
+ if(western)for(const [name,j] of [['green-square',70],['police',71],['emart',72],['station',73],['ktx',74],['starbucks-dongsan',75],['starbucks-mohyeon',76],['starbucks-wonkwang',77],['central-park',78],['citizen-park',79],['green-209',80],['ktx-ride',84],['ktx-north',81],['lotte-cinema',82],['raum',83],['mohyeon',66],['songhak',67],['sindong-campus',65],['the-sharp',68],['baesan',63],['jian',64],['baesan-road',69]])views.set(name,j)
  visitStreet(views.get(key)??31)
 }
 window.addEventListener('hashchange',()=>{if(started)openingView()})

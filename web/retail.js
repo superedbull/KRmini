@@ -45,6 +45,7 @@ function brandedArt(g,key,fill,txt){
   txt('롯데마트',.5,.639,.7,.165,red)
   txt('익산점',.5,.825,.391,.098,ink)
  }
+ if(key==='cinema'){loop(.055,.5,.098,.86,'#b31c32');txt('LOTTE CINEMA',.555,.515,.871,.64,'#a4162d')}
  if(key==='lotteSide'){loop(.102,.5,.172,.663,red);txt('롯데마트',.595,.517,.74,.546,red)}
  if(key==='lotteCap'){loop(.5,.255,.322,.322,'#d93221');txt('LOTTE',.5,.56,.72,.187,red);txt('Mart',.5,.771,.68,.245,red)}
  if(key==='himart'){loop(.057,.5,.1,.771,'#e26430');txt('LOTTE HiMART',.56,.54,.87,.715,'#d05634')}

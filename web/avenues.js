@@ -123,7 +123,7 @@ function collectFrontages(){
    if(sides.size>=3)break
   }
   for(const k of shops||[])if(k[0]<b[13])walls.add(k[0])
-  if(known==='배산로3길 42'||!walls.size||b[0]==='apartments'||schoolWings.has(i)||healthIds.has(i)||
+  if(civicIds.has(i)||known==='배산로3길 42'||!walls.size||b[0]==='apartments'||schoolWings.has(i)||healthIds.has(i)||
      [681,2466,3553,6142,6158,6342,7188,7306,7334,11487,11504,11505,sbBusong,11492,11518,sparkID,sparkID+1,dtShop].includes(i)
      ||b[1]==='포레나 익산부송 상가')continue
   for(const j of walls){

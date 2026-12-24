@@ -41,6 +41,7 @@ function city(){
   if(type==='greenhouse')cap=white
   let top=[];for(let j=0;j<a.length;j+=2)top.push([a[j],y,a[j+1]])
   let face=top.slice(0,n)
+  if(typeof civicIds!=='undefined'&&civicIds.has(i)){civicBuilding(i,face,y,h);continue}
   if(i===sparkID||i===sparkID+1){sparkTowers(i,face,y,h);continue}
   if(i===6158||i===6142){mallModel(i,face,y,h);continue}
   let bottom=face.map(([u,_,v])=>[u,min(y-.3,altitude(u,v)-1.35),v])
@@ -104,6 +105,7 @@ function city(){
   }
  }
  courtObjects();schoolObjects()
+ setupRail();civicParking();parkFurniture()
  seonhwaDetail();streets()
  cityParks();populateFronts()
  grove()
