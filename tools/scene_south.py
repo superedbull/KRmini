@@ -31,7 +31,20 @@ if args.west_base:
     assert len(old)==s['base']==31236
     retired=set(prior['hidden'])
     from west_sites import apply_west_sites
+    # Keep the primary landmarks at their published v24 IDs.
+    split=s['countyStart']
+    county,extra=s['buildings'][split:],audit['buildings'][split:]
+    del s['buildings'][split:],audit['buildings'][split:]
     yards=apply_west_sites(s,audit)
+    s['siteCount']=len(s['buildings'])-split
+    for row in s['shops']:
+        if row[0]>=split:row[0]+=s['siteCount']
+    # Old Osan-myeon records also persist inside the two redeveloped parcels.
+    s['retiredLocal'].extend(k for k,b in enumerate(county,len(s['buildings']))
+                             if b[14].startswith('송학리 ') and any(y.contains(Point(*b[2:4])) for y in yards))
+    s['shops']=[r for r in s['shops'] if r[0] not in s['retiredLocal']]
+    s['buildings'].extend(county)
+    audit['buildings'].extend(extra)
 orig=sh.STRtree([poly(b) if i not in retired else Polygon() for i,b in enumerate(old)])
 storelinks=load(data/'fronts.json')['shops']
 core=[];replace={};hidden=[];mapping={};audit_map=[]
@@ -61,6 +74,7 @@ for r in s['shops']:r[0]=mapping[r[0]]
 if args.west_base:
     hidden.extend(s['base']+mapping[i] for i in s.pop('retiredLocal'))
     s['sitesStart']=mapping[s['sitesStart']]
+    s['countyStart']=s['sitesStart']+s['siteCount']
 s.update(buildings=core,replace=replace,hidden=hidden)
 for k,v in replace.items():old[k]=v
 buildings=[b for k,b in enumerate(old) if k not in hidden and k not in retired]+[b for j,b in enumerate(core) if s.get('base',0)+j not in hidden]

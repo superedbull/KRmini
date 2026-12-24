@@ -177,7 +177,8 @@ const check=String.raw`
   for(let j of [...(western?[63,64,65,66,67,68,69]:[]),...(SOUTH?[56,57,58]:[]),59,60,61,62]){
    visitStreet(j);limit();prepareCamera()
    const [town,,x,z]=walks[j]
-   assert(inside(x,z)&&hypot(cam.x-x,cam.z-z)<1)
+   assert(inside(x,z)&&hypot(cam.x-x,cam.z-z)<1,[x,z,cam.x,cam.z].join(','))
+   if(j===69)assert(eye&&mode==='drone'&&eye.zoom>0)
    if(j>=63)assert(D.buildings.some(b=>b[14].startsWith(town)&&hypot(b[2]-x,b[3]-z)<120))
    if(j<59)assert(SOUTH.buildings.some(b=>b[14].startsWith(town)&&hypot(b[2]-x,b[3]-z)<120))
    const ranges=visibleBatches(list,view)

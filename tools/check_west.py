@@ -1,5 +1,5 @@
 """Validate the western release and export a local street-by-street review list.
-Run after node web/check-render.cjs --geometry --streets (from web).
+Run after node check-render.cjs --geometry --streets (from web).
 """
 import csv
 import json
@@ -20,7 +20,7 @@ blocks = scene['b']
 skip = set(scene['hidden'])
 first = west['base'] + west['sitesStart']
 assert len(blocks) == west['base'] + len(west['buildings'])
-assert len(blocks) == first + 30
+assert west['siteCount']==30 and first+30 == west['base']+west['countyStart'] <= len(blocks)
 def coords(flat):
     return list(zip(flat[::2], flat[1::2]))
 
@@ -30,7 +30,7 @@ tree = sh.STRtree(shapes)
 links = sh.STRtree([LineString(coords(r[2])) for r in scene['r']])
 widths = dict(scene['width'])
 fail = []
-for i in range(first,len(blocks)):
+for i in range(first,first+west['siteCount']):
     g = shapes[i]
     assert not g.is_empty and g.area > 20
     for j in tree.query(g):

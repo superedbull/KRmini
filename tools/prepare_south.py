@@ -142,7 +142,13 @@ def localParts(src):
             towns[area]['in_window']+=1
             yield feature['id']+'#'+str(k),props,poly
 src=next((root/'jeonbuk').glob('*52140_urban*'))
-for uid,props,p in localParts(src):
+def sources():
+    yield from localParts(src)
+    if args.west_base:
+        world['countyStart']=len(buildings)
+        county=next((root/'jeonbuk').glob('*52140_county*'))
+        yield from localParts(county)
+for uid,props,p in sources():
     town=props['region'].split()[-1];lot=town+' '+props['lot']
     area=town_key(town)
     def defer(reason):

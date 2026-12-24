@@ -68,7 +68,7 @@ const walks=[
   ['모현동','배산제일풍경채 에듀파크',-4312,1626,.53,.63,330,19],
   ['송학동','익산라송센트럴카운티',-5059,2193,-.17,.68,366,28],
   ['송학동','익산더샵',-5007,1956,-.16,.70,320,21],
-  ['모현동','배산로3길 상가',-4444,1659,-1.22,.29,43,8]
+  ['모현동','배산로3길 상가',-4429.9,1668.66,-1.20,.03,43,8]
 ]
 let walkTag='',originPos=[0,0],tagSince=-1,streetName=''
 function whereWalking(){
@@ -84,6 +84,19 @@ function visitStreet(j){
  $('roadStep').hidden=true
  $('hops').hidden=true;closeMenu();closePanel();exitMode()
  let [town,name,x,z,a,e,h,extra]=walks[j]
+ if(j===69&&western){
+  const sign=panels.find(p=>p.siteText==='COFFEE FLOWER')
+  if(sign){
+   const d=13.75
+   cam.x=sign.x+d*sign.dz;cam.z=sign.z-d*sign.dx
+   enterMode('drone')
+   const agl=sign.y-altitude(cam.x,cam.z)+.55
+   const zoom=min(width*.79/13.2,heightPx*.81/18)*d/max(.57*width,.84*heightPx)
+   Object.assign(eye,{a:Math.atan2(-sign.dz,-sign.dx),e:.04,zoom,agl})
+   originPos=[eye.x,eye.z];walkTag=town+'　'+name
+   tick(0);prepareCamera();dirty=true;return
+  }
+ }
  if(j===55){
   // Hover in the street, looking along the exact normal of the poster.
   // Keep all the buildings (including CGV across the street) visible.

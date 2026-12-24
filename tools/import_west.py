@@ -9,7 +9,7 @@ from urllib.request import urlopen
 
 ROOT=Path(__file__).resolve().parents[1]
 SITE='https://iksan-seasons.nearbyclove128.chatgpt.site/'
-DIGEST='c24f55368a63ef7185658c6d117f82cd02165b58897a19b3f2c52f6dcc9b2dd5'
+DIGEST='caeb1b1e9fec99ebd48f43442c339851b0df9f71a4a24570998b1cf245bf75be'
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--html',type=Path,help='Optional matching local build')
 args=parser.parse_args()
@@ -22,7 +22,7 @@ raw=page.partition(b',WEST=')[2].partition(b',D=')[0]
 if sha256(raw).hexdigest()!=DIGEST:
     parser.error('Scene missing or changed. Rebuild from source as described in WEST.md.')
 scene=json.loads(raw)
-if len(scene['buildings'])!=3727 or len(scene['roads'])!=676:
+if len(scene['buildings'])!=4371 or len(scene['roads'])!=676:
     parser.error('Unexpected record count')
 path=ROOT/'web/data/west.json'
 south=ROOT/'web/data/south.json'
