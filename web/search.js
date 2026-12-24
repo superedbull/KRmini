@@ -96,8 +96,13 @@ function sourceInfo(i){
  let b=D.buildings[i]
  let detail=i===681?'선화로 287-8':b[0]==='apartments'?apartmentNote(b):[6142,6158,3553,6575,dtShop].includes(i)?'로드뷰 참고 · 외벽과 간판의 치수는 추정입니다.':b[1].includes('교회')?'교회 외관과 십자가 위치는 추정입니다.':''
  let byHeight=b[6]===6||b[6]===8,byLevel=b[6]===6||b[6]===7
- return '<div class="facts"><b>'+esc(b[1]||b[15]||'건물 정보')+'</b><p>'+esc([b[14],b[15]].filter(Boolean).join(' · '))+'<br>'+(byHeight?'등록 높이 ':'추정 높이 ')+b[4]+' m · '+(byLevel?'등록 지상 ':'추정 ')+b[5]+'층'+(b[16]?'<br>사용승인 '+esc(b[16]):'')+'<br>'+(byHeight||byLevel?'국토교통부 GIS건물통합정보':i===2466||[2311,2312,2313,2443,2460,2461].includes(i)?'건물 외곽 · 공개 사진 참고':i===dtShop?'로드뷰 · 상가 주소와 항공사진으로 외곽 추정':b[6]===12?'3D-GloBFP와 지역 등록 높이로 추정':b[6]===9?'단지 배치 참고 · 형태와 높이 추정':b[6]===10?'Overture · OpenStreetMap 윤곽 · 높이 추정':b[6]===11?'Overture · 동아시아 건물 윤곽 · 높이 추정':'용도·면적 및 상가 층 정보로 추정')+(detail?'<br>'+detail:'')+'</p></div>'
+ return '<div class="facts"><b>'+esc(b[1]||b[15]||'건물 정보')+'</b><p>'+esc([b[14],b[15]].filter(Boolean).join(' · '))+'<br>'+(byHeight?'등록 높이 ':'추정 높이 ')+b[4]+' m · '+(byLevel?'등록 지상 ':'추정 ')+b[5]+'층'+(b[16]?'<br>사용승인 '+esc(b[16]):'')+'<br>'+(byHeight||byLevel?'국토교통부 GIS건물통합정보':i===2466||[2311,2312,2313,2443,2460,2461].includes(i)?'건물 외곽 · 공개 사진 참고':i===dtShop?'로드뷰 · 상가 주소와 항공사진으로 외곽 추정':b[6]===12?'3D-GloBFP와 지역 등록 높이로 추정':b[6]===9?(i>=35701?'지도 자료 참고 · 높이 추정':'단지 배치 참고 · 형태와 높이 추정'):b[6]===10?'Overture · OpenStreetMap 윤곽 · 높이 추정':b[6]===11?'Overture · 동아시아 건물 윤곽 · 높이 추정':'용도·면적 및 상가 층 정보로 추정')+(detail?'<br>'+detail:'')+'</p></div>'
 
+}
+function naverView(lat,lon,satellite=false){
+ const x=6378137*Number(lon)*Math.PI/180
+ const y=6378137*Math.log(Math.tan(Math.PI/4+Number(lat)*Math.PI/360))
+ return 'https://map.naver.com/p?c='+x.toFixed(2)+','+y.toFixed(2)+',18.00,0,0,'+(satellite?'2':'0')+',dh'
 }
 function inspect(p,focus=true){
  if(eye||touring)exitMode()
@@ -112,10 +117,9 @@ function inspect(p,focus=true){
  }else title=p.name||'선택한 지점'
  openPanel(r?'상가 상세':b>=0?'건물 상세':'위치 정보',true)
  let moreHere=r?pointIndex.get(shops[i].point).filter(j=>keyOf(S[j])!==keyOf(r)):[]
- let address='https://www.google.com/maps/@?api=1&map_action=map&center='+lat+','+lon+'&zoom=19&basemap=satellite'
- let url='https://map.kakao.com/link/map/'+encodeURIComponent(title.replace(/,/g,' '))+','+lat+','+lon
+ let address=naverView(lat,lon,true),url=naverView(lat,lon,false)
  detail.innerHTML='<h2 id="detailTitle">'+esc(title)+'</h2><p>'+subtitle+'</p>'+
- '<div class="links"><a rel="noopener noreferrer" target="_blank" href="'+address+'">위성사진 비교 ↗</a><a rel="noopener noreferrer" target="_blank" href="'+url+'">카카오맵 ↗</a></div><div class="links"><a rel="noopener noreferrer" target="_blank" href="https://map.kakao.com/link/roadview/'+(b===681?'35.945007,126.962133':lat+','+lon)+'">주변 로드뷰 비교 ↗</a></div>'+
+ '<div class="links"><a rel="noopener noreferrer" target="_blank" href="'+address+'">네이버 위성지도 ↗</a><a rel="noopener noreferrer" target="_blank" href="'+url+'">네이버 일반지도 ↗</a></div><div class="links"><a rel="noopener noreferrer" target="_blank" href="https://map.kakao.com/link/roadview/'+(b===681?'35.945007,126.962133':lat+','+lon)+'">카카오 로드뷰 ↗</a></div>'+
  '<p style="margin:10px 0 3px"><span class="small">'+lat+', '+lon+'</span><br>모형 표고 약 '+altitude(x,z).toFixed(1)+' m</p>'+
  (r||b>=0?sourceInfo(b):'')+
   (a.length?'<h3>'+(r?'같은 주소의 전체 상가':'건물에 좌표가 포함된 상가')+' '+a.length+'건</h3>'+a.map(j=>row(j,true)).join(''):b>=0?'<p>이 외곽선에 포함된 상가 좌표가 없습니다.</p>':'')+

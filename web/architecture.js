@@ -34,7 +34,10 @@ function styleFor(b){
  if(s.ss){s.word='ss';s.title='쌍용';s.accent='#394443';s.bars=!['110','106','102'].includes(s.num)}
  if(s.eco){s.word='eco';s.title='e편한세상';s.accent='#525554'}
  if(!s.word)s.accent=['#455362','#564638','#704939','#494746'][v%4]
- return elevation(b,paintIdentity(b,s))
+ const out=elevation(b,paintIdentity(b,s))
+ if(t.startsWith('수도산코아루이지움 '))Object.assign(out,{name:'수도산코아루이지움',title:'코아루',newer:true})
+ if(t.startsWith('익산풍경채어바니티 '))Object.assign(out,{name:'익산풍경채어바니티',title:'풍경채',urbanity:true,newer:true,wall:swatch('e8e4da'),band:swatch('725449'),foot:swatch('777477'),top:swatch('babcb6')})
+ return out
 }
 // The three blocks face the church across Seonhwa-ro 53-gil.
 // Panel arrays follow the lower south roof visible on the supplied aerial view.
@@ -106,7 +109,8 @@ function apartment(i,b){
      signs.push({e,y:ground+height,base:ground,H:height,full:true})
     }
    }else if(head){
-    if(style.gable==='e102'){
+    if(style.urbanity)urbanityEnd(i,e,base,H,w,style)
+    else if(style.gable==='e102'){
      const c=ends.e102
      const cap=exposedEnd(e,nextLevel),mark=cap?min(11.8,H*.68):0
      segmentPanel(e,0,base,w*.761,H-mark+.01,c.base,.077)
@@ -210,7 +214,7 @@ function apartment(i,b){
    }
   }
  }
- if(style.gable){apartCount++;return}
+ if(style.gable||style.urbanity){apartCount++;return}
  if(!signs.length){
   let face=b[8].slice(0,n*2).reduce((a,_,j,t)=>{if(!(j%2))a.push([t[j],roofs[i],t[j+1]]);return a},[])
   let edge=face.map((_,j)=>sectionOf(face,j)).sort((p,q)=>q.l-p.l)[0]

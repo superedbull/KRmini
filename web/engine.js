@@ -134,7 +134,7 @@ function makeGL(){
  uniform float day,zoom;
  uniform vec4 atmosphere;
  uniform vec3 fogColor;
- uniform float foliage;
+ uniform float foliage,waterClock;
  uniform vec4 bounds;
  uniform sampler2DShadow depthMap;
  uniform float stepSize;
@@ -183,6 +183,19 @@ function makeGL(){
      sampleColor=mix(texel,sampleColor,smoothstep(.397,.484,edge));
     }
    }
+  }
+  // Vector water fills reserve a deep cyan hue. Compute ripples in world
+  // metres and fade subpixel waves to avoid distant shimmer.
+  float waveScale=length(fwidth(wp.xz));
+  if(sampleColor.r<.289 && sampleColor.b-sampleColor.r>.153 && sampleColor.g-sampleColor.r>.121 && sampleColor.b>=sampleColor.g){
+   vec2 xy=wp.xz;
+   float q=sin(dot(xy,vec2(.39,.85))+waterClock*.76)+.58*sin(dot(xy,vec2(-1.09,.35))-waterClock*.91);
+   float r=sin(xy.y*5.7+xy.x*.84+q*1.8+waterClock*1.71);
+   float f=sin(xy.y*16.2+xy.x*2.31-q*2.15-waterClock*2.1);
+   float glint=.047*r*(1.-smoothstep(.11,.76,waveScale))+.026*f*(1.-smoothstep(.025,.28,waveScale));
+   float sky=pow(clamp(1.-abs(V.y),0.,1.),2.);
+   sampleColor=mix(sampleColor,vec3(.62,.785,.83),.09+.5*sky)+vec3(.76,.95,1.)*(glint+.013*q);
+   sampleColor+=vec3(.35,.32,.25)*smoothstep(.045,.072,glint);
   }
   float plant=smoothstep(.014,.12,sampleColor.g-sampleColor.b)*smoothstep(-.065,.055,sampleColor.g-sampleColor.r);
   if(foliage>2.5)sampleColor=mix(sampleColor,vec3(.90,.95,.98),plant*.94);
@@ -448,7 +461,7 @@ function makeGL(){
   G.uniform3f(u('eyeVector'),-si*cp,sp,co*cp)
   G.uniform1f(u('stepSize'),.63/res)
   G.uniform1f(u('zoom'),scale)
-  G.uniform1f(u('foliage'),season)
+  G.uniform1f(u('foliage'),season);G.uniform1f(u('waterClock'),simTime%3000)
   G.uniform4f(u('atmosphere'),eye?.x||0,eye?.y||0,eye?.z||0,eye?1:0)
   G.uniform3fv(u('fogColor'),L.sky2.map(v=>v/255))
   G.uniformMatrix4fv(u('view'),false,view);G.uniformMatrix4fv(u('light'),false,light);G.uniform3fv(u('sun'),L.sun);G.uniform1f(u('day'),L.day);G.uniform1f(u('evening'),L.dusk)

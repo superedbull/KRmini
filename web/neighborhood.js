@@ -99,6 +99,7 @@ const walks=[
  ['동산동','동천로 석축과 경사로',-1795,3686,-2.36,.025,92,3],
  ['동산동','그린팰리스 단차와 동천로',-1812,3700,-.68,.54,146,7]
 ]
+if(typeof riverTrips!=='undefined')for(let [,v] of riverTrips)walks.push(v)
 let walkTag='',originPos=[0,0],tagSince=-1,streetName=''
 function whereWalking(){
  if(walkTag&&hypot(eye.x-originPos[0],eye.z-originPos[1])<44)return walkTag
@@ -196,7 +197,7 @@ function visitStreet(j){
  originPos=[x,z];walkTag=town+'　'+name
  tick(0);dirty=true
 }
-$('hops').innerHTML='<div class="row"><h2>동네 둘러보기</h2><span class="grow"></span><button id="hopClose" aria-label="장소 닫기">✕</button></div>' +[...(western?[70,80,71,72,82,83,73,74,84,81,...(infillWest?[85,87,86,93,92,88,94,89,90,95,96,91]:[]),75,76,77,78,79,66,67,68,63,64,65,69]:[]),59,60,61,62,...(typeof SOUTH==='undefined'?[]:[56,57,58]),26,53,54,31,47,32,33,35,48,49,50,51,52,43,44,45,46,40,41,42,21,22,23,55,24,25,30,34,27,28,29,36,37,38,39,11,12,19,20,13,14,15,16,17,18,0,1,2,3,4,5,6,7,8,9,10].map(j=>{let [t,s]=walks[j];return (j===70?'<h3>익산의 랜드마크</h3>':j===73?'<h3>익산역과 KTX</h3>':j===92?'<h3>배산과 장신지구</h3>':j===75?'<h3>카페와 공원</h3>':j===66?'<h3>모현동 · 송학동 · 신동</h3>':j===59?'<h3>건물 가까이 보기</h3>':j===56?'<h3>익산 남부</h3>':j===26?'<h3>무왕로 · 하나로 사거리</h3>':j===31?'<h3>마동교회</h3>':j===48?'<h3>온마트와 스타벅스</h3>':j===43?'<h3>병원과 보건소</h3>':j===40?'<h3>위에서 본 도로와 건물</h3>':j===21?'<h3>무왕로와 동네 안길</h3>':j===0?'<h3>상가 거리</h3>':j===3?'<h3>아파트 단지</h3>':j===6?'<h3>공원과 경기장</h3>':j===9?'<h3>다른 풍경</h3>':j===36?'<h3>사진과 대조한 아파트 외벽</h3>':j===11?'<h3>단지와 거리 자세히 보기</h3>':'')+
+$('hops').innerHTML='<div class="row"><h2>동네 둘러보기</h2><span class="grow"></span><button id="hopClose" aria-label="장소 닫기">✕</button></div>' +[...(typeof riverTrips==='undefined'?[]:riverTrips.map((_,k)=>k+99)),...(western?[70,80,71,72,82,83,73,74,84,81,...(infillWest?[85,87,86,93,92,88,94,89,90,95,96,91]:[]),75,76,77,78,79,66,67,68,63,64,65,69]:[]),59,60,61,62,...(typeof SOUTH==='undefined'?[]:[56,57,58]),26,53,54,31,47,32,33,35,48,49,50,51,52,43,44,45,46,40,41,42,21,22,23,55,24,25,30,34,27,28,29,36,37,38,39,11,12,19,20,13,14,15,16,17,18,0,1,2,3,4,5,6,7,8,9,10].map(j=>{let [t,s]=walks[j];return (j===99?'<h3>유천과 수도산</h3>':j===109?'<h3>행정복지센터</h3>':j===70?'<h3>익산의 랜드마크</h3>':j===73?'<h3>익산역과 KTX</h3>':j===92?'<h3>배산과 장신지구</h3>':j===75?'<h3>카페와 공원</h3>':j===66?'<h3>모현동 · 송학동 · 신동</h3>':j===59?'<h3>건물 가까이 보기</h3>':j===56?'<h3>익산 남부</h3>':j===26?'<h3>무왕로 · 하나로 사거리</h3>':j===31?'<h3>마동교회</h3>':j===48?'<h3>온마트와 스타벅스</h3>':j===43?'<h3>병원과 보건소</h3>':j===40?'<h3>위에서 본 도로와 건물</h3>':j===21?'<h3>무왕로와 동네 안길</h3>':j===0?'<h3>상가 거리</h3>':j===3?'<h3>아파트 단지</h3>':j===6?'<h3>공원과 경기장</h3>':j===9?'<h3>다른 풍경</h3>':j===36?'<h3>사진과 대조한 아파트 외벽</h3>':j===11?'<h3>단지와 거리 자세히 보기</h3>':'')+
  '<button class="hop" data-walk="'+j+'"><span>'+t+'</span>'+s+'<b>↗</b></button>'}).join('')
 $('neighbour').onclick=()=>{closePanel();closeMenu();$('hops').hidden=!$('hops').hidden}
 $('hops').onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.walk!==undefined)visitStreet(Number(b.dataset.walk));else $('hops').hidden=true}

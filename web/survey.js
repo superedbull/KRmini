@@ -161,7 +161,7 @@ const western=typeof WEST==='undefined'?null:WEST
 const westEdge=western?western.west:typeof SOUTH==='undefined'?-D.w:SOUTH.west
 const southEdge=typeof SOUTH==='undefined'?D.h:SOUTH.south
 const westTop=western?western.upper:typeof SOUTH==='undefined'?-D.h:SOUTH.upper
-const southRight=typeof SOUTH==='undefined'?D.w:SOUTH.east
+const southRight=typeof SOUTH==='undefined'?D.w:western&&typeof riverSource!=='undefined'?-530:SOUTH.east
 const perimeter=[[-D.w,-D.h],[D.w,-D.h],[D.w,D.h],[southRight,D.h],[southRight,southEdge],[westEdge,southEdge],[westEdge,westTop],[-D.w,westTop]]
 function inIksan(x,z){
  return x>=westEdge&&z>=-D.h&&x<=D.w&&z<=southEdge&&(x>=-D.w||z>=westTop)&&(z<=D.h||x<=southRight)

@@ -21,6 +21,8 @@ function city(){
   let [type,name,x,z,h,f,src,floorObs,a,t,len,dep,theta,n]=D.buildings[i],y=roofs[i],apt=type==='apartments',commercial=type==='retail'||type==='commercial'
   if(retiredParts.has(i))continue
   if(typeof ym!=='undefined'&&ym&&i===ym.id){youngmanModel(i,y,h);continue}
+  if(typeof riverArea!=='undefined'&&riverArea&&(i===20267||i===30715)){fuelCanopy(i,y,h);continue}
+  if(typeof officeShell!=="undefined"&&officeMap.has(i)){officeShell(i,y,h);continue}
   if(i===2466){coveredWalk(i);continue}
   if(i===681){madong(i,D.buildings[i]);continue}
   if(apt){apartment(i,D.buildings[i]);continue}
@@ -96,7 +98,7 @@ function city(){
   }
  }
  courtObjects();schoolObjects()
- setupRail();if(infillWest)makeUnderpass();if(western)buildTerraces();civicParking();parkFurniture()
+ if(typeof riverObjects!=="undefined"&&riverArea)riverObjects();setupRail();if(infillWest)makeUnderpass();if(western)buildTerraces();civicParking();parkFurniture()
  seonhwaDetail();streets()
  cityParks();populateFronts()
  grove()

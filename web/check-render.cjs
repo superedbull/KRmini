@@ -150,7 +150,7 @@ const check=String.raw`
  }
  assert.equal(D.buildings.slice(0,coreCount).filter(b=>b[0]==='apartments').length,415)
  assert(count>=415&&numbered>=399)
- assert.equal(D.buildings.length,coreCount+2+(western?.buildings.length||0)+(western?3:0)+(infillWest?infillWest.buildings.length:0)+(SOUTH?.buildings.length||0)+(SOUTH?estateShapes.length+1:0))
+ assert.equal(D.buildings.length,coreCount+2+(riverArea?riverSource.buildings.length:0)+(western?.buildings.length||0)+(western?3:0)+(infillWest?infillWest.buildings.length:0)+(SOUTH?.buildings.length||0)+(SOUTH?estateShapes.length+1:0))
  assert.equal(styleFor(D.buildings[6053]).num,'501')
  assert(panels.some(p=>p.apt&&p.index===6053&&p.style.num==='501'))
  assert.equal(D.buildings[sparkID][5],6);assert.equal(D.buildings[sparkID+1][5],14)
@@ -176,6 +176,16 @@ const check=String.raw`
    assert(p.spaces>0,p.name+' parking')
   }
   console.log('New yards',estateSites.map(p=>[p.spaces,p.treeCount]))
+  if(process.argv.includes('--field')){
+   const streams=D.roads.filter(r=>r[0]==='stream').map(r=>[5,r[2]])
+   fs.mkdirSync('../build',{recursive:true})
+   fs.writeFileSync('../build/field-input.json',JSON.stringify({
+    frame:[D.lon,D.lat,D.dx,D.dy],lots:D.buildings.map((b,i)=>retiredParts.has(i)?null:b[8].slice(0,b[13]*2)),
+    roads:fineRoads.map(r=>[r.id,r.name,r.k,r.a,r.w,r.profile||null,D.roads[r.id][2]]),
+    lakes:waterLots,banks:[...channels,...streams],trees:TREES,bays:F.bays,
+    south:{marsh,channels,walks:riverSource.lines,held:riverSource.heldParts}
+   }))
+  }
   if(process.argv.includes('--geometry'))fs.writeFileSync(process.argv.includes('--baseline')?'../build/before29.json':'yard-check.json',JSON.stringify({b:D.buildings,r:D.roads,hidden:[...retiredParts],areas:estateSites,parking:F.parking,trees:TREES,bays:F.bays,walk:parkPaths.map(p=>[p.n,p.l]),width:fineRoads.map(r=>[r.id,r.w])}))
   for(const {id} of estateVisits.values())assert(visitBlock(id,true))
   for(const [key,n] of [['동산동 1139/210',3],['동산동 1139/209',13],['마동 434/103',36],['인화동2가 109-2/102',20]])assert.equal(D.buildings[estateIds.get(key)][5],n)
@@ -207,7 +217,19 @@ const check=String.raw`
    }
    location.hash=''
    if(infillWest){
-    const blocks=D.buildings.slice(35610).filter(b=>b[0]==='apartments')
+    if(riverArea){
+     const A=riverSource.buildings.filter(b=>b[1].startsWith('익산풍경채어바니티 ')&&b[0]==='apartments')
+     assert.deepEqual(A.map(b=>styleFor(b).num),Array.from({length:12},(_,k)=>String(101+k)))
+     assert.equal(residentialLabels.find(r=>r.name==='익산풍경채어바니티').list.length,12)
+     for(let [key,[town,name,x,z]] of riverTrips){
+      location.hash='#'+key;openingView();prepareCamera()
+      assert(inIksan(x,z)&&Number.isFinite(cam.k)&&visibleBatches(list,view).length,key)
+     }
+     for(const id of [20267,30715])assert(panels.some(p=>p.index===id&&p.siteText))
+     for(const id of [riverIDs.gs,riverIDs.cu,18181])assert(panels.some(p=>p.index===id&&p.brand),id)
+     for(const [id] of naverCenters)assert(panels.some(p=>p.index===id&&p.siteText===D.buildings[id][1]))
+    }
+    const blocks=D.buildings.slice(35610,35610+infillWest.buildings.length).filter(b=>b[0]==='apartments')
     assert.equal(blocks.length,76)
     assert.equal(new Set(blocks.map(b=>b[14])).size,10)
     assert(blocks.every(b=>styleFor(b).num&&styleFor(b).name))

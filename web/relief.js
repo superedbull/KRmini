@@ -149,6 +149,17 @@ function makeRelief(source){
    if(w)Y[j*n+i]=mix(Y[j*n+i],bankGrade(s)+(d>=0?.012:.024)*d,w)
   }
  }
+ // Low alluvial bed. A narrow shoulder prevents the canopy in GLO-30
+ // turning the wetland into a hill. Do not flatten the adjacent monastery.
+ if(typeof riverArea!=='undefined'&&riverArea){
+  for(let j=ceil(az.at(3525));j<=az.at(3998);j++)for(let i=ceil(ax.at(-1415));i<=ax.at(-552);i++){
+   const x=X[i],z=Z[j],p=j*n+i
+   const dv=abs(z-3633+(x+1399)*.106)
+   const bank=clamp((20-dv)/12,0,1)
+   const pond=clamp(min((x+1084)/41,(-717-x)/30,(z-3590)/54,(3956-z)/47),0,1)
+   if(bank||pond)Y[p]=mix(Y[p],bank>pond?6.88+.00041*(x+1399):6.77,smooth(max(pond,bank)))
+  }
+ }
  // A supplied DTM takes precedence over model assumptions, also on roads.
  // The exporter stores only valid sites in metres, quantized to centimetres.
  if(source){

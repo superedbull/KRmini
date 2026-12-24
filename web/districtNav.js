@@ -11,7 +11,7 @@ function indexEstates(){
   if(b[0]!=='apartments')return
   const s=styleFor(b),town=b[14].split(' ')[0],key=town+' '+s.name
   if(!blocksByEstate.has(key))blocksByEstate.set(key,[])
-  blocksByEstate.get(key).push({i,town,name:s.name,num:s.num,photo:apartmentEvidence(b).kind==='individual',x:b[2],z:b[3],y:roofs[i],skip:s.profile==='plain'})
+  blocksByEstate.get(key).push({i,town,name:s.name,num:s.num,photo:apartmentEvidence(b).kind==='individual',x:b[2],z:b[3],y:roofs[i],skip:s.profile==='plain'&&!s.urbanity&&!b[1].startsWith('수도산코아루이지움')})
  })
  let last,group
  for(let key of [...blocksByEstate.keys()].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}))){

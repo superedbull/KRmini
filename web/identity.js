@@ -26,6 +26,12 @@ const shopFamilies=[
  [/^김밥천국/,'김밥천국','ff731f','ffffff'],[/^홍콩반점/,'홍콩반점 0410','b92621','ffefc3'],
  [/^역전할머니/,'역전할머니맥주','183b36','fbf1d8'],[/^이삭토스트/,'Isaac Toast','ba173b','fffaf3'],
  [/^이마트에브리데이/,'emart everyday','f8b722','453e32'],[/^다비치안경/,'다비치안경','0d5596','fffefa'],
+ [/^읍천리382/,'읍천리382','efe9d9','335546'],[/^한솥(?:도시락|$)/,'한솥','ffd032','453229'],
+ [/^빽보이피자/,'빽보이피자','cc3025','fff8df'],[/^지코바/,'지코바','f97e32','221a13'],
+ [/^명륜진사갈비/,'명륜진사갈비','39241c','edd19c'],[/^청년다방/,'청년다방','ffda37','242221'],
+ [/^고봉민김밥/,'고봉민김밥人','482c23','f1e8d4'],[/^워시엔조이/,'WASHENJOY','163358','f2faff'],
+ [/^노브랜드버거/,'No Brand Burger','ffbd16','211e1d'],[/^파스쿠찌/,'PASCUCCI','ab1525','fffafa'],
+ [/^쥬씨/,'JUICY','ef4d28','ffffff'],[/^요거프레소/,'YOGERPRESSO','48231e','fffafa'],
  [/^배달의민족/,'배달의민족','38b5b0','ffffff'],[/^베스킨라빈스/,'BR','e9689c','ffffff']
 ].map(([re,label,bg,ink,kind])=>({re,label,bg:'#'+bg,ink:'#'+ink,kind,paint:paint(bg)}))
 function shopBrand(id){

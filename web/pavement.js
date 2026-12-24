@@ -165,6 +165,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   line(waterfront,24,'#79997b');line(waterfront,21,'#709897')
   line(waterfront,18.5,'#58848b');line(waterfront,14.2,'#527e86')
  }
+ if(typeof riverGround!=="undefined")riverGround(g,near,line,density,overview)
  if(infillWest)baesanGround(g,near,line,density)
  estateGround(near,line)
  schoolGround(g,near,line,density)
