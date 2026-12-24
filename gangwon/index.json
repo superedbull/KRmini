@@ -1,0 +1,15 @@
+{
+  "source": "국토교통부 GIS건물통합정보 (공공누리 제1유형) https://www.data.go.kr/data/15083092/fileData.do",
+  "input": "V-World WFS dt_d010",
+  "areas": [
+    {
+      "code": "51210",
+      "name": "속초시",
+      "file": "VWORLD_D010_51210_20261218.zip",
+      "count": 29855,
+      "bytes": 4594171,
+      "sha256": "564103b1e20e29297d07e08d4b8e9aa38345ff9e6ba5f63f0fc69ae908712799"
+    }
+  ],
+  "records": 29855
+}

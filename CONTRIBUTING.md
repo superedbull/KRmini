@@ -64,6 +64,8 @@ python -m http.server 8080 --bind 127.0.0.1 --directory dist
 - 도로와 건물의 겹침은 [공간 검증 절차](PILOT.md)에 따라 검토합니다. `align.py`는 읽기 전용 검사입니다. `align-roads.py`는 과거 파일을 다시 쓰므로 일반 검사에서 실행하지 않습니다. 좌표계·갱신 시점·도로 경계·원본 폴리곤을 확인한 뒤 근거가 있는 항목만 고칩니다.
 - `check-render.cjs`의 표본 번호와 개수는 현재 익산 장면 기준입니다. 지역을 추가할 때 새 지역의 표본과 기대값을 따로 만듭니다.
 
+속초 지도는 [sokcho](sokcho/README.md)에 따로 있습니다. `web`의 공용 모듈을 읽어 속초용으로 바꿔 쓰므로, `web`을 고친 뒤에는 `node sokcho/build.cjs`와 `node sokcho/check.cjs`도 실행합니다. 바꿔 쓸 문구가 달라지면 빌드가 오류로 알려 줍니다.
+
 ## 4. 전북 원본 갱신하기
 
 원본은 [국토교통부 GIS건물통합정보](https://www.data.go.kr/data/15083092/fileData.do)의 전북 `AL_D010_52_YYYYMMDD.zip`입니다. 기존 자료를 보존하도록 새 출력 경로를 사용합니다.
