@@ -2,6 +2,8 @@
 
 국토교통부 [GIS건물통합정보](https://www.data.go.kr/data/15083092/fileData.do) · [공공누리 제1유형](https://www.kogl.or.kr/info/licenseType1.do) · 2026-12-09 파일명 기준
 
+[법정동·리 1,718개 목록에서 내 동네 찾기](regions.csv) · [GeoJSON으로 변환하기](../CONTRIBUTING.md)
+
 전북 14개 시군의 955,218개 레코드입니다. 원본 `AL_D010_52_20261209.zip`에서 법정동코드(A3)로 분리했습니다. 전주시는 두 구, 군산·익산·정읍은 동 지역과 읍면 지역으로 나누었습니다. 각 ZIP만 풀어 QGIS에서 SHP를 열 수 있습니다.
 
 | 지역 | 레코드 | SHP 묶음 |

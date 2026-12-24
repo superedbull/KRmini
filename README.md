@@ -1,5 +1,61 @@
 # KRmini
 
-대한민국의 동네를 3D로 둘러보는 웹 지도입니다. 첫 사례는 전북 익산의 영등동·어양동·부송동과 인근 지역입니다.
+동네의 건물과 거리를 3D로 둘러보는 웹 지도입니다. 첫 지도는 전북 익산의 영등동·어양동·부송동과 인근 지역을 담았습니다. 전북의 다른 동네도 함께 만들 수 있도록 **14개 시군 건물 SHP 955,218건**과 지도 제작 코드를 공개합니다.
 
-[미니 익산 열기](https://iksan-seasons.nearbyclove128.chatgpt.site/)
+[미니 익산 열기](https://iksan-seasons.nearbyclove128.chatgpt.site/) · [아파트 외벽 보기](https://iksan-seasons.nearbyclove128.chatgpt.site/#koaroo) · [전북 건물 자료](jeonbuk/README.md) · [지역 추가 방법](CONTRIBUTING.md)
+
+## 내 동네에서 시작하기
+
+1. [법정동·리 목록](jeonbuk/regions.csv)에서 동네를 검색합니다. 1,718개 지역의 코드와 건물 레코드 수, ZIP 파일명이 들어 있습니다.
+2. [전북 지역별 ZIP](jeonbuk/README.md)에서 필요한 파일만 받습니다. QGIS에서는 ZIP을 푼 뒤 같은 이름의 파일을 한 폴더에 두고 SHP를 엽니다. 좌표계는 EPSG:5186, 한글은 CP949입니다.
+3. 건물 윤곽을 웹 지도에 쓰려면 [추출 도구](tools/region.py)로 GeoJSON을 만듭니다. [기여 안내](CONTRIBUTING.md)에서 도로, 층수, 외벽 자료를 연결하는 순서를 확인할 수 있습니다.
+
+| 원하는 곳 | 법정동코드 | 건물 레코드 |
+| --- | --- | ---: |
+| 전주시 완산구 효자동3가 | 5211114200 | 2,827 |
+| 군산시 수송동 | 5213014100 | 1,814 |
+| 익산시 영등동 | 5214012200 | 2,935 |
+| 김제시 요촌동 | 5221010100 | 3,409 |
+| 완주군 이서면 갈산리 | 5271033024 | 461 |
+
+전북 자료는 원본 건물 도형과 속성입니다. 현재 웹에서 둘러볼 수 있는 3D 장면은 익산 일대입니다. 지역을 추출해도 도로, 간판, 단지 로고, 주차장, 가로수는 별도로 만들어야 합니다.
+
+## 미니 익산 실행하기
+
+Node.js와 브라우저가 있으면 됩니다. 별도 npm 패키지나 지도 API 키 없이 실행됩니다. 웹 지도만 필요하면 아래처럼 전북 ZIP을 빼고 받을 수 있습니다.
+
+```sh
+git clone --filter=blob:none --sparse https://github.com/superedbull/KRmini.git
+cd KRmini
+git sparse-checkout set web
+cd web
+node build.cjs ../KRmini-Iksan.html
+```
+
+생성된 `KRmini-Iksan.html`을 브라우저에서 엽니다. 서버에 올릴 때는 `web/dist`의 `index.html`과 `ground.webp`를 같이 배포합니다. [전체 저장소](https://github.com/superedbull/KRmini.git)를 일반 복제하면 전북 ZIP 18개와 도구도 받습니다.
+
+- 드래그로 이동하고 오른쪽 드래그로 회전합니다. 마우스 휠이나 두 손가락으로 확대합니다.
+- **지명**은 기본으로 켜집니다. 단지명과 지명을 함께 끌 수 있습니다. 상호는 건물 간판에 표시합니다.
+- **동네 둘러보기**에서 아파트 단지와 동을 고르면 해당 외벽으로 이동합니다. [포레나](https://iksan-seasons.nearbyclove128.chatgpt.site/#forena)와 [라온](https://iksan-seasons.nearbyclove128.chatgpt.site/#raon)도 확인해 보세요.
+- **F** 키로 초당 렌더링 횟수와 프레임 간격의 95백분위수를 확인합니다. [측정 화면](https://iksan-seasons.nearbyclove128.chatgpt.site/?fps=1#koaroo)은 기기와 화면 주사율에 영향을 받습니다.
+
+## 저장소 안내
+
+| 위치 | 내용 |
+| --- | --- |
+| [web](web) | 현행 WebGL2 지도, CPU 대체 렌더러, 화면 구성, 건물 모델, 동작과 검증 코드 |
+| [web/data](web/data) | 익산 실행용 건물·도로·상가·수목·지표색·보정 데이터 |
+| [jeonbuk](jeonbuk) | 전북 건물 SHP 18개 ZIP, [검증 목록](jeonbuk/index.json), 법정동·리 색인 |
+| [tools](tools) | 전북 원본 분리, 무결성 검사, 지역 조회와 GeoJSON 변환 |
+| [history](history) | 초기 익산 지도와 데이터 가공·사진 대조·검사 코드 보관본. 당시 작업 경로나 별도 입력 자료가 필요한 스크립트도 있습니다. |
+
+## 표현 범위와 출처
+
+익산 장면에는 약 4.92 × 4.33km 범위의 건물 외곽 11,655개가 들어 있습니다. 아파트 413개 동 중 397개에 동 번호를 표시합니다. 37개 동은 개별 사진을 참고했고, 223개 동에는 같은 단지의 사례를 적용했으며 153개 동은 추정했습니다. 사진을 참고한 동도 창호·글자·로고의 세부 형태는 모델링한 표현입니다. 차량과 사람은 시뮬레이션입니다.
+
+- [국토교통부 GIS건물통합정보](https://www.data.go.kr/data/15083092/fileData.do) · [공공누리 제1유형](https://www.kogl.or.kr/info/licenseType1.do). 파일명 기준 2026-12-09 전북 원본을 지역별로 분리했습니다. 원본의 좌표와 속성을 보존했습니다.
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 및 [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) · ODbL 1.0. [Shi et al. 동아시아 건물 자료](https://doi.org/10.5281/zenodo.8174931) · CC BY 4.0.
+- [소상공인시장진흥공단 상가정보](https://www.data.go.kr/data/15083033/fileData.do) · 2026년 9월 기준. 실제 영업 여부와 다를 수 있습니다.
+- [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/) 및 Sentinel-2B. Contains modified Copernicus Sentinel data 2026. 추가 출처와 가공 범위는 [지도의 자료 출처](web/template.html)에서 확인할 수 있습니다.
+
+자료별 이용 조건이 다릅니다. SHP의 공공누리 조건은 저장소의 코드 전체나 제3자 사진·상표에 적용되지 않습니다. 현재 코드에 별도 라이선스가 지정되어 있지 않습니다.
