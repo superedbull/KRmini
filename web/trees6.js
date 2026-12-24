@@ -15,8 +15,8 @@ function foliageAtlas(){
   }
   for(let n=0;n<9;n++)twig(256,400,-PI/2+(n-4)*.254,69+random()*29,4)
   let clusters=[]
-  for(let n=0;n<122;n++){
-   let a=2.40*n+random()*.27,d=sqrt(random()),r=26+random()*35
+  for(let n=0;n<108;n++){
+   let a=2.40*n+random()*.27,d=sqrt(random()),r=29+random()*37
    let x=256+185*d*cos(a),y=242+164*d*sin(a)
    clusters.push({x,y,r,d,v:.70-d*.25-(x-256)*.00069-(y-243)*.00158+random()*.35})
   }
@@ -27,11 +27,11 @@ function foliageAtlas(){
    let sparse=snow&&j<6
    if(!sparse){
     g.fillStyle=tint(v*.71)
-    g.beginPath();g.ellipse(x,y,r*.82,r*.66,0,0,TAU);g.fill()
+    g.beginPath();g.ellipse(x,y,r*.85,r*.68,0,0,TAU);g.fill()
    }
-   for(let l=0;l<(sparse?29:119);l++){
+   for(let l=0;l<(sparse?28:92);l++){
     let a=random()*TAU,L=r*sqrt(random()),u=x+L*cos(a),dy=L*.8*sin(a),v1=y+dy
-    let q=(sparse?2.3:4.2)+random()*(sparse?4.4:8.48)
+    let q=(sparse?2.6:4.8)+random()*(sparse?4.8:9.2)
     g.fillStyle=tint(v+random()*.358-dy/r*.31-L/r*.085)
     g.beginPath();g.ellipse(u,v1,q,q*(.41+random()*.45),random()*PI,0,TAU);g.fill()
    }
@@ -39,16 +39,34 @@ function foliageAtlas(){
   artSlots[44+j]={canvas,id:-11-j,left:j*512,top:3584,R,dirty:true}
  }
 }
+let treeGrid=null
 function foliageLayer(){
  foliageAtlas()
  if(!eye&&scale<.32)return
- for(let [x,y,z,r,m,s] of facadeTrees){
+ if(!treeGrid){treeGrid=makeGrid(256);for(let t of facadeTrees)treeGrid.add(t[0],t[2],t)}
+ // Under WebGL2, all 18k+ foliage billboards are drawn via GPU instancing (billboardProg).
+ // CPU only emits close-up 3D branches within street-walk range (eye && k > 8).
+ if(gl&&!eye)return
+ const [x0,z0,x1,z1]=gl?[centerX-160,centerZ-160,centerX+160,centerZ+160]:viewBounds(40)
+ treeGrid.query(x0,z0,x1,z1,t=>{
+  let [x,y,z,r,m,s]=t
   let h=y+1.83*r,d=(x-centerX)*si-(z-centerZ)*co
-  if(eye){d=d*cp-(h-eye.y)*sp;if(d<.9||d>730)continue}
+  if(eye){d=d*cp-(h-eye.y)*sp;if(d<.9||d>730)return}
   let k=eye?focal/d:scale,b=r*k*1.65
-  if(b<1.1)continue
+  if(b<1.1)return
+  if(gl){
+   if(k<=8)return
+   let [u,v]=project(x,h,z)
+   if(u< -b||u>width+b||v< -b||v>heightPx+b)return
+   for(let l=0;l<4;l++){
+    let a=l*1.57+s*11,dx=cos(a)*r*.47,dz=sin(a)*r*.47,Y=h-r*.94
+    let q=ring(x,Y,z,.074,.076,4,a),p=ring(x+dx,h-.11*r,z+dz,.042,.046,4,a)
+    join(q,p,bark)
+   }
+   return
+  }
   let [u,v]=project(x,h,z)
-  if(u< -b||u>width+b||v< -b||v>heightPx+b)continue
+  if(u< -b||u>width+b||v< -b||v>heightPx+b)return
   let j=floor(s*8),rad=r*(1.29+.26*hashUnit(floor(s*78132)))
   if(eye&&k>8){
    for(let l=0;l<4;l++){
@@ -60,7 +78,7 @@ function foliageLayer(){
   let at=(a,b)=>[x+rad*(a*co+b*si*sp-si*cp*.43),h+rad*(b*cp+.43*sp),z+rad*(a*si-b*co*sp+.43*co*cp),(j+.5+a*.496)/8,(7.5-b*.496)/8]
   glow=-4044-j
   quad(at(-1,1),at(-1,-1),at(1,-1),at(1,1),white);glow=0
- }
+ })
 }
 function seasonalWeather(c){
  if(season!==0&&season!==3)return

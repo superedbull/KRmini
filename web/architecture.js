@@ -3,7 +3,7 @@ const porcelain=paint('f3f1e9'),frostTrim=paint('dadbd7'),silverPaint=paint('b0b
 const ochre=paint('ccaa72'),almond=paint('d8c198'),roseClay=paint('b38c79'),mistBlue=paint('9caaaf'),creamAsh=paint('e6e4db'),coolSlate=paint('67777b'),roofA=paint('829e95 829e95 829e95 e1ebee'),roofB=paint('769f86 769f86 769f86 deece7'),roofC=paint('91a8a7 91a8a7 91a8a7 e2e7eb')
 const azureGlass=['243c47','3c515a','425862','334b5a','30424c','62777b','283943','567078','485859','7b8987','303e44','354752'].map(paint)
 const accents=[silverPaint,walnut,roseClay,almond,veil,mistBlue,creamAsh],jambs=[paint('6a736c'),paint('727373'),paint('b9afa0')]
-const modules=[],facadeTrees=[],fans=paint('929d9d'),fanBlack=paint('405056'),shaftShadow=paint('999d98')
+const modules=[],facadeTrees=[],treeInstances=[],fans=paint('929d9d'),fanBlack=paint('405056'),shaftShadow=paint('999d98')
 function exposedEnd(e,upper){
  if(!upper)return true
  // Probe inside the lower wall to find podium edges that remain visible.
@@ -14,7 +14,7 @@ function exposedEnd(e,upper){
  }
  return !inside
 }
-let detailPool=null,architecturalMesh=new Float32Array(0),focusKey='',meshRevision=0,apartCount=0
+let detailPool=null,architecturalMesh=new Float32Array(0),detailOcts=[],focusKey='',meshRevision=0,apartCount=0
 const hashUnit=n=>{let k=Math.imul(n^(n>>>16),0x45d9f3b);k=Math.imul(k^(k>>>16),0x45d9f3b);return ((k^(k>>>16))>>>0)/4294967296}
 function normalStrip(e,u,y,w,h,d,m,out=0,top=m){
  if(e.reach&&d+out>e.reach){d=e.reach-out;if(d<.018)return}
@@ -173,42 +173,66 @@ function apartment(i,b){
 
 
 // A cache confined to the street or block in view keeps small fittings out of the city mesh.
+let moduleGrid=null
 function exteriorDetail(){
  // An empty detail layer stays empty throughout an overview rotation.
  if(!eye&&scale<1.46){
   if(focusKey!=='far'){
    focusKey='far'
-   if(architecturalMesh.length){architecturalMesh=new Float32Array(0);meshRevision++}
+   if(architecturalMesh.length){architecturalMesh=new Float32Array(0);detailOcts=[];meshRevision++}
   }
   return
  }
- let key=[round(centerX/14),round(centerZ/14),round(yaw*12),round(pitch*12),eye?round(eye.y/15):round(scale*1.7),width,heightPx,eye?1:0].join()
+ // Defer synchronous 100k+ triangle facade rebuilds while actively zooming/dragging;
+ // base buildings already show procedural windows and settleTimer refreshes detail on stop.
+ if(isInteracting())return
+ let key=eye?[round(centerX/24),round(centerZ/24),round(yaw*4),round(pitch*4),round(eye.y/18),width,heightPx,1,perfTier].join():[round(centerX/24),round(centerZ/24),round(scale*1.5),width,heightPx,0,perfTier].join()
  if(focusKey===key)return
- focusKey=key;meshRevision++
+ if(gl&&frameHeavy){dirty=true;return}
+ focusKey=key;meshRevision++;frameHeavy=true
+ if(!moduleGrid){moduleGrid=makeGrid(160);for(let p of modules)moduleGrid.add(p.e.x,p.e.z,p)}
  let old=buf,oldptr=ptr
  buf=detailPool||new Float32Array(27*45000);ptr=0
+ const eyeMaxD=perfTier===0?150:perfTier===1?260:420
  function seen(x,y,z,r){
   let u=x-centerX,v=z-centerZ,d=eye?(u*si-v*co)*cp-(y-eye.y)*sp:1
-  if(eye&&(d< -r||d>420+r))return 0
+  if(eye&&(d< -r||d>eyeMaxD+r))return 0
   let k=eye?focal/max(3,d):scale
+  if(!eye){
+   const rad=max(width,heightPx)*.62/scale+r+90
+   return hypot(u,v)<=rad?k:0
+  }
   let [cx,cy]=project(x,y,z)
-  if((d>0||!eye)&&(cx< -k*r-138||cy< -k*r-138||cx>width+k*r+138||cy>heightPx+k*r+138))return 0
+  if(d>0&&(cx< -k*r-138||cy< -k*r-138||cx>width+k*r+138||cy>heightPx+k*r+138))return 0
   return k
  }
+ const [x0,z0,x1,z1]=eye?[centerX-eyeMaxD-60,centerZ-eyeMaxD-60,centerX+eyeMaxD+60,centerZ+eyeMaxD+60]:[centerX-max(width,heightPx)*.65/scale-140,centerZ-max(width,heightPx)*.65/scale-140,centerX+max(width,heightPx)*.65/scale+140,centerZ+max(width,heightPx)*.65/scale+140]
  let list=[]
- for(let p of modules){
+ moduleGrid.query(x0,z0,x1,z1,p=>{
   let {e,H,y}=p,x=e.x,z=e.z
-  let dir=eye?(centerX-x)*e.dz-(centerZ-z)*e.dx:-e.dz*si-e.dx*co
-  if(dir<(eye?-12:-.19))continue
+  if(eye&&(centerX-x)*e.dz-(centerZ-z)*e.dx< -12)return
   let k=seen(x,y-H*.5,z,hypot(H,e.l)*.61)
-  if(k<1.46)continue
-  list.push([p,k,hypot(x-centerX,z-centerZ)])
- }
+  if(k<1.46)return
+  const oct=floor((Math.atan2(-e.dx,e.dz)+PI)/(TAU/8))&7
+  list.push([p,k,hypot(x-centerX,z-centerZ),oct])
+ })
  list.sort((a,b)=>a[2]-b[2])
- for(let [p,k,dist] of list){
-  if(ptr>27*220000)break
+ // Keep nearest faces within budget, then group by 8 facing octants so back-facing
+ // facades are skipped at draw time without rebuilding during 360-degree rotation.
+ const triCap=27*(eye?(perfTier===0?22000:perfTier===1?65000:perfMode().detailCap):perfMode().detailCap)
+ const octLists=Array.from({length:8},()=>[])
+ for(let item of list)octLists[item[3]].push(item)
+ detailOcts=[]
+ for(let oct=0;oct<8;oct++){
+  const startVert=ptr/9
+  const ang=(oct+.5)*(TAU/8)-PI
+  const nx=cos(ang),nz=sin(ang)
+  for(let [p,k,dist] of octLists[oct]){
+   if(ptr>triCap)break
   let {e,base,H,start,end,bays,pitch,i,style,front,code,phase,ground,height}=p
-  let w=e.l/bays,ss=style.ss,modern=style.tower,fine=k>=8.75&&dist<(eye?105:112),close=k>=13&&dist<(eye?64:80)
+  let w=e.l/bays,ss=style.ss,modern=style.tower
+  let fine=perfTier>0&&k>=(perfTier===1?11:8.75)&&dist<(eye?95:perfTier===1?85:112)
+  let close=perfTier>0&&(perfTier===2||(eye&&k>=15))&&k>=13&&dist<(eye?54:perfTier===2?80:0)
   let pitchH=pitch
   let pos=(u,y,shade,m,d)=>[e.x+u*e.dx+d*e.dz,y,e.z+u*e.dz-d*e.dx,m,shade]
   let fade=(u,y,w,h,m,d)=>{
@@ -344,6 +368,9 @@ function exteriorDetail(){
     }
    }
   }
+  }
+  const endVert=ptr/9
+  if(endVert>startVert)detailOcts.push({start:startVert,count:endVert-startVert,nx,nz})
  }
  detailPool=buf;architecturalMesh=buf.subarray(0,ptr);buf=old;ptr=oldptr
 }
@@ -369,13 +396,19 @@ function crown(x,y,z,r,m,s,n=6){
  }
  glow=0
 }
-function grove(){
+function grove(forceStatic=false){
+ const emitStatic=!gl||forceStatic
  for(let [x,z,r] of TREES){
   let y=altitude(x,z),s=hashUnit(floor(x*3753+z*92)),m=leaves[floor(s*leaves.length)]
-  let t=ring(x,y-.28,z,.155,.16,3,s),u=ring(x,y+1.56*r,z,.10,.10,3,s)
-  join(t,u,bark)
-  crown(x,y+1.83*r,z,r,m,s*14,6)
-  facadeTrees.push([x,y,z,r,m,s])
+  if(emitStatic){
+   let t=ring(x,y-.28,z,.155,.16,3,s),u=ring(x,y+1.56*r,z,.10,.10,3,s)
+   join(t,u,bark)
+   crown(x,y+1.83*r,z,r,m,s*14,4)
+  }
+  if(!forceStatic){
+   treeInstances.push([x,y,z,r,s,m])
+   facadeTrees.push([x,y,z,r,m,s])
+  }
  }
 }
 

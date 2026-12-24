@@ -53,6 +53,7 @@ function enterMode(m,vehicle){
  $('toast').hidden=true;overlay.focus?.();dirty=true
 }
 function look(dx,dy){
+ markInteracting(150)
  if(mode==='ride')vehicleLook-=dx*.0045
  else eye.a-=dx*.0045
  eye.e=clamp(eye.e-dy*.004,mode==='ride'?.08:-1.13,1.48)
@@ -95,7 +96,7 @@ function tick(dt){
  }
  let az=(round(eye.a*180/PI)%360+360)%360
  $('hud').textContent=mode==='ride'?focusCar.path.name+'　'+(focusCar.bus?'버스':'차량')+' 추적 · '+(motion?rate+'×':'정지'):mode==='walk'?whereWalking():((walkTag&&hypot(eye.x-originPos[0],eye.z-originPos[1])<42?walkTag:'드론')+'　'+round(eye.agl)+' m')
- if(mode==='ride'||held.size)dirty=true
+ if(mode==='ride'||held.size){if(held.size)markInteracting(140);dirty=true}
 }
 function eyeLabels(c){
  $('needle').style.transform='rotate('+(-eye.a)+'rad)'

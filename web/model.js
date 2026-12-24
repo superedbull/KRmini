@@ -3,6 +3,7 @@ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 const whiteMap=paint('ffffff'),roofColors=['9bb4ac','a6b3ac','77aca1','a9aca4','739fab','babab0','68a294','c28063'].map(c=>paint(c+' '+c+' '+c+' e9eff0'))
 const facades=['f7efdc','dfd9c9','f4f2e4','ebd4bb','fff2df','c8d6d8','e8e3d8','fdf9ed'].map(paint)
 roofColors.push(...['737e85','678daf','b09174','73726d'].map(v=>paint(v+' '+v+' '+v+' e9eff0')))
+const cityTiers={terrainEnd:0,bldEnd:0,propEnd:0}
 function city(){
  mdGroundData();clearParking();locateJunctions();addConvenience()
  let boundary=[],prev=null
@@ -24,6 +25,8 @@ function city(){
  let edge=boundary.map(([x,z])=>[x,altitude(x,z),z])
  join(edge.map(([x,y,z])=>[x,-22,z]),edge,stone)
  join(edge.map(([x,y,z])=>[x,-31,z]),edge.map(([x,y,z])=>[x,-22,z]),slate)
+ cityTiers.terrainEnd=ptr
+ const shopFronts=[]
  for(let i=0;i<D.buildings.length;i++){
   let [type,name,x,z,h,f,src,floorObs,a,t,len,dep,theta,n]=D.buildings[i],y=roofs[i],apt=type==='apartments',commercial=type==='retail'||type==='commercial'
   if(i===2466){coveredWalk(i);continue}
@@ -82,14 +85,17 @@ function city(){
     }
    }
   }
-  if(F.shops[i])businessFronts(face,b,i)
+  if(F.shops[i])shopFronts.push([face,b,i])
   if(commercial&&!F.shops[i]&&dep>5){
    let y1=y-h+2.7
    let a=face.map(([u,_,v])=>[u,y1,v]),b=a.map(([u,_,v])=>[u,y1+.73,v])
    glow=.32;join(a,b,[steel,red,brick,aqua,gold,glass,skyblue,roof][floor(rand()*8)]);glow=0
   }
  }
+ cityTiers.bldEnd=ptr
+ for(let [face,b,i] of shopFronts)businessFronts(face,b,i)
  seonhwaDetail();streets()
  cityParks();populateFronts()
+ cityTiers.propEnd=ptr
  grove()
 }

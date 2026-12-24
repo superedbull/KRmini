@@ -57,9 +57,11 @@ function cityParks(){
    for(let i=0;i<2;i++)walk.push(mix(pts[2*j+i],pts[(2*j+2+i)%N],f))
   }
   pts=walk
-  let path={n,l,pts};parkPaths.push(path)
+  let bx0=Infinity,bz0=Infinity,bx1=-Infinity,bz1=-Infinity
+  for(let j=0;j<pts.length;j+=2){bx0=min(bx0,pts[j]);bx1=max(bx1,pts[j]);bz0=min(bz0,pts[j+1]);bz1=max(bz1,pts[j+1])}
+  let path={n,l,pts,bx0:bx0-6,bz0:bz0-6,bx1:bx1+6,bz1:bz1+6,walkers:[]};parkPaths.push(path)
   let count=clamp(floor(l/24),5,64)
-  for(let j=0;j<count;j++)walkers.push({path,j,seed:rand()*9,phase:j/count*l,kind:j%5===0?'dog':j%3===1?'run':'walk',col:peopleColors[j%peopleColors.length],sign:j%3===1?-1:1})
+  for(let j=0;j<count;j++){const w={path,j,seed:rand()*9,phase:j/count*l,kind:j%5===0?'dog':j%3===1?'run':'walk',col:peopleColors[j%peopleColors.length],sign:j%3===1?-1:1};walkers.push(w);path.walkers.push(w)}
  }
  for(let side of [-1,1]){
   let top=[]
@@ -130,21 +132,36 @@ function football(){
  let l=ring(x,y-.09,z,.106,.106,8,t),h=ring(x,y+.077,z,.123,.123,8,t)
  join(l,h,ballWhite);hull(h,black)
 }
+let parkingGrid=null
 function parkedLayer(){
- for(let [x,z,a,c] of F.parking){
-  if(!showObject(x,z,3.3))continue
-  let y=altitude(x,z)+.06,m=cars[c%cars.length],near=eye?hypot(x-eye.x,z-eye.z)<102:scale>6
-  if(!eye&&scale<.52)continue
+ if(!eye&&scale<.52)return
+ // Under WebGL2, medium/far parked cars (3,309 cars) are GPU-instanced in carInstProg.
+ // CPU only emits close-up detailed carMesh models (scale > 6 or eye distance < 102m).
+ if(gl&&!eye&&scale<=6)return
+ if(!parkingGrid){parkingGrid=makeGrid(256);for(let item of F.parking)parkingGrid.add(item[0],item[1],item)}
+ const [x0,z0,x1,z1]=gl&&eye?[centerX-115,centerZ-115,centerX+115,centerZ+115]:viewBounds(30)
+ const simple=!eye&&scale<1.1
+ parkingGrid.query(x0,z0,x1,z1,item=>{
+  let [x,z,a,c]=item
+  const near=eye?hypot(x-eye.x,z-eye.z)<102:scale>6
+  if(gl&&!near)return
+  if(!showObject(x,z,3.3))return
+  let y=altitude(x,z)+.06,m=cars[c%cars.length]
   if(near)carMesh({x,z,y,a,col:m})
+  else if(simple)box(x,y+.06,z,4.37,1.3,1.86,m,a)
   else{
    box(x,y+.06,z,4.37,.8,1.86,m,a)
    box(x,y+.86,z,2.95,.61,1.77,nightBlue,a,1.98,1.62,m)
   }
- }
+ })
 }
 function scenery(){
  if(!eye&&scale<1.1)return
  errands()
- for(let w of walkers)stroll(w)
+ const [vx0,vz0,vx1,vz1]=viewBounds(25)
+ for(let p of parkPaths){
+  if(p.bx1<vx0||p.bx0>vx1||p.bz1<vz0||p.bz0>vz1)continue
+  for(let w of p.walkers)stroll(w)
+ }
  if(hypot(centerX-pitchX,centerZ-pitchZ)<(eye?max(260,eye.agl*2):width/scale+260))football()
 }

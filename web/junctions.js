@@ -149,18 +149,22 @@ function setupSignals(){
   }
  }
 }
+let lightGrid=null
 function lampAnimation(){
- for(let [x,y,z,a,r,b,ped] of lights){
-  if(hypot(centerX-x,centerZ-z)>630)continue
+ if(!lightGrid){lightGrid=makeGrid(256);for(let lt of lights)lightGrid.add(lt[0],lt[2],lt)}
+ const [vx0,vz0,vx1,vz1]=viewBounds(30)
+ lightGrid.query(vx0,vz0,vx1,vz1,lt=>{
+  let [x,y,z,a,r,b,ped]=lt
+  if(hypot(centerX-x,centerZ-z)>630)return
   let state=signalState(r,b),c=cos(a),s=sin(a)
   if(ped){
    let t=(simTime+r.phase+b.group*17)%34,go=t>=17&&t<27
-   glow=1.2;box(x+c*.189,y+(go?-.29:.15),z+s*.189,.056,.213,.212,go?signalGreen:signalRed,a);glow=0;continue
+   glow=1.2;box(x+c*.189,y+(go?-.29:.15),z+s*.189,.056,.213,.212,go?signalGreen:signalRed,a);glow=0;return
   }
   for(let j=0;j<4;j++){
    let v=(1.5-j)*.536,on=j===state||state===2&&j===3
    let lens=Array.from({length:12},(_,k)=>[x+.212*c-s*(v+.196*cos(k*TAU/12)),y+.196*sin(k*TAU/12),z+.212*s+c*(v+.196*cos(k*TAU/12))])
    glow=on?1.27:0;hull(lens,on?[signalRed,signalAmber,signalGreen,signalGreen][j]:offLens);glow=0
   }
- }
+ })
 }

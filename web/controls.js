@@ -16,25 +16,36 @@ function limit(){
 }
 function resize(){
  hudKey=layoutStamp=metricsKey=""
- width=innerWidth;heightPx=innerHeight;dpr=min(devicePixelRatio||1,gl?3:1.65,(gl?4800:3100)/max(width,heightPx),sqrt((gl?9500000:3700000)/(width*heightPx)))
+ const m=perfMode()
+ width=innerWidth;heightPx=innerHeight;dpr=min(devicePixelRatio||1,gl?m.dprMax:min(1.25,m.dprMax),(gl?m.maxSide:1920)/max(width,heightPx),sqrt((gl?m.maxPx:1600000)/(width*heightPx)))
  for(let el of [back,world,overlay]){el.width=round(width*dpr);el.height=round(heightPx*dpr)}
  if(!cam)cam=homeCam()
  if(overview)cam=fullCam()
  limit();prepareCamera();dirty=true
 }
+let movingAt=-1e9,movingStamp='',stillAt=-1e9
 function render(){
+ frameHeavy=false
  limit();prepareCamera()
  const L=daylight()
  skyKey=[width,heightPx,cam.x,cam.z,cam.k,cam.a,cam.e,cam.py,cam.px,minutes,eye?.x,eye?.y,eye?.z,eye?.a,eye?.e,eye?.zoom].join()
  pavement();exteriorDetail()
  const stamp=viewStamp()
- if(stamp!==stillFrame)baseMap(L)
- prepareStill(stamp);moving()
+ const now=typeof performance!=='undefined'?performance.now():0
+ if(stamp!==stillFrame){
+  baseMap(L)
+  const stillGap=isInteracting()?65:16
+  if(!gl||!stillMesh.length||now-stillAt>=stillGap){prepareStill(stamp);stillAt=now}
+  else stillFrame=stamp
+ }
+ if(!gl||now-movingAt>=16){moving();movingAt=now}
  if(!gl&&stillMesh.length){
   if(ptr+stillMesh.length>buf.length){const out=new Float32Array(ptr+stillMesh.length);out.set(buf);buf=out}
   buf.set(stillMesh,ptr);ptr+=stillMesh.length
  }
- renderer(L);labels();seasonalWeather(lc);dirty=false
+ renderer(L)
+ if(labels()!==false)seasonalWeather(lc)
+ dirty=false
 }
 function fly(args){
  let goal={...cam,lift:0,...args};cam.lift=cam.lift||0
@@ -59,10 +70,12 @@ function resetTowns(town=''){
  fly(xz?{x:xz[0],z:xz[1],e:.83,a:.15,k:calcScale(off()?680:1110)}:overview?fullCam():homeCam())
 }
 function pan(dx,dy){
+ markInteracting(150)
  cam.x-=(dx*co-dy*si/sp)/cam.k;cam.z-=(dx*si+dy*co/sp)/cam.k
  limit();prepareCamera();dirty=true
 }
 function zoom(factor,x=sx,y=heightPx/2+panelOffset()[1]){
+ markInteracting(180)
  if(eye){eyeZoom(factor);return}
  userMove()
  let [a,b]=pointOnGround(x,y);cam.k*=factor;limit();prepareCamera()
@@ -79,6 +92,13 @@ $('cycle').onclick=()=>{if(rotating){stopRotate();return}rotating=true;$('cycle'
 $('night').onclick=()=>timeSet(minutes>=1120?870:1250)
 $('time').oninput=e=>timeSet(+e.target.value)
 $('home').onclick=()=>resetTowns()
+const syncQuality=()=>{const q=$('quality');if(q){q.textContent=perfMode().label;q.title='그래픽 품질: '+perfMode().label+' (클릭해 고속/균형/고화질 전환)'}}
+syncQuality()
+if($('quality'))$('quality').onclick=()=>{
+ perfTier=(perfTier+1)%PERF_MODES.length
+ try{window.localStorage?.setItem('krmini_q',perfMode().id)}catch{}
+ syncQuality();focusKey='';mapKey='';resize();flash('화질 모드: '+perfMode().label)
+}
 $('north').onclick=()=>{if(eye){eye.a=0;vehicleLook=0;dirty=true;return}userMove();fly({a:0})}
 $('flat').onclick=()=>{userMove();fly(cam.e>1.557?{e:.78,a:.28}:{e:PI/2,a:0})}
 $('plusBtn').onclick=()=>zoom(1.48)
@@ -125,6 +145,7 @@ overlay.onpointermove=e=>{
   cam.a+=prev[3]-next[3];cam.e+=.004*(next[1]-prev[1])
   pan(next[0]-prev[0],0)
  }else if(turning){
+  markInteracting(150)
   cam.a-=(x-p[0])*.006;cam.e+=(y-p[1])*.005
  }else pan(x-p[0],y-p[1])
 }
@@ -165,7 +186,7 @@ function loop(t){
  if(move){
   let k=smooth(clamp((t-move.start)/560,0,1))
   for(let key of ['x','z','k','e','a','lift'])cam[key]=mix(move.from[key],move.to[key],k)
-  if(k===1)move=null
+  if(k===1){move=null;interactUntil=0}else markInteracting(120)
   dirty=true
  }
  if(rotating){cam.a+=min(65,t-lastTime)*.000145;dirty=true}
@@ -185,7 +206,7 @@ function boot(){
  try{
   resize();city();indexEstates();setSwitch('landToggle',showLand);buildStreetMap();filter()
   if(gl)try{renderer=makeGL()}catch(err){console.warn(err)}
-  if(!renderer){renderer=software();gl=null}
+  if(!renderer){grove(true);renderer=software();gl=null}
   buf=new Float32Array(27*62000);ptr=0;openingView();render()
   $('status').hidden=true
   flash(off()?'화면을 밀어 이동 · 두 손가락으로 확대':'드래그로 이동 · 오른쪽 드래그로 회전 · 동네 둘러보기에서 산책')

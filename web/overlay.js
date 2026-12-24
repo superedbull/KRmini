@@ -1,11 +1,18 @@
 const overlay=$('pins'),lc=overlay.getContext('2d')
 let hits=[],dots=[]
 function inBox(x,y,a){return x>=a[0]&&y>=a[1]&&x<=a[2]&&y<=a[3]}
+let skyGradKey=''
 function baseMap(L){
+ const skyOnly=!eye&&abs(centerX)+width*.6/scale<D.w*.98&&abs(centerZ)+heightPx*.6/(scale*max(.28,sp))<D.h*.98
+ const horizon=eye?round(sy-focal*Math.tan(eye.e)):0
+ const gk=[width,heightPx,dpr,round(minutes/5),season,!!eye,skyOnly,horizon].join('|')
+ if((skyOnly||eye)&&gk===skyGradKey)return
+ skyGradKey=gk
  bg.setTransform(dpr,0,0,dpr,0,0)
  let g=bg.createLinearGradient(0,0,0,heightPx)
  g.addColorStop(0,'rgb('+L.sky1.map(round).join(',')+')');g.addColorStop(1,'rgb('+L.sky2.map(round).join(',')+')')
  bg.fillStyle=g;bg.fillRect(0,0,width,heightPx)
+ if(skyOnly)return
  if(eye){
   let line=sy-focal*Math.tan(eye.e)
   if(line>0){
@@ -15,7 +22,13 @@ function baseMap(L){
   return
  }
  bg.beginPath();for(let i of [-1,1])for(let j of [-1,1])bg.lineTo(...project(i*D.w,-45,i*j*D.h))
- bg.closePath();bg.shadowColor='#183f4480';bg.shadowBlur=26*dpr;bg.fillStyle='#23496342';bg.fill();bg.shadowBlur=0
+ bg.closePath()
+ if(perfTier>0){
+  bg.lineJoin='round'
+  bg.strokeStyle='#183f4412';bg.lineWidth=30;bg.stroke()
+  bg.strokeStyle='#183f441c';bg.lineWidth=14;bg.stroke()
+ }
+ bg.fillStyle='#23496342';bg.fill()
 }
 function buildingAt(px,py){
  let best=-Infinity,index=-1
@@ -56,8 +69,16 @@ function pickAt(x,y){
  else closePanel()
 }
 const labelHeight=p=>p.y??altitude(p.x,p.z)
-let compassAngle=NaN,metricsKey=''
+let compassAngle=NaN,metricsKey='',lastLabelKey='',lastLandState=true,overlayAt=-1e9
 function labels(){
+ const weatherOn=(season===0||season===3)&&(eye||clamp(scale/6,0,1)>=.17)
+ const now=typeof performance!=='undefined'?performance.now():0
+ const lKey=stillFrame+'|'+showLand+'|'+estateFocus+'|'+(eye?eye.a.toFixed(3):'')
+ if(gl&&showLand===lastLandState){
+  if(lKey===lastLabelKey&&(!weatherOn||now-overlayAt<16))return false
+  if(lKey!==lastLabelKey&&now-overlayAt<16)return false
+ }
+ lastLandState=showLand;overlayAt=now;lastLabelKey=lKey
  const c=lc
  hits=[];dots=[]
  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,width,heightPx)

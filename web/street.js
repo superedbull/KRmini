@@ -24,12 +24,21 @@ const routes=ST.routes.map(([name,walk,w,one,coords],id)=>{
  // Keep the whole vehicle outside any gap too tight for its body.
  const pad=walk?.32:2.48
  const closed=a.filter(v=>v.bound<0).map(v=>[v.s-pad,v.s+v.l+pad])
- return {a,len:s,closed,name:name||(walk?'산책로':'이면도로'),walk,w,one,id}
+ let bx0=Infinity,bz0=Infinity,bx1=-Infinity,bz1=-Infinity
+ for(let j=0;j<coords.length;j+=2){bx0=min(bx0,coords[j]);bx1=max(bx1,coords[j]);bz0=min(bz0,coords[j+1]);bz1=max(bz1,coords[j+1])}
+ return {a,len:s,closed,name:name||(walk?'산책로':'이면도로'),walk,w,one,id,bx0:bx0-12,bz0:bz0-12,bx1:bx1+12,bz1:bz1+12,cars:[]}
 })
 const mainRoad=routes.find(r=>r.name==='무왕로'&&r.w>18)
-function along(route,s,lateral=0,vehicle=false){
+function along(route,s,lateral=0,vehicle=false,hint){
  s=clamp(s,0,route.len)
- let a=route.a.find(p=>s<=p.s+p.l)||route.a.at(-1)
+ const segs=route.a
+ let a
+ if(hint!==undefined&&hint>=0&&hint<segs.length&&s>=segs[hint].s&&s<=segs[hint].s+segs[hint].l)a=segs[hint]
+ else{
+  let lo=0,hi=segs.length-1
+  while(lo<hi){const mid=(lo+hi)>>1;if(s>segs[mid].s+segs[mid].l)lo=mid+1;else hi=mid}
+  a=segs[lo]
+ }
  if(vehicle&&isFinite(a.bound)){
   let cap=max(0,min(a.bound,a.start+(s-a.s)*.24,a.end+(a.s+a.l-s)*.24))
   lateral=clamp(lateral,-cap,cap)
@@ -56,7 +65,8 @@ function trafficSetup(){
    let start=(j+.12+rand()*.48)*path.len/count
    if(bus)lane=2
    let shift=walk?.36:bus?7.9:path.one?0:path===mainRoad?1.62+lane*3.3:path.w>9?path.w*.26:1.35
-   traffic.push({path,bus,walk,sign,start,shift:sign*shift,speed:walk?1.08+rand()*.38:bus?9:path===mainRoad?13.7-lane*1.4:path.w>9?10.1:6.7,col:bus?busOrange:cars[floor(rand()*cars.length)],id:traffic.length})
+   const item={path,bus,walk,sign,start,shift:sign*shift,speed:walk?1.08+rand()*.38:bus?9:path===mainRoad?13.7-lane*1.4:path.w>9?10.1:6.7,col:bus?busOrange:cars[floor(rand()*cars.length)],id:traffic.length}
+   traffic.push(item);path.cars.push(item)
   }
  }
  const lead=traffic.find(t=>t.bus)
@@ -128,6 +138,15 @@ function carMesh(t){
   part(2.194,0,.626,.024,.173,.74,tire)
   return
  }
+ if(!eye&&scale<.85){
+  box(x,y+.22,z,l,bus?2.55:1.3,w,col,a)
+  return
+ }
+ if(!eye&&scale<2.1){
+  part(0,0,.20,l,bus?1.28:.66,w,col)
+  part(bus?0:-.23,0,bus?1.46:.84,bus?l-.07:2.56,bus?1.26:.63,w-.13,nightBlue)
+  return
+ }
  part(0,0,.20,l,bus?1.28:.66,w,col)
  part(bus?0:-.23,0,bus?1.46:.84,bus?l-.07:2.56,bus?1.26:.63,w-.13,nightBlue)
  part(bus?0:-.30,0,bus?2.72:1.46,bus?l:2.14,bus?.22:.12,w-.09,bus?white:col)
@@ -159,19 +178,26 @@ function carMesh(t){
   glow=1;part(l*.5,sign*w*.34,.47,.11,.21,.4,warm);glow=.54;part(-l*.5,sign*w*.34,.5,.105,.22,.35,red);glow=0
  }
 }
+let movingRev=0
 function moving(){
- ptr=0;carHits.length=0
- for(let t of traffic){
-  placeCar(t)
-  if(t.blocked)continue
-  let [x,y]=project(t.x,t.y+1,t.z)
-  if(x< -85||x>width+85||y< -85||y>heightPx+85||(!eye&&scale<.59&&t.walk))continue
-  if(eye&&hypot(eye.x-t.x,eye.z-t.z)>800)continue
-  carMesh(t)
-  if(!eye&&!t.walk&&scale>.85)carHits.push([x,y,t])
+ ptr=0;carHits.length=0;movingRev++
+ const [vx0,vz0,vx1,vz1]=viewBounds(110)
+ const skipWalk=!eye&&scale<.59
+ for(let r of routes){
+  if(r.bx1<vx0||r.bx0>vx1||r.bz1<vz0||r.bz0>vz1)continue
+  if(skipWalk&&r.walk)continue
+  for(let t of r.cars){
+   placeCar(t)
+   if(t.blocked)continue
+   let [x,y]=project(t.x,t.y+1,t.z)
+   if(x< -180||x>width+180||y< -180||y>heightPx+180)continue
+   if(eye&&hypot(eye.x-t.x,eye.z-t.z)>800)continue
+   carMesh(t)
+   if(!eye&&!t.walk&&scale>.85)carHits.push([x,y,t])
+  }
  }
  scenery()
- lampAnimation()
+ if(eye||scale>=.85)lampAnimation()
 }
 function trackAt(x,y){
  let best=12,nearest

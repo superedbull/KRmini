@@ -7,7 +7,7 @@ function sectionOf(face,j){
 }
 function surface(e,u,y,w,h,m,out=.04){
  let at=(du,v)=>[e.x+(u+du)*e.dx+out*e.dz,v,e.z+(u+du)*e.dz-out*e.dx]
- quad(at(w/2,y),at(w/2,y+h),at(-w/2,y+h),at(-w/2,y),m)
+ quad(at(w/2,y),at(w/2,y+h),at(-w/2,y+h),at(-w/2,y),m,1,-1)
 }
 function board(e,u,y,w,h,out,meta){
  panels.push({...meta,x:e.x+e.dx*u+out*e.dz,z:e.z+e.dz*u-out*e.dx,y:y+h/2,dx:e.dx,dz:e.dz,w,h,id:panels.length})
@@ -152,21 +152,34 @@ function drawBoard(p,c){
  if(p.brand)brandFace(g,p.brand,t,fill,textFit)
  if(fl>1){fill(.81,.788,.16,.145,tone);textFit(fl+'F',.89,.865,.128,.089,ink)}
 }
+let panelGrid=null,boardQueue=[]
+function bakeQueuedBoards(limit=6){
+ let n=0
+ while(boardQueue.length&&n<limit){
+  const item=boardQueue.shift(),slot=artSlots[item.slot]
+  if(!slot||slot.id!==item.p.id||slot.baked)continue
+  drawBoard(item.p,slot.canvas);slot.baked=true;slot.dirty=true;n++
+ }
+ if(boardQueue.length)dirty=true
+}
 function addBoards(){
  if(!eye&&scale<.67)return
+ if(!panelGrid){panelGrid=makeGrid(256);for(let p of panels)panelGrid.add(p.x,p.z,p)}
+ const [x0,z0,x1,z1]=viewBounds(60)
  let candidates=[]
- for(let p of panels){
+ panelGrid.query(x0,z0,x1,z1,p=>{
   let u=p.x-centerX,v=p.z-centerZ
   let depth=eye?(u*si-v*co)*cp-(p.y-eye.y)*sp:1
-  if(eye&&(depth<.1||depth>410))continue
+  if(eye&&(depth<.1||depth>410))return
   let dir=eye?(p.dx*v-p.dz*u)/(hypot(u,v)||1):-(p.dz*si+p.dx*co)
-  if(dir<=.022)continue
+  if(dir<=.022)return
   let [x,y]=project(p.x,p.y,p.z),k=eye?focal/depth:scale,w=k*p.w,h=k*p.h
-  if(w<7||h<2||x< -w||x>width+w||y< -w-h||y>heightPx+w+h)continue
+  if(w<7||h<2||x< -w||x>width+w||y< -w-h||y>heightPx+w+h)return
   candidates.push({p,score:(w*h*dir)*(p.venue?20:p.brand?4:p.apt?(p.style.role==="primary"?5:1.75):1)/(1+.65*abs(x-width/2)/width)})
- }
+ })
  candidates.sort((a,b)=>b.score-a.score)
- let keep=new Set(candidates.slice(0,44).map(q=>q.p.id))
+ let keep=new Set(candidates.slice(0,44).map(q=>q.p.id)),bakedNow=0
+ boardQueue.length=0
  for(let j=0;j<min(candidates.length,44);j++){
   let {p}=candidates[j]
   let lo=j<4?0:4,hi=j<4?4:44,slot=-1
@@ -178,38 +191,56 @@ function addBoards(){
   let big=slot<4,R=big?1024:512,left=big?slot*1024:(slot-4)%8*512,top=big?0:1024+floor((slot-4)/8)*512
   if(artSlots[slot]?.id!==p.id){
    let c=artSlots[slot]?.canvas||canvasOf(R)
-   drawBoard(p,c)
-   artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,R}
+   if(bakedNow<6||!gl){
+    drawBoard(p,c)
+    artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,baked:true,R}
+    bakedNow++
+   }else{
+    c.getContext('2d').clearRect(0,0,R,R)
+    artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,baked:false,R}
+    boardQueue.push({slot,p})
+   }
+  }else if(!artSlots[slot].baked){
+   if(bakedNow<6||!gl){drawBoard(p,artSlots[slot].canvas);artSlots[slot].baked=true;artSlots[slot].dirty=true;bakedNow++}
+   else boardQueue.push({slot,p})
   }
   let at=(r,t)=>[p.x+p.w*p.dx*(.5-r),p.y+p.h*(.5-t),p.z+p.w*p.dz*(.5-r),(left+1+(R-2)*r)/4096,(top+1+(R-2)*t)/4096]
   glow=(p.apt?-3200:-3000)-slot;quad(at(0,0),at(0,1),at(1,1),at(1,0),white);glow=0
  }
+ if(boardQueue.length)dirty=true
 }
-function bindArtwork(g,u){
- function add(unit,name,n){
+function bindArtwork(g,u,artProg,gndProg){
+ function add(unit,name,n,prog){
   g.activeTexture(g.TEXTURE0+unit)
   g.bindTexture(g.TEXTURE_2D,g.createTexture())
   g.texImage2D(g.TEXTURE_2D,0,g.RGBA,n,n,0,g.RGBA,g.UNSIGNED_BYTE,null)
   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR)
   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE)
+  if(prog)g.useProgram(prog)
   g.uniform1i(u(name),unit)
  }
- add(3,'artwork',4096);add(4,'localMap',1)
+ add(3,'artwork',4096,artProg);add(4,'localMap',1,gndProg)
  let sizeX=1,sizeY=1,revision=-1
  const ranges=new Float32Array(16)
  const an=g.getExtension('EXT_texture_filter_anisotropic')
  if(an)g.texParameterf(g.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,min(8,g.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
  g.activeTexture(g.TEXTURE1)
  return ()=>{
+  if(boardQueue.length&&!isInteracting()){
+   if(frameHeavy)dirty=true
+   else{bakeQueuedBoards(2);frameHeavy=true}
+  }
   g.activeTexture(g.TEXTURE3)
   for(let s of artSlots)if(s?.dirty){
    g.texSubImage2D(g.TEXTURE_2D,0,s.left,s.top,g.RGBA,g.UNSIGNED_BYTE,s.canvas);s.dirty=false
   }
   if(revision!==patchMap.revision){
    revision=patchMap.revision
+   if(gndProg)g.useProgram(gndProg)
    const layers=patchMap.layers,n=patchMap.count,p=layers[0]
-   g.uniform1i(u('mapLevels'),n)
-   if(p){
+   const effectiveN=n===1&&p?.fallback?0:n
+   g.uniform1i(u('mapLevels'),effectiveN)
+   if(effectiveN&&p&&p.canvas){
     g.activeTexture(g.TEXTURE4)
     let span=n===1?1:2,X=p.W*span,Y=p.H*span
     let resize=X!==sizeX||Y!==sizeY
