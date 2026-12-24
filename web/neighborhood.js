@@ -53,7 +53,8 @@ const walks=[
  ['영등동','스타벅스 익산영등점',-1093,410,3.17,.346,39,4.1],
  ['영등동','스타벅스 익산어양점',-501,-287,-1.11,.375,52,4.4],
  ['어양동','무왕로 서쪽 진입부',-398,383,1.573,.55,121,1],
- ['어양동','하나로 남쪽 진입부',-350,411,-.218,.646,111,1]
+ ['어양동','하나로 남쪽 진입부',-350,411,-.218,.646,111,1],
+ ['영등동','롯데마트 정면 광고판',-1061.9,377.5,.102,.36,34,12.25]
 ]
 let walkTag='',originPos=[0,0],tagSince=-1,streetName=''
 function whereWalking(){
@@ -68,6 +69,20 @@ function whereWalking(){
 function visitStreet(j){
  $('hops').hidden=true;closeMenu();closePanel();exitMode()
  let [town,name,x,z,a,e,h,extra]=walks[j]
+ if(j===55){
+  // Hover in the street, looking along the exact normal of the poster.
+  // Keep all the buildings (including CGV across the street) visible.
+  const ad=panels.find(p=>p.venue==='brand/martPoster')
+  if(ad){
+   const dist=20,agl=ad.y+.54
+   x=ad.x+ad.dz*dist;z=ad.z-ad.dx*dist
+   cam.x=x;cam.z=z;enterMode('drone')
+   const zoom=min(width*.75/ad.w,heightPx*.531/ad.h)*dist/max(.57*width,.84*heightPx)
+   Object.assign(eye,{x,z,a:Math.atan2(-ad.dz,-ad.dx),e:0,agl:agl-altitude(x,z),zoom})
+   originPos=[x,z];walkTag=town+'　'+name
+   tick(0);prepareCamera();dirty=true;return
+  }
+ }
  if(j>=11&&j<=18&&j!==17||j===21||j===23||j===24||j>=26&&j<=29||j===31||j>=35){
   stopRotate();move=null;overview=false;activeTown=town
   cam={x,z,a,e,k:calcScale(off()?(j===26?143:j===47?167:j>=43?h*.89:j===31?h*.81:h*.66):h),px:0,py:0,lift:extra}
@@ -94,7 +109,7 @@ function visitStreet(j){
  originPos=[x,z];walkTag=town+'　'+name
  tick(0);dirty=true
 }
-$('hops').innerHTML='<div class="row"><h2>동네 둘러보기</h2><span class="grow"></span><button id="hopClose" aria-label="장소 닫기">✕</button></div>'+[26,53,54,31,47,32,33,35,48,49,50,51,52,43,44,45,46,40,41,42,21,22,23,24,25,30,34,27,28,29,36,37,38,39,11,12,19,20,13,14,15,16,17,18,0,1,2,3,4,5,6,7,8,9,10].map(j=>{let [t,s]=walks[j];return (j===26?'<h3>무왕로 · 하나로 사거리</h3>':j===31?'<h3>마동교회</h3>':j===48?'<h3>온마트와 스타벅스</h3>':j===43?'<h3>병원과 보건소</h3>':j===40?'<h3>위에서 본 도로와 건물</h3>':j===21?'<h3>무왕로와 동네 안길</h3>':j===0?'<h3>상가 거리</h3>':j===3?'<h3>아파트 단지</h3>':j===6?'<h3>공원과 경기장</h3>':j===9?'<h3>다른 풍경</h3>':j===36?'<h3>사진과 대조한 아파트 외벽</h3>':j===11?'<h3>단지와 거리 자세히 보기</h3>':'')+
+$('hops').innerHTML='<div class="row"><h2>동네 둘러보기</h2><span class="grow"></span><button id="hopClose" aria-label="장소 닫기">✕</button></div>'+[26,53,54,31,47,32,33,35,48,49,50,51,52,43,44,45,46,40,41,42,21,22,23,55,24,25,30,34,27,28,29,36,37,38,39,11,12,19,20,13,14,15,16,17,18,0,1,2,3,4,5,6,7,8,9,10].map(j=>{let [t,s]=walks[j];return (j===26?'<h3>무왕로 · 하나로 사거리</h3>':j===31?'<h3>마동교회</h3>':j===48?'<h3>온마트와 스타벅스</h3>':j===43?'<h3>병원과 보건소</h3>':j===40?'<h3>위에서 본 도로와 건물</h3>':j===21?'<h3>무왕로와 동네 안길</h3>':j===0?'<h3>상가 거리</h3>':j===3?'<h3>아파트 단지</h3>':j===6?'<h3>공원과 경기장</h3>':j===9?'<h3>다른 풍경</h3>':j===36?'<h3>사진과 대조한 아파트 외벽</h3>':j===11?'<h3>단지와 거리 자세히 보기</h3>':'')+
  '<button class="hop" data-walk="'+j+'"><span>'+t+'</span>'+s+'<b>↗</b></button>'}).join('')
 $('neighbour').onclick=()=>{closePanel();closeMenu();$('hops').hidden=!$('hops').hidden}
 $('hops').onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.walk!==undefined)visitStreet(Number(b.dataset.walk));else $('hops').hidden=true}

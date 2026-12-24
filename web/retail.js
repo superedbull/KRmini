@@ -1,5 +1,33 @@
 // Measurements are local metres. The south elevations were compared against
 // the street panoramas of May 2024. Roof furniture and hidden walls are inferred.
+// Cache one decoded texture. Invalidate only the relevant atlas slot on late load.
+let martPoster=null
+function loadMartArt(){
+ if(!MART_ART||typeof Image==='undefined'||martPoster)return
+ const image=new Image()
+ image.onload=()=>installMartArt(image)
+ image.src=MART_ART
+}
+function installMartArt(image){
+ martPoster=image
+ // A stationary camera reuses stillMesh, including its texture slot indices.
+ // Repaint that tile now instead of waiting for a camera movement.
+ for(let j=0;j<44;j++){
+  const tile=artSlots[j],p=tile&&panels[tile.id]
+  if(p?.venue!=='brand/martPoster')continue
+  drawBoard(p,tile.canvas);tile.dirty=true
+ }
+ stillFrame='';dirty=true
+}
+function paintMartArt(g,p){
+ g.save()
+ g.fillStyle='#fff';g.fillRect(0,0,1,1)
+ const ratio=(martPoster.naturalWidth/martPoster.naturalHeight)/(p.w/p.h)
+ const w=min(1,ratio),h=min(1,1/ratio)
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
+ g.drawImage(martPoster,(1-w)*.5,1-h,w,h)
+ g.restore()
+}
 function brandedArt(g,key,fill,txt){
  g.clearRect(0,0,1,1)
  const red='#c71928',ink='#29312f'
@@ -10,6 +38,12 @@ function brandedArt(g,key,fill,txt){
   g.beginPath();g.moveTo(-.22,.225);g.bezierCurveTo(.03,.04,.16,-.3,.024,-.318)
   g.bezierCurveTo(-.148,-.33,-.155,.34,.065,.273);g.lineTo(.207,.186)
   g.lineWidth=.053;g.lineCap='round';g.strokeStyle='white';g.stroke();g.restore()
+ }
+ if(key==='martPoster'){
+  fill(0,0,1,1,'#f6f3e9')
+  loop(.5,.348,.288,.336,red)
+  txt('롯데마트',.5,.639,.7,.165,red)
+  txt('익산점',.5,.825,.391,.098,ink)
  }
  if(key==='lotteSide'){loop(.102,.5,.172,.663,red);txt('롯데마트',.595,.517,.74,.546,red)}
  if(key==='lotteCap'){loop(.5,.255,.322,.322,'#d93221');txt('LOTTE',.5,.56,.72,.187,red);txt('Mart',.5,.771,.68,.245,red)}
@@ -117,6 +151,7 @@ function mallModel(i,face,y,h){
     for(let k=0;k<4;k++)b(-w*.247,5.21+k*4.12,w*.5,.21,charred,.51)
     b(w*.247,6.41,w*.435,10.93,inkStone,.232)
     p(w*.247,6.64,w*.422,10.52,swatch('eee8df'),.254)
+    t(w*.247,6.64,w*.422,10.52,'martPoster',.303)
     t(w*.202,17.97,w*.552,1.8,'himart')
    }else{
     c(0,.12,w-.48,3.62,round(w/2),2,2);b(0,3.71,w,.55,swatch('867c73'),.33)

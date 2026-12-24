@@ -77,6 +77,7 @@ function drawBoard(p,c){
   let stretch=clamp(p.h/p.w,.20,p.venue==='vertical'?4:1.55)
   g.translate(x*R,y*R);g.scale(stretch,1);g.fillText(s,0,0,w*R/stretch);g.restore()
  }
+ if(p.venue==='brand/martPoster'&&martPoster){paintMartArt(g,p);return}
  if(p.venue){venueArt(g,p.venue,fill,textFit);return}
  if(p.apt){
   // Clear the reused atlas tile so the bare wall shows through painted characters.
@@ -152,7 +153,9 @@ function drawBoard(p,c){
  if(p.brand)brandFace(g,p.brand,t,fill,textFit)
  if(fl>1){fill(.81,.788,.16,.145,tone);textFit(fl+'F',.89,.865,.128,.089,ink)}
 }
+let posterBounds=null
 function addBoards(){
+ posterBounds=null
  if(!eye&&scale<.67)return
  let candidates=[]
  for(let p of panels){
@@ -182,6 +185,12 @@ function addBoards(){
    artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,R}
   }
   let at=(r,t)=>[p.x+p.w*p.dx*(.5-r),p.y+p.h*(.5-t),p.z+p.w*p.dz*(.5-r),(left+1+(R-2)*r)/4096,(top+1+(R-2)*t)/4096]
+  if(p.venue==='brand/martPoster'){
+   const corners=[at(0,0),at(0,1),at(1,1),at(1,0)].map(q=>project(...q.slice(0,3)))
+   const xs=corners.map(a=>a[0]),ys=corners.map(a=>a[1])
+   if(min(...xs)>-1e6&&max(...xs)-min(...xs)>55)
+    posterBounds={left:min(...xs),right:max(...xs),top:min(...ys),bottom:max(...ys)}
+  }
   glow=(p.apt?-3200:-3000)-slot;quad(at(0,0),at(0,1),at(1,1),at(1,0),white);glow=0
  }
 }

@@ -1,0 +1,294 @@
+--- a/build.cjs
++++ b/build.cjs
+@@ -5,5 +5,5 @@
+ const poster='media/billboard.webp'
+ const image=fs.existsSync(poster)?'data:image/webp;base64,'+fs.readFileSync(poster).toString('base64'):''
+-const code="(function(){'use strict';\nconst MART_ART="+JSON.stringify(image)+",REVIEWED="+read('data/verified-widths.json')+',D='+read('data/district.json')+',S='+read('data/stores.json')+',TREES='+read('data/trees.json')+',ST='+read('data/streets.json')+',OBS='+read('data/observations.json')+',F='+read('data/fronts.json')+',SETBACKS='+read('data/setbacks.json')+',CLEAR='+read('data/clearance.json')+';\n'+js+'\n})();'
++const code="(function(){'use strict';\nconst MART_ART="+JSON.stringify(image)+",SOUTH="+read('../south.json')+",REVIEWED="+read('data/verified-widths.json')+',D='+read('data/district.json')+',S='+read('data/stores.json')+',TREES='+read('data/trees.json')+',ST='+read('data/streets.json')+',OBS='+read('data/observations.json')+',F='+read('data/fronts.json')+',SETBACKS='+read('data/setbacks.json')+',CLEAR='+read('data/clearance.json')+';\n'+js+'\n})();'
+ new Function(code)
+ if(code.includes('</script>'))throw Error('escape')
+--- a/check-render.cjs
++++ b/check-render.cjs
+@@ -96,8 +96,12 @@
+   for(let p of boards){drawBoard(p,canvasOf(512));signs++}
+  }
+- assert.equal(count,415);assert.equal(numbered,399)
++ assert.equal(D.buildings.slice(0,coreCount).filter(b=>b[0]==='apartments').length,415)
++ assert(count>415&&numbered>=399)
++ assert.equal(D.buildings.length,coreCount+SOUTH.buildings.length)
+  assert.deepEqual(globalTowers.map(b=>b[5]),[16,20,20])
+  assert.equal(residentialLabels.find(g=>g.name.includes('글로벌카운티')).list.length,3)
+- assert(buf.subarray(0,ptr).every(Number.isFinite))
++ const bad=buf.subarray(0,ptr).findIndex(n=>!Number.isFinite(n))
++ if(bad>=0)console.log('First bad vertex',bad,Array.from(buf.slice(bad-bad%9,bad-bad%9+9)))
++ assert.equal(bad,-1)
+  const total=ptr/9,{list,packed}=partitionCity(buf,ptr)
+  assert.equal(packed.length,ptr)
+@@ -108,4 +112,15 @@
+  for(let [w,h] of [[1366,896],[390,844]]){
+   width=w;heightPx=h
++  for(let j of [56,57,58]){
++   visitStreet(j);limit();prepareCamera()
++   const [town,,x,z]=walks[j]
++   assert(inside(x,z)&&hypot(cam.x-x,cam.z-z)<1)
++   assert(SOUTH.buildings.some(b=>b[14].startsWith(town)&&hypot(b[2]-x,b[3]-z)<120))
++   const ranges=visibleBatches(list,view)
++   assert(ranges.length&&ranges.every(([i,n])=>i>=0&&i+n<=total))
++   prepareStill(viewStamp());exteriorDetail();labels()
++   assert(stillMesh.every(Number.isFinite)&&architecturalMesh.every(Number.isFinite))
++   console.log(town,w,ranges.length,'visible batches')
++  }
+   for(let i of [11435,11469,11451,5981,7430,7076,6799,global101,global101+1,global101+2]){
+    assert(visitBlock(i));limit();prepareCamera()
+--- a/controls.js
++++ b/controls.js
+@@ -3,5 +3,5 @@
+ function calcScale(w){return max(.1,min(width,heightPx*1.72)/w)}
+ function homeCam(){return {x:-816,z:352,e:.70,a:.34,k:calcScale(off()?545:956),px:0,py:0}}
+-function fullCam(){return {x:0,z:0,e:1.18,a:0,k:min((width-40)/(D.w*2.12),(heightPx-(off()?240:175))/(D.h*2)),px:0,py:0}}
++function fullCam(){return {x:(westEdge+D.w)/2,z:(southEdge-D.h)/2,e:1.18,a:0,k:min((width-40)/((D.w-westEdge)*1.06),(heightPx-(off()?240:175))/(southEdge+D.h)),px:0,py:0}}
+ function panelOffset(){
+  if(!drawer.hidden)return off()?[0,-min(heightPx*.14,115)]:[min(177,width*.21),10]
+@@ -9,5 +9,5 @@
+ }
+ function limit(){
+- cam.x=clamp(cam.x,-D.w,D.w);cam.z=clamp(cam.z,-D.h,D.h)
++ ;[cam.x,cam.z]=clampIksan(cam.x,cam.z)
+  cam.e=clamp(cam.e,.36,PI/2);cam.k=clamp(cam.k,max(.025,fullCam().k*.7),62)
+  let [a,b]=panelOffset()
+@@ -56,5 +56,5 @@
+  showShops=false
+  filter()
+- let xz={'영등동':[-944,454],'어양동':[-262,540],'부송동':[750,380]}[town]
++ let xz={'마동':[-2216,2490],'동산동':[-1910,3350],'인화동':[-2958,3294],'영등동':[-944,454],'어양동':[-262,540],'부송동':[750,380]}[town]
+  fly(xz?{x:xz[0],z:xz[1],e:.83,a:.15,k:calcScale(off()?680:1110)}:overview?fullCam():homeCam())
+ }
+@@ -177,6 +177,6 @@
+  const key=location.hash.slice(1)
+  if(visitBlock(key.startsWith('apt-')?Number(key.slice(4)):blockLinks[key]))return
+- const views=new Map([['wonkwang',43],['health-center',44],['iksan-hospital',45],['outpatient',46],['yakchon',40],['sindong',41],['unam',42],['madong',31],['global-county',47],['lotte',23],['lotte-ad',55],['homeplus',24],['muwang',21],['pilot',26],['pilot-west',53],['pilot-south',54],['onmart',48],['starbucks-busong',49],['starbucks-dt',50],['starbucks-cgv',51],['starbucks-eoyang',52]])
+- visitStreet(views.get(key)??31)
++ const views=new Map([['wonkwang',43],['health-center',44],['iksan-hospital',45],['outpatient',46],['yakchon',40],['sindong',41],['unam',42],['madong',31],['global-county',47],['lotte',23],['lotte-ad',55],['ma-south',56],['dongsan',57],['inhwa',58],['homeplus',24],['muwang',21],['pilot',26],['pilot-west',53],['pilot-south',54],['onmart',48],['starbucks-busong',49],['starbucks-dt',50],['starbucks-cgv',51],['starbucks-eoyang',52]])
++ visitStreet(views.get(key)??57)
+ }
+ window.addEventListener('hashchange',()=>{if(started)openingView()})
+--- a/cpu.js
++++ b/cpu.js
+@@ -129,5 +129,5 @@
+         clr=(linearByte(px,a,stride,fx,fy)*k)|((linearByte(px,a+1,stride,fx,fy)*k)<<8)|((linearByte(px,a+2,stride,fx,fy)*k)<<16)|0xff000000
+        }else if(style<-990){
+-        let a=4*(4096*clamp(floor((Z/D.h+1)*2048),0,4095)+clamp(floor((X/D.w+1)*2048),0,4095))
++        let a=4*(4096*clamp(floor((Z+D.h)*4096/(southEdge+D.h)),0,4095)+clamp(floor((X-westEdge)*4096/(D.w-westEdge)),0,4095))
+         let R=groundPixels[a],G=groundPixels[a+1],B=groundPixels[a+2]
+         for(let i=patchMap.count-1;i>=0;i--){
+--- a/engine.js
++++ b/engine.js
+@@ -136,5 +136,5 @@
+  uniform vec3 fogColor;
+  uniform float foliage;
+- uniform vec2 bounds;
++ uniform vec4 bounds;
+  uniform sampler2DShadow depthMap;
+  uniform float stepSize;
+@@ -171,5 +171,5 @@
+    sampleColor=texture(localMap,uv,-.48).rgb;
+   }else{
+-   sampleColor=texture(ground,wp.xz/bounds+.5,-.26).rgb;
++   sampleColor=texture(ground,(wp.xz-bounds.xy)/bounds.zw,-.26).rgb;
+    if(mapLevels==4){
+     vec2 dx=dFdx(wp.xz)*.40,dy=dFdy(wp.xz)*.40;
+@@ -333,5 +333,5 @@
+  if(groundAniso)G.texParameterf(G.TEXTURE_2D,groundAniso.TEXTURE_MAX_ANISOTROPY_EXT,min(8,G.getParameter(groundAniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+  if(G.getError()!==G.NO_ERROR)throw Error('ground map')
+- G.uniform1i(u('ground'),2);G.uniform2f(u('bounds'),2*D.w,2*D.h)
++ G.uniform1i(u('ground'),2);G.uniform4f(u('bounds'),westEdge,-D.h,D.w-westEdge,southEdge+D.h)
+  G.activeTexture(G.TEXTURE1)
+  const updatePaper=bindArtwork(G,u)
+--- a/explore.js
++++ b/explore.js
+@@ -89,6 +89,6 @@
+   let forward=key('KeyW','ArrowUp')-key('KeyS','ArrowDown'),right=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'),h=key('KeyE','PageUp')-key('KeyQ','PageDown')
+   let speed=dt*(mode==='walk'?3:clamp(eye.agl*.7,12,160))*(key('ShiftLeft','ShiftRight')?3.3:1)
+-  eye.x=clamp(eye.x+(right*cos(eye.a)+forward*sin(eye.a))*speed,-D.w+2,D.w-2)
+-  eye.z=clamp(eye.z+(right*sin(eye.a)-forward*cos(eye.a))*speed,-D.h+2,D.h-2)
++  ;[eye.x,eye.z]=clampIksan(eye.x+(right*cos(eye.a)+forward*sin(eye.a))*speed,
++   eye.z+(right*sin(eye.a)-forward*cos(eye.a))*speed,2)
+   if(mode==='drone')eye.agl=clamp(eye.agl+h*speed*.77,3,2200)
+   eye.y=altitude(eye.x,eye.z)+eye.agl
+--- a/model.js
++++ b/model.js
+@@ -8,18 +8,21 @@
+  let boundary=[],prev=null
+  glow=-1000
+- let xs=[-D.w],zs=[-D.h]
+- for(let i=0;i<D.n;i++){let x=D.start[0]+D.step[0]*i;if(abs(x)<D.w)xs.push(x)}
+- for(let i=0;i<D.m;i++){let z=D.start[1]+D.step[1]*i;if(abs(z)<D.h)zs.push(z)}
+- xs.push(D.w);zs.push(D.h)
++ const xs=[westEdge,-D.w,southRight,D.w],zs=[-D.h,westTop,D.h,southEdge]
++ for(let i=0;i<D.n;i++){let x=D.start[0]+D.step[0]*i;if(x>westEdge&&x<D.w)xs.push(x)}
++ for(let i=0;i<D.m;i++){let z=D.start[1]+D.step[1]*i;if(z>-D.h&&z<southEdge)zs.push(z)}
++ xs.sort((a,b)=>a-b);zs.sort((a,b)=>a-b)
+  for(let z of zs){
+   let row=xs.map(x=>[x,altitude(x,z),z])
+-  if(prev)for(let i=1;i<row.length;i++)quad(prev[i-1],prev[i],row[i],row[i-1],whiteMap,.91)
++  if(prev)for(let i=1;i<row.length;i++){
++   if(inIksan((xs[i]+xs[i-1])/2,(z+prev[0][2])/2))quad(prev[i-1],prev[i],row[i],row[i-1],whiteMap,.91)
++  }
+   prev=row
+  }
+  glow=0
+- for(let x of xs)boundary.push([x,-D.h])
+- for(let z of zs)boundary.push([D.w,z])
+- for(let x of [...xs].reverse())boundary.push([x,D.h])
+- for(let z of [...zs].reverse())boundary.push([-D.w,z])
++ for(let j=0;j<perimeter.length;j++){
++  const [x,z]=perimeter[j],[u,v]=perimeter[(j+1)%perimeter.length]
++  let axis=x===u?zs:xs,a=x===u?z:x,b=x===u?v:u
++  for(let t of (a<b?axis:[...axis].reverse()))if(a<b?t>=a&&t<b:t<=a&&t>b)boundary.push(x===u?[x,t]:[t,z])
++ }
+  let edge=boundary.map(([x,z])=>[x,altitude(x,z),z])
+  join(edge.map(([x,y,z])=>[x,-22,z]),edge,stone)
+--- a/neighborhood.js
++++ b/neighborhood.js
+@@ -55,5 +55,8 @@
+  ['어양동','무왕로 서쪽 진입부',-398,383,1.573,.55,121,1],
+  ['어양동','하나로 남쪽 진입부',-350,411,-.218,.646,111,1],
+- ['영등동','롯데마트 정면 광고판',-1061.9,377.5,.102,.36,34,12.25]
++ ['영등동','롯데마트 정면 광고판',-1061.9,377.5,.102,.36,34,12.25],
++ ['마동','지원중학교 일대',-2264,2439,.32,.79,515,9],
++ ['동산동','동산초와 제일아파트',-1940,3260,.19,.73,625,16],
++ ['인화동','인화동 제이파크',-2660,3455,.21,.67,533,14]
+ ]
+ let walkTag='',originPos=[0,0],tagSince=-1,streetName=''
+@@ -110,5 +113,5 @@
+  tick(0);dirty=true
+ }
+-$('hops').innerHTML='<div class="row"><h2>동네 둘러보기</h2><span class="grow"></span><button id="hopClose" aria-label="장소 닫기">✕</button></div>'+[26,53,54,31,47,32,33,35,48,49,50,51,52,43,44,45,46,40,41,42,21,22,23,55,24,25,30,34,27,28,29,36,37,38,39,11,12,19,20,13,14,15,16,17,18,0,1,2,3,4,5,6,7,8,9,10].map(j=>{let [t,s]=walks[j];return (j===26?'<h3>무왕로 · 하나로 사거리</h3>':j===31?'<h3>마동교회</h3>':j===48?'<h3>온마트와 스타벅스</h3>':j===43?'<h3>병원과 보건소</h3>':j===40?'<h3>위에서 본 도로와 건물</h3>':j===21?'<h3>무왕로와 동네 안길</h3>':j===0?'<h3>상가 거리</h3>':j===3?'<h3>아파트 단지</h3>':j===6?'<h3>공원과 경기장</h3>':j===9?'<h3>다른 풍경</h3>':j===36?'<h3>사진과 대조한 아파트 외벽</h3>':j===11?'<h3>단지와 거리 자세히 보기</h3>':'')+
++$('hops').innerHTML='<div class="row"><h2>동네 둘러보기</h2><span class="grow"></span><button id="hopClose" aria-label="장소 닫기">✕</button></div>' +[56,57,58,26,53,54,31,47,32,33,35,48,49,50,51,52,43,44,45,46,40,41,42,21,22,23,55,24,25,30,34,27,28,29,36,37,38,39,11,12,19,20,13,14,15,16,17,18,0,1,2,3,4,5,6,7,8,9,10].map(j=>{let [t,s]=walks[j];return (j===56?'<h3>남부 검토판</h3>':j===26?'<h3>무왕로 · 하나로 사거리</h3>':j===31?'<h3>마동교회</h3>':j===48?'<h3>온마트와 스타벅스</h3>':j===43?'<h3>병원과 보건소</h3>':j===40?'<h3>위에서 본 도로와 건물</h3>':j===21?'<h3>무왕로와 동네 안길</h3>':j===0?'<h3>상가 거리</h3>':j===3?'<h3>아파트 단지</h3>':j===6?'<h3>공원과 경기장</h3>':j===9?'<h3>다른 풍경</h3>':j===36?'<h3>사진과 대조한 아파트 외벽</h3>':j===11?'<h3>단지와 거리 자세히 보기</h3>':'')+
+  '<button class="hop" data-walk="'+j+'"><span>'+t+'</span>'+s+'<b>↗</b></button>'}).join('')
+ $('neighbour').onclick=()=>{closePanel();closeMenu();$('hops').hidden=!$('hops').hidden}
+--- a/overlay.js
++++ b/overlay.js
+@@ -15,5 +15,5 @@
+   return
+  }
+- bg.beginPath();for(let i of [-1,1])for(let j of [-1,1])bg.lineTo(...project(i*D.w,-45,i*j*D.h))
++ bg.beginPath();for(let [u,v] of perimeter)bg.lineTo(...project(u,-45,v))
+  bg.closePath();bg.shadowColor='#183f4480';bg.shadowBlur=26*dpr;bg.fillStyle='#23496342';bg.fill();bg.shadowBlur=0
+ }
+--- a/pavement.js
++++ b/pavement.js
+@@ -38,6 +38,7 @@
+ function buildStreetMap(){
+  const N=4096,c=canvasOf(N),g=c.getContext('2d')
+- g.setTransform(N/(D.w*2),0,0,N/(D.h*2),N/2,N/2)
+- drawStreetMap(g,0,0,max(D.w,D.h)*2+100,true)
++ const sx=N/(D.w-westEdge),sz=N/(southEdge+D.h)
++ g.setTransform(sx,0,0,sz,-westEdge*sx,D.h*sz)
++ drawStreetMap(g,(D.w+westEdge)/2,(southEdge-D.h)/2,max(D.w-westEdge,D.h+southEdge)+100,true)
+  districtGround=c
+ }
+@@ -130,4 +131,5 @@
+ }
+ function drawStreetMap(g,x,z,size,overview,density=.84){
++ g.fillStyle='#d2d2bc';g.fillRect(westEdge,-D.h,D.w-westEdge,southEdge+D.h)
+  g.drawImage(groundImg,-D.w,-D.h,2*D.w,2*D.h)
+  g.lineCap='round';g.lineJoin='round'
+--- a/residences.js
++++ b/residences.js
+@@ -104,5 +104,5 @@
+ function elevation(b,s){
+  const q=estatePatterns.find(([re])=>re.test(b[1]))?.[1]||estatePlans.get(b[14])
+- if(!q)return {...s,name:s.title||b[14],foot:veil,profile:'plain',mark:s.title||'digits',seen:[]}
++ if(!q)return {...s,name:s.title||b[14],foot:veil,detail:s.band,profile:'plain',mark:s.title||'digits',seen:[]}
+  let r={...s,...q,photo:!!q.url||!!s.photo,design:null,repeat:false,vertical:false}
+  if(q.profile==='plain')r.name=b[14]
+--- a/search.js
++++ b/search.js
+@@ -45,5 +45,5 @@
+  let q=term.toLowerCase().replace(/^전북(?:특별자치도)?\s*/,'').split(/\s+/).map(norm).filter(Boolean),joined=q.join('')
+  const ok=s=>q.every(t=>s.includes(t))||s.includes(joined)
+- visible=shops.filter(({i,search})=>(!activeTown||activeTown===S[i][2])&&(!category||S[i][3]===category)&&ok(search))
++ visible=shops.filter(({i,search})=>(!activeTown||activeTown===S[i][2]||activeTown==='인화동'&&S[i][2].startsWith('인화동'))&&(!category||S[i][3]===category)&&ok(search))
+  function score(p){let n=norm(nameOf(S[p.i]));return (joined&&n.startsWith(joined)?300:0)+p.rank}
+  visible.sort((a,b)=>score(b)-score(a))
+--- a/survey.js
++++ b/survey.js
+@@ -149,2 +149,37 @@
+  if((j*7)%11<7)F.parking.push([x,z,a+(j%2?1:-1)*Math.PI/2,[0,5,1,6,8,2,0,13,11][j%9]])
+ }
++
++// Expansion is appended AFTER cadastral overrides so IDs of every original
++// building, observation and shop stay stable. Used only in a separate review copy.
++const coreCount=D.buildings.length
++const westEdge=typeof SOUTH==='undefined'?-D.w:SOUTH.west
++const southEdge=typeof SOUTH==='undefined'?D.h:SOUTH.south
++const westTop=typeof SOUTH==='undefined'?-D.h:SOUTH.upper
++const southRight=typeof SOUTH==='undefined'?D.w:SOUTH.east
++const perimeter=[[-D.w,-D.h],[D.w,-D.h],[D.w,D.h],[southRight,D.h],[southRight,southEdge],[westEdge,southEdge],[westEdge,westTop],[-D.w,westTop]]
++function inIksan(x,z){
++ return x>=westEdge&&z>=-D.h&&x<=D.w&&z<=southEdge&&(x>=-D.w||z>=westTop)&&(z<=D.h||x<=southRight)
++}
++function clampIksan(x,z,m=0){
++ x=Math.max(westEdge+m,Math.min(D.w-m,x));z=Math.max(-D.h+m,Math.min(southEdge-m,z))
++ if(x< -D.w+m&&z<westTop+m){if(-D.w-x<westTop-z)x=-D.w+m;else z=westTop+m}
++ if(x>southRight-m&&z>D.h-m){if(x-southRight<z-D.h)x=southRight-m;else z=D.h-m}
++ return [x,z]
++}
++if(typeof SOUTH!=='undefined'){
++ const {cols,m,dem,buildings,roads,shops}=SOUTH
++ let n=D.n+cols,all=new Int16Array(n*m)
++ for(let j=0;j<D.m;j++){
++  all.set(dem.slice(j*cols,(j+1)*cols),j*n)
++  all.set(D.dem.slice(j*D.n,(j+1)*D.n),j*n+cols)
++ }
++ all.set(dem.slice(cols*D.m),D.m*n)
++ D.start[0]-=cols*D.step[0]
++ D.dem=all;D.n=n;D.m=m
++ for(let b of buildings)D.buildings.push(b)
++ for(let a of roads)D.roads.push(a)
++ for(let [id,j,fl,row] of shops){
++  let i=coreCount+id
++  ;(F.shops[i]??=[]).push([j,fl,S.length]);D.links[S.length]=i;S.push(row)
++ }
++}
+--- a/template.html
++++ b/template.html
+@@ -2,5 +2,5 @@
+ <html lang="ko">
+ <head>
+-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>미니 익산 · 동네 산책</title>
++<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>미니 익산 · 남부 검토용</title>
+ <meta name="theme-color" content="#09685d">
+ <link rel="icon" type="image/png" sizes="32x32" href="{{png}}">
+@@ -32,12 +32,12 @@
+ </svg>
+ <img hidden id="texture" alt="" src="{{src}}">
+-<canvas id="sky"></canvas><canvas id="scene"></canvas><canvas id="pins" aria-label="익산 동부 3D 지도" tabindex="0"></canvas>
++<canvas id="sky"></canvas><canvas id="scene"></canvas><canvas id="pins" aria-label="익산 시내와 남부 3D 검토 지도" tabindex="0"></canvas>
+ <header><div class="glass head">
+ <div class="row"><h1 class="brand"><svg viewBox="0 0 36 36"><path fill="#126359" d="M1 24 18 15l17 9-17 10Z"/><path fill="#47b497" d="M2 18 18 9l16 9-16 10Z"/><path fill="#0b7468" d="m9 11 9-5v18l-9-5Z"/><path fill="#133f3f" d="m18 6 9 5v8l-9 5Z"/><path fill="#f7af48" d="m9 11 9-5 9 5-9 5Z"/></svg>미니 익산</h1>
+-<span class="small desktop">IKSAN&nbsp; 3D</span><div class="grow"></div><button id="total" class="chip">거리 산책</button>
++<span class="small desktop">남부 검토판</span><div class="grow"></div><button id="total" class="chip">거리 산책</button>
+ </div>
+ <div class="search" hidden><svg><use href="#find"/></svg><input type="search" id="query" placeholder="상호, 아파트, 도로명 검색" aria-label="상가 및 장소 검색" autocomplete="off"><button id="all">목록</button></div>
+ </div>
+-<div class="towns"><button data-town="전체">전체</button><button data-town="영등동">영등동</button><button data-town="어양동">어양동</button><button data-town="부송동">부송동</button></div>
++<div class="towns"><button data-town="전체">전체</button><button data-town="마동">마동</button><button data-town="동산동">동산동</button><button data-town="인화동">인화동</button></div>
+ <section id="drawer" class="glass" hidden>
+ <div class="row pad line"><button id="back" class="icon" title="목록으로" hidden>←</button><h2 id="caption"></h2><div class="grow"></div><select id="category" aria-label="업종 선택"></select><button id="panelClose" class="icon" aria-label="닫기"><svg><use href="#x"/></svg></button></div>
+@@ -57,4 +57,6 @@
+ <h3>지도 이동과 확대</h3>
+ <p>드래그로 이동하고 휠로 확대하세요. 오른쪽 버튼을 누른 채 드래그하면 지도가 회전하고 기울어집니다. 터치 화면에서는 두 손가락으로 조절하세요.</p>
++<h3>남부 검토판</h3>
++<p>상단에서 마동·동산동·인화동을 선택하세요. 남부와 서부의 건물은 전북 GIS건물통합정보 외곽을 유지했습니다. 도로 폭은 대부분 추정값입니다. 건물과 도로의 겹침, 외벽, 녹지와 교통은 검증 중입니다. 기존 영등동·어양동·부송동은 동네 둘러보기에서 이동할 수 있습니다.</p>
+ <h3>동네 둘러보기</h3>
+ <p>동네 둘러보기에서 아파트 단지와 동을 골라 외벽을 볼 수 있습니다. 지명 버튼을 누르면 단지명과 지명을 함께 켜거나 끕니다. F 키로 프레임 속도를 확인할 수 있습니다. 가게 이름은 간판에서 볼 수 있습니다. 지도에서 건물을 누르면 건물과 상가 정보가 열립니다.</p>
+--- a/urban.js
++++ b/urban.js
+@@ -25,4 +25,4 @@
+  return [x,z]
+ }
+-const inside=(x,z)=>abs(x)<=D.w&&abs(z)<=D.h
++const inside=inIksan
+ const roofs=D.buildings.map(b=>altitude(b[2],b[3])+b[4])

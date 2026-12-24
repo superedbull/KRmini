@@ -12,6 +12,10 @@ dist/
 !web/data/
 !web/data/*
 
+# Optional local artwork is supplied by the publisher only.
+web/media/
+web/data/south.json
+
 # Keep local credentials and unreviewed spatial inputs out of releases.
 *.pem
 *.key
