@@ -110,8 +110,13 @@ function stroll(w){
 function yFor(x,z){return altitude(x,z)+1.08}
 const formation=[[0,-48],[-20,-29],[0,-31],[20,-29],[-16,-8],[4,-9],[21,1],[-21,12],[-3,17],[16,26],[2,32]]
 const passes=[1,4,5,8,9,14,16,18,19,20,2,3,6,9,10,11,13,15,18,19,21,0]
-function football(){
- let t=simTime,step=t/2.8,k=floor(step)%passes.length,from=passes[k],to=passes[(k+1)%passes.length],f=step%1
+function football(field){
+ let angle=field?field[4]-PI/2:pitchA
+ const mapPt=field?(u,v)=>{
+  let x=u*field[3]/62,z=v*field[2]/109
+  return [field[0]+x*cos(angle)-z*sin(angle),field[1]+x*sin(angle)+z*cos(angle)]
+ }:fieldPt
+ let t=simTime+(field?abs(field[0])%31:0),step=t/2.8,k=floor(step)%passes.length,from=passes[k],to=passes[(k+1)%passes.length],f=step%1
  let move=smooth(clamp((f-.44)/.56,0,1))
  function player(i){
   let [x,z]=formation[i%11],side=i<11?1:-1
@@ -122,11 +127,11 @@ function football(){
   let [u,v]=player(i),dist=hypot(u-bx,v-bz)
   let chase=i===from||i===to||i%11===0?0:clamp(.64-dist/54,.05,.53)
   u=mix(u,bx,chase);v=mix(v,bz,chase)
-  let [x,z]=fieldPt(u,v);if(!showObject(x,z))continue
+  let [x,z]=mapPt(u,v);if(!showObject(x,z))continue
   let face=dist<1?Math.atan2(b[1]-a[1],b[0]-a[0]):Math.atan2(bz-v,bx-u)
-  person(x,z,face+pitchA,t*(chase>.2?10:6)+i*7,i%11===0?gold:i<11?kitA:kitB,1,true,i%11===0?.55:0)
+  person(x,z,face+angle,t*(chase>.2?10:6)+i*7,i%11===0?gold:i<11?kitA:kitB,1,true,i%11===0?.55:0)
  }
- let [x,z]=fieldPt(bx+.5,bz),y=altitude(x,z)+.19+sin(PI*move)*clamp(hypot(a[0]-b[0],a[1]-b[1])*.05,.36,2.2)
+ let [x,z]=mapPt(bx+.5,bz),y=altitude(x,z)+.19+sin(PI*move)*clamp(hypot(a[0]-b[0],a[1]-b[1])*.05,.36,2.2)
  let l=ring(x,y-.09,z,.106,.106,8,t),h=ring(x,y+.077,z,.123,.123,8,t)
  join(l,h,ballWhite);hull(h,black)
 }
@@ -146,5 +151,9 @@ function scenery(){
  if(!eye&&scale<1.1)return
  errands()
  for(let w of walkers)stroll(w)
+ if(minutes>=490&&minutes<1090)for(const {field,source} of campusViews){
+  if(source!=='sky-layout'||!field||field[2]<62||field[3]<33)continue
+  if(hypot(centerX-field[0],centerZ-field[1])<min(315,eye?220:width/scale+48))football(field)
+ }
  if(hypot(centerX-pitchX,centerZ-pitchZ)<(eye?max(260,eye.agl*2):width/scale+260))football()
 }

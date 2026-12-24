@@ -21,6 +21,7 @@ for(let [dataset,arr,w] of [[CLEAR.lanes,F.lanes,5.32],[CLEAR.foot,D.paths5,3.48
 function clearParking(){
  for(let i in CLEAR.trees)if(CLEAR.trees[i])TREES[i].splice(0,2,...CLEAR.trees[i])
  for(let i=TREES.length-1;i>=0;i--)if(CLEAR.trees?.[i]===null)TREES.splice(i,1)
+ TREES.splice(0,TREES.length,...TREES.filter(([x,z])=>!(x>-67&&x< -23&&z>1023&&z<1104)))
  let c=new Set(CLEAR.cars),b=new Set(CLEAR.bays)
  F.parking=F.parking.filter((t,i)=>!c.has(i))
  F.bays=F.bays.filter((t,i)=>!b.has(i))
@@ -37,8 +38,9 @@ const gardenWalks=F.parks.map(t=>extents(t[1]))
 let districtGround
 function buildStreetMap(){
  const N=4096,c=canvasOf(N),g=c.getContext('2d')
- g.setTransform(N/(D.w*2),0,0,N/(D.h*2),N/2,N/2)
- drawStreetMap(g,0,0,max(D.w,D.h)*2+100,true)
+ const sx=N/(D.w-westEdge),sz=N/(southEdge+D.h)
+ g.setTransform(sx,0,0,sz,-westEdge*sx,D.h*sz)
+ drawStreetMap(g,(D.w+westEdge)/2,(southEdge-D.h)/2,max(D.w-westEdge,D.h+southEdge)+100,true)
  districtGround=c
 }
 // Orthographic ground coverage is a rectangle in the camera's horizontal axes.
@@ -129,6 +131,7 @@ function pavement(){
  }
 }
 function drawStreetMap(g,x,z,size,overview,density=.84){
+ g.fillStyle='#d2d2bc';g.fillRect(westEdge,-D.h,D.w-westEdge,southEdge+D.h)
  g.drawImage(groundImg,-D.w,-D.h,2*D.w,2*D.h)
  g.lineCap='round';g.lineJoin='round'
  const near=b=>b.u>=x-size*.5-25&&b.v>=z-size*.5-25&&b.x<=x+size*.5+25&&b.z<=z+size*.5+25
@@ -158,6 +161,8 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   }
   g.fillStyle=col;g.fill()
  }
+ if(typeof SOUTH!=='undefined')for(const area of SOUTH.greens)if(near(extents(area)))line(area,0,'#9cb58a',true)
+ schoolGround(g,near,line,density)
  for(let [a,w] of erased)if(near(extents(a)))line(a,w+2.1,'#c8c4b8')
  for(let [i,pts] of D.paths5.entries())if(near(extents(pts))){
   let p=CLEAR.foot[1][i]
@@ -183,6 +188,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   let p=CLEAR.lanes[1][i]
   street(a,5.32,p,.58,'#e2daca');street(a,5.32,p,0,'#8d9393')
  }
+ courtGround(g,near,line,density)
  churchPaving(g,x,z,size)
  for(let [u,v,a] of F.bays){
   if(abs(x-u)>size*.51||abs(z-v)>size*.51)continue

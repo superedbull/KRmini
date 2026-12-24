@@ -135,7 +135,7 @@ function makeGL(){
  uniform vec4 atmosphere;
  uniform vec3 fogColor;
  uniform float foliage;
- uniform vec2 bounds;
+ uniform vec4 bounds;
  uniform sampler2DShadow depthMap;
  uniform float stepSize;
  out vec4 color;
@@ -170,7 +170,7 @@ function makeGL(){
    vec2 uv=vec2(dot(delta,roadAxis),dot(delta,vec2(-roadAxis.y,roadAxis.x)))*roadArea[0].zw+.5;
    sampleColor=texture(localMap,uv,-.48).rgb;
   }else{
-   sampleColor=texture(ground,wp.xz/bounds+.5,-.26).rgb;
+   sampleColor=texture(ground,(wp.xz-bounds.xy)/bounds.zw,-.26).rgb;
    if(mapLevels==4){
     vec2 dx=dFdx(wp.xz)*.40,dy=dFdy(wp.xz)*.40;
     for(int i=3;i>=0;i--){
@@ -332,7 +332,7 @@ function makeGL(){
  const groundAniso=G.getExtension('EXT_texture_filter_anisotropic')
  if(groundAniso)G.texParameterf(G.TEXTURE_2D,groundAniso.TEXTURE_MAX_ANISOTROPY_EXT,min(8,G.getParameter(groundAniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
  if(G.getError()!==G.NO_ERROR)throw Error('ground map')
- G.uniform1i(u('ground'),2);G.uniform2f(u('bounds'),2*D.w,2*D.h)
+ G.uniform1i(u('ground'),2);G.uniform4f(u('bounds'),westEdge,-D.h,D.w-westEdge,southEdge+D.h)
  G.activeTexture(G.TEXTURE1)
  const updatePaper=bindArtwork(G,u)
  let last=-1,light

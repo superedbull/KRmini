@@ -145,6 +145,7 @@ const elevationSources={
  '부송동 1108':['부영 502동','',{'502':'측벽 도색'}]
 }
 function apartmentEvidence(b){
+ if(b[14]==='영등동 147'&&b[1].endsWith('101동'))return {kind:'individual',label:'101동 사진 대조',note:'제공 사진의 측벽 문양과 동 번호, 항공사진의 옥상 배치'}
  const s=styleFor(b),id=s.num,src=elevationSources[b[14]]
  if((s.ss&&['108','112','110','103'].includes(id))||(s.eco&&['104','105'].includes(id))){
   const date=id==='103'?'2010년 3월':'2024년 5월'

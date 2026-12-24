@@ -26,7 +26,7 @@ estate(/글로벌카운티/,'오투그란데 글로벌카운티','global','ede9e
 estate('신동 142-111','청솔','low','ece9db 9cb6a1 738e7a 807e71 779377 415841','청솔')
 estate('신동 765-23','신동제일','slab','f0ede4 b3bec4 8899a7 716860 7f9c92 334962','jeil')
 estate('남중동 537-2','성호','low','eee9dc c5aa88 bc836c 82786c 819c82 534136','성호')
-estate('영등동 147','골든캐슬','frame','f0e9de baa279 a17c51 786455 7e968b 704423','골든캐슬')
+estate('영등동 147','골든캐슬','golden','edeae6 bf9992 b58f8b 7e5551 77998a 66504a','골든캐슬')
 estate('영등동 175-4|영등동 178-4|영등동 178-9','노블리안','stone','ecdccd 9e745e c4a184 6a5c53 898f87 543d36','노블리안')
 estate('영등동 249','삼성','slab','e0e2dd 90a7b8 b8c3c6 717a7b 728f8e 354d68','삼성')
 estate('영등동 255','라인','slab','e6e8e6 778eae c0c6c6 677984 859f93 284c6d','라인')
@@ -48,14 +48,14 @@ estate('영등동 774','만도 사원아파트','slab','eeebe2 77959d b3b5aa 6f7
 estate('영등동 800','우남샘물타운','spring','f0eee6 a3bac7 cdb993 78736a 86a799 3d4b52','우남 샘물타운','https://wonsns.com/content/viewdata_pop.php?idx=1401432','','흰 세로 기둥과 푸른 발코니 띠, 창문 배열')
 estate('영등동 810','제일 4차','jeil4','efefe8 d6a047 aab8b6 697678 759f94 373a3b','jeil4',jeilArchive+'76','602 604','옛 제일 표식, 602동의 청록 산 모양과 604동의 마름모')
 estate('영등동 815','영등부영','booyoung','e7e5dc 967460 96a394 746960 86a191 4a5542','부 영')
-estate('영등동 821','제일 3차','jeil5','f1eee7 d39948 b89368 7a6b60 6aa594 66442d','제 일',jeilArchive+'74','','창 밑 황토색 띠, 옥색 테두리와 흰 옥탑')
+estate('영등동 821','제일 3차','jeil5','f1eee7 d39948 b89368 7a6b60 c4c9c1 66442d','제 일',jeilArchive+'74','','창 밑 황토색 띠, 옥색 테두리와 흰 옥탑')
 estate('영등동 822','우남그랜드타운','grand','efefeb 96867b b0afb1 96867b 869e97 424e60','그랜드타운')
 estate('어양동 65-58','아띠안 타운빌리지','stone','eee5d6 a28369 847469 615755 808c8a 594635','아띠안')
 estate('어양동 84','어양우미','block','efece1 83b9ad bfceca 766c64 709a92 33487c','우 미')
 estate('어양동 414','동도미소드림 1단지','frame','eeede8 b59f7d c8bd9d 817665 769f9b 645035','미소드림')
 estate('어양동 418','동도미소드림 2단지','block','eeeee8 9eaf56 bebfb8 676c58 85a494 586a33','미소드림')
 estate('어양동 493-7','어양현대','hyundai','f1f0eb b24137 50a9ae 92867e 7da98d 323635','hyundai','7Ed82','102','빨간 사각형의 흰 I와 現代, 청록·분홍·황토색 계단형 무늬')
-estate('어양동 511-16','동남','low','eae6dc caa887 ab8569 886e62 6e987f 58473c','동남')
+estate('어양동 511-16','동남로얄','low','ebe9e6 ca8c58 b4764d 898587 689f83 353739','동남로얄','https://map.kakao.com/?panoid=1110509242&pan=320','','2019년 6월 사진의 주황색 계단실과 흰색 띠')
 estate('어양동 606-1','쌍용','ss','eeeae0 cba363 af6348 8b6452 599955 394443','ss')
 estate('어양동 621','어양주공 4단지','lh4','ecece7 98a9b4 b8c7c9 777f82 7d9b88 34434f','lh')
 estate(/어양주공 5단지/,'어양주공 5단지','lh5','e9ebea 6b797d abb3b1 556265 7e9e90 343839','digits')
@@ -102,8 +102,12 @@ estate('영등동 538-301','위너스빌','stone','e8e4d8 9d816c c1af9b 564f4f 8
 estate('영등동 766-10','파인빌딩','stone','e7e6e1 898780 a4907e 605850 819693 454849','파인빌딩')
 estate('영등동 227-10|영등동 252-9|영등동 544-1|영등동 759-6|부송동 231-62|부송동 231-64|부송동 231-70|부송동 231-71','공동주택','plain','e6e4dd b8b3aa a39e93 74716c 78978c 3d4242','digits')
 function elevation(b,s){
+ if(typeof SOUTH!=='undefined'&&southEstates.has(b)){
+  let r=southEstates.get(b)
+  return {...s,...r,newer:false,low:b[5]<=5,design:null,repeat:false,vertical:false,photo:!!r.url,seen:[],gable:null}
+ }
  const q=estatePatterns.find(([re])=>re.test(b[1]))?.[1]||estatePlans.get(b[14])
- if(!q)return {...s,name:s.title||b[14],foot:veil,profile:'plain',mark:s.title||'digits',seen:[]}
+ if(!q)return {...s,name:s.title||b[14],foot:veil,detail:s.band,profile:'plain',mark:s.title||'digits',seen:[]}
  let r={...s,...q,photo:!!q.url||!!s.photo,design:null,repeat:false,vertical:false}
  if(q.profile==='plain')r.name=b[14]
  if(q.profile==='grand'&&s.num==='106')Object.assign(r,{gable:null,profile:'olive',band:swatch('9eaa61'),detail:swatch('75906f'),accent:'#304e6f',url:'https://hogangnono.com/apt/7DW53',seen:['106'],note:'그랜드타운과 106, 올리브색 띠와 초록색 사각형'})
@@ -116,6 +120,7 @@ function elevation(b,s){
 }
 function bayPaint(s,col,bays,front){
  let j=col%6,{profile:p,band:B,wall:W,detail:D}=s
+ if(p==='golden')return j===2?D:W
  if(p==='ss')return front&&j%3!==1?D:W
  if(p==='eld')return front&&j%3===1?B:W
  if(p==='fore')return j===1||j===4?swatch('535d70'):swatch('8794a2')
@@ -141,6 +146,12 @@ function endFinish(e,base,H,w,s,levels){
  const {band:B,detail:D,foot:F,wall:W,profile:p}=s
  const tile=(x,y,l,h,m,d=.106)=>segmentPanel(e,(.5-x-l/2)*w,base+y*H,l*w,h*H,m,d)
  const full=(v,h,c,d=.083)=>tile(0,v,1,h,c,d)
+ if(p==='golden'){
+  full(0,.25,F);full(.25,.6,W)
+  tile(.12,.25,.728,.523,B,.114);tile(.791,.25,.085,.523,F,.126)
+  for(let j=0;j<15;j++)tile(.12+j*.045,.08,.006,.31,D,.134)
+  return
+ }
  const seams=(count=levels,m=sill)=>{for(let j=1;j<count;j++)full(j/count,.038/H,m,.141)}
  if(p==='fore'){
   full(0,1,B);normalStrip(e,0,base+H-.06,w,5.87,.88,B,-.84)
@@ -211,6 +222,11 @@ function addressArt(i,e,base,H,s,fallback){
   if(h>.22&&l>.4)board(e,(.5-x)*w,base+y*H-h*.5,min(w*.95,l),h,at,{apt:true,index:i,style:{...s,role,accent:ink}})
  }
  const lower=(y=.070,ink='#fbfbf7')=>{if(s.num)sign(.5,y,min(w*.52,4.8),min(2.95,H*.085),'lower',ink)}
+ if(p==='golden'){
+  sign(.51,.873,w*.66,H*.159)
+  sign(.466,.558,w*.66,H*.435,'petals')
+  return
+ }
  if(mark==='fore'){sign(.5,.848,min(w*.48,5),H*.181);lower(.167);return}
  if(mark==='raon'){sign(.6,.665,w*.294,H*.213);lower(.147);return}
  if(mark==='ss'){sign(.50,.79,w*.78,H*.25);sign(.5,.39,w*.56,H*.265,'lower','#393932');return}
@@ -239,6 +255,21 @@ function addressArt(i,e,base,H,s,fallback){
 }
 function residenceArt(g,p,fill,text){
  const {num:n,role,mark:m,profile:k,accent:ink}=p.style
+ if(k==='golden'){
+  g.clearRect(0,0,1,1)
+  if(role==='petals'){
+   for(let [a,b,color] of [[.36,.22,'#e0d4be'],[.68,.43,'#cfabb0'],[.32,.71,'#ead9c0'],[.64,.94,'#e5c7c2']]){
+    g.fillStyle=color;g.strokeStyle='#987560';g.lineWidth=.012
+    g.beginPath();g.moveTo(a-.46,b+.04);g.bezierCurveTo(a-.22,b-.25,a+.36,b-.25,a+.46,b);g.bezierCurveTo(a+.04,b+.215,a-.26,b-.10,a-.46,b+.04);g.fill();g.stroke()
+    g.beginPath();g.ellipse(a,b,.19,.047,.25,0,TAU);g.stroke()
+   }
+  }else{
+   g.strokeStyle=ink;g.lineWidth=.017;g.beginPath();g.moveTo(.38,.22);g.lineTo(.38,.065);g.lineTo(.45,.13);g.lineTo(.50,.045);g.lineTo(.55,.13);g.lineTo(.62,.065);g.lineTo(.62,.22);g.closePath();g.stroke()
+   text('골 든 캐 슬',.5,.422,.92,.271,ink)
+   text(n,.5,.772,.52,.282,ink)
+  }
+  return
+ }
  const num=n&&k==='rose'?n+'동':n
  const dot=(x,y,w,h,c,a=0)=>{g.beginPath();g.ellipse(x,y,w,h,a,0,TAU);g.fillStyle=c;g.fill()}
  const shape=(c,...a)=>{g.beginPath();g.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fillStyle=c;g.fill()}

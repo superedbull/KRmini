@@ -90,6 +90,7 @@ for(let j of [0,1,4,5]){
 D.buildings[9344][3]-=3.5
 // Keep local transforms separate from the source survey. Carry every section,
 // facade edge, sign and roof fitting with its own building.
+const originalCentres=new Map(D.buildings.map((b,i)=>[b[2]+','+b[3],i]))
 if(typeof SETBACKS!=='undefined')for(let [i,[u,v,w,d]] of Object.entries(SETBACKS)){
  // 2026-12 pilot: 655-1 has IoU 0.9996 with the original provincial SHP.
  // Preserve its registered outline. Do not displace streets to fit a facade.
@@ -148,3 +149,63 @@ for(let [j,bay] of [...shopCourt,...cafeCourt].entries()){
  F.bays.push(bay)
  if((j*7)%11<7)F.parking.push([x,z,a+(j%2?1:-1)*Math.PI/2,[0,5,1,6,8,2,0,13,11][j%9]])
 }
+
+// Expansion is appended AFTER cadastral overrides so IDs of every original
+// building, observation and shop stay stable.
+const coreCount=D.buildings.length
+const retiredParts=new Set(typeof SOUTH==='undefined'?[]:SOUTH.hidden)
+if(D.buildings[6053]?.[1]==='영등3차제일아파트 501,512-516동')D.buildings[6053][1]='영등3차제일아파트 501동'
+const westEdge=typeof SOUTH==='undefined'?-D.w:SOUTH.west
+const southEdge=typeof SOUTH==='undefined'?D.h:SOUTH.south
+const westTop=typeof SOUTH==='undefined'?-D.h:SOUTH.upper
+const southRight=typeof SOUTH==='undefined'?D.w:SOUTH.east
+const perimeter=[[-D.w,-D.h],[D.w,-D.h],[D.w,D.h],[southRight,D.h],[southRight,southEdge],[westEdge,southEdge],[westEdge,westTop],[-D.w,westTop]]
+function inIksan(x,z){
+ return x>=westEdge&&z>=-D.h&&x<=D.w&&z<=southEdge&&(x>=-D.w||z>=westTop)&&(z<=D.h||x<=southRight)
+}
+function clampIksan(x,z,m=0){
+ x=Math.max(westEdge+m,Math.min(D.w-m,x));z=Math.max(-D.h+m,Math.min(southEdge-m,z))
+ if(x< -D.w+m&&z<westTop+m){if(-D.w-x<westTop-z)x=-D.w+m;else z=westTop+m}
+ if(x>southRight-m&&z>D.h-m){if(x-southRight<z-D.h)x=southRight-m;else z=D.h-m}
+ return [x,z]
+}
+if(typeof SOUTH!=='undefined'){
+ const {cols,m,dem,buildings,roads,shops}=SOUTH
+ let n=D.n+cols,all=new Int16Array(n*m)
+ for(let j=0;j<D.m;j++){
+  all.set(dem.slice(j*cols,(j+1)*cols),j*n)
+  all.set(D.dem.slice(j*D.n,(j+1)*D.n),j*n+cols)
+ }
+ all.set(dem.slice(cols*D.m),D.m*n)
+ D.start[0]-=cols*D.step[0]
+ D.dem=all;D.n=n;D.m=m
+ for(const [i,b] of Object.entries(SOUTH.replace))D.buildings[i]=b
+ for(let b of buildings)D.buildings.push(b)
+ for(const [target,items] of [[TREES,SOUTH.trees],[ST.routes,SOUTH.routes],[ST.points,SOUTH.points],[F.bays,SOUTH.bays],[F.parking,SOUTH.parking]])for(const row of items)target.push(row)
+ for(let a of roads)D.roads.push(a)
+ for(let [id,j,fl,row] of shops){
+  let i=id<0?-1-id:coreCount+id
+  ;(F.shops[i]??=[]).push([j,fl,S.length]);D.links[S.length]=i;S.push(row)
+ }
+}
+
+// Dongseo-ro 467 / 467-1. Floor counts from public property records.
+// Roof silhouettes estimated from a resident's aerial image, fitted at 7 ties.
+// Heights are estimated; the two shapes are missing from the 2026-12-09 SHP.
+const sparkID=D.buildings.length
+D.buildings.push(...[["officetel", "에스파크", -44.43, 1047.15, 19.8, 6, 6, 6, [-62.2, 1033.5, -50.65, 1034.3, -51.4, 1044.35, -36.3, 1045.5, -35.52, 1034.6, -24.94, 1035.45, -26.74, 1058.5, -63.76, 1055.6], [3, 5, 4, 2, 1, 0, 5, 3, 6, 2, 0, 7, 2, 6, 3, 6, 2, 7], 37, 23, 0.075, 8, "어양동 511-11", "업무시설(오피스텔)", ""], ["officetel", "에스파크센텀", -37.0, 1087.08, 43.5, 14, 6, 14, [-48.3, 1082.7, -45.1, 1082.87, -44.72, 1075.8, -25.9, 1076.82, -27.02, 1097.76, -49.04, 1096.56], [1, 5, 4, 1, 3, 2, 5, 1, 0, 3, 1, 4], 22, 21, 0.054, 6, "어양동 511-41", "업무시설(오피스텔)", ""]])
+for(let j=0;j<S.length;j++)if(S[j][5]==='동서로 467'&&D.links[j]<0)D.links[j]=sparkID
+const westCourt=[],sparkCourt=[]
+function parkingRow(bays,x,z,a,n,used){
+ for(let j=0;j<n;j++){
+  const X=x+2.61*j*Math.cos(a),Z=z+2.61*j*Math.sin(a)
+  bays.push([X,Z,a]);F.bays.push([X,Z,a])
+  if(used.includes(j))F.parking.push([X,Z,a+Math.PI*(j%2?.5:-.5),[0,5,1,11,7,8][j%6]])
+ }
+}
+parkingRow(westCourt,-1107.8,306,1.538,16,[3,8,12])
+parkingRow(westCourt,-1095.3,305.6,1.538,16,[0,2,3,11])
+parkingRow(westCourt,-1082.1,305.2,1.538,13,[4,9])
+parkingRow(sparkCourt,-57,1026.3,.077,10,[0,1,2,4,6,9])
+parkingRow(sparkCourt,-42,1064,.065,7,[0,1,4,6])
+parkingRow(sparkCourt,-42.3,1071.3,.065,7,[1,2,3,4,5])

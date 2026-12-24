@@ -6,9 +6,9 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-PATCH = ROOT/'tools'/'south-preview.patch'
 
 
 def validate(folder):
@@ -39,7 +39,7 @@ def validate(folder):
     print('Checked',stats['buildings'],'roofs and',len(scene['shops']),'storefront assignments')
 
 
-def build(folder, artwork):
+def build(folder, artwork, osm):
     validate(folder)
     dest=folder/'Mini-Iksan-South-Review.html'
     # Stage only code and approved base map files. Do not copy private working files.
@@ -51,15 +51,13 @@ def build(folder, artwork):
             if p.is_file() and p.suffix in {'.js','.css','.html','.cjs'}:
                 (target/p.name).write_text(p.read_text('utf8'),encoding='utf8',newline='\n')
         shutil.copytree(ROOT/'web'/'data',target/'data',ignore=shutil.ignore_patterns('south.json'))
-        shutil.copyfile(folder/'south.json',staging/'south.json')
+        subprocess.run([sys.executable,'-X','utf8',str(ROOT/'tools/scene_south.py'),'--src',str(folder),'--osm',str(osm),'--web',str(target)],check=True)
+        subprocess.run([sys.executable,'-X','utf8',str(ROOT/'tools/campuses.py'),str(target)],check=True)
         if artwork:
             if artwork.suffix.lower()!='.webp':
                 raise ValueError('Supply an authorized WebP file')
             (target/'media').mkdir()
             shutil.copyfile(artwork,target/'media'/'billboard.webp')
-        # If the main renderer changed, stop on a mismatch instead of guessing.
-        command=['git','apply','--no-index','--directory='+target.relative_to(ROOT).as_posix(),str(PATCH)]
-        subprocess.run(command,cwd=ROOT,check=True)
         for args in [['build.cjs','../review.html'],['check-render.cjs'],['profile.cjs']]:
             subprocess.run(['node',*args],cwd=target,check=True)
         (staging/'review.html').replace(dest)
@@ -69,9 +67,10 @@ def build(folder, artwork):
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out',default=ROOT/'build'/'south-review',type=Path)
+    ap.add_argument('--osm',default=ROOT/'build/iksan-south.osm',type=Path)
     ap.add_argument('--artwork',type=Path)
     args=ap.parse_args()
     folder=args.out.resolve()
     if not folder.is_relative_to((ROOT/'build').resolve()) or '.sites-checkout' in folder.parts:
         ap.error('Use an isolated preview folder under build')
-    build(folder,args.artwork)
+    build(folder,args.artwork,args.osm)

@@ -62,6 +62,8 @@ function globalRoof(b,s,y,end){
 function apartment(i,b){
  let [,,x,z,h,f,,,,,len,dep,theta,n]=b,style=styleFor(b),ground=roofs[i]-h
  let defaultSection=[0,f,b[8],b[9]],split=b[17]||[defaultSection],pitch=h/f
+ const studied=roofStudy(b,style)
+ if(studied)style.top=studied.top
  let signs=[],seq=0
  for(let [start,end,a,t] of split){
   let y=ground+end*pitch,base=ground+start*pitch,H=y-base,top=[]
@@ -141,7 +143,11 @@ function apartment(i,b){
    }
   }
   for(let j=0;j<t.length;j+=3)tri(top[t[j]],top[t[j+1]],top[t[j+2]],style.top,.94)
-  if(style.profile==='global'){
+  if(style.profile==='golden'){
+   goldenRoof(b,face,y,style.num)
+  }else if(studied&&end===f){
+   roofFurniture(face,y,studied)
+  }else if(style.profile==='global'){
    globalRoof(b,style,y,end)
   }else if(end===f){
    let c=face.reduce((a,p)=>[a[0]+p[0]/count,a[1]+p[2]/count],[0,0])

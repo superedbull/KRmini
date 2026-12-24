@@ -2,13 +2,13 @@ let dirty=true,renderer,overview=false,rotating=false,move=null,started=false,wa
 const off=()=>width<=750
 function calcScale(w){return max(.1,min(width,heightPx*1.72)/w)}
 function homeCam(){return {x:-816,z:352,e:.70,a:.34,k:calcScale(off()?545:956),px:0,py:0}}
-function fullCam(){return {x:0,z:0,e:1.18,a:0,k:min((width-40)/(D.w*2.12),(heightPx-(off()?240:175))/(D.h*2)),px:0,py:0}}
+function fullCam(){return {x:(westEdge+D.w)/2,z:(southEdge-D.h)/2,e:1.18,a:0,k:min((width-40)/((D.w-westEdge)*1.06),(heightPx-(off()?240:175))/(southEdge+D.h)),px:0,py:0}}
 function panelOffset(){
  if(!drawer.hidden)return off()?[0,-min(heightPx*.14,115)]:[min(177,width*.21),10]
  return [0,off()?30:0]
 }
 function limit(){
- cam.x=clamp(cam.x,-D.w,D.w);cam.z=clamp(cam.z,-D.h,D.h)
+ ;[cam.x,cam.z]=clampIksan(cam.x,cam.z)
  cam.e=clamp(cam.e,.36,PI/2);cam.k=clamp(cam.k,max(.025,fullCam().k*.7),62)
  let [a,b]=panelOffset()
  cam.px=a;cam.py=b+(altitude(cam.x,cam.z)+(cam.lift||0)+min(38,(picked?labelHeight(picked)-altitude(picked.x,picked.z):0))*.65)*cos(cam.e)*cam.k
@@ -51,11 +51,12 @@ function stopRotate(){
 }
 function userMove(){if(touring)exitMode();move=null;stopRotate();overview=false;dirty=true}
 function resetTowns(town=''){
+ $('roadStep').hidden=true
  exitMode();closeMenu()
  closePanel();stopRotate();activeTown=town==='전체'?'':town;overview=town==='전체';query.value=categoryEl.value=''
  showShops=false
  filter()
- let xz={'영등동':[-944,454],'어양동':[-262,540],'부송동':[750,380]}[town]
+ let xz={'마동':[-2216,2490],'동산동':[-1910,3350],'인화동':[-2958,3294],'영등동':[-944,454],'어양동':[-262,540],'부송동':[750,380]}[town]
  fly(xz?{x:xz[0],z:xz[1],e:.83,a:.15,k:calcScale(off()?680:1110)}:overview?fullCam():homeCam())
 }
 function pan(dx,dy){
@@ -175,12 +176,14 @@ function loop(t){
 }
 function openingView(){
  const key=location.hash.slice(1)
+ if(changeTrip(key))return
  if(visitBlock(key.startsWith('apt-')?Number(key.slice(4)):blockLinks[key]))return
- const views=new Map([['wonkwang',43],['health-center',44],['iksan-hospital',45],['outpatient',46],['yakchon',40],['sindong',41],['unam',42],['madong',31],['global-county',47],['lotte',23],['lotte-ad',55],['homeplus',24],['muwang',21],['pilot',26],['pilot-west',53],['pilot-south',54],['onmart',48],['starbucks-busong',49],['starbucks-dt',50],['starbucks-cgv',51],['starbucks-eoyang',52]])
+ const views=new Map([['wonkwang',43],['health-center',44],['iksan-hospital',45],['outpatient',46],['yakchon',40],['sindong',41],['unam',42],['madong',31],['global-county',47],['lotte',23],['lotte-ad',55],['spark',59],['lotte-parking',60],['jeil501',61],['golden',62],['ma-south',56],['dongsan',57],['inhwa',58],['homeplus',24],['muwang',21],['pilot',26],['pilot-west',53],['pilot-south',54],['onmart',48],['starbucks-busong',49],['starbucks-dt',50],['starbucks-cgv',51],['starbucks-eoyang',52]])
  visitStreet(views.get(key)??31)
 }
 window.addEventListener('hashchange',()=>{if(started)openingView()})
 function boot(){
+ if(typeof SOUTH==='undefined')for(const el of document.querySelectorAll('[data-town]'))if(['마동','동산동','인화동'].includes(el.dataset.town))el.remove()
  if(started)return;started=true
  try{
   loadMartArt();resize();city();indexEstates();setSwitch('landToggle',showLand);buildStreetMap();filter()

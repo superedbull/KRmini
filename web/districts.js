@@ -1,0 +1,272 @@
+// Survey notes are stored per site. No external imagery is embedded or requested.
+const observedStreet=new Map([
+ ['무왕로 1157',[1179788698,'c7b9ac','4a5657','684f44']],
+ ['선화로 335',[1179808055,'ded7c7','445961','874f34']],
+ ['동서로 359',[1180003142,'915d4c','445569','633f37']],
+ ['인북로 42',[1179762486,'92837f','335557','4e4346']],
+ ['마한로 141',[1179980340,'bbb3a8','315363','685e50']],
+ ['하나로 434',[1179943242,'e8e4db','354755','23888e']]
+])
+const avenueNames=['무왕로','선화로','동서로','인북로','마한로','하나로'],streetFronts=new Map()
+for(let [id,shops] of Object.entries(F.shops)){
+ if(!shops||!D.buildings[id])continue
+ for(let [j,f,k] of shops){
+  let address=S[k]?.[5]||'',street=address.split(' ')[0]
+  if(!avenueNames.includes(street))continue
+  let i=+id,info=streetFronts.get(i)
+  if(!info){info={street,address,edges:new Set(),observed:observedStreet.get(address)};streetFronts.set(i,info)}
+  info.edges.add(j)
+ }
+}
+function dressFront(i,face,y,h,f){
+ if([6342,7188,7306,7334].includes(i))return
+ const {address,observed,edges}=streetFronts.get(i)
+ const seed=hashText(address),step=h/f,base=y-h
+ const wall=observed?swatch(observed[1]):[creamAsh,frostTrim,veil,roseClay,almond,porcelain,swatch('967a69')][seed%7]
+ const glass=observed?swatch(observed[2]):azureGlass[(seed>>>5)%8]
+ const trim=observed?swatch(observed[3]):[coolSlate,steel,aluminium,sill,inkStone][seed%5]
+ for(const j of edges){
+  if(!face[j])continue
+  let e=sectionOf(face,j),w=e.l
+  if(w<2.6)continue
+  e.reach=CLEAR.frontage?.[i]?.[j]??.21
+  const cols=clamp(round(w/(address==='하나로 434'?3.16:3.83)),1,10),span=w/cols
+  const occupied=new Set(F.shops[i].filter(v=>v[0]===j).map(v=>v[1]))
+  for(let k=1;k<f;k++){
+   const Y=base+step*k
+   if(occupied.has(k+1))continue
+   segmentPanel(e,0,Y,w,step,wall,.042)
+   const strip=address==='하나로 434'||seed%3===0
+   const wide=strip?.92:.76,tall=strip?.75:.52
+   for(let c=0;c<cols;c++){
+    const u=(c+.5)*span-w/2,v=Y+step*.22
+    segmentPanel(e,u,v-.065,span*wide+.13,step*tall+.13,inkStone,.061)
+    segmentPanel(e,u,v,span*wide,step*tall,glass,.082)
+    for(const d of [-1,1])segmentPanel(e,u+d*span*wide*.21,v,.067,step*tall,silverPaint,.102)
+    segmentPanel(e,u,v+step*tall*.69,span*wide,.065,silverPaint,.114)
+    if(observed)normalStrip(e,u,v-.11,span*wide+.12,.098,.19,trim,.035)
+   }
+   segmentPanel(e,0,Y+.03,w,.16,trim,.115)
+  }
+  normalStrip(e,0,y-.12,w,.33,.205,wall,-.09)
+  segmentPanel(e,0,y-.47,w,.16,trim,.067)
+  if(observed)for(let a of [-1,1])normalStrip(e,a*(w*.5-.175),base+step,.35,h-step+.24,.23,trim,-.04)
+ }
+}
+function martSolar(e,y){
+ // Four long banks and the narrower western return seen from above.
+ const bank=(u,d,w,l,angle,cols,rows)=>{
+  const cx=e.x+e.dx*u-e.dz*d,cz=e.z+e.dz*u+e.dx*d
+  function item(x,z,v,a,h,b,m){box(cx+x*cos(angle)-z*sin(angle),y+v,cz+x*sin(angle)+z*cos(angle),a,h,b,m,angle)}
+  for(let j=0;j<cols;j+=3)for(let side of [-1,1])item((j+.5)*w/cols-w/2,side*l*.38,0,.16,.66,.16,coolSlate)
+  item(0,0,.66,w,.16,l,swatch('263c53'))
+  for(let j=0;j<=cols;j++)item(j*w/cols-w/2,0,.823,.054,.026,l,swatch('8498a4'))
+  for(let j=0;j<=rows;j++)item(0,j*l/rows-l/2,.825,w,.03,.046,swatch('697f90'))
+ }
+ for(let j=0;j<4;j++)bank(-9.4,28.7+j*16.9,32.8,5.98,e.a,26,4)
+ bank(28.7,54,18.8,4.36,e.a+PI/2,12,3)
+}
+function courtGround(g,near,line,density){
+ if(near({x:-1122,z:261,u:-1073,v:354})){
+  line([-1114,294,-1098,291,-1098.6,263,-1076,263,-1073.7,339,-1078,340,-1078,352,-1110,353,-1111,299],0,'#747d81',true)
+  line([-1118.6,295.7,-1084,294.6,-1085.3,259],7.7,'#697276')
+  for(let k=0;k<9;k++)line([-1094+k*.96,291,-1094+k*.96,297.5],.46,'#eeeede')
+  for(let k=0;k<7;k++)line([-1089,277+k*.94,-1082,277+k*.94],.42,'#eeeede')
+  for(let x of [-1101,-1088.4]){
+   line([x,311,x+.82,337],.12,'#d7d3be')
+   for(let z of [308,330])line([x-1,z+1,x,z,x+1,z+1],.22,'white')
+  }
+ }
+ if(near({x:-70,z:1020,u:-22,v:1105})){
+  line([-66,1021,-22,1024,-21,1103,-54,1101,-51,1062,-67,1059],0,'#858989',true)
+  line([-65,1139,-52,1112,-50,1066,-30,1067],4.6,'#787c7b')
+ }
+}
+function courtObjects(){
+ for(const [x,z,a] of [...westCourt,...sparkCourt]){
+  let u=x+sin(a)*2.13,v=z-cos(a)*2.13
+  box(u,altitude(u,v),v,1.51,.14,.19,inkStone,a)
+ }
+ for(let [x,z,a] of [[-1108,296,-.03],[-1086,268,1.54]]){
+  let y=altitude(x,z)
+  for(let dir of [-1,1])box(x+sin(a)*dir*3.19,y,z-cos(a)*dir*3.19,.31,3.22,.31,inkStone,a)
+  box(x,y+3.14,z,.46,.94,6.96,inkStone,a)
+  let e={x,z,dx:sin(a),dz:-cos(a),l:6.9,a:a-PI/2}
+  board(e,0,y+3.2,6.5,.79,.28,{siteText:'P   주차장   ↓',ink:'#ffffff',bg:'#235d74',index:6158})
+  box(x,y,z,.75,.86,.48,ochre,a)
+ }
+}
+// South face: 2024-05 panorama 1180004032. North block: 2019-06 panorama
+// 1110509242. The latter predates Centum. Heights and roof equipment estimated.
+function sparkTowers(i,face,y,h){
+ const cent=i===sparkID+1,B=y-h,levels=cent?14:6,pitch=h/levels
+ const pearl=swatch('e9e6df'),stone=swatch('9d9488'),ash=swatch('777777')
+ const b=D.buildings[i],t=b[9]
+ join(face.map(([x,,z])=>[x,B-1.8,z]),face,pearl)
+ for(let j=0;j<t.length;j+=3)tri(face[t[j]],face[t[j+1]],face[t[j+2]],swatch('b7b6aa'))
+ for(let j=0;j<face.length;j++){
+  const e=sectionOf(face,j),w=e.l,front=e.dx<-.9&&w>20
+  normalStrip(e,0,y-.1,w,.63,.22,porcelain,-.14)
+  if(w<4)continue
+  const cols=front?(cent?6:10):max(1,round(w/3.5))
+  for(let k=0;k<levels;k++){
+   let v=B+k*pitch
+   segmentPanel(e,0,v,w,pitch,k===0?inkStone:cent?(k<=4?stone:pearl):(k<=2?ash:pearl),.045)
+   segmentPanel(e,0,v,w,.044,sill,.063)
+   for(let c=0;c<cols;c++){
+    const side=c===0||c===cols-1
+    const u=front&&cent?[-.44,-.267,-.088,.088,.267,.44][c]*w:((c+.5)/cols-.5)*w
+    if(k===0&&!cent){
+     normalStrip(e,u,v,.46,pitch,.45,veil,.05);continue
+    }
+    if(cent&&side)segmentPanel(e,u,v,w*.118,pitch,stone,.08)
+    const vent=!cent&&c%4===2
+    const ww=cent&&front?[1.43,3.04,2.13,2.13,3.04,1.43][c]:w/cols*(vent?.31:.73)
+    const hh=vent?1.84:k===0?2.21:1.76,lo=v+.68
+    segmentPanel(e,u,lo-.09,ww+.18,hh+.17,cent?inkStone:porcelain,.103)
+    segmentPanel(e,u,lo,ww,hh,cent?azureGlass[(c+k)%5]:swatch('58777b'),.128)
+    for(let r=1;r<(vent?7:3);r++)segmentPanel(e,u,lo+hh*r/(vent?7:3),ww,.055,cent?slate:aluminium,.144)
+    if(!vent)segmentPanel(e,u,lo,.071,hh,cent?slate:porcelain,.148)
+   }
+  }
+  if(front&&cent){
+   for(let r=0;r<5;r++)normalStrip(e,(r-2)*w*.19,y,.27,2.48,.38,pearl,-.28)
+   normalStrip(e,0,y+2.3,w*.78,.34,.48,pearl,-.31)
+   board(e,0,y-.24,10.44,1.44,.34,{siteText:'에 스 파 크 센 텀',ink:'#31435a',index:i})
+  }
+ }
+ for(const [x,z] of cent?[[-38,1089],[-31,1083]]:[[-56.4,1041],[-31,1042],[-44,1050]]){
+  box(x,y,z,5.3,2.48,4.35,frostTrim,.07)
+  box(x,y+2.48,z,5.7,.23,4.7,veil,.07)
+  for(let j=-1;j<=1;j++)box(x+1.38*j,y+2.71,z,1.03,.46,.94,sill,.07)
+ }
+}
+
+// No generic equipment boxes on Golden Castle. The four flat areas are
+// recessed into the south plane. Two projecting stair housings break the ridge.
+function goldenRoof(b,face,y,num){
+ const a=b[12]+(cos(b[12])<0?PI:0),c=cos(a),s=sin(a)
+ let us=face.map(([x,,z])=>x*c+z*s),vs=face.map(([x,,z])=>-x*s+z*c)
+ const u=(min(...us)+max(...us))/2,v=(min(...vs)+max(...vs))/2
+ const L=(max(...us)-min(...us))/2-.28,R=(max(...vs)-min(...vs))/2-.8
+ const pt=(x,z,h)=>[(x+u)*c-(z+v)*s,y+h,(x+u)*s+(z+v)*c]
+ const rect=(x,z,h,w,d,t,m)=>{let[X,Y,Z]=pt(x,z,h);box(X,Y,Z,w,t,d,m,a)}
+ const tile=swatch('74464a 74464a 74464a e6eaed'),edge=swatch('50393b')
+ const hip=(x0,x1,z0,z1,h0,h1,m)=>quad(pt(x0,z0,h0),pt(x1,z0,h0),pt(x1,z1,h1),pt(x0,z1,h1),m)
+ const top=2.36,base=.41
+ hip(-L,L,-R,0,base,top,tile)
+ const flats={'101':[1,0,0,0],'102':[0,0,0,1],'103':[0,0,1,1]}[num]||[0,0,0,0]
+ let last=-L
+ for(let j=0;j<4;j++){
+  const x=[-.8,-.245,.195,.76][j]*L
+  hip(last,x-2.41,0,R,top,base,tile)
+  hip(x-2.41,x+2.41,0,1.02,top,top-(top-base)*1.02/R,tile)
+  for(let k of [-1,1])tri(pt(x+2.41*k,1,top-.31),pt(x+2.41*k,1,.2),pt(x+2.41*k,R,base),edge)
+  rect(x,R/2+.49,.06,4.81,R-1,.19,flats[j]?aluminium:roofB)
+  rect(x,R/2+.49,.25,.82,.82,.45,veil)
+  last=x+2.41
+ }
+ hip(last,L,0,R,top,base,tile)
+ rect(0,0,top-.09,2*L,.23,.21,edge)
+ for(let side of [-1,1]){
+  let x=L*side
+  tri(pt(x,-R,base),pt(x,0,top),pt(x,R,base),creamAsh)
+  const u=side*L*.5
+  rect(u,-R*.64,0,3.63,5.66,3.11,creamAsh)
+  rect(u,-R*.64,3.09,4.05,6.03,.24,tile)
+  rect(u,-R*.64,3.33,1.26,1.28,.26,sill)
+ }
+}
+const southEstates=new Map()
+if(typeof SOUTH!=='undefined'){
+ const palettes={
+  '인화동2가 54':['인화 제이파크','frame','ecece7 a2adae 788b91 878c89 879494 384658','제이파크',1179939258,295,'회백색 발코니와 좁은 실외기 열'],
+  '동산동 995-5':['동산 우남','stripe','efedea d2a389 a69e94 96928b 989c99 534337','우 남',1180000829,293,'살구색 띠와 회색 하단'],
+  '동산동 1058':['동산 비사벌','low','f0eeee d9c0bf c5b3b0 a48383 c9c6c1 534443','비사벌',1179955705,83,'흰색 긴 띠창과 옅은 분홍 수직면'],
+  '동산동 145':['동산주공','frame','d8d9d7 949e9d 747873 777879 b9bcb8 363a3d','주공',1180001166,353,'회색 발코니 사이의 세로 홈'],
+  '동산동 1060':['동산 세경 2차','stripe','edede9 b87e65 ba9a8e 957461 899f98 604131','세 경',1181592648,175,'흰 복도와 벽돌색 계단실'],
+  '인화동1가 77':['청원아파트','stripe','eae7df 9baba9 c7b6a2 766b63 719682 3e514a','청원'],
+  '동산동 667-1':['동산 제일 2차','frame','e7e9e8 93a4b2 a5aaaa 727c79 79978b 354854','제 일'],
+  '마동 132':['마동 신설지','low','e7e4dc aab297 b7b6a2 92836c 6d9181 485343','신설지'],
+  '동산동 1057':['동산 세경','low','e9e7da c9bbae a78271 8a7061 73967e 5e4e41','세 경'],
+  '동산동 158-15':['삼호 1차','stripe','eeeae8 afb6b4 a38679 88827c 729886 505051','삼 호'],
+  '동산동 87-2':['삼호 2차','stripe','eeeae8 afb6b4 a38679 88827c 729886 505051','삼 호'],
+  '동산동 1061':['동산 한성','low','e6e4df b0b4ac ada392 787667 839983 4a514f','한 성']
+ }
+ for(const b of [...SOUTH.buildings,...Object.values(SOUTH.replace)]){
+  if(b[0]!=='apartments'||estatePlans.has(b[14]))continue
+  let label=b[1].replace(/(?:주건축물|주)?제?(\d{1,4}|[가나다A-Z])동$|\s\d{3}$/,'').replace(/아파트|명칭없음/g,'').trim()
+  if(['가동','나동','다동'].includes(b[1])||!label||label==='상우')label=b[14]
+  const [name,profile,scheme,mark,pano,pan,note]=palettes[b[14]]||[label,b[5]<=5?'low':'frame','ebe9e3 b0aca5 959b99 80847f 83a195 444b50',label===b[14]?'digits':label]
+  let [w,a,d,f,t,ink]=scheme.split(' ')
+  let num=(b[1].match(/([0-9]{1,4}|[가나다A-Z])동$|\s([0-9]{3})$/)||[]).slice(1).find(Boolean)||''
+  if(/^(주건축물|주)?제?\d+동$/.test(b[1]))num=''
+  southEstates.set(b,{name,profile,mark,num,note,wall:swatch(w),band:swatch(a),detail:swatch(d),foot:swatch(f),top:swatch([t,t,t,'e8efef'].join(' ')),accent:'#'+ink,url:pano?'https://map.kakao.com/?panoid='+pano+'&pan='+pan:''})
+ }
+}
+
+// Lot + block scoped roof observations. Each list follows the stated first block.
+// A value counts modeled groups, not individual measured machines. Missing keys
+// keep the existing estimator. Only 'golden' has a surveyed ridge layout here.
+const roofLedger=new Map()
+function roofRun(lot,first,counts,color,form='flat'){
+ for(let j=0;j<counts.length;j++)if(counts[j]!=null){
+  const ink=Array.isArray(color)?color[j]:color
+  roofLedger.set(lot+'/'+(first+j),{groups:counts[j],form,ink,top:swatch(ink+' '+ink+' '+ink+' e6e9ec')})
+ }
+}
+roofRun('영등동 147',101,[2,2,2],'709980','golden')
+roofRun('영등동 821',501,[3,4,4,null,4,4,4,4,4,4,4],'c4c9c1','stairs')
+roofRun('영등동 768-1',101,[4,null,5,null,5],'c4c9c6','cross')
+roofRun('영등동 771-2',103,[3,3,3,3],'76a782','cross')
+roofRun('마동 137-1',201,[3,3,3,2,3,3,3,4,3,2],'659d7d','stairs')
+roofRun('마동 132',1,[5,6,3,2,3,2,4,3,3,3,4,3],'6e9b70','stairs')
+roofRun('동산동 995-5',101,[1,1,1,1,2,2,3,2],'538f71','cross')
+roofRun('동산동 1058',101,[3,4,4,5,5,5,4,5,5,5],'d3d1c7','stairs')
+roofRun('동산동 1060',201,[2,2,2],'68b391','service')
+roofRun('동산동 1061',1,[3,2,null,2,2,2],'508964','stairs')
+roofRun('동산동 145',101,[2,2,2,3],'d3d4ca','panels')
+roofRun('동산동 138',101,[4,4,1],['68a37d','6ea97f','477e70'],'cross')
+roofRun('동산동 158-15',1,[2,2,2],'716f69','cross')
+roofRun('동산동 87-2',4,[2,2,2],'716f69','cross')
+roofRun('동산동 667-1',201,[4,5,4,2],'709781','cross')
+roofRun('동산동 1053',1,[3,3,3],'d5d5c8','stairs')
+roofRun('인화동2가 54',301,[3,1,1],'54896a','frame')
+for(const [num,n] of [['가',3],['나',4],['다',5]])roofLedger.set('어양동 511-16/'+num,{groups:n,form:'stairs',ink:'599e7c',top:swatch('599e7c 599e7c 599e7c e9eeee')})
+function roofStudy(b,s){return roofLedger.get(b[14]+'/'+s.num)}
+function sunBank(x,y,z,w,d,a,n=12){
+ const c=cos(a),s=sin(a)
+ function slab(u,v,h,l,b,t,m){box(x+u*c-v*s,y+h,z+u*s+v*c,l,t,b,m,a)}
+ slab(0,0,0,w,d,.35,coolSlate)
+ slab(0,0,.35,w,d,.18,swatch('233e54'))
+ for(let j=0;j<=n;j++)slab((j/n-.5)*w,0,.54,.047,d,.034,sill)
+ for(let j=-1;j<=1;j++)slab(0,j*d*.31,.54,w,.05,.026,veil)
+}
+function roofFurniture(face,y,plan){
+ const e=face.map((_,j)=>sectionOf(face,j)).sort((p,q)=>q.l-p.l)[0]
+ const {groups,form}=plan
+ const isStair=form==='stairs',isPanel=form==='panels',cross=form==='cross'
+ for(let j=0;j<groups;j++){
+  let u=((j+.5)/groups-.5)*e.l,at=(v)=>[e.x+u*e.dx-e.dz*v,e.z+u*e.dz+e.dx*v]
+  let w=min(e.l/groups*.6,isStair?4.2:cross?3.9:5.3),d=isStair?3.45:cross?8.35:4.4
+  let [x,z]=at(cross?5.85:5.02)
+  let fit=fitPenthouse(face,x,z,w,d,e.a)
+  if(!fit)continue
+  ;[x,z,w,d]=fit
+  const h=isStair?1.04:cross?1.66:2.24
+  box(x,y-.08,z,w,h,d,frostTrim,e.a)
+  box(x,y+h-.08,z,w+.16,.19,d+.16,porcelain,e.a,w+.16,d+.16,isStair?swatch('909894'):plan.top)
+  if(form==='frame'){
+   for(let k of [-1,1]){
+    box(x-.44*d*e.dz*k,y+h,z+.44*d*e.dx*k,w,.9,.16,porcelain,e.a)
+    box(x+.44*w*e.dx*k,y+h,z+.44*w*e.dz*k,.16,.9,d,porcelain,e.a)
+   }
+  }else{
+   for(let k=0;k<(cross?2:1);k++){
+    let u=cross?d*(k-.5)*.54:0
+    box(x-u*e.dz,y+h+.11,z+u*e.dx,w*.48,.23,1.14,sill,e.a)
+   }
+  }
+  if(isPanel) sunBank(x,y+h+.37,z,w*.89,d*.86,e.a,6)
+ }
+}

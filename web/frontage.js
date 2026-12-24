@@ -77,6 +77,7 @@ function drawBoard(p,c){
   let stretch=clamp(p.h/p.w,.20,p.venue==='vertical'?4:1.55)
   g.translate(x*R,y*R);g.scale(stretch,1);g.fillText(s,0,0,w*R/stretch);g.restore()
  }
+ if(p.siteText){g.clearRect(0,0,1,1);if(p.bg)fill(0,0,1,1,p.bg);textFit(p.siteText,.5,.5,.965,.84,p.ink);return}
  if(p.venue==='brand/martPoster'&&martPoster){paintMartArt(g,p);return}
  if(p.venue){venueArt(g,p.venue,fill,textFit);return}
  if(p.apt){

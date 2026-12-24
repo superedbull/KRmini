@@ -30,3 +30,4 @@ web/data/south.json
 *.las
 *.laz
 *.pbf
+web/apartment-check.json

@@ -7,25 +7,29 @@ function city(){
  mdGroundData();clearParking();locateJunctions();addConvenience()
  let boundary=[],prev=null
  glow=-1000
- let xs=[-D.w],zs=[-D.h]
- for(let i=0;i<D.n;i++){let x=D.start[0]+D.step[0]*i;if(abs(x)<D.w)xs.push(x)}
- for(let i=0;i<D.m;i++){let z=D.start[1]+D.step[1]*i;if(abs(z)<D.h)zs.push(z)}
- xs.push(D.w);zs.push(D.h)
+ const xs=[westEdge,-D.w,southRight,D.w],zs=[-D.h,westTop,D.h,southEdge]
+ for(let i=0;i<D.n;i++){let x=D.start[0]+D.step[0]*i;if(x>westEdge&&x<D.w)xs.push(x)}
+ for(let i=0;i<D.m;i++){let z=D.start[1]+D.step[1]*i;if(z>-D.h&&z<southEdge)zs.push(z)}
+ xs.sort((a,b)=>a-b);zs.sort((a,b)=>a-b)
  for(let z of zs){
   let row=xs.map(x=>[x,altitude(x,z),z])
-  if(prev)for(let i=1;i<row.length;i++)quad(prev[i-1],prev[i],row[i],row[i-1],whiteMap,.91)
+  if(prev)for(let i=1;i<row.length;i++){
+   if(inIksan((xs[i]+xs[i-1])/2,(z+prev[0][2])/2))quad(prev[i-1],prev[i],row[i],row[i-1],whiteMap,.91)
+  }
   prev=row
  }
  glow=0
- for(let x of xs)boundary.push([x,-D.h])
- for(let z of zs)boundary.push([D.w,z])
- for(let x of [...xs].reverse())boundary.push([x,D.h])
- for(let z of [...zs].reverse())boundary.push([-D.w,z])
+ for(let j=0;j<perimeter.length;j++){
+  const [x,z]=perimeter[j],[u,v]=perimeter[(j+1)%perimeter.length]
+  let axis=x===u?zs:xs,a=x===u?z:x,b=x===u?v:u
+  for(let t of (a<b?axis:[...axis].reverse()))if(a<b?t>=a&&t<b:t<=a&&t>b)boundary.push(x===u?[x,t]:[t,z])
+ }
  let edge=boundary.map(([x,z])=>[x,altitude(x,z),z])
  join(edge.map(([x,y,z])=>[x,-22,z]),edge,stone)
  join(edge.map(([x,y,z])=>[x,-31,z]),edge.map(([x,y,z])=>[x,-22,z]),slate)
  for(let i=0;i<D.buildings.length;i++){
   let [type,name,x,z,h,f,src,floorObs,a,t,len,dep,theta,n]=D.buildings[i],y=roofs[i],apt=type==='apartments',commercial=type==='retail'||type==='commercial'
+  if(retiredParts.has(i))continue
   if(i===2466){coveredWalk(i);continue}
   if(i===681){madong(i,D.buildings[i]);continue}
   if(apt){apartment(i,D.buildings[i]);continue}
@@ -37,6 +41,7 @@ function city(){
   if(type==='greenhouse')cap=white
   let top=[];for(let j=0;j<a.length;j+=2)top.push([a[j],y,a[j+1]])
   let face=top.slice(0,n)
+  if(i===sparkID||i===sparkID+1){sparkTowers(i,face,y,h);continue}
   if(i===6158||i===6142){mallModel(i,face,y,h);continue}
   let bottom=face.map(([u,_,v])=>[u,min(y-.3,altitude(u,v)-1.35),v])
   glow=type==='greenhouse'||type==='roof'?0:-y
@@ -88,6 +93,8 @@ function city(){
    }
   }
   if(i===6342||i===7188||i===7306||i===7334)pilotFacade(i,face,y,h,f)
+  if(schoolWings.has(i))schoolWing(i,face,y,h,f)
+  else if(streetFronts.has(i))dressFront(i,face,y,h,f)
   if(F.shops[i])businessFronts(face,b,i)
   if(commercial&&!F.shops[i]&&dep>5){
    let y1=y-h+2.7
@@ -95,6 +102,7 @@ function city(){
    glow=.32;join(a,b,[steel,red,brick,aqua,gold,glass,skyblue,roof][floor(rand()*8)]);glow=0
   }
  }
+ courtObjects();schoolObjects()
  seonhwaDetail();streets()
  cityParks();populateFronts()
  grove()

@@ -22,7 +22,7 @@ let activeTown='',category='',term='',visible=[],groups=[],places=[],picked=null
 const query=$('query'),categoryEl=$('category'),list=$('list'),detail=$('detail'),drawer=$('drawer')
 categoryEl.innerHTML='<option value="">모든 업종</option>'+Object.keys(COLORS).map(c=>'<option>'+c+'</option>').join('')
 const landmarks=D.labels.filter(p=>!['공터','근린 공원','운동장'].includes(p[0])).map(([name,x,z,t])=>({x,z,t,name,y:altitude(x,z)}))
-const registry=D.buildings.flatMap((b,i)=>b[1]||b[14]?[{x:b[2],z:b[3],b:i,y:roofs[i],t:'registry',name:b[1]||b[14],key:norm(b[1].replace(/제(?=\d+동)/g,'')+' '+b[14]+' '+b[15])}]:[])
+const registry=D.buildings.flatMap((b,i)=>!retiredParts.has(i)&&(b[1]||b[14])?[{x:b[2],z:b[3],b:i,y:roofs[i],t:'registry',name:b[1]||b[14],key:norm(b[1].replace(/제(?=\d+동)/g,'')+' '+b[14]+' '+b[15])}]:[])
 const roadNames=[]
 for(let [name,x,z] of ST.stops)if(name)landmarks.push({name:name+' 정류장',x,z,y:altitude(x,z)+3,t:'bus'})
 for(let [type,name,a] of D.roads.map(([k,n,a],i)=>[k,n,CLEAR.roads[i]||a])){
@@ -44,7 +44,7 @@ function filter(){
  term=query.value.trim();category=categoryEl.value||''
  let q=term.toLowerCase().replace(/^전북(?:특별자치도)?\s*/,'').split(/\s+/).map(norm).filter(Boolean),joined=q.join('')
  const ok=s=>q.every(t=>s.includes(t))||s.includes(joined)
- visible=shops.filter(({i,search})=>(!activeTown||activeTown===S[i][2])&&(!category||S[i][3]===category)&&ok(search))
+ visible=shops.filter(({i,search})=>(!activeTown||activeTown===S[i][2]||activeTown==='인화동'&&S[i][2].startsWith('인화동'))&&(!category||S[i][3]===category)&&ok(search))
  function score(p){let n=norm(nameOf(S[p.i]));return (joined&&n.startsWith(joined)?300:0)+p.rank}
  visible.sort((a,b)=>score(b)-score(a))
  let map=new Map(),addressCounts=new Map()

@@ -83,11 +83,18 @@ const check=String.raw`
   for(let j of [26,53,54]){visitStreet(j);prepareCamera();assert(Number.isFinite(cam.k))}
  }
  {let count=0,numbered=0,ref={},signs=0
+ const audit=[], seen=new Set()
  assert(showLand)
  for(let [i,b] of D.buildings.entries()){
   if(b[0]!=='apartments')continue
   const s=styleFor(b),k=apartmentEvidence(b).kind
   ref[k]=(ref[k]||0)+1;count++
+  const t=roofStudy(b,s),key=[b[14],s.name,s.num].join('/')
+  if(s.num&&seen.has(key))throw Error('Duplicate building '+key)
+  seen.add(key)
+  audit.push({id:i,lot:b[14],complex:s.name,block:s.num||null,floors:b[5],facade:k,
+   roof:t?{method:'aerial-reference',shape:t.form,groups:t.groups,material:t.ink}:s.profile==='global'?{method:'prior-reference'}:null,
+   review:[...(!s.num?['block']:[]),...(k!=='individual'?['facade']:[]),...(!t&&s.profile!=='global'?['roof']:[])]})
   const boards=panels.filter(p=>p.apt&&p.index===i)
   if(s.num){
    numbered++
@@ -95,18 +102,50 @@ const check=String.raw`
   }
   for(let p of boards){drawBoard(p,canvasOf(512));signs++}
  }
- assert.equal(count,415);assert.equal(numbered,399)
+ assert.equal(D.buildings.slice(0,coreCount).filter(b=>b[0]==='apartments').length,415)
+ assert(count>=415&&numbered>=399)
+ assert.equal(D.buildings.length,coreCount+2+(SOUTH?.buildings.length||0))
+ assert.equal(styleFor(D.buildings[6053]).num,'501')
+ assert(panels.some(p=>p.apt&&p.index===6053&&p.style.num==='501'))
+ assert.equal(D.buildings[sparkID][5],6);assert.equal(D.buildings[sparkID+1][5],14)
+ if(SOUTH)assert.deepEqual(D.buildings.filter(b=>b[0]==='apartments'&&b[14]==='마동 137-1').map(b=>styleFor(b).num).sort(),Array.from({length:10},(_,k)=>String(201+k)))
  assert.deepEqual(globalTowers.map(b=>b[5]),[16,20,20])
  assert.equal(residentialLabels.find(g=>g.name.includes('글로벌카운티')).list.length,3)
- assert(buf.subarray(0,ptr).every(Number.isFinite))
+ const bad=buf.subarray(0,ptr).findIndex(n=>!Number.isFinite(n))
+ if(bad>=0)console.log('First bad vertex',bad,Array.from(buf.slice(bad-bad%9,bad-bad%9+9)))
+ assert.equal(bad,-1)
  const total=ptr/9,{list,packed}=partitionCity(buf,ptr)
  assert.equal(packed.length,ptr)
  assert.equal(list.reduce((n,g)=>n+g.count,0),total)
+ console.log('Aerial roof plans',audit.filter(r=>r.roof?.method==='aerial-reference').length)
+ if(process.argv.includes('--audit'))fs.writeFileSync('apartment-check.json',JSON.stringify(audit,null,2))
  console.log({count,numbered,ref,signs,labels:residentialLabels.length,cityTriangles:total/3})
  ptr=0;buf=new Float32Array(27*60000)
  let n=0
+ if(SOUTH)assert.equal(campusViews.length,campusPlans.length)
+ console.log('Schools',campusViews.length,'frontages',frontageRuns.map(r=>r.length))
  for(let [w,h] of [[1366,896],[390,844]]){
   width=w;heightPx=h
+  for(let j of [...(SOUTH?[56,57,58]:[]),59,60,61,62]){
+   visitStreet(j);limit();prepareCamera()
+   const [town,,x,z]=walks[j]
+   assert(inside(x,z)&&hypot(cam.x-x,cam.z-z)<1)
+   if(j<59)assert(SOUTH.buildings.some(b=>b[14].startsWith(town)&&hypot(b[2]-x,b[3]-z)<120))
+   const ranges=visibleBatches(list,view)
+   assert(ranges.length&&ranges.every(([i,n])=>i>=0&&i+n<=total))
+   prepareStill(viewStamp());exteriorDetail();labels()
+   assert(stillMesh.every(Number.isFinite)&&architecturalMesh.every(Number.isFinite))
+   console.log(town,w,ranges.length,'visible batches')
+  }
+  for(let k=0;k<campusViews.length;k++){
+   assert(changeTrip('school-'+k));assert([cam.x,cam.z,cam.k].every(Number.isFinite))
+   assert(panels.some(p=>p.siteText===campusViews[k].name))
+   if(k===0){moving();assert(buf.subarray(0,ptr).every(Number.isFinite))}
+  }
+  for(const [j,run] of frontageRuns.entries())if(run.length){
+   assert(changeTrip('road-'+j+'-0'));assert([cam.x,cam.z,cam.k].every(Number.isFinite))
+  }
+  drawStreetMap(ctx,-980,200,9000,false,1.4)
   for(let i of [11435,11469,11451,5981,7430,7076,6799,global101,global101+1,global101+2]){
    assert(visitBlock(i));limit();prepareCamera()
    let ranges=visibleBatches(list,view),shown=ranges.reduce((n,r)=>n+r[1],0)

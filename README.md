@@ -8,6 +8,12 @@
 
 강원 **속초**도 [별도 지도](sokcho/README.md)로 추가했습니다. V-World 기본지도 위에 속초 8경과 명소, 설악산 능선을 표시합니다.
 
+## 익산 남부와 거리 산책
+
+[마동](https://iksan-seasons.nearbyclove128.chatgpt.site/#ma-south) · [동산동](https://iksan-seasons.nearbyclove128.chatgpt.site/#dongsan) · [인화동](https://iksan-seasons.nearbyclove128.chatgpt.site/#inhwa) · [골든캐슬](https://iksan-seasons.nearbyclove128.chatgpt.site/#golden) · [학교](https://iksan-seasons.nearbyclove128.chatgpt.site/#school-0)
+
+기본 빌드는 기존 동부 지도를 사용합니다. 남부·서부 지형과 건물을 추가하고 단지별 동 번호·외관·옥상 근거를 검사하는 방법은 [확장 및 검증 안내](SOUTH.md)를 참고하세요.
+
 ## 내 동네에서 시작하기
 
 1. [법정동·리 목록](jeonbuk/regions.csv)에서 동네를 검색합니다. 1,718개 지역의 코드와 건물 레코드 수, ZIP 파일명이 들어 있습니다.

@@ -184,7 +184,7 @@ function mallModel(i,face,y,h){
    p(u,k,6.16,.034,swatch('9c1826'),.889)
    if(k>20.2)P1(0,k,15.56,.036,swatch('9c1826'),.039)
   }
-  for(let j=0;j<5;j++)driveRoof(E,h+.05,43,-3,35.8+j*12.13,7.84)
+  martSolar(E,y)
  }else{
   const wallH=h-5.4
   let top=face.map(([x,,z])=>[x,B+wallH,z])

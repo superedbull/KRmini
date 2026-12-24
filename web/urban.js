@@ -24,5 +24,5 @@ function pointOnGround(px,py){
  for(let j=0;j<5;j++)[x,z]=groundPt(px,py+altitude(x,z)*cp*scale)
  return [x,z]
 }
-const inside=(x,z)=>abs(x)<=D.w&&abs(z)<=D.h
+const inside=inIksan
 const roofs=D.buildings.map(b=>altitude(b[2],b[3])+b[4])

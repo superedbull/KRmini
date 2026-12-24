@@ -88,8 +88,8 @@ function tick(dt){
   let key=(k,a)=>Number(held.has(k)||held.has(a))
   let forward=key('KeyW','ArrowUp')-key('KeyS','ArrowDown'),right=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'),h=key('KeyE','PageUp')-key('KeyQ','PageDown')
   let speed=dt*(mode==='walk'?3:clamp(eye.agl*.7,12,160))*(key('ShiftLeft','ShiftRight')?3.3:1)
-  eye.x=clamp(eye.x+(right*cos(eye.a)+forward*sin(eye.a))*speed,-D.w+2,D.w-2)
-  eye.z=clamp(eye.z+(right*sin(eye.a)-forward*cos(eye.a))*speed,-D.h+2,D.h-2)
+  ;[eye.x,eye.z]=clampIksan(eye.x+(right*cos(eye.a)+forward*sin(eye.a))*speed,
+   eye.z+(right*sin(eye.a)-forward*cos(eye.a))*speed,2)
   if(mode==='drone')eye.agl=clamp(eye.agl+h*speed*.77,3,2200)
   eye.y=altitude(eye.x,eye.z)+eye.agl
  }

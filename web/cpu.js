@@ -128,7 +128,7 @@ function software(){
         let fx=tx-floor(tx),fy=ty-floor(ty),stride=art.R*4
         clr=(linearByte(px,a,stride,fx,fy)*k)|((linearByte(px,a+1,stride,fx,fy)*k)<<8)|((linearByte(px,a+2,stride,fx,fy)*k)<<16)|0xff000000
        }else if(style<-990){
-        let a=4*(4096*clamp(floor((Z/D.h+1)*2048),0,4095)+clamp(floor((X/D.w+1)*2048),0,4095))
+        let a=4*(4096*clamp(floor((Z+D.h)*4096/(southEdge+D.h)),0,4095)+clamp(floor((X-westEdge)*4096/(D.w-westEdge)),0,4095))
         let R=groundPixels[a],G=groundPixels[a+1],B=groundPixels[a+2]
         for(let i=patchMap.count-1;i>=0;i--){
          let p=patchMap.layers[i],xx=X-p.x,zz=Z-p.z

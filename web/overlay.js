@@ -14,7 +14,7 @@ function baseMap(L){
   }
   return
  }
- bg.beginPath();for(let i of [-1,1])for(let j of [-1,1])bg.lineTo(...project(i*D.w,-45,i*j*D.h))
+ bg.beginPath();for(let [u,v] of perimeter)bg.lineTo(...project(u,-45,v))
  bg.closePath();bg.shadowColor='#183f4480';bg.shadowBlur=26*dpr;bg.fillStyle='#23496342';bg.fill();bg.shadowBlur=0
 }
 function buildingAt(px,py){

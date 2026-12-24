@@ -3,8 +3,9 @@ const blocksByEstate=new Map(),residentialLabels=[],blockLinks={'o2-101':global1
 function indexEstates(){
  const nav=document.createElement('div')
  nav.id='blockNav'
- nav.innerHTML='<select id="estatePicker" aria-label="아파트 단지 선택"><option value="">아파트 단지별 보기</option></select><div id="blockRow" hidden><select id="blockPicker" aria-label="동 선택"></select><button id="visitBlock">외벽 보기 ↗</button></div>'
+ nav.innerHTML='<select class="tripSelect" id="schoolPicker" aria-label="학교 둘러보기"><option value="">학교와 운동장 둘러보기</option></select><select class="tripSelect" id="roadPicker" aria-label="거리별 건물 둘러보기"><option value="">길 따라 건물 둘러보기</option></select><select id="estatePicker" aria-label="아파트 단지 선택"><option value="">아파트 단지별 보기</option></select><div id="blockRow" hidden><select id="blockPicker" aria-label="동 선택"></select><button id="visitBlock">외벽 보기 ↗</button></div>'
  $('hops').firstElementChild.after(nav)
+ tripPickers()
  let choose=$('estatePicker'),unit=$('blockPicker')
  D.buildings.forEach((b,i)=>{
   if(b[0]!=='apartments')return
@@ -139,8 +140,57 @@ function visitBlock(i){
  let b=D.buildings[i]
  if(!b||b[0]!=='apartments')return false
  $('hops').hidden=true;closeMenu();closePanel();exitMode();stopRotate();move=null;overview=false
+ $('roadStep').hidden=true
  activeTown=b[14].split(' ')[0];cam=blockView(i);estateFocus=i
  $('estatePicker').value=activeTown+' '+styleFor(b).name
  $('estatePicker').onchange();$('blockPicker').value=i
  limit();prepareCamera();dirty=true;return true
+}
+
+// Address sequence along both sides of six streets. No floating shop labels.
+const frontageRuns=avenueNames.map(street=>[...streetFronts].filter(([i,p])=>p.street===street)
+ .sort((p,q)=>p[1].address.localeCompare(q[1].address,'ko',{numeric:true})||p[0]-q[0]))
+function changeTrip(key){
+ if(!/^(school-\d+|road-\d+-\d+)$/.test(key))return false
+ const [kind,arg,step]=key.split('-'),school=kind==='school'
+ const plan=school?campusViews[+arg]:frontageRuns[+arg]?.[+step]
+ if(!plan)return false
+ const i=school?plan.ids[0]:plan[0],b=D.buildings[i]
+ let x=b[2],z=b[3],a=.22,e=.43,span=max(58,b[10]*1.77,b[4]*2.55),lift=b[4]*.47
+ if(school){
+  const o=extents(plan.outline);x=(o.x+o.u)/2;z=(o.z+o.v)/2
+  span=max(o.u-o.x,o.v-o.z)*(off()?1.37:2.14);e=.915;lift=5
+ }else{
+  let pts=Array.from({length:b[13]},(_,k)=>[b[8][2*k],0,b[8][2*k+1]])
+  const f=[...plan[1].edges].filter(j=>pts[j]).map(j=>sectionOf(pts,j)).sort((p,q)=>q.l-p.l)[0]
+  if(f){x=f.x;z=f.z;a=Math.atan2(-f.dz,-f.dx)+.24}
+ }
+ $('hops').hidden=true;closeMenu();closePanel();exitMode();stopRotate();move=null;overview=false;activeTown=''
+ cam={x,z,a,e,k:calcScale(span),px:0,py:0,lift};limit();prepareCamera();dirty=true
+ const nav=$('roadStep')
+ nav.hidden=school
+ if(!school){
+  const list=frontageRuns[+arg]
+  $('streetCounter').textContent=plan[1].address+'  ·  '+(+step+1)+' / '+list.length
+  for(let [id,n] of [['previousAddress',-1],['nextAddress',1]]){
+   $(id).onclick=()=>goTrip('road-'+arg+'-'+((+step+n+list.length)%list.length))
+  }
+ }
+ return true
+}
+function goTrip(key){
+ if(!changeTrip(key))return
+ try{history.replaceState(null,'','#'+key)}catch{}
+}
+function tripPickers(){
+ const school=$('schoolPicker'),road=$('roadPicker')
+ for(let [j,v] of [...campusViews.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko')))school.append(new Option(v.name,j))
+ frontageRuns.forEach((list,j)=>{if(list.length)road.append(new Option(avenueNames[j],j))})
+ school.onchange=()=>{if(school.value!=='')goTrip('school-'+school.value);school.value=''}
+ road.onchange=()=>{
+  const n=road.value;if(n==='')return
+  let k=frontageRuns[n].findIndex(([i,a])=>a.observed)
+  goTrip('road-'+n+'-'+max(0,k));road.value=''
+ }
+ $('tripClose').onclick=()=>{$('roadStep').hidden=true}
 }
