@@ -1,9 +1,10 @@
 // Spatial batches for the large static mesh. Preserve triangle ordering inside a
 // batch and use the *actual* bounds, including upper floors and long roads.
 function partitionCity(src,length){
- const keys=new Int32Array(length/27),groups=new Map()
+ // 80 m cells, sized for a residential block. The key uses 16 bits per axis.
+ const keys=new Int32Array(length/27),groups=new Map(),divisor=80*3
  for(let i=0;i<length;i+=27){
-  const id=(floor((src[i]+src[i+9]+src[i+18])/576)+128)*256+floor((src[i+2]+src[i+11]+src[i+20])/576)+128
+  const id=(floor((src[i]+src[i+9]+src[i+18])/divisor)+16384)*65536+floor((src[i+2]+src[i+11]+src[i+20])/divisor)+16384
   keys[i/27]=id
   let q=groups.get(id)
   if(!q){q={id,count:0,l:Infinity,r:-Infinity,b:Infinity,t:-Infinity,f:Infinity,d:-Infinity};groups.set(id,q)}

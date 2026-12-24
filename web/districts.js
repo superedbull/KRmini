@@ -224,7 +224,7 @@ roofRun('마동 132',1,[5,6,3,2,3,2,4,3,3,3,4,3],'6e9b70','stairs')
 roofRun('동산동 995-5',101,[1,1,1,1,2,2,3,2],'538f71','cross')
 roofRun('동산동 1058',101,[3,4,4,5,5,5,4,5,5,5],'d3d1c7','stairs')
 roofRun('동산동 1060',201,[2,2,2],'68b391','service')
-roofRun('동산동 1061',1,[3,2,null,2,2,2],'508964','stairs')
+roofRun('동산동 1061',1,[3,2,null,null,2,2],'508964','stairs')
 roofRun('동산동 145',101,[2,2,2,3],'d3d4ca','panels')
 roofRun('동산동 138',101,[4,4,1],['68a37d','6ea97f','477e70'],'cross')
 roofRun('동산동 158-15',1,[2,2,2],'716f69','cross')
@@ -233,7 +233,18 @@ roofRun('동산동 667-1',201,[4,5,4,2],'709781','cross')
 roofRun('동산동 1053',1,[3,3,3],'d5d5c8','stairs')
 roofRun('인화동2가 54',301,[3,1,1],'54896a','frame')
 for(const [num,n] of [['가',3],['나',4],['다',5]])roofLedger.set('어양동 511-16/'+num,{groups:n,form:'stairs',ink:'599e7c',top:swatch('599e7c 599e7c 599e7c e9eeee')})
-function roofStudy(b,s){return roofLedger.get(b[14]+'/'+s.num)}
+function roofStudy(b,s){
+ const [x,z]=roofOrigins.get(b)||[b[2],b[3]]
+ return roofLedger.get(b[14]+'/'+s.num)||aerialRoofs.get(roofPoint(b[14],s.num,x,z))
+}
+const roofBuilt=new WeakMap()
+function roofReview(b){
+ const lot=b[14]
+ if(lot==='신동 142-111'||b[1].includes('부송 아이파크'))return 'construction'
+ if(lot==='동산동 1057')return 'redevelopment'
+ if(lot==='어양동 695'&&b[1].includes('607동'))return 'position'
+ return 'aerial'
+}
 function sunBank(x,y,z,w,d,a,n=12){
  const c=cos(a),s=sin(a)
  function slab(u,v,h,l,b,t,m){box(x+u*c-v*s,y+h,z+u*s+v*c,l,t,b,m,a)}
@@ -242,31 +253,105 @@ function sunBank(x,y,z,w,d,a,n=12){
  for(let j=0;j<=n;j++)slab((j/n-.5)*w,0,.54,.047,d,.034,sill)
  for(let j=-1;j<=1;j++)slab(0,j*d*.31,.54,w,.05,.026,veil)
 }
-function roofFurniture(face,y,plan){
- const e=face.map((_,j)=>sectionOf(face,j)).sort((p,q)=>q.l-p.l)[0]
- const {groups,form}=plan
- const isStair=form==='stairs',isPanel=form==='panels',cross=form==='cross'
- for(let j=0;j<groups;j++){
-  let u=((j+.5)/groups-.5)*e.l,at=(v)=>[e.x+u*e.dx-e.dz*v,e.z+u*e.dz+e.dx*v]
-  let w=min(e.l/groups*.6,isStair?4.2:cross?3.9:5.3),d=isStair?3.45:cross?8.35:4.4
-  let [x,z]=at(cross?5.85:5.02)
-  let fit=fitPenthouse(face,x,z,w,d,e.a)
-  if(!fit)continue
-  ;[x,z,w,d]=fit
-  const h=isStair?1.04:cross?1.66:2.24
-  box(x,y-.08,z,w,h,d,frostTrim,e.a)
-  box(x,y+h-.08,z,w+.16,.19,d+.16,porcelain,e.a,w+.16,d+.16,isStair?swatch('909894'):plan.top)
-  if(form==='frame'){
-   for(let k of [-1,1]){
-    box(x-.44*d*e.dz*k,y+h,z+.44*d*e.dx*k,w,.9,.16,porcelain,e.a)
-    box(x+.44*w*e.dx*k,y+h,z+.44*w*e.dz*k,.16,.9,d,porcelain,e.a)
+
+// Clip existing roof triangles at the ridge. The eaves follow even the notched
+// corners of Dongshin block 1. No footprint is approximated by a bounding box.
+function gableSurface(face,indices,y,a,ink){
+ const c=cos(a),s=sin(a),v=p=>p[2]*c-p[0]*s
+ const levels=face.map(v),lo=min(...levels),hi=max(...levels),mid=(hi+lo)/2
+ const rise=min(2.3,(hi-lo)*.18),lift=p=>[p[0],y+.49+rise*(1-abs(v(p)-mid)*2/(hi-lo)),p[2]]
+ const crosses=(p,q)=>(v(p)-mid)*(v(q)-mid)<0
+ function seam(p,q){
+  const t=(mid-v(p))/(v(q)-v(p))
+  return [mix(p[0],q[0],t),y,mix(p[2],q[2],t)]
+ }
+ for(let j=0;j<indices.length;j+=3){
+  const a=[face[indices[j]],face[indices[j+1]],face[indices[j+2]]]
+  for(let side of [-1,1]){
+   const ring=[]
+   for(let k=0;k<3;k++){
+    const p=a[k],q=a[(k+1)%3]
+    if((v(p)-mid)*side>=0)ring.push(lift(p))
+    if(crosses(p,q))ring.push(lift(seam(p,q)))
    }
-  }else{
-   for(let k=0;k<(cross?2:1);k++){
-    let u=cross?d*(k-.5)*.54:0
-    box(x-u*e.dz,y+h+.11,z+u*e.dx,w*.48,.23,1.14,sill,e.a)
+   for(let k=2;k<ring.length;k++)tri(ring[0],ring[k-1],ring[k],ink,side>0?.94:1)
+  }
+ }
+ for(let j=0;j<face.length;j++){
+  let p=face[j],q=face[(j+1)%face.length]
+  if(crosses(p,q)){
+   const r=seam(p,q)
+   quad(p,lift(p),lift(r),r,frostTrim,.95,1);p=r
+  }
+  quad(p,lift(p),lift(q),q,frostTrim,.95,1)
+ }
+}
+
+// Use the full axis, including separate façade bays. At each station, intersect
+// the ring and choose a real interior span so equipment cannot bridge courtyards.
+function roofStations(face,groups,form){
+ const edges=face.map((_,j)=>sectionOf(face,j)),e=edges.sort((p,q)=>q.l-p.l)[0]
+ const u=p=>p[0]*e.dx+p[2]*e.dz,v=p=>p[2]*e.dx-p[0]*e.dz
+ const us=face.map(u),vs=face.map(v),lo=min(...us),step=(max(...us)-lo)/groups
+ const stations=[]
+ for(let j=0;j<groups;j++){
+  let best=null
+  for(const offset of [0,-.12,.12,-.24,.24]){
+   const line=lo+(j+.5+offset)*step,ints=[]
+   for(let k=0;k<face.length;k++){
+    const l=(k+1)%face.length
+    if((us[k]>line)!==(us[l]>line))ints.push(mix(vs[k],vs[l],(line-us[k])/(us[l]-us[k])))
+   }
+   ints.sort((a,b)=>a-b)
+   for(let k=1;k<ints.length;k+=2){
+    let depth=ints[k]-ints[k-1],at=(ints[k]+ints[k-1])*.5
+    const weight=min(depth,form==='hub'?20:12)-abs(offset)*10
+    if(!best||best.weight<weight)best={weight,depth,x:line*e.dx-at*e.dz,z:line*e.dz+at*e.dx}
    }
   }
-  if(isPanel) sunBank(x,y+h+.37,z,w*.89,d*.86,e.a,6)
+  if(best)stations.push({...best,a:e.a,step})
  }
+ return stations
+}
+function roofFurniture(face,y,plan){
+ const {groups,form}=plan
+ const stair=form==='stairs',cross=form==='cross',hub=form==='hub',band=form==='band'
+ let built=0
+ for(let station of roofStations(face,groups,form)){
+  let {x,z,a,step,depth}=station
+  let w=min(step*.60,stair?3.6:cross?3.85:hub?8.2:5.35)
+  let d=min(depth*.86,stair?2.6:cross?9.4:hub?7.9:4.5)
+  const fit=fitPenthouse(face,x,z,w,d,a)
+  if(!fit)continue
+  ;[x,z,w,d]=fit
+  built++
+  const h=stair?.88:cross?1.55:hub?3.05:2.14
+  const part=(u,v,base,l,t,r,m,cap=m)=>box(x+u*cos(a)-v*sin(a),y+base,z+u*sin(a)+v*cos(a),l,t,r,m,a,l,r,cap)
+  part(0,0,-.06,w,h,d,frostTrim)
+  part(0,0,h-.06,w+.14,.18,d+.14,porcelain,stair?sill:plan.top)
+  if(form==='frame'||hub){
+   for(let k of [-1,1]){
+    part(0,.45*d*k,h,w,.94,.16,porcelain)
+    part(.46*w*k,0,h,.16,.94,d,porcelain)
+   }
+   part(0,0,h+.13,w*.72,.18,d*.65,coolSlate)
+   if(hub){
+    part(.13*w,0,h+.27,w*.42,.56,d*.49,aluminium,sill)
+    for(let k=0;k<4;k++)part(-w*.22,(k-1.5)*.141*d,h+.37,w*.19,.08,.14,aluminium)
+   }
+  }else{
+   for(let k=0;k<(cross?2:1);k++)part(0,cross?d*(k-.5)*.54:0,h+.12,w*.48,.23,min(d*.32,1.14),sill)
+  }
+  if(form==='panels')sunBank(x,y+h+.37,z,w*.89,d*.86,a,6)
+  if(band){
+   for(let side of [-1,1]){
+    const width=min(9,(step-w-1)*.39)
+    if(width<1.8)continue
+    const u=side*(w/2+.45+width/2),pad=fitPenthouse(face,x+cos(a)*u,z+sin(a)*u,width,3.5,a)
+    if(pad&&hypot(pad[0]-x,pad[1]-z)>(pad[2]+w)/2)
+     box(pad[0],y+.1,pad[1],pad[2],.31,pad[3],sill,a,pad[2],pad[3],coolSlate)
+   }
+  }
+ }
+ return built
 }

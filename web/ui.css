@@ -71,5 +71,7 @@ body.open #dock,body.open #transport{display:none}#credit{height:27px}#toast{bot
 #blockNav select{width:100%;min-width:0;padding:9px 3px;border:0;background:transparent;font-family:inherit;color:inherit;font-weight:700;cursor:pointer}
 #blockRow:not([hidden]){display:flex;gap:8px;border-top:1px solid #c9e2d9;padding:6px 0}
 #blockNav #blockPicker{flex:1}
+#visitRoof{background:#c7e6dc;color:#114c46;border-radius:9px;font-size:13px;padding:7px 11px}
+#visitBlock,#visitRoof{white-space:nowrap;font-weight:700}
 #visitBlock{background:#124e47;color:white;font-size:13px;border-radius:9px;padding:7px 13px}
 #perfReadout{position:fixed;z-index:5;right:12px;bottom:95px;background:#07352fe8;color:white;padding:7px 10px;pointer-events:none;border-radius:7px;font:600 12px monospace}

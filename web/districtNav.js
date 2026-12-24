@@ -3,7 +3,7 @@ const blocksByEstate=new Map(),residentialLabels=[],blockLinks={'o2-101':global1
 function indexEstates(){
  const nav=document.createElement('div')
  nav.id='blockNav'
- nav.innerHTML='<select class="tripSelect" id="schoolPicker" aria-label="학교 둘러보기"><option value="">학교와 운동장 둘러보기</option></select><select class="tripSelect" id="roadPicker" aria-label="거리별 건물 둘러보기"><option value="">길 따라 건물 둘러보기</option></select><select id="estatePicker" aria-label="아파트 단지 선택"><option value="">아파트 단지별 보기</option></select><div id="blockRow" hidden><select id="blockPicker" aria-label="동 선택"></select><button id="visitBlock">외벽 보기 ↗</button></div>'
+ nav.innerHTML='<select class="tripSelect" id="schoolPicker" aria-label="학교 둘러보기"><option value="">학교와 운동장 둘러보기</option></select><select class="tripSelect" id="roadPicker" aria-label="거리별 건물 둘러보기"><option value="">길 따라 건물 둘러보기</option></select><select id="estatePicker" aria-label="아파트 단지 선택"><option value="">아파트 단지별 보기</option></select><div id="blockRow" hidden><select id="blockPicker" aria-label="동 선택"></select><button id="visitBlock">외벽 보기</button><button id="visitRoof">옥상 보기</button></div>'
  $('hops').firstElementChild.after(nav)
  tripPickers()
  let choose=$('estatePicker'),unit=$('blockPicker')
@@ -34,11 +34,11 @@ function indexEstates(){
   for(let {i,num} of list)unit.append(new Option(num?num+'동':list.length===1?'전경':'건물 '+(unit.length+1),i))
   unit.value=(list.find(b=>b.photo)||list[0]).i
  }
- $('visitBlock').onclick=()=>{
+ for(const roof of [false,true])$(roof?'visitRoof':'visitBlock').onclick=()=>{
   let i=Number(unit.value)
   if(unit.value==='')return
-  try{history.replaceState(null,'','#apt-'+i)}catch{}
-  visitBlock(i)
+  try{history.replaceState(null,'',(roof?'#roof-':'#apt-')+i)}catch{}
+  visitBlock(i,roof)
  }
 }
 let estateFocus=-1,layoutStamp='',typeBoxes=[]
@@ -136,12 +136,24 @@ function blockView(i){
  let lift=roofs[i]-altitude(x,z)-high*(high>70?.41:.43)
  return {x,z,a,e:angle,k:calcScale(span),px:0,py:0,lift}
 }
-function visitBlock(i){
+// Fit the entire rooftop to the usable viewport with a slight oblique view.
+function aerialBlockView(i){
+ const b=D.buildings[i],a=b[8],e=1.31,turn=.14,c=cos(turn),s=sin(turn)
+ let l=Infinity,r=-Infinity,t=Infinity,d=-Infinity
+ for(let j=0;j<a.length;j+=2){
+  const x=a[j],z=a[j+1],u=x*c+z*s,v=z*c-x*s
+  l=min(l,u);r=max(r,u);t=min(t,v);d=max(d,v)
+ }
+ const u=(l+r)*.5,v=(t+d)*.5,x=u*c-v*s,z=u*s+v*c
+ const k=min(14,width*(off()?.68:.72)/(r-l+20),heightPx*(off()?.46:.64)/((d-t)*sin(e)+24))
+ return {x,z,a:turn,e,k,px:0,py:0,lift:roofs[i]-altitude(x,z)-4}
+}
+function visitBlock(i,roof=false){
  let b=D.buildings[i]
  if(!b||b[0]!=='apartments')return false
  $('hops').hidden=true;closeMenu();closePanel();exitMode();stopRotate();move=null;overview=false
  $('roadStep').hidden=true
- activeTown=b[14].split(' ')[0];cam=blockView(i);estateFocus=i
+ activeTown=b[14].split(' ')[0];cam=roof?aerialBlockView(i):blockView(i);estateFocus=i
  $('estatePicker').value=activeTown+' '+styleFor(b).name
  $('estatePicker').onchange();$('blockPicker').value=i
  limit();prepareCamera();dirty=true;return true

@@ -82,6 +82,8 @@ function addConvenience(){
 // Estimated superstructure above the access lane between the university wings.
 // Only the two abutments occupy the ground plane.
 const linkPiers=[[-2360.73,-407.7,-2358.24,-407.84,-2358.12,-405.6,-2360.61,-405.47],[-2359.99,-388.1,-2357.44,-388.23,-2357.31,-385.79,-2359.86,-385.66]]
+// Survey identity comes from the source geometry, before legacy display transforms.
+const roofOrigins=new WeakMap(D.buildings.filter(b=>b[0]==='apartments').map(b=>[b,[b[2],b[3]]]))
 // U-shaped Unam 101: set back the ends of its two return wings only.
 for(let j of [0,1,4,5]){
  const b=D.buildings[9344]

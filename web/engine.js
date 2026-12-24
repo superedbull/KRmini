@@ -39,7 +39,7 @@ function spire(x,y,z,r,h,m,n=6,tw=0){
  let base=ring(x,y,z,r,r,n,tw);for(let i=0;i<n;i++)tri(base[i],base[(i+1)%n],[x,y+h,z],m)
 }
 const world=$('scene'),back=$('sky'),bg=back.getContext('2d')
-let gl=world.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true,premultipliedAlpha:true})
+let gl=world.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:false,premultipliedAlpha:true})
 let width,heightPx,dpr,cam,frameView,season=0,minutes=870,skyKey='',mapKey='',yaw,pitch,scale,centerX,centerZ,sx,sy,co,si,cp,sp,view
 const colorRGB=int=>[int>>16,(int>>8)&255,int&255],blend=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t))
 function daylight(){
@@ -269,6 +269,8 @@ function makeGL(){
   for(let k=0;k<3;k++){G.enableVertexAttribArray(k);G.vertexAttribPointer(k,3,G.FLOAT,false,36,k*12)}
  }
  const partition=partitionCity(buf,ptr)
+ const multi=G.getExtension('WEBGL_multi_draw')
+ const starts=new Int32Array(partition.list.length),sizes=new Int32Array(partition.list.length)
  bind(mesh);G.bufferData(G.ARRAY_BUFFER,partition.packed,G.STATIC_DRAW)
  partition.packed=null
  let still=G.createBuffer(),stationary=-1,stillBytes=0,lastCam='',ranges=[],streamSize=0
@@ -298,7 +300,10 @@ function makeGL(){
    lastCam=shadowPass?'':stillFrame
   }
   bind(mesh)
-  for(let [start,count] of ranges)G.drawArrays(G.TRIANGLES,start,count)
+  if(multi&&ranges.length>3){
+   for(let j=0;j<ranges.length;j++){starts[j]=ranges[j][0];sizes[j]=ranges[j][1]}
+   multi.multiDrawArraysWEBGL(G.TRIANGLES,starts,0,sizes,0,ranges.length)
+  }else for(let [start,count] of ranges)G.drawArrays(G.TRIANGLES,start,count)
   if(!rows.length||!eye&&scale<.67)return
   const active=visibleBatches(rows,m)
   if(!active.length)return

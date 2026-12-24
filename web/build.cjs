@@ -1,6 +1,6 @@
 const fs=require('node:fs')
 const read=p=>fs.readFileSync(p,'utf8')
-const js=['survey','urban','engine','cpu','street','identity','frontage','venues','madong','streetFinish','pavement','pilot','junctions','trees6','paint6','residences','life','sidewalk','architecture','medical','retail','districts','campuses','schools','model','search','overlay','explore','neighborhood','districtNav','frame','controls'].map(f=>read(f+'.js')).join('\n')
+const js=['survey','urban','engine','cpu','street','identity','frontage','venues','madong','streetFinish','pavement','pilot','junctions','trees6','paint6','residences','life','sidewalk','architecture','medical','retail','districts','roofSurvey','campuses','schools','model','search','overlay','explore','neighborhood','districtNav','frame','controls'].map(f=>read(f+'.js')).join('\n')
 // An opt-in site asset. A clean public checkout builds without any personal photo.
 const poster='media/billboard.webp'
 const image=fs.existsSync(poster)?'data:image/webp;base64,'+fs.readFileSync(poster).toString('base64'):''

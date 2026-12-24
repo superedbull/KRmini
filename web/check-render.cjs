@@ -92,9 +92,12 @@ const check=String.raw`
   const t=roofStudy(b,s),key=[b[14],s.name,s.num].join('/')
   if(s.num&&seen.has(key))throw Error('Duplicate building '+key)
   seen.add(key)
-  audit.push({id:i,lot:b[14],complex:s.name,block:s.num||null,floors:b[5],facade:k,
-   roof:t?{method:'aerial-reference',shape:t.form,groups:t.groups,material:t.ink}:s.profile==='global'?{method:'prior-reference'}:null,
-   review:[...(!s.num?['block']:[]),...(k!=='individual'?['facade']:[]),...(!t&&s.profile!=='global'?['roof']:[])]})
+  const orig=roofOrigins.get(b),shift=orig?hypot(orig[0]-b[2],orig[1]-b[3]):0
+  audit.push({id:i,legacyOffsetM:round(100*shift)/100,lot:b[14],complex:s.name,block:s.num||null,floors:b[5],facade:k,
+   roof:t?{method:t.form==='tint'?'aerial-colour':'aerial-reference',shape:t.form,groups:t.groups,material:t.ink,
+    fitted:roofBuilt.get(b)??null}:s.profile==='global'?{method:'prior-reference'}:null,
+   review:[...(shift>.01?['legacy-offset']:[]),...(!s.num?['block']:[]),...(k!=='individual'?['facade']:[]),...(!t&&s.profile!=='global'?['roof',roofReview(b)]:[]),
+    ...(t?.form==='tint'?['roof-layout']:[]),...(t?.groups&&t.form!=='golden'&&t.groups!==(roofBuilt.get(b)||0)?['roof-fit']:[])]})
   const boards=panels.filter(p=>p.apt&&p.index===i)
   if(s.num){
    numbered++
@@ -117,7 +120,21 @@ const check=String.raw`
  const total=ptr/9,{list,packed}=partitionCity(buf,ptr)
  assert.equal(packed.length,ptr)
  assert.equal(list.reduce((n,g)=>n+g.count,0),total)
- console.log('Aerial roof plans',audit.filter(r=>r.roof?.method==='aerial-reference').length)
+ const countMethod=method=>audit.filter(r=>r.roof?.method===method).length
+ const applied=countMethod('aerial-reference')+countMethod('aerial-colour')
+ console.log('Roof layout',countMethod('aerial-reference'),'colour only',countMethod('aerial-colour'),'fit review',audit.filter(r=>r.review.includes('roof-fit')).length)
+ if(SOUTH)assert.equal(applied,roofLedger.size+aerialRoofs.size)
+ for(const r of audit){
+  if(r.roof?.shape==='ridge')assert.equal(r.complex,'동신')
+  if(r.roof?.method==='aerial-colour')assert.equal(r.roof.groups,null)
+  assert(!r.review.includes('roof-fit'),r.id+' roof equipment did not fit')
+  const v=aerialBlockView(r.id)
+  assert([v.x,v.z,v.k,v.lift,v.a,v.e].every(Number.isFinite)&&v.k>0)
+ }
+ if(SOUTH)assert.equal(audit.filter(r=>r.roof?.shape==='ridge').length,14)
+ assert(visitBlock(6053,true));assert.equal(cam.e,1.31)
+ assert(visitBlock(6053));assert.notEqual(cam.e,1.31)
+ assert(!visitBlock(-1,true))
  if(process.argv.includes('--audit'))fs.writeFileSync('apartment-check.json',JSON.stringify(audit,null,2))
  console.log({count,numbered,ref,signs,labels:residentialLabels.length,cityTriangles:total/3})
  ptr=0;buf=new Float32Array(27*60000)

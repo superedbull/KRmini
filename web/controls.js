@@ -177,6 +177,7 @@ function loop(t){
 function openingView(){
  const key=location.hash.slice(1)
  if(changeTrip(key))return
+ if(/^roof-\d+$/.test(key)&&visitBlock(Number(key.slice(5)),true))return
  if(visitBlock(key.startsWith('apt-')?Number(key.slice(4)):blockLinks[key]))return
  const views=new Map([['wonkwang',43],['health-center',44],['iksan-hospital',45],['outpatient',46],['yakchon',40],['sindong',41],['unam',42],['madong',31],['global-county',47],['lotte',23],['lotte-ad',55],['spark',59],['lotte-parking',60],['jeil501',61],['golden',62],['ma-south',56],['dongsan',57],['inhwa',58],['homeplus',24],['muwang',21],['pilot',26],['pilot-west',53],['pilot-south',54],['onmart',48],['starbucks-busong',49],['starbucks-dt',50],['starbucks-cgv',51],['starbucks-eoyang',52]])
  visitStreet(views.get(key)??31)
