@@ -26,7 +26,7 @@ function exitMode(){
 function enterMode(m,vehicle){
  exitMode();closeMenu();closePanel();stopRotate();move=null;overview=false
  mode=m;document.body.classList.add('exploring')
- $('return').hidden=false;$('hud').hidden=false;$('stick').hidden=m==='tour'||m==='ride'
+ $('return').hidden=false;$('hud').hidden=false;$('stick').hidden=m==='tour'||m==='ride'||m==='passage'
  $('vert').hidden=m!=='drone'
  if(m==='tour'){
   touring=true;tourTime=0;tourLast=-1;document.body.classList.add('cruise');tick(0)
@@ -34,7 +34,9 @@ function enterMode(m,vehicle){
   walkTag=''
   let walking=m==='walk'
   eye={x:cam.x,z:cam.z,y:0,a:cam.a,e:walking?.035:.50,agl:walking?2.05:135,zoom:1}
-  if(m==='ride'){
+  if(m==='passage'){
+   eye.chain=0;driveEpoch=simTime;vehicleLook=0;eye.zoom=.84;motion=true;syncMotion()
+  }else if(m==='ride'){
    let sorted=traffic.filter(t=>t.bus);sorted.forEach(placeCar)
    focusCar=vehicle||sorted.sort((a,b)=>hypot(cam.x-a.x,cam.z-a.z)-hypot(cam.x-b.x,cam.z-b.z))[0]
    if(!vehicle){focusCar.start=nearestAlong(mainRoad,cam.x,cam.z)[0]-simTime*focusCar.speed*focusCar.sign}
@@ -53,7 +55,7 @@ function enterMode(m,vehicle){
  $('toast').hidden=true;overlay.focus?.();dirty=true
 }
 function look(dx,dy){
- if(mode==='ride')vehicleLook-=dx*.0045
+ if(mode==='ride'||mode==='passage')vehicleLook-=dx*.0045
  else eye.a-=dx*.0045
  eye.e=clamp(eye.e-dy*.004,mode==='ride'?.08:-1.13,1.48)
  dirty=true
@@ -79,6 +81,7 @@ function tick(dt){
   dirty=true
  }
  if(!eye)return
+ if(mode==='passage'){followUnderpass(dt);return}
  if(mode==='ride'){
   let v=focusCar;placeCar(v)
   let p=along(v.path,v.s-v.sign*6),q=along(v.path,v.s+v.sign*6)

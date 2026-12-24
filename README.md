@@ -1,5 +1,7 @@
 # KRmini
 
+[배산휴먼시아 5단지에서 익산더샵까지](https://iksan-seasons.nearbyclove128.chatgpt.site/#baesan-wide) · [장신지구](https://iksan-seasons.nearbyclove128.chatgpt.site/#jangsin) · [익산역에서 송학동까지 지하차도 주행](https://iksan-seasons.nearbyclove128.chatgpt.site/#tunnel-drive) · [보완 내역과 도로 중첩 검사 방법](BAESAN.md)
+
 [익산역 KTX 따라가기](https://iksan-seasons.nearbyclove128.chatgpt.site/#ktx-ride) · [롯데시네마](https://iksan-seasons.nearbyclove128.chatgpt.site/#lotte-cinema) · [배산라움엘포레](https://iksan-seasons.nearbyclove128.chatgpt.site/#raum) · [철도와 랜드마크, 건물별 대조 방법](LANDMARKS.md)
 
 [모현동](https://iksan-seasons.nearbyclove128.chatgpt.site/#mohyeon) · [송학동](https://iksan-seasons.nearbyclove128.chatgpt.site/#songhak) · [신동](https://iksan-seasons.nearbyclove128.chatgpt.site/#sindong-campus) · [서부 확장과 도로별 검사 방법](WEST.md)

@@ -87,13 +87,6 @@ function stationHall(i,face,y,h){
    box(X,g-.75,Z,.26,4,.26,silverPaint)
   }
  }
- // Underpass portal. Actual depth and internal ramp are not surveyed.
- const [tx,tz]=stationXY(61,0),te=landmarkWall(tx,tz,railAxis+PI/2,19)
- const ty=altitude(tx,tz)
- normalStrip(te,0,ty-.42,19.3,4.38,2.5,sill,-2.55)
- for(let d of [-4.6,4.6])segmentPanel(te,d,ty-.12,8.47,3.49,fanBlack,.05)
- normalStrip(te,0,ty+3.96,20.2,.37,2.94,porcelain,-2.56)
- for(let j=0;j<3;j++)segmentPanel(te,0,ty+3.97+j*.096,19,.045,steel,.43)
 }
 function policeHall(i,face,y,h){
  const B=y-h,wall=swatch('d8d4ce'),edge=swatch('a19f9a'),policeBlue=swatch('176295'),isMain=i===27089

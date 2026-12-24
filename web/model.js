@@ -4,7 +4,7 @@ const whiteMap=paint('ffffff'),roofColors=['9bb4ac','a6b3ac','77aca1','a9aca4','
 const facades=['f7efdc','dfd9c9','f4f2e4','ebd4bb','fff2df','c8d6d8','e8e3d8','fdf9ed'].map(paint)
 roofColors.push(...['737e85','678daf','b09174','73726d'].map(v=>paint(v+' '+v+' '+v+' e9eff0')))
 function city(){
- mdGroundData();clearParking();estateYardObjects();locateJunctions();addConvenience()
+ mdGroundData();clearParking();if(typeof infillWest!=="undefined"&&infillWest){indexLots();fitWestYards()}estateYardObjects();locateJunctions();addConvenience()
  let boundary=[],prev=null
  glow=-1000
  const xs=[westEdge,-D.w,southRight,D.w],zs=[-D.h,westTop,D.h,southEdge]
@@ -14,7 +14,7 @@ function city(){
  for(let z of zs){
   let row=xs.map(x=>[x,altitude(x,z),z])
   if(prev)for(let i=1;i<row.length;i++){
-   if(inIksan((xs[i]+xs[i-1])/2,(z+prev[0][2])/2))quad(prev[i-1],prev[i],row[i],row[i-1],whiteMap,.91)
+   if(inIksan((xs[i]+xs[i-1])/2,(z+prev[0][2])/2))(typeof infillWest!=="undefined"&&infillWest?cutTerrain:quad)(prev[i-1],prev[i],row[i],row[i-1],whiteMap,.91)
   }
   prev=row
  }
@@ -105,7 +105,7 @@ function city(){
   }
  }
  courtObjects();schoolObjects()
- setupRail();civicParking();parkFurniture()
+ setupRail();if(infillWest)makeUnderpass();civicParking();parkFurniture()
  seonhwaDetail();streets()
  cityParks();populateFronts()
  grove()

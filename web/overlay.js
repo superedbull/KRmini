@@ -68,7 +68,7 @@ function labels(){
  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,width,heightPx)
  c.textAlign='center';c.textBaseline='middle';c.lineJoin='round'
  let small=width<=750
- if(showLand)drawEstateLabels(c,small)
+ if(showLand&&mode!=='passage')drawEstateLabels(c,small)
  if(eye){eyeLabels(c);return}
  if(compassAngle!==cam.a){
   compassAngle=cam.a

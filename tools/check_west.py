@@ -20,7 +20,7 @@ blocks = scene['b']
 skip = set(scene['hidden'])
 first = west['base'] + west['sitesStart']
 end = west['base'] + len(west['buildings'])
-assert [b[14] for b in blocks[end:]] == ['모현동1가 320','모현동1가 876','모현동1가 20-11']
+assert [b[14] for b in blocks[end:end+3]] == ['모현동1가 320','모현동1가 876','모현동1가 20-11']
 assert west['siteCount']==30 and first+30 == west['base']+west['countyStart'] <= len(blocks)
 def coords(flat):
     return list(zip(flat[::2], flat[1::2]))

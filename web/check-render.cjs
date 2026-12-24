@@ -1,6 +1,6 @@
 // CPU-side regression and culling checks. This is not a GPU frame-rate measurement.
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const code=fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0]
+const code=fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0].replace('const infillWest=western',process.argv.includes('--baseline')?'const infillWest=false':'const infillWest=western')
 const ctx=new Proxy({measureText:t=>({width:String(t).length*12}),createLinearGradient:()=>ctx,createRadialGradient:()=>ctx,getImageData:()=>({data:new Uint8Array(64)})},{get:(x,n)=>x[n]||(()=>{})})
 function element(){return {dataset:{},style:{},value:'',hidden:false,firstElementChild:{after(){}},classList:{toggle(){},add(){},remove(){}},setAttribute(n,v){this[n]=v},remove(){},after(){},getContext(k){return k==='2d'?ctx:null},append(){},blur(){},replaceChildren(){},addEventListener(){},insertAdjacentHTML(){}}}
 const nodes={drawer:{...element(),hidden:true}},document={querySelectorAll:()=>[],createElement:element,getElementById:id=>nodes[id]??=element(),body:element()},window=element(),location={hash:'',search:''}
@@ -150,7 +150,7 @@ const check=String.raw`
  }
  assert.equal(D.buildings.slice(0,coreCount).filter(b=>b[0]==='apartments').length,415)
  assert(count>=415&&numbered>=399)
- assert.equal(D.buildings.length,coreCount+2+(western?.buildings.length||0)+(western?3:0)+(SOUTH?.buildings.length||0)+(SOUTH?estateShapes.length+1:0))
+ assert.equal(D.buildings.length,coreCount+2+(western?.buildings.length||0)+(western?3:0)+(infillWest?infillWest.buildings.length:0)+(SOUTH?.buildings.length||0)+(SOUTH?estateShapes.length+1:0))
  assert.equal(styleFor(D.buildings[6053]).num,'501')
  assert(panels.some(p=>p.apt&&p.index===6053&&p.style.num==='501'))
  assert.equal(D.buildings[sparkID][5],6);assert.equal(D.buildings[sparkID+1][5],14)
@@ -176,7 +176,7 @@ const check=String.raw`
    assert(p.spaces>0,p.name+' parking')
   }
   console.log('New yards',estateSites.map(p=>[p.spaces,p.treeCount]))
-  if(process.argv.includes('--geometry'))fs.writeFileSync('yard-check.json',JSON.stringify({b:D.buildings,r:D.roads,hidden:[...retiredParts],areas:estateSites,parking:F.parking,trees:TREES,bays:F.bays,walk:parkPaths.map(p=>[p.n,p.l]),width:fineRoads.map(r=>[r.id,r.w])}))
+  if(process.argv.includes('--geometry'))fs.writeFileSync(process.argv.includes('--baseline')?'../build/before29.json':'yard-check.json',JSON.stringify({b:D.buildings,r:D.roads,hidden:[...retiredParts],areas:estateSites,parking:F.parking,trees:TREES,bays:F.bays,walk:parkPaths.map(p=>[p.n,p.l]),width:fineRoads.map(r=>[r.id,r.w])}))
   for(const {id} of estateVisits.values())assert(visitBlock(id,true))
   for(const [key,n] of [['동산동 1139/210',3],['동산동 1139/209',13],['마동 434/103',36],['인화동2가 109-2/102',20]])assert.equal(D.buildings[estateIds.get(key)][5],n)
  }
@@ -206,6 +206,33 @@ const check=String.raw`
     if(key.startsWith('#ktx')){ptr=0;ktxTraffic(simTime);assert(ptr>0,key)}
    }
    location.hash=''
+   if(infillWest){
+    const blocks=D.buildings.slice(35610).filter(b=>b[0]==='apartments')
+    assert.equal(blocks.length,76)
+    assert.equal(new Set(blocks.map(b=>b[14])).size,10)
+    assert(blocks.every(b=>styleFor(b).num&&styleFor(b).name))
+    for(const key of ['#tunnel','#tunnel-west','#baesan-lh','#baesan-o2','#jangsin','#ezium','#baesan-wide','#gaon','#ubless']){
+     location.hash=key;openingView();prepareCamera()
+     assert(!eye&&visibleBatches(list,view).length&&Number.isFinite(cam.x),key)
+     labels();prepareStill(viewStamp());exteriorDetail()
+     assert(stillMesh.every(Number.isFinite)&&architecturalMesh.every(Number.isFinite),key)
+     if(key==='#baesan-wide'){
+      const names=typeBoxes.map(o=>o.name)
+      console.log('Baesan',w,names)
+      assert(names.includes('익산더샵')&&names.includes('배산휴먼시아 5단지'))
+     }
+    }
+    location.hash='#tunnel-drive';openingView()
+    assert.equal(mode,'passage')
+    for(const s of [6,24,eastMouth+5,135,288,395,westMouth-6,westMouth+24,passageEnd-7]){
+     eye.chain=s;tick(0);prepareCamera()
+     assert.equal(onRamp(eye.x,eye.z),s<eastMouth||s>westMouth)
+     assert(visibleBatches(list,view).length&&view.every(Number.isFinite))
+     if(s>eastMouth&&s<westMouth)assert(eye.y<altitude(eye.x,eye.z)-3.7)
+     ptr=0;tunnelCars(simTime+s/12.8);assert(ptr&&buf.subarray(0,ptr).every(Number.isFinite))
+    }
+    tick(1);assert(!eye&&mode==='');location.hash=''
+   }
    for(let j=70;j<=84;j++){
     visitStreet(j);limit();prepareCamera()
     assert(inside(cam.x,cam.z)&&visibleBatches(list,view).length)

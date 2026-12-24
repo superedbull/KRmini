@@ -15,14 +15,16 @@ data=load('data/district.json')
 rail=load('data/rail.json')
 blocks=scene['b']
 hidden=set(scene['hidden'])
-new={35607,35608,35609}
+baesan=load('data/baesan.json')
+retired=set(baesan['retired'])
+new=set(range(35607,len(blocks)))
 replaced={19244:19247,19245:19247,19246:19247,25011:35609,25012:35609,26145:35608,26146:35608,26147:35608}
 rail_removed={34551,34552,34553}
 assert replaced.keys()<=hidden and rail_removed<=hidden
-base=(set(range(len(blocks)))-hidden-new)|replaced.keys()|rail_removed
+base=(set(range(len(blocks)))-hidden-new)|replaced.keys()|rail_removed|retired
 assert len(base)==35474 and max(base)<min(new)
 active=set(range(len(blocks)))-hidden
-assert len(active)==35466
+assert len(active)==35466-len(retired)+len(baesan["buildings"])
 # i, address, capture, panorama, pan, observed, inferred or unconfirmed
 seen=[
  (31213,'동산동 1139','2024-05',1179956154,315,'209동 남동쪽 회청색 기단, 흰 난간, 석재 기둥','단지 내 다른 동 적용과 서체'),
@@ -88,12 +90,15 @@ status=collections.Counter()
 with (out/'building-review.csv').open('w',encoding='utf-8-sig',newline='') as fp:
     w=csv.writer(fp)
     w.writerow('ID,기준,필지,도로,방향,개별화면,도로화면,확인상태,촬영월,로드뷰,권장방위,관측,추정또는남은작업,원거리연결'.split(','))
+    for i in sorted(retired):
+        status['기존 형상 제외']+=1
+        w.writerow([i,'v26',blocks[i][14],'','','','','기존 형상 제외','','','','정비 부지 또는 도로 경계','원본 보존 후 재확인',''])
     for i in sorted(rail_removed):
         x,z=blocks[i][2:4]
         url=f"https://map.kakao.com/link/map/{data['lat']-z/data['dy']:.7f},{data['lon']+x/data['dx']:.7f}"
         status['기존 형상 제외']+=1
         w.writerow([i,'v26',blocks[i][14],'철도부지','',link+'ktx-ride','','기존 형상 제외','',url,'','철도부지 항공 대조','2010년 형상. 원본 보존',''])
-    for i in sorted((base|new)-rail_removed,key=lambda i:stops[replaced.get(i,i)][2:4]):
+    for i in sorted((base|new)-rail_removed-retired,key=lambda i:stops[replaced.get(i,i)][2:4]):
         b=blocks[i]
         j=replaced.get(i,i)
         score,name,road,step,r,side,gap=stops[j]
@@ -111,6 +116,10 @@ with (out/'building-review.csv').open('w',encoding='utf-8-sig',newline='') as fp
             date,pano,pan,obs,est=notes[i]
             url=f'https://map.kakao.com/?panoid={pano}&pan={pan}&zoom=0&map_attribute=ROADVIEW'
             check='일부 대조'
+        elif i>=35610:
+            check='자료 대조'
+            obs='지도 동 번호와 최고층' if b[0]=='apartments' else '지도 시설 위치'
+            est='정확한 윤곽, 외벽과 기계실' if b[0]=='apartments' else '층수, 상가별 간판과 출입구'
         elif i==35607:
             check='자료 대조'
             est='선화로 106, 주차통로와 점포 치수 재확인'

@@ -63,6 +63,7 @@ function foliageLayer(){
  }
 }
 function seasonalWeather(c){
+ if(mode==='passage'&&eye&&eye.chain>eastMouth-2&&eye.chain<westMouth+2)return
  if(season!==0&&season!==3)return
  let snow=season===3,amount=eye?1:clamp(scale/6,0,1)
  if(amount<.17)return

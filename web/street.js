@@ -68,7 +68,7 @@ function trafficSetup(){
 function placeCar(t){
  let d=t.path.len,u=t.start+simTime*t.speed*t.sign
  let s=(u%d+d)%d
- let [x,z,a,blocked]=along(t.path,s,t.shift,true);t.blocked=blocked;if(t.sign<0)a+=PI
+ let [x,z,a,blocked]=along(t.path,s,t.shift,true);t.blocked=blocked||!!(typeof infillWest!=="undefined"&&infillWest&&(onRamp(x,z)||vehicleClips(x,z,a,t.bus,t.walk)));if(t.sign<0)a+=PI
  t.x=x;t.z=z;t.a=a;t.s=s;t.y=altitude(x,z)+.10+(typeof overpassRise==='function'?overpassRise(x,z):0)
 }
 function streets(){
@@ -183,6 +183,7 @@ function moving(){
  scenery()
  lampAnimation()
  if(railOn)ktxTraffic(simTime)
+ if(infillWest)tunnelCars(simTime)
 }
 function trackAt(x,y){
  let best=12,nearest

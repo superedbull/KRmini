@@ -180,6 +180,7 @@ function goldenRoof(b,face,y,num){
 const southEstates=new Map()
 if(typeof SOUTH!=='undefined'){
  const palettes={
+  ...(typeof infillWest!=="undefined"&&infillWest?infillWest.styles:{}),
   '모현동1가 883':['배산제일풍경채 에듀파크','westV','e5e5df c6c7bc 879392 908579 987b75 484948','제일풍경채'],
   '모현동2가 577':['배산휴먼시아 5단지','frame','e5e4dc b4c3be 879696 83827d 525c61 424854','휴먼시아'],
   '송학동 908':['익산라송센트럴카운티','westPanel','eae9e2 697985 455661 686967 d7d7ce 46576a','라송'],
@@ -203,7 +204,7 @@ if(typeof SOUTH!=='undefined'){
   '동산동 87-2':['삼호 2차','stripe','eeeae8 afb6b4 a38679 88827c 729886 505051','삼 호'],
   '동산동 1061':['동산 한성','low','e6e4df b0b4ac ada392 787667 839983 4a514f','한 성']
  }
- for(const b of [...SOUTH.buildings,...Object.values(SOUTH.replace),...estateShapes,...(western?.buildings||[])]){
+ for(const b of [...SOUTH.buildings,...Object.values(SOUTH.replace),...estateShapes,...(western?.buildings||[]),...(typeof infillWest!=="undefined"&&infillWest?infillWest.buildings:[])]){
   if(b[0]!=='apartments'||estatePlans.has(b[14]))continue
   let label=b[1].replace(/(?:주건축물|주)?제?(\d{1,4}|[가나다A-Z])동$|\s\d{3}$/,'').replace(/아파트|명칭없음/g,'').trim()
   if(['가동','나동','다동'].includes(b[1])||!label||label==='상우')label=b[14]

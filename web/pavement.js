@@ -32,7 +32,7 @@ const fineRoads=D.roads.map(([k,name,a,n,one],id)=>{
  a=CLEAR.roads[id]||a
  if(!n&&w>=7)n=round(w/3.3)
  return {...extents(a),id,profile:CLEAR.widths[id],k,w,name,n,one,trail:/path|footway|pedestrian|steps|cycleway/.test(k)}
-}).filter(t=>t.k!=='stream').sort((a,b)=>a.w-b.w)
+}).filter(t=>!['stream','construction','proposed'].includes(t.k)).sort((a,b)=>a.w-b.w)
 const fieldLots=D.areas.filter(t=>t[0]==='parking').map(t=>extents(t[2]))
 const gardenWalks=F.parks.map(t=>extents(t[1]))
 let districtGround
@@ -166,6 +166,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   for(const area of western.waters)if(near(extents(area)))line(area,0,'#7db5bb',true)
  }
  if(typeof SOUTH!=='undefined')for(const area of SOUTH.greens)if(near(extents(area)))line(area,0,'#9cb58a',true)
+ if(infillWest)baesanGround(g,near,line,density)
  estateGround(near,line)
  schoolGround(g,near,line,density)
  for(let [a,w] of erased)if(near(extents(a)))line(a,w+2.1,'#c8c4b8')

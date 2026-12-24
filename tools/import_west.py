@@ -18,7 +18,7 @@ if args.html:
 else:
     with urlopen(SITE,timeout=45) as response:
         page=response.read(24*1024*1024)
-raw=page.partition(b',WEST=')[2].partition(b',D=')[0]
+raw=page.partition(b',WEST=')[2].partition(b',D=')[0].partition(b',RAIL=')[0]
 if sha256(raw).hexdigest()!=DIGEST:
     parser.error('Scene missing or changed. Rebuild from source as described in WEST.md.')
 scene=json.loads(raw)

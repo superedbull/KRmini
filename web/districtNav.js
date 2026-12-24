@@ -62,6 +62,9 @@ function drawEstateLabels(c,small){
  if(stamp!==layoutStamp){
   layoutStamp=stamp;typeBoxes=[]
   const opts=[],pad=small?14:23
+  // Keep the endpoints readable when Baesan's eleven complexes compete
+  // for the same row of labels. Regular exploration keeps distance order.
+  const corridor=!eye&&cam.x===-4700&&cam.z===1252&&scale<1.5
   for(let g of residentialLabels){
    let best,priority=Infinity
    for(let p of g.list){
@@ -73,20 +76,30 @@ function drawEstateLabels(c,small){
     if(p.i===estateFocus)q-=width*1.6
     if(q<priority){priority=q;best={x,y:y-16,p,key:g.key,name:g.name,priority:q-min(11,g.list.length)*7,apt:true}}
    }
-   if(best)opts.push(best)
+   if(best){
+    if(corridor){
+     if(g.name==='익산더샵'||g.name==='배산휴먼시아 5단지')best.priority-=width*1.25
+     else if(best.p.i>=35610&&best.p.i<35684)best.priority-=width*.39
+    }
+    opts.push(best)
+   }
   }
   opts.sort((a,b)=>a.priority-b.priority)
   function add(o){
    const y=o.y,w=c.measureText(o.name).width*.5+(o.apt?10:4)
-   const x=o.apt?clamp(o.x,pad+w+1,width-w-(y<379?78:pad+1)):o.x
+   const x=o.apt?clamp(o.x,pad+w+1,width-w-(y<379?86:pad+1)):o.x
    if(o.apt&&abs(x-o.x)>w+36)return
    if(x-w<pad||x+w>width-pad||y<27||y>heightPx-(small?142:99))return
    if(x-w<(small?width-50:379)&&y<(small?110:90)||x+w>width-76&&y<379)return
    if(reserved.some(b=>x+w+5>b.left&&x-w-5<b.right&&y+19>b.top&&y-15<b.bottom))return
    if(typeBoxes.some(v=>abs(x-v.x)<v.w+w+(o.apt?13:26)&&abs(y-v.y)<(o.apt?42:60)))return
    typeBoxes.push({...o,w,x,anchor:o.x})
+   return true
   }
-  for(let o of opts)if(typeBoxes.length<(small?7:21))add(o)
+  for(let o of opts)if(typeBoxes.length<(small?7:21)){
+   if(add(o)||!corridor||o.priority>0)continue
+   for(let lift of [46,92])if(add({...o,lift,y:o.y-lift}))break
+  }
   if(scale>.78||eye)for(let p of [...roadNames,...landmarks]){
    if(!['road','park','water','hospital','school','university'].includes(p.t))continue
    if(eye&&hypot(centerX-p.x,centerZ-p.z)>400)continue
@@ -99,6 +112,10 @@ function drawEstateLabels(c,small){
  for(let o of typeBoxes){
   let x=round(o.x),y=round(o.y),w=ceil(o.w)
   if(o.apt){
+   if(o.lift){
+    c.lineWidth=1.5;c.strokeStyle='#214b46be'
+    c.beginPath();c.moveTo(x,y+10);c.lineTo(o.anchor,y+o.lift+16);c.stroke()
+   }
    c.fillStyle='#163d452b';c.beginPath();c.roundRect(x-w,y-10,w*2,24,8);c.fill()
    c.fillStyle='#fcfffcf5';c.beginPath();c.roundRect(x-w,y-12,w*2,24,8);c.fill()
    let tip=clamp(o.anchor,x-w+10,x+w-10)
