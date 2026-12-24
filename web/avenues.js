@@ -123,7 +123,7 @@ function collectFrontages(){
    if(sides.size>=3)break
   }
   for(const k of shops||[])if(k[0]<b[13])walls.add(k[0])
-  if(civicIds.has(i)||known==='배산로3길 42'||!walls.size||b[0]==='apartments'||schoolWings.has(i)||healthIds.has(i)||
+  if((i===11572&&typeof riverArea!=='undefined'&&riverArea)||civicIds.has(i)||known==='배산로3길 42'||!walls.size||b[0]==='apartments'||schoolWings.has(i)||healthIds.has(i)||
      [681,2466,3553,6142,6158,6342,7188,7306,7334,11487,11504,11505,sbBusong,11492,11518,sparkID,sparkID+1,dtShop].includes(i)
      ||b[1]==='포레나 익산부송 상가')continue
   for(const j of walls){
@@ -156,12 +156,12 @@ const streetStone=['d9d3c8','d2c5ad','cbc7bb','d5d7d4','dfd9c7','c2b2a3','bdc6c6
 const windowShade=['365363','354c55','446477','39576a','63808a','475d66','486773','61747c'].map(swatch)
 const doorPaint=['485957','4a5c65','593d30','6c523c','475a65','385961'].map(swatch)
 const coffeeInk=['29313d','ece8de','385077','a62e2f','222936','8b8c8b'].map(swatch)
-function frontageDetail(seen){
+function* frontageDetail(seen,centerX,centerZ,eye,scale){
  const candidates=[]
  for(const row of gridAround(facadeRows,centerX,centerZ,eye?250:335,eye?250:335)){
   const {i,e}=row,b=D.buildings[i]
   const direction=eye?(centerX-e.x)*e.dz-(centerZ-e.z)*e.dx:-e.dz*si-e.dx*co
-  if(direction<(eye?-1.4:-.12))continue
+  if(eye&&direction< -1.4)continue
   const d=hypot(e.x-centerX,e.z-centerZ)
   if(d>(eye?213:245)+e.l*.5)continue
   const k=seen(e.x,roofs[i]-b[4]*.5,e.z,hypot(e.l,b[4])*.56)
@@ -170,7 +170,8 @@ function frontageDetail(seen){
  }
  candidates.sort((a,b)=>a[1]-b[1])
  for(let [{e,i,j,seed},d,k] of candidates){
-  if(ptr>27*31000)break
+  if(ptr>27*60000)break
+  yield
   const b=D.buildings[i],f=b[5],step=b[4]/f,y=roofs[i],base=y-b[4],w=e.l
   const fine=k>7&&d<106,close=k>12&&d<72
   const shops=F.shops[i],commercial=!!shops||b[0]==='retail'||b[0]==='commercial'

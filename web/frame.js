@@ -91,7 +91,7 @@ function partitionCity(src,length){
  }
  return {list,packed}
 }
-function visibleBatches(list,m){
+function visibleBatches(list,m,walls=false){
  const planes=[]
  for(let axis=0;axis<3;axis++)for(let side of [-1,1]){
   let a=m[3]+side*m[axis],b=m[7]+side*m[axis+4],c=m[11]+side*m[axis+8]
@@ -99,6 +99,7 @@ function visibleBatches(list,m){
  }
  const ranges=[]
  outer:for(let g of list){
+  if(walls&&!eye&&-g.dz*si-g.dx*co<-.19)continue
   for(let j=0;j<6;j++){
    let p=planes[j]
    if(g.x*p[0]+g.y*p[1]+g.z*p[2]+p[3]+g.w*p[4]+g.h*p[5]+g.depth*p[6]<-.0001)continue outer

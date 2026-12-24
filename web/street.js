@@ -65,10 +65,10 @@ function trafficSetup(){
  const lead=traffic.find(t=>t.bus)
  lead.start=nearestAlong(mainRoad,-1139,394)[0]
 }
-function placeCar(t){
+function placeCar(t,defer=false){
  let d=t.path.len,u=t.start+simTime*t.speed*t.sign
  let s=(u%d+d)%d
- let [x,z,a,blocked]=along(t.path,s,t.shift,true);t.blocked=blocked||!!(typeof infillWest!=="undefined"&&infillWest&&(onRamp(x,z)||vehicleClips(x,z,a,t.bus,t.walk)));if(t.sign<0)a+=PI
+ let [x,z,a,blocked]=along(t.path,s,t.shift,true);t.blocked=blocked||!defer&&!!(typeof infillWest!=="undefined"&&infillWest&&(onRamp(x,z)||vehicleClips(x,z,a,t.bus,t.walk)));if(t.sign<0)a+=PI
  t.x=x;t.z=z;t.a=a;t.s=s;t.y=altitude(x,z)+.018+(typeof overpassRise==='function'?overpassRise(x,z):0)
 }
 function streets(){
@@ -194,11 +194,12 @@ function moving(){
  routesInView()
  for(let t of traffic){
   if(t!==focusCar&&(!t.path.onScreen||t.walk&&!eye&&scale<.59))continue
-  placeCar(t)
+  placeCar(t,true)
   if(t.blocked)continue
   let [x,y]=project(t.x,t.y+1,t.z)
   if(x< -85||x>width+85||y< -85||y>heightPx+85||(!eye&&scale<.59&&t.walk))continue
   if(eye&&hypot(eye.x-t.x,eye.z-t.z)>800)continue
+  if(typeof infillWest!=="undefined"&&infillWest&&(onRamp(t.x,t.z)||vehicleClips(t.x,t.z,t.a,t.bus,t.walk))){t.blocked=true;continue}
   carMesh(t)
   if(!eye&&!t.walk&&scale>.85)carHits.push([x,y,t])
  }

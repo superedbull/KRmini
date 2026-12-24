@@ -144,6 +144,10 @@ function setupSignals(){
 function lampAnimation(){
  for(let [x,y,z,a,r,b,ped] of lights){
   if(hypot(centerX-x,centerZ-z)>630)continue
+  if(!eye){
+   const [u,v]=project(x,y,z),pad=scale*2+2
+   if(u< -pad||u>width+pad||v< -pad||v>heightPx+pad)continue
+  }
   let state=signalState(r,b),c=cos(a),s=sin(a)
   if(ped){
    let t=(simTime+r.phase+b.group*17)%34,go=t>=17&&t<27

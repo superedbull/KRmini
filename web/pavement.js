@@ -26,9 +26,24 @@ function clearParking(){
  F.parking=F.parking.filter((t,i)=>!c.has(i))
  F.bays=F.bays.filter((t,i)=>!b.has(i))
 }
+// Near Hanaro 3-gil, the visible cross-section is two lanes each way.
+// Orthophoto scale gives a 16–18 m envelope. Blend back into the existing
+// width outside this observation, retaining the original centreline.
+const hanaroSouth=3299
+const hanaroActive=typeof riverArea!=='undefined'&&riverArea
+if(hanaroActive){
+ const [,name,a]=D.roads[hanaroSouth]
+ if(name!=='하나로'||a[4]!==-557.66||a[5]!==3161.67)throw Error('하나로3길 기준점 확인')
+ const profile=[]
+ for(let j=0;j<a.length;j+=2){
+  profile.push(a[j],a[j+1],j<=4?17:26.4)
+  if(j===4)for(const [z,w] of [[3210,17],[3230,26.4]])profile.push(a[j]+(a[j+2]-a[j])*(z-a[j+1])/(a[j+3]-a[j+1]),z,w)
+ }
+ CLEAR.widths[hanaroSouth]=profile
+}
 const fineRoads=D.roads.map(([k,name,a,n,one],id)=>{
  let w=widthOf(k,name,a,n,one)
- if(CLEAR.roads[id]||CLEAR.widths[id])erased.push([a,w])
+ if(CLEAR.roads[id]||CLEAR.widths[id]&&id!==hanaroSouth)erased.push([a,w])
  a=CLEAR.roads[id]||a
  if(!n&&w>=7)n=round(w/3.3)
  return {...extents(a),id,profile:CLEAR.widths[id],k,w,name,n,one,trail:/path|footway|pedestrian|steps|cycleway/.test(k)}
@@ -101,10 +116,21 @@ function pavement(){
    // the texture, with a guard band to pan and rotate without a redraw.
    const limit=gl?4096:3072
    const resolution=t=>min(limit,max(512,ceil(t/256)*256))
-   let w=f.w*1.32,h=f.h*1.23
-   let W=resolution(w*pixelScale*(gl?1.46:1.21))
-   let H=resolution(h*pixelScale*max(.48,sp)*(gl?1.46:1.21))
-   paintSheet(p,f.x,f.z,w,h,co,si,W,H)
+   // A fixed world square encloses the camera footprint at every azimuth.
+   // Anchor at the pivot rather than the view centre, which orbits with yaw.
+   const halfX=max(sx,width-sx)/scale+3
+   const halfZ=(max(abs(sy-terrainRange[0]*cp*scale),abs(heightPx-sy+terrainRange[1]*cp*scale))/scale+3)/sp
+   const side=2.085*hypot(halfX,halfZ)
+   if(gl&&side*pixelScale<=limit*1.18){
+    const n=resolution(side*pixelScale*1.39)
+    paintSheet(p,centerX,centerZ,side,side,1,0,n,n)
+   }else{
+    // Very oblique or very high-DPI views benefit from anisotropic coverage.
+    let w=f.w*1.32,h=f.h*1.23
+    let W=resolution(w*pixelScale*(gl?1.46:1.21))
+    let H=resolution(h*pixelScale*max(.48,sp)*(gl?1.46:1.21))
+    paintSheet(p,f.x,f.z,w,h,co,si,W,H)
+   }
    p.density=pixelScale
   }
   Object.assign(p,{vw:width,vh:heightPx,x0:centerX,z0:centerZ,yaw,pitch,k:pixelScale,sx,sy})
@@ -118,8 +144,8 @@ function pavement(){
  const far=min(6400,max(near,min(near*110,max(near*8,focal*dpr*.63))))
  const ratio=(far/near)**(1/3)
  for(let i=0;i<4;i++){
-  let p=P.layers[i],w=near*ratio**i,lead=.215*cp*w
-  let x=centerX+lead*si,z=centerZ-lead*co
+  let p=P.layers[i],w=near*ratio**i
+  let x=centerX,z=centerZ
   if(p.canvas&&abs(x-p.x)<w*.113&&abs(z-p.z)<w*.113&&w>=p.w*.81&&w<=p.w*1.17)continue
   paintSheet(p,x,z,w,w,1,0,side,side)
  }
@@ -211,10 +237,12 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
  for(let b of segments){
   if(b.id===503)continue // The pilot draws each crossing at its surveyed node.
   let {a,w,trail,profile}=b
+  if(trail&&typeof marshWalks!=='undefined'&&marshWalks.has(a))continue // riverGround paints verified deck and banks in order
   if(trail){street(a,w,profile,.32,'#af9e86');street(a,w,profile,0,'#ead8bb');continue}
   const margin=w>=8?2.44:w>=5?1.26:.6
-  line(a,w+2*margin+1.3,'#c4bfb1');line(a,w+2*margin,'#ddd2bd')
-  if(w>=8){line(a,w+1.72,'#cbb991');line(a,w+1.34,'#ded5c7')}
+  const curb=b.id===hanaroSouth?profile:null
+  street(a,w,curb,2*margin+1.3,'#c4bfb1');street(a,w,curb,2*margin,'#ddd2bd')
+  if(w>=8){street(a,w,curb,1.72,'#cbb991');street(a,w,curb,1.34,'#ded5c7')}
   if(!overview&&density>3.1&&!profile&&w>=5.5){
    const total=w+margin*1.95
    g.setLineDash([.098,.47]);line(a,total,'#a6958148');g.setLineDash([])
@@ -225,7 +253,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
  }
  for(let b of segments)if(!b.trail)street(b.a,b.w,b.profile,0,b.w<6?'#979994':b.w<8?'#868b89':'#626c72')
  g.lineCap='butt'
- for(let {w,n,a,one,trail,name,profile} of segments){
+ for(let {id,w,n,a,one,trail,name,profile} of segments){
   if(trail||w<5.8&&name!=='무왕로20길')continue
   n=n||max(2,round(w/3.32))
   let s=0,nominal=w
@@ -233,6 +261,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   for(let j=2;j<a.length;j+=2){
    let u=a[j-2],v=a[j-1],dx=a[j]-u,dz=a[j+1]-v,l=hypot(dx,dz)
    if(l<.01)continue
+   if(id===hanaroSouth&&hanaroActive)n=v<3230?4:round(nominal/3.3)
    let w0=w,w1=w
    if(profile){
     let h=j*1.5
@@ -272,6 +301,14 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   g.restore()
  }
  paintJunctions(g,x,z,size,density)
+ if(hanaroActive&&near({x:-570,z:3165,u:-547,v:3181})){
+  g.save();g.translate(-558.91,3172.6);g.rotate(.114)
+  g.fillStyle='#626c72';g.fillRect(-8,-2.03,16,4.06)
+  g.fillStyle='#f4cb52'
+  for(let j=-7;j<=7;j++)g.fillRect(j*1.08-.27,-1.9,.54,3.8)
+  g.fillStyle='#fdfcf3';g.fillRect(.15,3.9,8,.45)
+  g.restore()
+ }
  paintSeonhwa(g,x,z,size)
  if(typeof ym!=='undefined'&&ym)ymStreet(g,near,line)
  if(hypot(x+511,z-684)<size+40){

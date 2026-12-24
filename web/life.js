@@ -13,6 +13,23 @@ function person(x,z,a,phase,col,size=1,jog=false,rest=0){
  function pt(u,h,v){return [x+size*(ca*u-sa*v),y+h*size,z+size*(sa*u+ca*v)]}
  function limb(u,h,v,t,l,d,r,m){stroke3(pt(u,h,v),pt(t,l,d),r*size,m)}
  let lean=jog?.12:.032
+ // Below eleven physical pixels keep the gait and head detail, but omit
+ // invisible back faces and subpixel elbows. No pedestrians are removed.
+ if(gl&&!eye&&scale*dpr*size<6.2){
+  function ribbon(a,b,w,m){
+   let X=co*w*size,Z=si*w*size
+   quad([a[0]-X,a[1],a[2]-Z],[a[0]+X,a[1],a[2]+Z],[b[0]+X,b[1],b[2]+Z],[b[0]-X,b[1],b[2]-Z],m)
+  }
+  for(let c of [-1,1]){
+   const u=c*beat*(jog?.5:.32)
+   ribbon(pt(0,.91+lift,.11*c),pt(u,.06+max(0,c*cos(phase))*.14*(1-rest),.115*c),.082,trousers)
+   ribbon(pt(lean,1.4+lift,.2*c),pt(lean-u*.82,.91+lift,.25*c),.066,skin)
+  }
+  ribbon(pt(.01,.82+lift,0),pt(lean,1.46+lift,0),.197,col)
+  ribbon(pt(lean,1.45+lift,0),pt(lean+.045,1.7+lift,0),.127,skin)
+  ribbon(pt(lean,1.65+lift,0),pt(lean,1.772+lift,0),.14,jog?white:black)
+  return
+ }
  for(let side of [-1,1]){
   let t=beat*side,bend=max(0,cos(phase)*side)*(1-rest),swing=(jog?.51:.32)*t
   let h=.12+bend*(jog?.38:.14),u=.05+swing*.44+bend*(jog?.26:.09)

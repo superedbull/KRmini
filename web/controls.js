@@ -17,6 +17,7 @@ function limit(){
 function resize(){
  hudKey=layoutStamp=metricsKey=""
  width=innerWidth;heightPx=innerHeight;dpr=min(devicePixelRatio||1,gl?3:1.65,(gl?4800:3100)/max(width,heightPx),sqrt((gl?9500000:3700000)/(width*heightPx)))
+ if(testMode==="fhd"){width=1920;heightPx=1080;dpr=1}
  for(let el of [back,world,overlay]){el.width=round(width*dpr);el.height=round(heightPx*dpr)}
  if(!cam)cam=homeCam()
  if(overview)cam=fullCam()
@@ -26,7 +27,7 @@ function render(){
  limit();prepareCamera()
  const L=daylight()
  skyKey=[width,heightPx,cam.x,cam.z,cam.k,cam.a,cam.e,cam.py,cam.px,minutes,eye?.x,eye?.y,eye?.z,eye?.a,eye?.e,eye?.zoom].join()
- pavement();exteriorDetail()
+ pavement();exteriorDetail(!!gl)
  const stamp=viewStamp()
  if(stamp!==stillFrame)baseMap(L)
  prepareStill(stamp);moving()
@@ -219,6 +220,7 @@ function boot(){
   if(!renderer){renderer=software();gl=null}
   buf=new Float32Array(27*62000);ptr=0;openingView();render()
   $('status').hidden=true
+  if(testing){timeCamera();return}
   flash(off()?'화면을 밀어 이동 · 두 손가락으로 확대':'드래그로 이동 · 오른쪽 드래그로 회전 · 동네 둘러보기에서 산책')
   requestAnimationFrame(loop)
  }catch(err){

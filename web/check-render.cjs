@@ -225,6 +225,10 @@ const check=String.raw`
       location.hash='#'+key;openingView();prepareCamera()
       assert(inIksan(x,z)&&Number.isFinite(cam.k)&&visibleBatches(list,view).length,key)
      }
+     assert(!facadeRows.some(p=>p.i===11572))
+     assert.equal(panels.filter(p=>p.index===11572&&p.gung).length,3)
+     assert.deepEqual([D.buildings[11572][5],D.buildings[11568][5]],[3,4])
+     assert.equal(fineRoads.find(r=>r.id===3299).profile[2],17)
      for(const id of [20267,30715])assert(panels.some(p=>p.index===id&&p.siteText))
      for(const id of [riverIDs.gs,riverIDs.cu,18181])assert(panels.some(p=>p.index===id&&p.brand),id)
      for(const [id] of naverCenters)assert(panels.some(p=>p.index===id&&p.siteText===D.buildings[id][1]))

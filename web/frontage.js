@@ -77,6 +77,21 @@ function drawBoard(p,c){
   let stretch=clamp(p.h/p.w,.20,p.venue==='vertical'?4:1.55)
   g.translate(x*R,y*R);g.scale(stretch,1);g.fillText(s,0,0,w*R/stretch);g.restore()
  }
+ if(p.gung){
+  fill(0,0,1,1,'#f9f7ef')
+  if(p.gung==='blade'){
+   fill(.04,.13,.92,.074,'#387855')
+   for(let [t,row,color] of [['꿀꿀이',.29,'#313f68'],['음매',.47,'#bd4560'],['화로구이',.65,'#493b31']])textFit(t,.5,row,.88,.133,color)
+   fill(.03,.77,.94,.22,'#71372a')
+  }else{
+   fill(0,.948,1,.052,'#377a56')
+   fill(.036,.56,.15,.107,'#367253')
+   textFit('꿀꿀이',.348,.46,.282,.65,'#424f6d')
+   textFit('음매',.584,.46,.178,.65,'#c04965')
+   textFit('화로구이',.827,.49,.254,.41,'#3a3230')
+  }
+  return
+ }
  if(p.siteText){g.clearRect(0,0,1,1);if(p.bg)fill(0,0,1,1,p.bg);textFit(p.siteText,.5,.5,.965,.84,p.ink);return}
  if(p.venue==='brand/martPoster'&&martPoster){paintMartArt(g,p);return}
  if(p.venue){venueArt(g,p.venue,fill,textFit);return}

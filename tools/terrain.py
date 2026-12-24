@@ -43,7 +43,7 @@ def layout(folder):
     left = (west or south or dict(west=-d['w']))['west']
     bottom = south['south'] if south else d['h']
     top = (west or south or dict(upper=-d['h']))['upper']
-    right = south['east'] if south else d['w']
+    right = -530 if west and (folder.parent/'riverData.js').exists() else south['east'] if south else d['w']
     xs, n = axis([left, -d['w'], right, d['w']])
     zs, m = axis([-d['h'], top, d['h'], bottom])
     meta = {k:d[k] for k in ('dx', 'dy', 'lon', 'lat')}

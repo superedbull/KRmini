@@ -135,6 +135,8 @@ function makeGL(){
  uniform vec4 atmosphere;
  uniform vec3 fogColor;
  uniform float foliage,waterClock;
+ uniform vec3 sun;
+ uniform highp sampler2D shoreAtlas;
  uniform vec4 bounds;
  uniform sampler2DShadow depthMap;
  uniform float stepSize;
@@ -184,18 +186,54 @@ function makeGL(){
     }
    }
   }
-  // Vector water fills reserve a deep cyan hue. Compute ripples in world
-  // metres and fade subpixel waves to avoid distant shimmer.
+  // Short reflected rays use the actual roof/crown height field surrounding
+  // this water page. No mirror camera, scene replay or previous-frame feedback.
   float waveScale=length(fwidth(wp.xz));
   if(sampleColor.r<.289 && sampleColor.b-sampleColor.r>.153 && sampleColor.g-sampleColor.r>.121 && sampleColor.b>=sampleColor.g){
-   vec2 xy=wp.xz;
+   ivec2 block=ivec2(floor(wp.xz/128.));
+   ivec2 page=ivec2(texelFetch(shoreAtlas,clamp(block+64,ivec2(0),ivec2(127)),0).rg*255.+.5);
+   vec2 pos=vec2(page*128+32)+mod(wp.xz,128.)*.5;
+   bool hasPage=any(notEqual(page,ivec2(0)));
+   float axis=hasPage?floor(texelFetch(shoreAtlas,ivec2(pos),0).g*255.+.5):0.;
+   float flow=axis>0.&&axis<128.?1.:0.;
+   float angle=(axis-64.)*.04986655;
+   vec2 xy=wp.xz-waterClock*.43*flow*vec2(cos(angle),sin(angle));
    float q=sin(dot(xy,vec2(.39,.85))+waterClock*.76)+.58*sin(dot(xy,vec2(-1.09,.35))-waterClock*.91);
-   float r=sin(xy.y*5.7+xy.x*.84+q*1.8+waterClock*1.71);
-   float f=sin(xy.y*16.2+xy.x*2.31-q*2.15-waterClock*2.1);
-   float glint=.047*r*(1.-smoothstep(.11,.76,waveScale))+.026*f*(1.-smoothstep(.025,.28,waveScale));
-   float sky=pow(clamp(1.-abs(V.y),0.,1.),2.);
-   sampleColor=mix(sampleColor,vec3(.62,.785,.83),.09+.5*sky)+vec3(.76,.95,1.)*(glint+.013*q);
-   sampleColor+=vec3(.35,.32,.25)*smoothstep(.045,.072,glint);
+   float r=sin(xy.y*5.7+xy.x*.84+q*1.8+waterClock*1.71)*(1.-smoothstep(.11,.76,waveScale));
+   float f=sin(xy.y*16.2+xy.x*2.31-q*2.15-waterClock*2.1)*(1.-smoothstep(.025,.28,waveScale));
+   vec3 normal=normalize(vec3(.032*(r+q),1.,.035*(r+f))*(vec3(1.+.6*flow,1.,1.+.6*flow)));
+   vec3 ray=reflect(-V,normal);
+   float grazing=1.-clamp(abs(ray.y),0.,1.);
+   float shallow=smoothstep(.196,.272,sampleColor.r);
+   vec3 tint=mix(sampleColor,vec3(.59,.55,.36),shallow*.39);
+   vec3 reflected=mix(vec3(.49,.70,.78),fogColor,.3+.42*grazing);
+   float presence=0.;
+   if(hasPage&&waveScale<1.8&&ray.y>.012&&ray.y<.995){
+    vec3 slope=ray/max(.08,length(ray.xz));
+    float reach=1.6;
+    for(int i=0;i<11;i++){
+     vec2 hit=texelFetch(shoreAtlas,ivec2(pos+.5*reach*slope.xz),0).rg*255.;
+     float y=wp.y+reach*slope.y;
+     if(hit.r>y&&hit.g>140.){
+      bool crown=hit.g>185.;
+      if(!crown||hit.r-y<.25*(hit.g-192.)+.45){
+       vec3 leafTint=foliage>2.5?vec3(.53,.59,.58):foliage>1.5?vec3(.54,.31,.12):vec3(.125,.275,.175);
+       float windows=smoothstep(.34,.46,abs(fract((hit.r-y)*.31)-.5));
+       vec3 wallTint=mix(vec3(.35,.46,.49),vec3(.68,.67,.59),windows);
+       presence=(1.-smoothstep(37.,57.,reach))*(1.-smoothstep(1.0,1.8,waveScale));
+       reflected=mix(reflected,crown?leafTint*(.89+.14*q):wallTint,presence);
+       break;
+      }
+     }
+     reach=reach*1.22+1.32;
+    }
+   }
+   float fresnel=.12+.46*grazing*grazing+.33*presence;
+   float alignment=max(0.,dot(ray,sun));
+   float glint=pow(alignment,97.)*(.3+.7*smoothstep(-.36,.86,r+f))*(1.-presence);
+   sampleColor=mix(tint,reflected,fresnel*(1.-.41*shallow));
+   sampleColor+=vec3(.76,.95,1.)*(.029*r+.021*f+.012*q)
+             +vec3(.83,.74,.54)*day*glint;
   }
   float plant=smoothstep(.014,.12,sampleColor.g-sampleColor.b)*smoothstep(-.065,.055,sampleColor.g-sampleColor.r);
   if(foliage>2.5)sampleColor=mix(sampleColor,vec3(.90,.95,.98),plant*.94);
@@ -352,6 +390,7 @@ function makeGL(){
  if(G.getError()!==G.NO_ERROR)throw Error('ground map')
  G.uniform1i(u('ground'),2);G.uniform4f(u('bounds'),westEdge,-D.h,D.w-westEdge,southEdge+D.h)
  G.activeTexture(G.TEXTURE1)
+ bindWaterfront(G,u)
  const updatePaper=bindArtwork(G,u)
  // The static city is resolved only after the camera has stopped. A cached
  // depth texture keeps moving agents behind buildings and trees. Never reuse
@@ -433,6 +472,20 @@ function makeGL(){
  }
  let savedView
  try{savedView=createStillTarget()}catch{G.useProgram(main)}
+ // Orthographic culling keeps back faces resident in the detail buffer.
+ const nearStarts=new Int32Array(8192),nearSizes=new Int32Array(8192)
+ function drawWalls(){
+  if(!architecturalMesh.length)return
+  bind(detail)
+  if(!facadeRanges.length){G.drawArrays(G.TRIANGLES,0,architecturalMesh.length/9);return}
+  const front=facadeRanges[0].start
+  if(front)G.drawArrays(G.TRIANGLES,0,front)
+  const ranges=visibleBatches(facadeRanges,view,true)
+  if(multi&&ranges.length>2&&ranges.length<=nearStarts.length){
+   for(let j=0;j<ranges.length;j++){nearStarts[j]=ranges[j][0];nearSizes[j]=ranges[j][1]}
+   multi.multiDrawArraysWEBGL(G.TRIANGLES,nearStarts,0,nearSizes,0,ranges.length)
+  }else for(let [start,count] of ranges)G.drawArrays(G.TRIANGLES,start,count)
+ }
  let last=-1,light
  return L=>{
   if(last!==season){
@@ -468,7 +521,7 @@ function makeGL(){
   G.clear(G.DEPTH_BUFFER_BIT|G.COLOR_BUFFER_BIT)
   function drawCity(){
    drawStatic(view)
-   if(architecturalMesh.length){bind(detail);G.drawArrays(G.TRIANGLES,0,architecturalMesh.length/9)}
+   drawWalls()
    if(stillMesh.length){
     bind(still)
     if(stationary!==stillRevision){

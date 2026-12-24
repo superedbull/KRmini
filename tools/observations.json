@@ -1,0 +1,274 @@
+{
+  "reviews": [
+    {
+      "task": "R3299-33671065de8f7304",
+      "status": "일부확인",
+      "checked": "2026-12-24",
+      "notes": "금강고물상 앞에서 하나로3길 교차로를 향한 화면에 노란 횡단보도, 흰 정지선, 도로변 정류장과 수목이 보인다. 남측 접근부 편도 두 차로, 반대편 두 차로. 횡단보도와 정지선을 모형에 반영했다. 폭은 항공사진 축척상 약 16~18m의 중간값을 적용했다.",
+      "unknown": "전 길이 양방향 확인, 지점별 폭 실측, 다른 횡단보도",
+      "sources": [
+        {
+          "view": "일반",
+          "date": null,
+          "url": "https://map.naver.com/p?c=14135281.92,4291440.62,17.00,0,0,0,dh"
+        },
+        {
+          "view": "위성",
+          "date": null,
+          "url": "https://map.naver.com/p?c=14135281.92,4291440.62,17.00,0,0,2,dh"
+        },
+        {
+          "view": "거리뷰",
+          "date": "2026-07",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=uXz68STqN0ZwfqM2OFpz0Q,-14.58,7.99,80,Float"
+        }
+      ]
+    },
+    {
+      "task": "R1376-debfa1fc8f82004d",
+      "status": "일부확인",
+      "checked": "2026-12-24",
+      "notes": "동산교 서편 동산동 323-1에서 빵동산·한길주방가구 건물과 수변 사이에 도로가 보인다.",
+      "unknown": "지적 경계와 정확한 노면 폭, 양방향 주행 확인",
+      "sources": [
+        {
+          "view": "일반",
+          "date": null,
+          "url": "https://map.naver.com/p?c=14133686.30,4290610.49,18.00,0,0,0,dh"
+        },
+        {
+          "view": "위성",
+          "date": null,
+          "url": "https://map.naver.com/p?c=14133686.30,4290610.49,18.00,0,0,2,dh"
+        }
+      ]
+    },
+    {
+      "task": "B35704-43e34847af147048",
+      "status": "일부확인",
+      "checked": "2026-12-24",
+      "notes": "익산풍경채어바니티 104동 외벽의 흰색 동 번호, 적갈색 측벽과 짙은 저층부를 동측에서 확인했다.",
+      "unknown": "다른 면, 치수, 실내 및 주차장 내부, 전체 단지",
+      "sources": [
+        {
+          "view": "일반",
+          "date": null,
+          "url": "https://map.naver.com/p/search/익산풍경채어바니티"
+        },
+        {
+          "view": "위성",
+          "date": null,
+          "url": "https://map.naver.com/p/search/익산풍경채어바니티"
+        },
+        {
+          "view": "거리뷰",
+          "date": "2026-07",
+          "url": "https://map.naver.com/p/search/익산풍경채어바니티/place/1487264044?c=15.00,0,0,2,adh&p=dckaUTVSH8OpJfnk_nYqeA,-177,10,80,Float"
+        }
+      ]
+    },
+    {
+      "task": "B35709-18dd422dca9a76ef",
+      "status": "일부확인",
+      "checked": "2026-12-24",
+      "notes": "풍경채 109동 측벽 도색과 흰색 동 번호가 보인다.",
+      "unknown": "준공 뒤 변화와 남은 면, 치수",
+      "sources": [
+        {
+          "view": "카카오 로드뷰",
+          "date": "2024-05",
+          "url": "https://map.kakao.com/?q=익산풍경채어바니티"
+        }
+      ]
+    },
+    {
+      "task": "B18181-2effdba1115dd2b5",
+      "status": "일부확인",
+      "checked": "2026-12-24",
+      "notes": "동천로 71의 투썸플레이스, 같은 부지의 세탁업 상호를 지도 표기와 대조했다.",
+      "unknown": "최신 운영 여부, 출입구와 층·간판 배치",
+      "sources": [
+        {
+          "view": "일반",
+          "date": null,
+          "url": "https://map.naver.com/p/search/익산시%20동천로%2071"
+        },
+        {
+          "view": "카카오 일반",
+          "date": null,
+          "url": "https://map.kakao.com/?q=익산시%20동천로%2071"
+        }
+      ]
+    },
+    {
+      "task": "B20267-a4cade96340bf590",
+      "status": "일부확인",
+      "checked": "2026-12-24",
+      "notes": "마동 71-1 서동주유소 S-OIL 지도의 위치와 상표를 대조했다.",
+      "unknown": "캐노피 세부 형태, 주유기 수, 영업 현황, 진출입 동선",
+      "sources": [
+        {
+          "view": "일반",
+          "date": null,
+          "url": "https://map.naver.com/p/search/익산시%20마동%2071-1"
+        }
+      ]
+    },
+    {
+      "task": "B30715-de09767ce56bf4f8",
+      "status": "일부확인",
+      "checked": "2026-12-24",
+      "notes": "금강동 952-6 현대오일뱅크 지도의 위치와 상표를 대조했다.",
+      "unknown": "캐노피 세부 형태, 주유기 수, 영업 현황, 진출입 동선",
+      "sources": [
+        {
+          "view": "일반",
+          "date": null,
+          "url": "https://map.naver.com/p/search/익산시%20금강동%20952-6"
+        }
+      ]
+    },
+    {
+      "task": "R3361-e6b161a5b62e2226",
+      "status": "일부확인",
+      "checked": "2026-12-24",
+      "notes": "풍경채 101·102동 사이 주차장 진입부의 위치를 단지 배치와 비교했다.",
+      "unknown": "차로 실측, 지하 동선, 전 구간 주행 검증",
+      "sources": [
+        {
+          "view": "일반",
+          "date": null,
+          "url": "https://map.naver.com/p/search/익산풍경채어바니티"
+        },
+        {
+          "view": "카카오 일반",
+          "date": null,
+          "url": "https://map.kakao.com/?q=익산풍경채어바니티"
+        }
+      ]
+    },
+    {
+      "task": "R3362-e5319f698742741c",
+      "status": "일부확인",
+      "checked": "2026-12-24",
+      "notes": "풍경채 103·104동 사이 주차장 진입부의 위치를 단지 배치와 비교했다.",
+      "unknown": "차로 실측, 지하 동선, 전 구간 주행 검증",
+      "sources": [
+        {
+          "view": "일반",
+          "date": null,
+          "url": "https://map.naver.com/p/search/익산풍경채어바니티"
+        },
+        {
+          "view": "카카오 일반",
+          "date": null,
+          "url": "https://map.kakao.com/?q=익산풍경채어바니티"
+        }
+      ]
+    },
+    {
+      "task": "B11572-313a6e1770c906ae",
+      "status": "일부확인",
+      "checked": "2026-12-24",
+      "notes": "궁동로2길 12. 적갈색 외벽과 긴 상층 유리창, 돌출 간판 및 하부 차양을 확인. GIS 40071의 3층 10.2m를 기존 외곽에 적용. 추가 시점에서 꿀꿀이음매 화로구이 글씨, 녹색 처마 끝, 적색 문틀, 정면 오른쪽 창, 왼쪽 돌출 간판을 확인해 40판에 반영했다. 항아리족발 간판과 건물이 다르다.",
+      "unknown": "현재 영업 여부, 가려진 뒷면, 옥상, 실제 치수 및 그림 로고",
+      "sources": [
+        {
+          "view": "일반",
+          "date": null,
+          "url": "https://map.naver.com/p/search/익산시%20부송동%201105-13"
+        },
+        {
+          "view": "위성",
+          "date": null,
+          "url": "https://map.naver.com/p/search/익산시%20부송동%201105-13?c=18.00,0,0,2,adh"
+        },
+        {
+          "view": "거리뷰",
+          "date": "2026-07",
+          "url": "https://map.naver.com/p/search/익산시%20부송동%201105-13?c=18.00,0,0,2,adh&p=nnRxD7vS6r8roDqUSq6DEg,-17,10,80,Float"
+        },
+        {
+          "view": "거리뷰",
+          "date": "2026-07",
+          "url": "https://map.naver.com/p/search/익산시%20부송동%201105-13?c=18.00,0,0,2,adh&p=PpLv5Lr-4kqk_w0TlxJXmw,-48,23,80,Float"
+        }
+      ]
+    },
+    {
+      "task": "B11568-fbd0bf0b898b18f5",
+      "status": "일부확인",
+      "checked": "2026-12-24",
+      "notes": "무왕로9길 45. 모퉁이 건물과 43번 이웃 건물을 구분했다. 거리뷰에서 대상의 일부만 보인다. GIS 29223의 4층 12.3m를 적용.",
+      "unknown": "모서리 절단면 형태와 거리뷰의 전체 층수, 간판 및 입점 상호",
+      "sources": [
+        {
+          "view": "일반",
+          "date": null,
+          "url": "https://map.naver.com/p/search/익산시%20영등동%20808-8"
+        },
+        {
+          "view": "위성",
+          "date": null,
+          "url": "https://map.naver.com/p/search/익산시%20영등동%20808-8?c=18.00,0,0,2,adh"
+        },
+        {
+          "view": "거리뷰",
+          "date": "2026-07",
+          "url": "https://map.naver.com/p/search/익산시%20영등동%20808-8?c=18.00,0,0,2,adh&p=5_8NwBIQ5bmOQAwCI1ICjg,-46.44,28.94,80,Float"
+        }
+      ]
+    }
+  ],
+  "map_to_model": [
+    {
+      "id": "HANARO-3-GIL-SOUTH",
+      "status": "재검토",
+      "checked": "2026-12-24",
+      "xz": [
+        -558,
+        3162
+      ],
+      "notes": "하나로3길 교차로 남측 노란 횡단보도·정지선과 정류장 표지. 좌표는 모형 교차로 부근 참조점으로 위치 정합 확인 필요.",
+      "sources": [
+        {
+          "view": "일반",
+          "date": null,
+          "url": "https://map.naver.com/p?c=14135281.92,4291440.62,17.00,0,0,0,dh"
+        },
+        {
+          "view": "위성",
+          "date": null,
+          "url": "https://map.naver.com/p?c=14135281.92,4291440.62,17.00,0,0,2,dh"
+        },
+        {
+          "view": "거리뷰",
+          "date": "2026-07",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=uXz68STqN0ZwfqM2OFpz0Q,-14.58,7.99,80,Float"
+        }
+      ]
+    },
+    {
+      "id": "EOYANG-510-28",
+      "status": "재검토",
+      "checked": "2026-12-24",
+      "xz": [
+        -33.33,
+        996.66
+      ],
+      "notes": "GIS 30090. 지번 검색의 단지 범위와 지도 표식이 다르고 주변에 놀이터가 보인다. 199㎡ 건물 실존을 단정할 수 없어 추가 보류.",
+      "sources": [
+        {
+          "view": "일반",
+          "date": null,
+          "url": "https://map.naver.com/p/search/익산시%20어양동%20510-28"
+        },
+        {
+          "view": "위성",
+          "date": null,
+          "url": "https://map.naver.com/p/search/익산시%20어양동%20510-28?c=18.00,0,0,2,adh"
+        }
+      ]
+    }
+  ]
+}

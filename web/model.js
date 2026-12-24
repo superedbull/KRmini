@@ -49,6 +49,7 @@ function city(){
   storeyPitch=0
   glow=0
   for(let j=0;j<t.length;j+=3)tri(top[t[j]],top[t[j+1]],top[t[j+2]],cap)
+  if(i===11572&&typeof gungGrill!=='undefined'&&riverArea){gungGrill(i,face,y,h);continue}
   if(name==='포레나 익산부송 상가'){
    for(let j=0;j<face.length;j++){
     let e=sectionOf(face,j),w=e.l,ground=y-h

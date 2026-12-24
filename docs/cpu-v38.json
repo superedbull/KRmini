@@ -1,0 +1,213 @@
+{
+  "steps": 72,
+  "node": "v24.19.0",
+  "prepare": 1023.9332,
+  "geometry": 1288.1912999999997,
+  "partition": 390.86810000000014,
+  "wall": 16566.6753,
+  "cpuMs": 21048,
+  "rss": 1386713088,
+  "peakKiB": 1382184,
+  "results": [
+    {
+      "n": 1,
+      "settle": 0,
+      "mean": 19.85,
+      "p95": 31.3,
+      "max": 34.93,
+      "slow": 0,
+      "patch": 23,
+      "detail": 71,
+      "panelsDrawn": 383,
+      "MB": 1322.74,
+      "batch": 8.42,
+      "nearVertices": 260469,
+      "phase": [
+        2.3,
+        10.24,
+        1.04,
+        6.26
+      ]
+    },
+    {
+      "n": 2,
+      "settle": 0,
+      "mean": 22.16,
+      "p95": 26.74,
+      "max": 31.02,
+      "slow": 0,
+      "patch": 71,
+      "detail": 71,
+      "panelsDrawn": 1158,
+      "MB": 2765.77,
+      "batch": 8.44,
+      "nearVertices": 261691,
+      "phase": [
+        6.15,
+        9.03,
+        1.1,
+        5.87
+      ]
+    },
+    {
+      "n": 3,
+      "settle": 0,
+      "mean": 21.45,
+      "p95": 30.4,
+      "max": 33.6,
+      "slow": 0,
+      "patch": 63,
+      "detail": 63,
+      "panelsDrawn": 1128,
+      "MB": 2476.74,
+      "batch": 8.22,
+      "nearVertices": 257277,
+      "phase": [
+        5.35,
+        8.91,
+        1.18,
+        6.01
+      ]
+    },
+    {
+      "n": 4,
+      "settle": 0,
+      "mean": 20.94,
+      "p95": 38.32,
+      "max": 171,
+      "slow": 1,
+      "patch": 20,
+      "detail": 71,
+      "panelsDrawn": 375,
+      "MB": 1244.96,
+      "batch": 8.85,
+      "nearVertices": 267832,
+      "phase": [
+        1.77,
+        12.43,
+        1.57,
+        5.18
+      ]
+    },
+    {
+      "n": 5,
+      "settle": 0,
+      "mean": 19.45,
+      "p95": 35.76,
+      "max": 44.8,
+      "slow": 0,
+      "patch": 35,
+      "detail": 71,
+      "panelsDrawn": 373,
+      "MB": 1700.44,
+      "batch": 8.72,
+      "nearVertices": 266855,
+      "phase": [
+        3.37,
+        9.46,
+        1.56,
+        5.06
+      ]
+    },
+    {
+      "n": 6,
+      "settle": 0,
+      "mean": 20.47,
+      "p95": 30.01,
+      "max": 34.68,
+      "slow": 0,
+      "patch": 33,
+      "detail": 71,
+      "panelsDrawn": 384,
+      "MB": 1816.85,
+      "batch": 8.38,
+      "nearVertices": 338993,
+      "phase": [
+        2.86,
+        12.11,
+        0.81,
+        4.68
+      ]
+    },
+    {
+      "n": 7,
+      "settle": 0.01,
+      "mean": 15.99,
+      "p95": 26.69,
+      "max": 29.33,
+      "slow": 0,
+      "patch": 23,
+      "detail": 71,
+      "panelsDrawn": 166,
+      "MB": 1726.76,
+      "batch": 7.03,
+      "nearVertices": 392854,
+      "phase": [
+        1.17,
+        13.42,
+        0.38,
+        1.02
+      ]
+    },
+    {
+      "n": 8,
+      "settle": 0,
+      "mean": 19.51,
+      "p95": 27.82,
+      "max": 31.8,
+      "slow": 0,
+      "patch": 23,
+      "detail": 71,
+      "panelsDrawn": 286,
+      "MB": 1455.65,
+      "batch": 7.82,
+      "nearVertices": 316414,
+      "phase": [
+        1.57,
+        10.9,
+        0.68,
+        6.37
+      ]
+    },
+    {
+      "n": 9,
+      "settle": 0,
+      "mean": 2.95,
+      "p95": 6.67,
+      "max": 7.66,
+      "slow": 0,
+      "patch": 24,
+      "detail": 71,
+      "panelsDrawn": 18,
+      "MB": 815.49,
+      "batch": 9.83,
+      "nearVertices": 16361,
+      "phase": [
+        1.36,
+        0.65,
+        0.27,
+        0.68
+      ]
+    },
+    {
+      "n": 10,
+      "settle": 0,
+      "mean": 24.17,
+      "p95": 35.33,
+      "max": 42.04,
+      "slow": 0,
+      "patch": 92,
+      "detail": 71,
+      "panelsDrawn": 1012,
+      "MB": 2642.63,
+      "batch": 55.25,
+      "nearVertices": 480875,
+      "phase": [
+        2.61,
+        16.43,
+        2.22,
+        2.91
+      ]
+    }
+  ]
+}

@@ -14,6 +14,7 @@ function exposedEnd(e,upper){
  }
  return !inside
 }
+let facadeRanges=[]
 let detailPool=null,architecturalMesh=new Float32Array(0),focusKey='',meshRevision=0,apartCount=0
 const hashUnit=n=>{let k=Math.imul(n^(n>>>16),0x45d9f3b);k=Math.imul(k^(k>>>16),0x45d9f3b);return ((k^(k>>>16))>>>0)/4294967296}
 function normalStrip(e,u,y,w,h,d,m,out=0,top=m){
@@ -233,41 +234,76 @@ function apartment(i,b){
 
 
 // A cache confined to the street or block in view keeps small fittings out of the city mesh.
-function exteriorDetail(){
+// Double-buffer the nearby detail pass. Each task snapshots its view so
+// that continuing it on a later frame never mixes coordinates or LOD.
+let nextWalls=null,spareWalls=null
+function exteriorDetail(sliced=false){
  // An empty detail layer stays empty throughout an overview rotation.
  if(!eye&&scale<1.46){
+  if(nextWalls){spareWalls=nextWalls.data;nextWalls=null}
   if(focusKey!=='far'){
    focusKey='far'
    if(architecturalMesh.length){architecturalMesh=new Float32Array(0);meshRevision++}
   }
   return
  }
- let key=[round(centerX/14),round(centerZ/14),round(yaw*12),round(pitch*12),eye?round(eye.y/15):round(scale*1.7),width,heightPx,eye?1:0].join()
- if(focusKey===key)return
- focusKey=key;meshRevision++
- let old=buf,oldptr=ptr
- buf=detailPool||new Float32Array(27*45000);ptr=0
- function seen(x,y,z,r){
-  let u=x-centerX,v=z-centerZ,d=eye?(u*si-v*co)*cp-(y-eye.y)*sp:1
-  if(eye&&(d< -r||d>420+r))return 0
-  let k=eye?focal/max(3,d):scale
-  let [cx,cy]=project(x,y,z)
-  if((d>0||!eye)&&(cx< -k*r-138||cy< -k*r-138||cx>width+k*r+138||cy>heightPx+k*r+138))return 0
-  return k
+ // Cache wall detail in world space, including the faces behind the camera.
+ // Bucket changes match the actual facade thresholds. Screen visibility is
+ // tested in the draw pass without regenerating vertices during a rotation.
+ const step=eye?12:scale>=8.75?18:scale>=4.1?34:54
+ const tier=eye?round(focal/75):[2.36,3,3.5,3.6,4.1,4.8,7,8.75,12,13].filter(t=>scale>=t).length
+ let key=[round(centerX/step),round(centerZ/step),tier,eye?0:floor(pitch*4),eye?round(eye.y/8):0,width,heightPx,eye?1:0].join()
+ if(focusKey===key){
+  if(nextWalls){spareWalls=nextWalls.data;nextWalls=null}
+  return
  }
- if(typeof facadeRows!=="undefined")frontageDetail(seen)
+ if(nextWalls&&(!sliced||nextWalls.mode!==!!eye||hypot(centerX-nextWalls.x,centerZ-nextWalls.z)>160)){
+  spareWalls=nextWalls.data;nextWalls=null
+ }
+ if(!nextWalls){
+  nextWalls={key,x:centerX,z:centerZ,mode:!!eye,offset:0,ranges:[],
+   data:spareWalls||new Float32Array(27*48000)}
+  nextWalls.iter=buildFacingWalls(nextWalls,step,tier,centerX,centerZ,pitch,scale,eye&&{...eye},focal,width,heightPx)
+  spareWalls=null
+ }
+ const task=nextWalls,old=buf,oldptr=ptr,lastGlow=glow,lastTint=tint,lastPitch=storeyPitch
+ buf=task.data;ptr=task.offset;glow=0;tint=1;storeyPitch=0
+ const until=performance.now()+3.75
+ try{
+  do{
+   if(task.iter.next().done){
+    spareWalls=detailPool;detailPool=buf;architecturalMesh=buf.subarray(0,ptr)
+    focusKey=task.key;facadeRanges=task.ranges;meshRevision++;nextWalls=null
+    break
+   }
+  }while(!sliced||!architecturalMesh.length||performance.now()<until)
+  task.data=buf;task.offset=ptr
+ }finally{buf=old;ptr=oldptr;glow=lastGlow;tint=lastTint;storeyPitch=lastPitch}
+ if(sliced&&(nextWalls||focusKey!==key))requestAnimationFrame(()=>{dirty=true})
+}
+function* buildFacingWalls(task,step,tier,centerX,centerZ,pitch,scale,eye,focal,width,heightPx){
+ const minK=[1.46,2.36,3,3.5,3.6,4.1,4.8,7,8.75,12,13][tier]
+ const pitchMin=max(.35,floor(pitch*4)*.25)
+ const reach=eye?436:min(960,hypot((width*.5+100)/minK,((heightPx*.5+108)/minK+65*cos(pitchMin))/sin(pitchMin))+step)
+ function seen(x,y,z,r){
+  const d=hypot(x-centerX,z-centerZ)
+  if(d>reach+r)return 0
+  return eye?focal/max(3,hypot(d,y-eye.y)-r*.45):scale
+ }
+ if(typeof facadeRows!=="undefined")yield* frontageDetail(seen,centerX,centerZ,eye,scale)
+ yield
  let list=[]
- for(let p of cameraRows(modules,340,850,180)){
+ for(let p of gridAround(modules,centerX,centerZ,reach+135,reach+135)){
   let {e,H,y}=p,x=e.x,z=e.z
-  let dir=eye?(centerX-x)*e.dz-(centerZ-z)*e.dx:-e.dz*si-e.dx*co
-  if(dir<(eye?-12:-.19))continue
+  if(eye&&(centerX-x)*e.dz-(centerZ-z)*e.dx< -12)continue
   let k=seen(x,y-H*.5,z,hypot(H,e.l)*.61)
   if(k<1.46)continue
   list.push([p,k,hypot(x-centerX,z-centerZ)])
  }
  list.sort((a,b)=>a[2]-b[2])
  for(let [p,k,dist] of list){
-  if(ptr>27*220000)break
+  if(ptr>27*(eye?306000:width<760?285000:400000))break
+  const begin=ptr/9
   let {e,base,H,start,end,bays,pitch,i,style,front,code,phase,ground,height}=p
   let w=e.l/bays,ss=style.ss,modern=style.tower,fine=k>=8.75&&dist<(eye?105:112),close=k>=13&&dist<(eye?64:80)
   let pitchH=pitch
@@ -405,8 +441,11 @@ function exteriorDetail(){
     }
    }
   }
+  const R=e.l*.5+3
+  task.ranges.push({start:begin,count:ptr/9-begin,x:e.x,z:e.z,y:base+H*.5,h:H*.5+4,
+    w:abs(e.dx)*R+4,depth:abs(e.dz)*R+4,dx:e.dx,dz:e.dz})
+  yield
  }
- detailPool=buf;architecturalMesh=buf.subarray(0,ptr);buf=old;ptr=oldptr
 }
 function crown(x,y,z,r,m,s,n=6){
  r*=.54

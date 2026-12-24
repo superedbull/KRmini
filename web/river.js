@@ -30,6 +30,8 @@ const woods=[-1206,3200,-1114,3136,-1062,3113,-930,3141,-840,3151,-764,3125,-645
 const estateLand=[-1480,2770,-1286,2673,-1112,2991,-1306,3083,-1369,3038,-1441,2890]
 const {channels,fieldPaths,summitTrails,innerPaths,garageLanes}=riverArea?riverSource.lines:
  {channels:[],fieldPaths:[],summitTrails:[],innerPaths:[],garageLanes:[]}
+const marshWalks=new Set(fieldPaths)
+const wetlandDeck=[-1068,3807,-972,3775,-880,3742,-823,3722]
 const riverTrips=[]
 function officeSites(){
  if(!riverArea)return
@@ -37,6 +39,12 @@ function officeSites(){
  if(D.buildings.length!==35701||D.roads.length!==3297)throw Error('수도산 기준 자료 불일치')
  for(const i of retired){retiredParts.add(i);oldFootprints.add(D.buildings[i])}
  D.buildings.push(...buildings)
+ // AL_D010 point-sized records intersect real model footprints. Retain outlines.
+ for(const [id,lot,h,n,date] of [[11568,'영등동 808-8',12.3,4,'2024-02-03'],[11572,'부송동 1105-13',10.2,3,'2026-10-17']]){
+  const b=D.buildings[id]
+  if(b[14]!==lot)throw Error('건물 지번 불일치 '+id)
+  b.splice(4,4,h,n,6,n);b[15]='단독주택';b[16]=date
+ }
  D.roads.push(...roads)
  for(const line of garageLanes){
   D.roads.push(['service','',line,0,0,0]);widthReviews.set(line,5.25)
@@ -82,6 +90,8 @@ function officeSites(){
   ['dong-library','동산동','동산동 청사와 유천도서관',-1189,3730,.41,.74,166,7],
   ['sudeok','신동','원광대학교 수덕호',-2746,-868,-.36,.79,350,4],
   ['sangdo','어양동','상도지',25,1840,.22,.91,380,4],
+  ['gung-grill','부송동','궁동로2길 12',436.88,-30.26,-1.94544,.49,37,4.7],
+  ['hanaro-crossing','하나로','하나로3길 횡단보도',-558,3171,.114,.93,95,2],
   ['river-south','동산동','동산교 남쪽 물길',-1902,3957,.47,.66,392,6]
  ])riverTrips.push([key,[town,name,x,z,a,e,span,lift]])
  for(const [id,town] of naverCenters){
@@ -98,6 +108,109 @@ function withinRing(a,x,z){
  return yes
 }
 const waterLots=D.areas.filter(r=>r[0]==='water').map(r=>r[2]).concat(western?.waters||[],riverArea?marsh:[])
+// Sparse canopy / roof heights for short-range reflections. One page records
+// 128 m of waterfront plus a 64 m overlap in every direction. Heights are in
+// model metres, not survey data. No screen readback, camera work or tile fetches.
+function waterfrontAtlas(){
+ const rivers=[...channels,...D.roads.filter(r=>r[0]==='stream').map(r=>[5,r[2]])]
+ if(waterfront)rivers.push([16,waterfront])
+ const pages=new Map()
+ function cover(x,z,u,v){
+  for(let i=floor(x/128);i<=floor(u/128);i++)for(let j=floor(z/128);j<=floor(v/128);j++){
+   if(i< -64||i>=64||j< -64||j>=64)continue
+   const key=(i+64)+128*(j+64)
+   if(!pages.has(key))pages.set(key,{i,j})
+  }
+ }
+ for(const a of waterLots){
+  const b=extents(a)
+  cover(b.x-2,b.z-2,b.u+2,b.v+2)
+ }
+ for(const [w,a] of rivers)for(let k=2;k<a.length;k+=2){
+  const x=a[k-2],z=a[k-1],dx=a[k]-x,dz=a[k+1]-z
+  const steps=max(1,ceil(hypot(dx,dz)/32)),r=w/2+18
+  for(let n=0;n<=steps;n++){
+   const u=x+dx*n/steps,v=z+dz*n/steps
+   cover(u-r,v-r,u+r,v+r)
+  }
+ }
+ // Reserve the top-left 128² as the address table. Each water sample
+ // uses a single page, even where a building crosses its central boundary.
+ const width=2048,height=128*ceil((1+pages.size)/16),pixels=new Uint8Array(width*height*2)
+ let page=1
+ for(const [k,p] of pages){
+  const ix=page%16,iz=floor(page/16),address=2*((k%128)+floor(k/128)*width)
+  pixels[address]=ix;pixels[address+1]=iz
+  p.offset=128*(ix+iz*width)
+  p.x=128*p.i-63;p.z=128*p.j-63
+  page++
+ }
+ function edges(x,z,u,v,draw){
+  for(let i=floor((x-64)/128);i<=floor((u+64)/128);i++)
+   for(let j=floor((z-64)/128);j<=floor((v+64)/128);j++){
+    const p=pages.get((i+64)+128*(j+64))
+    if(!p)continue
+    draw(p,max(0,ceil((x-p.x)/2)),max(0,ceil((z-p.z)/2)),min(127,floor((u-p.x)/2)),min(127,floor((v-p.z)/2)))
+   }
+ }
+ // Green 1..127 carries a local channel tangent. No measured flow rate
+ // or downstream direction is implied by the animated wave phase.
+ for(const [w,a] of rivers)for(let k=2;k<a.length;k+=2){
+  const x=a[k-2],z=a[k-1],dx=a[k]-x,dz=a[k+1]-z
+  const r=w/2+1.55,L=dx*dx+dz*dz
+  if(!L)continue
+  const axis=1+round((Math.atan2(dz,dx)/TAU+.5)*126)
+  edges(min(x,x+dx)-r,min(z,z+dz)-r,max(x,x+dx)+r,max(z,z+dz)+r,(p,l,t,b,h)=>{
+   for(let j=t;j<=h;j++)for(let i=l;i<=b;i++){
+    const X=p.x+i*2-x,Z=p.z+j*2-z,f=clamp((X*dx+Z*dz)/L,0,1)
+    if((X-f*dx)**2+(Z-f*dz)**2<=r*r)pixels[2*(p.offset+i+width*j)+1]=axis
+   }
+  })
+ }
+ // Use the same roof triangles as the scene. This keeps inner gardens open.
+ for(let id=0;id<D.buildings.length;id++){
+  if(retiredParts.has(id))continue
+  const o=D.buildings[id],x=o[2],z=o[3],r=o[10]+o[11],H=clamp(round(roofs[id]),1,255)
+  const a=o[8],tris=o[9]
+  edges(x-r,z-r,x+r,z+r,p=>{
+   for(let k=0;k<tris.length;k+=3){
+    const w=tris[k]*2,u=tris[k+1]*2,v=tris[k+2]*2
+    const X=a[w],Z=a[w+1],ax=a[u]-X,az=a[u+1]-Z,bx=a[v]-X,bz=a[v+1]-Z
+    const det=ax*bz-az*bx
+    if(abs(det)<.0001)continue
+    const l=max(0,ceil((X+min(0,ax,bx)-p.x)/2)),b=min(127,floor((X+max(0,ax,bx)-p.x)/2))
+    const t=max(0,ceil((Z+min(0,az,bz)-p.z)/2)),h=min(127,floor((Z+max(0,az,bz)-p.z)/2))
+    for(let j=t;j<=h;j++)for(let i=l;i<=b;i++){
+     const dx=p.x+2*i-X,dz=p.z+2*j-Z,s=(dx*bz-dz*bx)/det,f=(dz*ax-dx*az)/det
+     if(s<0||f<0||s+f>1)continue
+     const pos=2*(p.offset+i+width*j)
+     if(H>pixels[pos]){pixels[pos]=H;pixels[pos+1]=153}
+    }
+   }
+  })
+ }
+ // Keep the lower edge of each canopy open rather than reflecting a solid pole.
+ for(const [x,y,z,r] of facadeTrees){
+  const d=max(1.3,r*1.08)
+  edges(x-d,z-d,x+d,z+d,(p,l,t,b,h)=>{
+   for(let j=t;j<=h;j++)for(let i=l;i<=b;i++){
+    const q=((p.x+i*2-x)**2+(p.z+j*2-z)**2)/(d*d)
+    if(q>1)continue
+    const pos=2*(p.offset+i+width*j),v=r*sqrt(1-q),H=clamp(round(y+1.83*r+v),1,255)
+    if(H>pixels[pos]){pixels[pos]=H;pixels[pos+1]=192+min(63,round(v*8))}
+   }
+  })
+ }
+ return {width,height,pixels}
+}
+function bindWaterfront(g,u){
+ const {width,height,pixels}=waterfrontAtlas(),target=g.TEXTURE_2D
+ g.activeTexture(g.TEXTURE7);g.bindTexture(target,g.createTexture())
+ g.texImage2D(target,0,g.RG8,width,height,0,g.RG,g.UNSIGNED_BYTE,pixels)
+ g.texParameteri(target,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(target,g.TEXTURE_MAG_FILTER,g.NEAREST)
+ g.uniform1i(u('shoreAtlas'),7)
+ g.activeTexture(g.TEXTURE1)
+}
 function riverGround(g,near,line,density,overview){
  function dot(x,z,r,c){g.beginPath();g.arc(x,z,r,0,TAU);g.fillStyle=c;g.fill()}
  function strip(a,w,c){if(near(extents(a)))line(a,w,c)}
@@ -164,23 +277,98 @@ function riverGround(g,near,line,density,overview){
    }
   }
  }
+ // Preserve the source traces for review. Do not paint a dry pavement
+ // across a channel where the imagery cannot confirm the crossing.
+ if(wet)for(let a of fieldPaths){
+  line(a,3.32,'#c5b296');line(a,2,'#ead8bb')
+ }
  for(let a of waterLots)if(near(extents(a))){
   let ring=a.concat(a.slice(0,2))
   line(ring,7.4,'#82945d');line(ring,4.5,'#65886c');line(a,0,'#326d7a',true)
-  line(ring,2.7,'#447f82');line(ring,1,'#89a989')
+  // The red channel rises through the shallows. The material shader uses
+  // that mask to let more sediment colour show through near the bank.
+  line(ring,4.4,'#3a767d');line(ring,2.7,'#447f82');line(ring,.96,'#89a989')
  }
  for(const [w,a] of [...(riverArea?channels:[]),...D.roads.filter(r=>r[0]==='stream').map(r=>[5,r[2]])]){
   if(!near(extents(a)))continue
-  line(a,w+8,'#8da674');line(a,w+3,'#65806a');line(a,w,'#407c82');line(a,w*.74,'#326878')
+  line(a,w+8,'#8da674');line(a,w+3,'#65806a');line(a,w,'#447e82');line(a,w*.87,'#39717c');line(a,w*.74,'#326878')
  }
  if(riverArea&&near({x:-1900,z:3621,u:-1390,v:3935}))line(waterfront,15.8,'#326878')
  if(wet){
-  for(let a of fieldPaths)line(a,3.32,'#c5b296')
-  line([-1068,3807,-972,3775,-880,3742,-823,3722],3.82,'#937151')
+  // Contact shade anchors the timber crossing even beyond shadow-map range.
+  line(wetlandDeck,6.1,'#1f302c45')
+  line(wetlandDeck,3.82,'#937151')
   dot(-953,3771,10,'#967a59');dot(-889,3750,14.5,'#987c60')
  }
 }
 // Fuel sales lots. Approximate pump layout under the mapped canopy.
+// Busong 1105-13. Naver July 2026, frames nnRxD7vS6r8roDqUSq6DEg
+// and PpLv5Lr-4kqk_w0TlxJXmw. Only the two visible elevations are redrawn.
+function gungGrill(i,face,Y,H){
+ const a=sectionOf(face,3),s=sectionOf(face,0),base=Y-H
+ const [wall,rose,trim,clay,wood,brass,cream,slab,glass,pane,shadow,mint]=
+  ['786e64','a7786a','574e43','7e4433','64332a','a09070','eee9dd','afa493','293b40','385056','332d2b','458f68'].map(c=>swatch(c))
+ function skin(e,x,y,w,h,m,d=.07){segmentPanel(e,x,base+y,w,h,m,d)}
+ function bar(e,x,y,w,h,m,d=.12,out=.074){normalStrip(e,x,base+y,w,h,d,m,out)}
+ function windowBay(e,x,y,w,h,n,c){
+  skin(e,x,y,w,h,shadow,.111)
+  for(let k=0;k<n;k++)skin(e,x-w*.5+w*(k+.5)/n,y+.075,w/n-.06,h-.15,k%2?pane:glass,.135)
+  for(let k=0;k<=n;k++)bar(e,x-w*.5+w*k/n,y,.065,h,c,.054,.136)
+  bar(e,x,y-.1,w+.28,.13,trim,.215)
+  bar(e,x,y+h,w+.26,.12,brass,.19)
+ }
+ const w=a.l
+ skin(a,0,-.38,w,H+.38,wall)
+ for(let u=-4.25;u<4.8;u+=1.45)skin(a,u,3.75,.019,6.43,trim,.084)
+ for(let y=3.9;y<H;y+=1.25)skin(a,0,y,w,.022,trim,.086)
+ bar(a,0,H-.21,w,.19,trim,.2)
+ for(let side of [-1,1]){
+  const u=side*(w*.5-.24)
+  bar(a,u,0,.4,H+.24,trim,.17)
+  for(const k of [-1,0,1])bar(a,u+.111*k,3.71,.049,6.67,brass,.071,.228)
+ }
+ // Moulded central recess. The upper windows are offset towards the right.
+ skin(a,.98,5.12,1.56,4.58,rose,.109)
+ for(let k=0;k<3;k++)bar(a,.98,5.75+k*1.3,.64,.38,trim,.08,.127)
+ for(let y of [5.02,9.56]){
+  bar(a,.98,y,1.94,.18,brass,.315)
+  for(let j=-4;j<=4;j++)bar(a,.98+.19*j,y-.155,.105,.155,trim,.26)
+ }
+ for(let y of [4.22,7.37]){
+  windowBay(a,-2.6,y,2.85,1.75,2,wood)
+  for(const k of [-1,1])bar(a,-2.6+k*1.52,y-.02,.12,1.94,brass)
+  bar(a,-2.6,y+1.86,3.38,.12,trim,.27)
+ }
+ skin(a,0,-.2,9.96,3.96,clay,.117)
+ skin(a,0,.03,8.9,2.35,shadow,.13)
+ for(let j=-4;j<=4;j++){
+  skin(a,j*.97,.13,.87,2.22,j===0?shadow:glass,.152)
+  bar(a,j*.97+.45,.06,.08,2.32,wood,.068,.151)
+ }
+ bar(a,-.31,.84,.037,.54,brass,.055,.251)
+ bar(a,0,2.33,9.46,.084,mint,.49,.092)
+ bar(a,0,2.46,9.72,1.39,cream,.24,.123)
+ board(a,0,base+2.48,9.68,1.35,.393,{index:i,gung:'front',idShop:59})
+ for(const k of [-3.4,0,3.4]){
+  bar(a,k,3.91,.055,.065,trim,.52)
+  bar(a,k,3.86,.37,.085,cream,.125,.55)
+ }
+ const u=w*.5-.38
+ bar(a,u,3.94,.225,3.18,cream,.9,.165)
+ const blade={x:a.x+a.dx*u+.615*a.dz,z:a.z+a.dz*u-.615*a.dx,dx:-a.dz,dz:a.dx}
+ for(let k of [1,-1])board({...blade,dx:k*blade.dx,dz:k*blade.dz},0,base+3.95,.88,3.15,.13,{index:i,gung:'blade',idShop:59})
+ // Visible end facing the alley. Stop at the occlusion on the street image.
+ skin(s,-3.99,-.32,5.03,3.6,trim)
+ skin(s,-3.99,3.26,5.03,4.02,rose)
+ for(let k=0;k<5;k++)skin(s,-3.99,3.38+k*.79,5.03,.021,clay,.08)
+ windowBay(s,-3.92,1.03,1.46,1.25,2,cream)
+ windowBay(s,-3.64,4.49,2.84,1.67,3,cream)
+ bar(s,-4.1,3.82,.97,.58,slab,.43,.15)
+ for(let j=0;j<6;j++)skin(s,-4.1,3.9+j*.074,.73,.026,trim,.591)
+ windowBay(s,-3.97,7.65,4.72,1.7,4,slab)
+ bar(s,-3.97,9.48,4.95,.26,cream,.36)
+}
+
 function fuelCanopy(i,y,h){
  const b=D.buildings[i],a=b[8],x=b[2],z=b[3],w=b[10],d=b[11],angle=b[12],base=y-h
  const oil=i===20267,light=swatch('e6e8df'),steel=swatch('617071'),dark=swatch('203338')
@@ -260,7 +448,7 @@ function urbanityEnd(i,e,base,H,w,style){
  board(e,0,base+11.25,width,2.27,.24,{apt:true,style,siteText:style.num,bg:'#735349',ink:'#faf9f5',index:i,urbanity:true})
 }
 function riverObjects(){
- const paths=[...fieldPaths,...summitTrails,...garageLanes,...innerPaths]
+ const paths=[...fieldPaths,...summitTrails,...garageLanes,...innerPaths,wetlandDeck]
  function closeTo(a,x,z,d){
   for(let j=2;j<a.length;j+=2){
    const u=a[j]-a[j-2],v=a[j+1]-a[j-1],p=x-a[j-2],q=z-a[j-1]
@@ -277,7 +465,7 @@ function riverObjects(){
  }
  for(let i=TREES.length-1;i>=0;i--){
   let [x,z]=TREES[i]
-  if(submerged(x,z)||x> -1500&&x< -730&&z>2650&&z<3980&&
+  if(submerged(x,z)||x> -1080&&x< -812&&z>3710&&z<3820&&closeTo(wetlandDeck,x,z,3)||x> -1500&&x< -730&&z>2650&&z<3980&&
     (withinRing(estateLand,x,z)||hitsLot(x,z,.75)||paths.some(a=>closeTo(a,x,z,2.2))||
     x>-1068&&x< -781&&z>2992&&z<3134))TREES.splice(i,1)
  }
@@ -287,7 +475,7 @@ function riverObjects(){
  }
  const occupied=fineRoads.filter(r=>!r.trail&&r.x< -570&&r.u> -1500&&r.z<4000&&r.v>2660)
  function tree(x,z,r){
-  if(submerged(x,z)||hitsLot(x,z,r*.65)||paths.some(a=>closeTo(a,x,z,2.15))||
+  if(submerged(x,z)||hitsLot(x,z,r*.65)||paths.some(a=>closeTo(a,x,z,a===wetlandDeck?3:2.15))||
      occupied.some(q=>x>q.x-20&&z>q.z-20&&x<q.u+20&&z<q.v+20&&closeTo(q.a,x,z,.5*q.w+1)))return
   TREES.push([x,z,r])
  }
@@ -327,7 +515,7 @@ function riverObjects(){
    }
   }
  }
- const deck=[-1068,3807,-972,3775,-880,3742,-823,3722]
+ const deck=wetlandDeck
  for(let j=2;j<deck.length;j+=2){
   const dx=deck[j]-deck[j-2],dz=deck[j+1]-deck[j-1],L=hypot(dx,dz),a=Math.atan2(dz,dx),n=ceil(L/2.4)
   for(let k=0;k<n;k++){
