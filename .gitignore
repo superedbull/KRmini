@@ -1,0 +1,13 @@
+.sites-checkout/
+.openai/
+**/__pycache__/
+*.pyc
+.env*
+node_modules/
+raw/
+build/
+*.zip
+*.log
+dist/
+!web/data/
+!web/data/*

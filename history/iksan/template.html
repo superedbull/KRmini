@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>익산시 · 사계절 3D 도시 산책</title>
+<meta name="description" content="금강에서 만경강까지, 익산의 사계를 만나는 3D 디오라마. 일곱 명소를 확대하고 원하는 시간과 계절을 골라보세요.">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow:hidden;height:100%;overscroll-behavior:none}body{--ink:#193936;--key:#126956;--edge:clamp(16px,2.2vw,36px);color:var(--ink);background:#cde9f1;font:500 16px/1.5 'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.035em;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas,#pins{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab;outline:none}
+#stage:active{cursor:grabbing}
+button,input{color:inherit;cursor:pointer;touch-action:manipulation;font:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;gap:6px;border:0;background:transparent;white-space:nowrap;height:40px;font-size:14px;font-weight:700;letter-spacing:-.04em;padding:0 13px;border-radius:22px;transition:background .16s,transform .18s}
+button:hover{background:#e5f1ec}button:active{transform:scale(.95)}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ee8438;outline-offset:3px}
+button[aria-pressed=true],button.active{background:var(--key);color:#fff}
+svg{width:20px;height:20px;flex-shrink:0;vertical-align:middle;display:block;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.glass{background:#fffffff2;box-shadow:0 4px 15px #1c4e5717,0 1px 3px #17434a10;border:1px solid #fff9;backdrop-filter:blur(12px);border-radius:30px}
+header,#shelf,#nav,#view,#brand,.seasons,#clock,#settings,.buttons,#foot{display:flex;align-items:center}
+header{position:fixed;top:var(--edge);left:var(--edge);right:var(--edge);pointer-events:none;gap:12px;justify-content:space-between}
+header>*{pointer-events:auto}
+#brand{padding:7px 20px 7px 12px;gap:11px;border-radius:20px}
+#brand svg{width:45px;height:44px;stroke:none}
+h1,p,h2,h3{margin:0}h1{font-size:1.56rem;line-height:1.2;letter-spacing:-.075em}
+small{display:block;font:700 11px/1.4 Arial,sans-serif;letter-spacing:.11em;color:#557470;margin-top:2px}
+#settings{gap:12px}
+.seasons,#clock,#nav,#shelf{padding:5px;gap:2px}
+.seasons button{padding:0 13px;gap:7px}
+.seasons svg{width:18px;height:18px}
+#clock{gap:10px;padding-right:18px}#clock output{font:bold 17px Arial;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.round{width:40px;padding:0;border-radius:50%}
+#play{color:white;background:var(--key)}#play:hover{background:#085442}
+#range{width:clamp(140px,15vw,240px);height:38px;position:relative}
+input{padding:0;margin:0;appearance:none;-webkit-appearance:none;background:transparent;border:0;width:100%;height:23px;display:block;outline-offset:0;touch-action:none}
+input::-webkit-slider-runnable-track{height:7px;background:linear-gradient(90deg,#25426b,#6c86bd 19%,#ffba79 26%,#ffe39a 34%,#88d4e8 50%,#ffe39a 66%,#ffae75 76%,#7685b0 83%,#263963);border-radius:12px}
+input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:#155f4c;box-shadow:0 1px 5px #123f7270;border:3px solid white;width:16px;height:16px;border-radius:50%;margin-top:-4.5px}
+input::-moz-range-track{height:7px;background:linear-gradient(90deg,#25426b,#ffba79,#88d4e8,#ffae75,#263963);border-radius:12px}input::-moz-range-thumb{background:var(--key);border:3px solid white;border-radius:50%}
+#ticks{display:flex;justify-content:space-between;color:#486363;font:600 11px/1.2 Arial;padding:0 1px}
+#info,#save,#label,#over,#compass{width:48px;height:48px;padding:0}
+#view{position:fixed;right:var(--edge);top:50%;transform:translateY(-50%);flex-direction:column;gap:12px}
+#compass{width:53px;height:53px}#compass svg{width:44px;height:44px}
+.zoom{display:grid;padding:2px 3px;justify-items:center}
+.zoom button{width:40px;height:43px;padding:0}
+.zoom span{height:1px;width:26px;background:#d9e5e2}
+#nav{position:fixed;bottom:var(--edge);left:50%;transform:translateX(-50%);max-width:calc(100% - 240px);overflow:auto;scrollbar-width:none;scroll-behavior:smooth}
+#nav button{padding:0 clamp(9px,1vw,16px);height:43px}
+#nav svg{width:18px;height:18px}
+#foot{position:fixed;bottom:var(--edge);left:var(--edge);gap:10px;flex-direction:column;align-items:flex-start}
+#shelf{gap:1px}#shelf button{padding:0 10px;height:37px}
+#save{position:fixed;bottom:var(--edge);right:var(--edge)}
+#scale{font:700 12px Arial;text-align:center;text-shadow:0 1px 3px #fff,0 0 6px #fff;min-width:52px}
+#scale:after{display:block;content:'';height:5px;border:solid var(--ink);border-width:0 1.5px 1.5px;margin:4px 0}
+#hint,#notice{position:fixed;left:50%;transform:translateX(-50%);font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
+#hint{bottom:calc(var(--edge) + 67px);padding:6px 14px;color:#395858;background:#ffffffb8;border-radius:25px;transition:opacity .4s}
+#notice{top:19%;padding:10px 18px;border-radius:25px;background:#173834e6;color:white;z-index:12}
+.pin{position:absolute;top:0;left:0;will-change:transform;pointer-events:auto;width:0;height:0}
+.pin button{position:absolute;bottom:15px;left:0;transform:translateX(-50%);height:33px;background:#fffffff5;box-shadow:0 2px 8px #103e4033;border:1px solid #fff;border-radius:11px;padding:0 11px 1px;gap:5px;font-size:14px;color:#183c33}
+.pin button:before{content:'';position:absolute;width:2px;height:15px;top:100%;background:white;box-shadow:0 1px 3px #21473955}
+.pin button:after{content:'';position:absolute;top:calc(100% + 12px);width:7px;height:7px;border-radius:50%;background:var(--key);border:2px solid white;box-shadow:0 2px 3px #1225}
+.pin button:hover,.pin button:hover svg{color:white;background:var(--key)}
+.pin svg{width:17px;height:17px;color:var(--key)}
+#story{position:fixed;left:var(--edge);top:calc(var(--edge) + 82px);width:min(296px,32vw);border-radius:22px;padding:20px 22px;box-shadow:0 6px 22px #18334220}
+#story h2{letter-spacing:-.06em;font-size:23px;margin-bottom:7px}
+#story p,dialog p{color:#455c58;word-break:keep-all;line-height:1.65}
+#story small{font-family:inherit;color:var(--key);letter-spacing:-.015em;font-size:14px;margin:0 0 5px}
+#closeStory,#hideInfo{position:absolute;right:8px;top:8px}
+#follow{margin-top:14px;border:1px solid #a3c5b6}
+dialog{color:var(--ink);width:min(465px,92vw);max-height:80dvh;border:0;border-radius:25px;padding:28px;box-shadow:0 15px 100px #102c3d44}
+dialog h3{font-size:17px;margin:19px 0 5px}dialog h2{font-size:24px}dialog p{font-size:16px;margin:6px 0 10px}
+dialog::backdrop{background:#16374152;backdrop-filter:blur(4px)}
+dialog a{color:var(--key);font-size:14px;margin-right:14px}
+[hidden]{display:none!important}
+@media(max-width:1110px){
+ #nav button{padding:0 10px}#nav button:not(:first-child) svg{display:none}
+ #settings{gap:7px}.seasons button{padding:0 10px}
+}
+@media(max-width:920px){
+ #nav{max-width:calc(100% - 32px);bottom:15px}#foot{bottom:87px}
+ #save{bottom:87px}#settings{gap:8px}#range{width:120px}#clock{gap:7px;padding-right:12px}#brand{gap:6px;padding:6px 13px}
+ #brand svg{width:38px}h1{font-size:22px}small{font-size:10px}
+ .seasons button{padding:0 8px;gap:4px}#hint{display:none}
+}
+@media(max-width:760px){
+ body{--edge:13px}header{align-items:flex-start}#brand{padding:4px 11px 4px 7px;border-radius:15px}#brand svg{width:33px;height:40px}h1{font-size:20px}
+ #settings{display:contents}.seasons{padding:4px;gap:1px}.seasons button{height:36px;padding:0 10px}
+ #clock{position:absolute;top:59px;right:0;gap:9px;padding:4px 14px 4px 5px}#range{width:min(44vw,200px)}
+ #play{width:35px;height:35px}#info{position:absolute;left:0;top:60px}
+ #compass,#over,#save,#info,#label{width:42px;height:42px}
+ .zoom button{width:34px;height:37px}#view{gap:8px;top:52%}#compass svg{width:38px;height:38px}
+ #nav{width:max-content;max-width:calc(100% - 24px);padding:4px}
+ #nav button{font-size:14px;height:39px;padding:0 12px}#foot,#save{bottom:79px}#shelf{padding:3px}
+ #scale{display:none}#story{top:auto;bottom:79px;width:calc(100% - 26px);padding:12px 17px;border-radius:19px}
+ #story h2{font-size:19px;display:inline;margin-right:6px}#story small{display:inline;margin-right:6px}#story p{font-size:14px;line-height:1.45;margin-top:4px}#follow{height:32px;margin-top:6px}
+ .pin button{height:29px;font-size:13px;padding:0 7px;gap:3px}.pin svg{width:14px;height:14px}
+ body.focused #save,body.focused #foot{display:none}
+}
+@media(max-width:440px){.seasons button{flex-direction:column;gap:0;width:39px;height:40px;font-size:12px}.seasons svg{width:16px;height:16px}#brand small{font-size:9px}#nav button:first-child{position:sticky;left:0;background:#fff;box-shadow:4px 0 5px #173e391a;z-index:2}#nav button:first-child[aria-pressed=true]{background:var(--key)}}
+@media(max-width:345px){#brand svg{display:none}#range{width:112px}.seasons button{width:36px}}
+@media(max-height:550px){#hint,#scale{display:none}#story{width:250px;top:88px;bottom:auto;max-height:50vh;overflow:auto}#view{gap:5px;top:51%;flex-wrap:wrap;height:180px;align-content:flex-end}#foot,#save{bottom:68px}#settings #clock{top:52px}#info{top:52px}#nav button{height:36px}}
+</style>
+</head>
+<body>
+<main id="stage" tabindex="0" aria-label="익산시 3D 디오라마. 드래그로 회전하고 휠로 확대합니다.">
+<canvas id="sky"></canvas><canvas id="scene"></canvas>
+</main>
+<div id="pins"></div>
+<header>
+<div class="glass" id="brand">
+<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="34" cy="11" r="7.1" fill="#ffa752"/><path fill="#6ab181" d="M1 35L11 22L20 30L33 20L47 35Z"/><path fill="#146653" d="M20 3L22 10L29 14H24V17L32 21H25V24L35 28H27V34H13V28H5L15 24V21H8L16 17V14H11L18 10Z"/><path fill="#fff" d="M19 30H21V34H19Z"/><path stroke="#146653" stroke-width="3" d="M3 37Q13 33 25 37T45 37M9 42Q15 40 25 42T40 42"/></svg>
+<div><h1>익산시</h1><small>IKSAN · KOREA</small></div>
+</div>
+<div id="settings">
+<div id="seasons" class="seasons glass" role="group" aria-label="계절"></div>
+<div id="clock" class="glass"><button class="round" id="play" aria-label="하루 재생"></button><output id="time" for="hour">14:30</output><div id="range"><input type="range" min="0" max="1440" step="1" value="870" id="hour" aria-label="시각"><div id="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div></div>
+<button id="info" class="glass" aria-label="작품 소개와 사용법" data-icon="info"></button>
+</div></header>
+<aside id="view" aria-label="보기 설정">
+<button class="glass" id="compass" aria-label="북쪽 정렬"><svg viewBox="0 0 48 48"><g id="needle"><text x="24" y="11" text-anchor="middle" fill="#274644" font-weight="bold" font-size="10" stroke="none">N</text><path fill="#ec5b44" stroke="none" d="M24 13L30 27L24 25L18 27Z"/><path fill="#264e4b" stroke="none" d="M24 40L30 27L24 25L18 27Z"/></g></svg></button>
+<div class="zoom glass"><button aria-label="확대" id="plus" data-icon="plus"></button><span></span><button aria-label="축소" id="minus" data-icon="minus"></button></div>
+<button class="glass" id="over" data-icon="layers" aria-label="위에서 보기"></button>
+<button class="glass" id="label" data-icon="pin" aria-label="명소 표시 전환" aria-pressed="true"></button>
+</aside>
+<div id="foot"><div id="scale"></div><div class="glass" id="shelf"><button id="traffic" class="round" aria-label="교통 일시정지" data-icon="pause"></button><button id="speed" aria-label="이동 속도 변경">1×</button></div></div>
+<button id="save" class="glass" data-icon="camera" aria-label="현재 장면 저장"></button>
+<div id="hint">드래그로 회전 · 휠로 확대 · 우클릭 드래그로 이동</div>
+<nav id="nav" class="glass" aria-label="주요 명소"></nav>
+<article class="glass" id="story" hidden><button id="closeStory" class="round" aria-label="전경으로 돌아가기" data-icon="close"></button><small></small><h2></h2><p></p><button id="follow" hidden>열차 따라가기</button></article>
+<dialog id="guide">
+<button id="hideInfo" class="round" aria-label="닫기" data-icon="close"></button>
+<h2>익산의 사계</h2>
+<p>금강이 휘어지는 웅포부터 만경강을 따라 펼쳐진 들판까지, 익산 곳곳을 한 손으로 돌려 보는 3D 모형입니다.</p>
+<h3>시점 바꾸기</h3><p>화면을 끌면 회전하고, 휠을 굴리거나 두 손가락을 벌리면 확대됩니다. 오른쪽 버튼이나 두 손가락으로 화면을 옮기세요. 원하는 곳을 두 번 누르면 그곳에 다가갑니다.</p>
+<h3>도시 둘러보기</h3><p>지도나 하단 목록에서 명소를 고르세요. 익산역에서는 열차를 따라갈 수 있습니다. 나침반으로 북쪽을 맞추고, 겹친 사각형 버튼으로 위에서 볼 수 있습니다.</p>
+<p>시간 옆 재생 버튼은 하루를 2분으로 압축합니다. T 키로 시간 재생, 스페이스바로 교통, Esc 키로 전경을 선택할 수 있습니다. 카메라 버튼으로 장면을 저장하세요.</p>
+<h3>모형과 자료</h3>
+<p>익산시 행정지도를 참고해 경계와 물길을 단순화했습니다. 지형 높이와 명소 크기는 강조했고, 도로·철도와 건물·나무의 위치는 모형에 맞춰 재구성했습니다. 축척은 지면 기준의 어림값이며 교통과 햇빛은 연출입니다.</p>
+<a href="https://www.iksan.go.kr/tour/" target="_blank" rel="noopener">익산시 문화관광</a>
+<a href="https://library.kei.re.kr/pyxis-api/1/digital-files/5471adf7-1bea-43c2-a83c-e82140cd7f0c#page=100" target="_blank" rel="noopener">행정지도 참고 자료</a>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<script>
+/*APP*/
+</script>
+</body></html>
