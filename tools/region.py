@@ -51,7 +51,7 @@ def records(path, prefix, names, listing):
                     except ValueError:
                         pass
                     return None
-                properties.update(usage=field('A9'), height_m=positive('A16'),
+                properties.update(lot=field('A5'), approved=field('A28'), usage=field('A9'), height_m=positive('A16'),
                                   floors=positive('A26'), name=field('A24'), block=field('A25'))
             yield f'{path.stem}/{i + 1}', properties, geom
 
