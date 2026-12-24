@@ -235,6 +235,12 @@ function frontageDetail(seen){
 function flowerBuilding(i,face,y,h){
  const e=sectionOf([face[6],face[11]],0),w=e.l,H=h/4,base=y-h
  const [ink,wall,glass,red,dark,slat]=coffeeInk
+ // The GIS wall has a projecting bay at vertex 7 and a recessed central door.
+ // Set the screen at the front support plane and return the sides to the wall.
+ const projection=max(0,...face.map(p=>(p[0]-e.x)*e.dz-(p[2]-e.z)*e.dx))
+ if(projection>1.1||w<12||w>14)throw Error('배산로3길 점포 외벽 재확인')
+ e.x+=projection*e.dz;e.z-=projection*e.dx
+ normalStrip(e,0,base,w,h,projection+.07,wall,-projection-.055)
  const panel=(u,v,W,L,m,d)=>segmentPanel(e,u,v,W,L,m,d)
  const sign=(txt,u,dy,W,L,bg,color)=>board(e,u,base+dy,W,L,.286,{siteText:txt,index:i,bg,ink:color})
  for(let l=0;l<4;l++){

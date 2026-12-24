@@ -95,7 +95,13 @@ const check=String.raw`
    assert.equal(rows.length,count)
    assert(rows.every(b=>styleFor(b).num&&roofStudy(b,styleFor(b))))
   }
-  assert(panels.some(p=>p.siteText==='COFFEE FLOWER'))
+  const cafe=panels.find(p=>p.siteText==='COFFEE FLOWER')
+  assert(cafe)
+  const front=D.buildings[cafe.index][8]
+  for(let j=0;j<front.length;j+=2){
+   const gap=(cafe.x-front[j])*cafe.dz-(cafe.z-front[j+1])*cafe.dx
+   assert(gap>.24,'Store lettering intersects the facade')
+  }
  }
  console.log('Network',onRoad.size,'links',surveyRows.filter(([i])=>i<0).length,'road-only views',surveyRows.filter(([,r])=>r.review).length,'remote matches')
  if(process.argv.includes('--streets')){
