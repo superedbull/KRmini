@@ -1,6 +1,8 @@
 """No network or live credentials required."""
 import json
 import os
+import tempfile
+from pathlib import Path
 from unittest import TestCase,main
 from unittest.mock import patch
 from urllib.parse import parse_qs,urlsplit
@@ -44,4 +46,15 @@ class TestProbe(TestCase):
     def test_filter(self):
         with self.assertRaises(ValueError):v.parameters('roads',(-1,-1,1,1),'')
         with self.assertRaises(ValueError):v.parameters('roads',v.pilot_bbox(),'https://user:pwd@invalid/')
+    def test_window_session(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            with patch.object(v,'probe',return_value={'status':'ok','sample':1}):
+                result=v.run_once('never-print-me',lambda i,k:None,folder)
+            self.assertEqual(len(result),7)
+            self.assertNotIn('VWORLD_API_KEY',os.environ)
+            self.assertNotIn('never-print-me',next(folder.glob('*.json')).read_text('utf8'))
+            with patch.object(v,'probe',side_effect=OSError()):
+                with self.assertRaises(OSError):v.run_once('never-print-me',lambda i,k:None,folder)
+            self.assertNotIn('VWORLD_API_KEY',os.environ)
 if __name__=='__main__':main()

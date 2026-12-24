@@ -86,12 +86,101 @@ def probe(layer,bbox,domain,connection=http.client.HTTPSConnection):
             try:conn.close()
             except Exception:pass
 
+def save_summary(bounds, data, folder=None):
+    from datetime import datetime, timezone
+    folder=folder or Path(__file__).resolve().parents[1]/'build'
+    folder.mkdir(parents=True,exist_ok=True)
+    name=datetime.now(timezone.utc).strftime('vworld-%Y%m%dT%H%M%S%fZ.json')
+    with (folder/name).open('x',encoding='utf8') as f:
+        json.dump(dict(bounds=bounds,layers=data),f,ensure_ascii=False,indent=2)
+    return name
+
+def run_once(secret, notify, folder=None):
+    """One short-lived process. No work is scheduled after this window closes."""
+    bbox=pilot_bbox()
+    results={}
+    try:
+        os.environ['VWORLD_API_KEY']=secret.strip()
+        for i,k in enumerate(LAYERS,1):
+            notify(i,k)
+            result=probe(k,bbox,os.environ.get('VWORLD_DOMAIN',''))
+            results[k]=result
+            if result['status'] not in ('ok','no_features_in_box'):
+                break
+    finally:
+        os.environ.pop('VWORLD_API_KEY',None)
+    save_summary(bbox,results,folder)
+    return results
+
+def window():
+    import tkinter as tk
+    import threading
+    import queue
+    q=queue.Queue()
+    root=tk.Tk()
+    root.title('미니 익산  ·  브이월드 연결')
+    root.resizable(False,False)
+    bg='#f5f8f7'
+    root.configure(bg=bg,padx=26,pady=22)
+    def label(text,size=10,bold=False,color='#27413f'):
+        widget=tk.Label(root,text=text,bg=bg,fg=color,justify='left',anchor='w',
+                        font=('Malgun Gothic',size,'bold' if bold else 'normal'))
+        widget.pack(fill='x',pady=4)
+        return widget
+    label('무왕로 × 하나로',17,True)
+    label('브이월드 인증키를 아래 칸에 붙여넣으세요.  (Ctrl + V)')
+    field=tk.Entry(root,show='●',exportselection=False,width=43,font=('Malgun Gothic',12),relief='solid',bd=1)
+    field.pack(fill='x',ipady=7,pady=8)
+    label('인증키는 브이월드 공식 서버(api.vworld.kr)에만 보냅니다.\n이 PC에는 키가 빠진 조회 결과 요약만 남습니다.',9)
+    state=label('입력을 기다리고 있어요.',10,True)
+    names=dict(zip(LAYERS,['도로','도로구간','건물','지적도','읍면동','하천','공원구역']))
+    def worker(secret):
+        try:
+            data=run_once(secret,lambda i,k:q.put(('progress',f'{i} / {len(LAYERS)}   {names[k]} 조회 중…')))
+            done=sum(r['status'] in ('ok','no_features_in_box') for r in data.values())
+            if done==len(LAYERS):
+                q.put(('end','조회 완료  ·  창을 닫고 채팅에 “조회했어”라고 알려주세요.'))
+            else:
+                k=next(reversed(data))
+                q.put(('end',f'{names[k]} 조회 중단  ·  채팅에 “조회가 멈췄어”라고 알려주세요.'))
+        except Exception:
+            q.put(('end','저장 실패  ·  채팅에 “저장 실패”라고 알려주세요.'))
+    def poll():
+        while not q.empty():
+            kind,msg=q.get_nowait()
+            state.configure(text=msg)
+            if kind=='end':
+                button.configure(state='normal',text='닫기',command=root.destroy)
+                return
+        root.after(120,poll)
+    def start():
+        text=field.get().strip()
+        if not text or any(c.isspace() for c in text) or len(text)>256 or '://' in text:
+            state.configure(text='인증키만 복사해서 다시 붙여넣으세요.')
+            field.delete(0,'end')
+            return
+        field.delete(0,'end')
+        field.configure(state='disabled')
+        button.configure(state='disabled',text='조회 중')
+        root.unbind('<Return>')
+        threading.Thread(target=worker,args=(text,),daemon=True).start()
+        root.after(100,poll)
+    button=tk.Button(root,text='조회 시작',command=start,bg='#07685d',fg='white',
+                     relief='flat',font=('Malgun Gothic',11,'bold'),pady=8)
+    button.pack(fill='x',pady=(8,0))
+    root.bind('<Return>',lambda e:start())
+    field.focus_set()
+    root.mainloop()
+    return 0
+
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--window',action='store_true',help='Open the local Korean key entry window')
     cli.add_argument('--layer',choices=[*LAYERS,'all'],default='roads')
     cli.add_argument('--bbox',nargs=4,type=float,default=pilot_bbox(),metavar=('W','S','E','N'))
     cli.add_argument('--save-summary',action='store_true',help='Write a new aggregate report in build/ without raw features')
     args=cli.parse_args()
+    if args.window:return window()
     domain=os.environ.get('VWORLD_DOMAIN','')
     data={}
     for k in (LAYERS if args.layer=='all' else [args.layer]):
@@ -101,12 +190,7 @@ def main():
     report=json.dumps(data,ensure_ascii=False,indent=2)
     print(report)
     if args.save_summary:
-        from datetime import datetime, timezone
-        folder=Path(__file__).resolve().parents[1]/'build'
-        folder.mkdir(parents=True,exist_ok=True)
-        name=datetime.now(timezone.utc).strftime('vworld-%Y%m%dT%H%M%S%fZ.json')
-        with (folder/name).open('x',encoding='utf8') as f:
-            json.dump(dict(bounds=args.bbox,layers=data),f,ensure_ascii=False,indent=2)
+        name=save_summary(args.bbox,data)
         print('Saved build/'+name)
     return int(any(r['status'] not in ('ok','no_features_in_box') for r in data.values()))
 
