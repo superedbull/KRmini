@@ -54,7 +54,7 @@ function reservedUI(){
  return hudBounds
 }
 function drawEstateLabels(c,small){
- const reserved=reservedUI()
+ const reserved=posterBounds?[...reservedUI(),posterBounds]:reservedUI()
  let stamp=stillFrame+'|'+estateFocus+'|'+hudKey
  const font='700 '+(small?12:13)+'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif'
  c.font=font

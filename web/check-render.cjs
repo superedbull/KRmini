@@ -54,6 +54,32 @@ const check=String.raw`
   for(let key of ['speed50','muwang-guide'])assert.equal(panels.filter(p=>p.venue===key).length,1)
   for(let p of panels)if(p.venue)drawBoard(p,canvasOf(512))
   assert(legends.includes('무왕로')&&legends.includes('Muwang-ro'))
+  const ads=panels.filter(p=>p.venue==='brand/martPoster')
+  assert.equal(ads.length,1)
+  const ad=ads[0]
+  assert.equal(ad.index,6158)
+  assert(ad.dz>.01&&ad.dx<-.99)
+  let rect
+  const oldDraw=ctx.drawImage
+  martPoster={naturalWidth:1190,naturalHeight:1322}
+  ctx.drawImage=(img,x,y,w,h)=>{rect=[x,y,w,h]}
+  drawBoard(ad,canvasOf(1024))
+  const [x,y,w,h]=rect
+  assert(x>=0&&y>=0&&x+w<=1&&y+h<=1)
+  assert(abs(ad.w*w/(ad.h*h)-1190/1322)<.00001)
+  ctx.drawImage=oldDraw;martPoster=null
+  visitStreet(55);prepareCamera()
+  assert(eye&&mode==='drone'&&abs(hypot(eye.x-ad.x,eye.z-ad.z)-20)<.01)
+  const [px,py]=project(ad.x,ad.y,ad.z)
+  assert(abs(px-width/2)<width*.12&&abs(py-heightPx/2)<heightPx*.14)
+  addBoards()
+  const tile=artSlots.slice(0,4).find(v=>v?.id===ad.id)
+  assert(tile&&posterBounds&&posterBounds.left<px&&posterBounds.right>px)
+  tile.dirty=false;stillFrame='static-camera'
+  let copies=0;ctx.drawImage=()=>copies++
+  installMartArt({naturalWidth:1190,naturalHeight:1322})
+  assert.equal(copies,1);assert(tile.dirty&&!stillFrame)
+  ctx.drawImage=oldDraw;martPoster=null
   for(let j of [26,53,54]){visitStreet(j);prepareCamera();assert(Number.isFinite(cam.k))}
  }
  {let count=0,numbered=0,ref={},signs=0
