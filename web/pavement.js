@@ -169,6 +169,16 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   grad.addColorStop(0,'#132f1c72');grad.addColorStop(1,'#1c331800')
   g.fillStyle=grad;g.fillRect(u-r*2,v-r*2,r*4,r*4)
  }
+ if(near({x:389,u:480,z:640,v:788})){
+  line([...atOn(-51,16),...atOn(-51,43),...atOn(68,43),...atOn(68,16)],1,'#777e82',true)
+  line([...atOn(-49,40.59),...atOn(68,40.59)],.24,'#eee7db')
+  for(let u of [-47,24,59])line([...atOn(u,20),...atOn(u,40)],.14,'#f8f2cc')
+ }
+ if(near({x:-531,u:-490,z:-309,v:-264}))line([-531,-303,-510,-306,-504,-268,-525,-265],1,'#848784',true)
+ if(near({x:-2187,u:-2080,z:1749,v:1895})){
+  for(let [u,v,a] of countyBays){g.save();g.translate(u,v);g.rotate(a);g.fillStyle='#868c86';g.fillRect(-1.44,-2.8,2.88,5.6);g.restore()}
+  line([-2112.2,1811,-2110,1815.5,-2105.1,1823.5,-2104,1826],2.45,'#c2b9a2')
+ }
  for(let [i,a] of F.lanes.entries())if(near(extents(a))){
   let p=CLEAR.lanes[1][i]
   street(a,5.32,p,.58,'#e2daca');street(a,5.32,p,0,'#8d9393')
@@ -185,6 +195,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
  // Preserve the coverage of subpixel road paint at district scale.
  const hair=clamp(.75/density,.13,.54),stripe=max(hair,.145)
  for(let b of segments){
+  if(b.id===503)continue // The pilot draws each crossing at its surveyed node.
   let {a,w,trail,profile}=b
   if(trail){street(a,w,profile,.32,'#af9e86');street(a,w,profile,0,'#ead8bb');continue}
   const margin=w>=8?2.44:w>=5?1.26:.6
@@ -235,7 +246,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
    g.restore();s+=l
   }
  }
- for(let [k,u,v,a,w] of ST.points)if(k==='crossing'&&!crossings6.some(r=>hypot(r.x-u,r.z-v)<22)&&abs(u-x)<size*.68&&abs(v-z)<size*.68){
+ for(let [k,u,v,a,w] of ST.points)if(k==='crossing'&&hypot(u-pilotSite.x,v-pilotSite.z)>33&&!crossings6.some(r=>hypot(r.x-u,r.z-v)<22)&&abs(u-x)<size*.68&&abs(v-z)<size*.68){
   g.save();g.translate(u,v);g.rotate(a)
   if(k==='traffic_signals'){g.fillStyle='#6c767b';g.fillRect(-w*.55,-w*.5,w*1.1,w)}
   g.fillStyle='#f2eee4'
@@ -246,7 +257,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   }
   g.restore()
  }
- paintJunctions(g,x,z,size)
+ paintJunctions(g,x,z,size,density)
  paintSeonhwa(g,x,z,size)
  if(hypot(x+511,z-684)<size+40){
   g.save();g.translate(-511.04,684.2);g.rotate(1.54)

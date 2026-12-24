@@ -6,15 +6,38 @@ const frontage53=[-2118.35,1900.46,-2128.1,1881.5,-2142.55,1847.75,-2166,1804,-2
 for(let r of ST.routes)if(r[0]==='선화로53길'){r[4]=frontage53;r[2]=6.55}
 for(let r of D.roads)if(r[1]==='선화로53길'){r[2]=frontage53;r[3]=2}
 const global101=D.buildings.length
-D.buildings.push(['apartments','오투그란데 글로벌카운티 101동',-2100.4,1867.6,47.8,16,9,0,[-2122.26,1867.3,-2112.47,1863.56,-2106.29,1863.94,-2084,1857.81,-2080.3,1871.35,-2104,1877.93,-2105.4,1873.81,-2118.68,1876.62],[0,1,2,2,3,4,2,4,6,4,5,6,0,2,6,0,6,7],41,13,-.27,8,'마동','공동주택',''])
+// Seonhwa-ro 53-gil 10. The provincial footprint file leaves this parcel blank.
+// End floors 16/20/20 per building register summaries. Wings, offsets, parking
+// and height in metres reconstructed from aerial and public exterior views.
+// https://hogangnono.com/apt/dIDfc
+const globalTowers=[
+ ["apartments","오투그란데 글로벌카운티 101동",-2112.5,1871.5,47.8,16,9,0,[-2127.5,1862.5,-2120.1,1853.7,-2110.7,1861.9,-2109.5,1871.4,-2094.9,1868.7,-2092.7,1876.6,-2106.5,1880.4,-2108.5,1881.7,-2118.3,1883.15,-2122.0,1875.3],[3,9,8,3,7,6,6,5,4,0,2,1,2,9,3,3,6,4,9,2,0,7,3,8],36,15,-0.23,10,"마동 385","공동주택","20220128",[[0,13,[-2127.5,1862.5,-2120.1,1853.7,-2110.7,1861.9,-2109.5,1871.4,-2094.9,1868.7,-2092.7,1876.6,-2106.5,1880.4,-2108.5,1881.7,-2118.3,1883.15,-2122.0,1875.3],[3,9,8,3,7,6,6,5,4,0,2,1,2,9,3,3,6,4,9,2,0,7,3,8]],[13,16,[-2127.5,1862.5,-2120.1,1853.7,-2110.7,1861.9,-2109.5,1871.4,-2112.8,1877.7,-2122.0,1875.3],[3,5,4,5,3,2,2,1,0,5,2,0]]]],
+ ["apartments","오투그란데 글로벌카운티 102동",-2128.3,1832.5,59.6,20,9,0,[-2140.75,1824.15,-2133.98,1816.87,-2125.9,1824.2,-2125.4,1827.4,-2113.9,1816.7,-2106.8,1824.3,-2118.6,1835.9,-2122.7,1837.1,-2123.75,1846.0,-2133.85,1844.72,-2132.9,1837.0,-2137.4,1835.45],[3,11,10,10,9,8,3,6,5,5,4,3,0,2,1,11,3,0,10,8,7,6,3,7,0,3,2,10,7,3],36,15,-0.23,12,"마동 385","공동주택","20220128",[[0,16,[-2140.75,1824.15,-2133.98,1816.87,-2125.9,1824.2,-2125.4,1827.4,-2113.9,1816.7,-2106.8,1824.3,-2118.6,1835.9,-2122.7,1837.1,-2123.75,1846.0,-2133.85,1844.72,-2132.9,1837.0,-2137.4,1835.45],[3,11,10,10,9,8,3,6,5,5,4,3,0,2,1,11,3,0,10,8,7,6,3,7,0,3,2,10,7,3]],[16,18,[-2140.75,1824.15,-2133.98,1816.87,-2125.9,1824.2,-2125.4,1827.4,-2113.9,1816.7,-2106.8,1824.3,-2118.6,1835.9,-2122.7,1837.1,-2132.1,1835.9,-2137.4,1835.45],[0,9,8,5,3,6,3,5,4,0,2,1,3,0,8,6,3,7,0,3,2,7,3,8]],[18,20,[-2140.75,1824.15,-2133.98,1816.87,-2125.9,1824.2,-2125.4,1827.4,-2132.1,1835.9,-2137.4,1835.45],[0,5,4,0,3,2,2,1,0,3,0,4]]]],
+ ["apartments","오투그란데 글로벌카운티 103동",-2159,1782,59.6,20,9,0,[-2171.45,1773.65,-2164.68,1766.37,-2156.6,1773.7,-2156.1,1776.9,-2144.6,1766.2,-2137.5,1773.8,-2149.3,1785.4,-2153.4,1786.6,-2154.45,1795.5,-2164.55,1794.22,-2163.6,1786.5,-2168.1,1784.95],[3,11,10,10,9,8,3,6,5,5,4,3,0,2,1,11,3,0,10,8,7,6,3,7,0,3,2,10,7,3],36,15,-0.23,12,"마동 385","공동주택","20220128",[[0,16,[-2171.45,1773.65,-2164.68,1766.37,-2156.6,1773.7,-2156.1,1776.9,-2144.6,1766.2,-2137.5,1773.8,-2149.3,1785.4,-2153.4,1786.6,-2154.45,1795.5,-2164.55,1794.22,-2163.6,1786.5,-2168.1,1784.95],[3,11,10,10,9,8,3,6,5,5,4,3,0,2,1,11,3,0,10,8,7,6,3,7,0,3,2,10,7,3]],[16,17,[-2171.45,1773.65,-2164.68,1766.37,-2156.6,1773.7,-2156.1,1776.9,-2144.6,1766.2,-2137.5,1773.8,-2149.3,1785.4,-2153.4,1786.6,-2162.8,1785.4,-2168.1,1784.95],[0,9,8,5,3,6,3,5,4,0,2,1,3,0,8,6,3,7,0,3,2,7,3,8]],[17,20,[-2171.45,1773.65,-2164.68,1766.37,-2156.6,1773.7,-2156.1,1776.9,-2162.8,1785.4,-2168.1,1784.95],[0,5,4,0,3,2,2,1,0,3,0,4]]]]
+]
+D.buildings.push(...globalTowers)
+const countyBays=[[-2142.1,1802.82,-0.5061],[-2139.8,1801.55,-0.5061],[-2137.5,1800.27,-0.5061],[-2135.2,1799.0,-0.5061],[-2132.9,1797.72,-0.5061],[-2130.6,1796.45,-0.5061],[-2147.31,1790.17,-1.0123],[-2145.91,1787.94,-1.0123],[-2144.52,1785.71,-1.0123],[-2131.0,1785.7,1.0821],[-2129.77,1788.02,1.0821],[-2128.53,1790.34,1.0821],[-2127.3,1792.67,1.0821],[-2126.06,1794.99,1.0821],[-2109.65,1848.05,1.0297],[-2108.29,1850.31,1.0297],[-2106.94,1852.56,1.0297],[-2105.58,1854.82,1.0297],[-2104.23,1857.07,1.0297],[-2117.0,1850.0,-0.5411],[-2134.0,1812.4,-0.4712],[-2131.66,1811.21,-0.4712],[-2129.31,1810.01,-0.4712],[-2126.97,1808.82,-0.4712],[-2124.63,1807.62,-0.4712]]
+const countyDrives=[[-2166,1804,-2156,1799.4,-2151.7,1800.2,-2145,1809.9,-2139,1807.9,-2123.6,1800.6],[-2151.7,1800.2,-2143,1795.5,-2136.3,1783.8],[-2123.6,1800.6,-2119.9,1802.3,-2112.2,1811],[-2104,1826,-2109,1831.7,-2117.7,1839.5,-2114.2,1846],[-2109,1831.7,-2103,1842,-2101,1846.4]]
 for(let j of OBS.clearPoints.slice().reverse())ST.points.splice(j,1)
 D.paths5.push(...OBS.paths)
-F.lanes.push(...OBS.lanes)
+F.lanes.push(...OBS.lanes,...countyDrives)
 for(let [a,idx] of [[F.parking,OBS.clearCars],[F.bays,OBS.clearBays],[TREES,OBS.clearTrees]])for(let i of [...idx].reverse())a.splice(i,1)
 // Leave clearance at the west gable of Grand Town 101, where a generated crown cut through the wall.
 for(const tree of TREES)if(Math.hypot(tree[0]+653.18,tree[1]-138.23)<.12)tree[2]=.99
 // Use the centreline tags only on the portion they describe.
+// Only an approved, whole-link width can override the fallback.
+// Reject stale matches when the source centreline changes.
+const widthReviews=new Map()
+function roadKey(k,name,a){return [k,name,a.length,a[0],a[1],a.at(-2),a.at(-1)].join('|')}
+if(typeof REVIEWED!=='undefined')for(const q of REVIEWED){
+ const road=D.roads[q.id]
+ if(!road||q.key!==roadKey(...road)||!q.source||!q.date||!q.approved||
+    !Number.isFinite(q.width)||q.width<1||q.width>65||widthReviews.has(road[2]))
+    throw Error('Unreviewed or stale road survey '+q.id)
+ widthReviews.set(road[2],q.width)
+}
 function widthOf(k,name,a,n,one){
+ if(widthReviews.has(a))return widthReviews.get(a)
  if(name==='하나로'&&k==='tertiary'&&!one)return 26.4
  if(name==='약촌로'&&k==='residential'&&a.at(-1)<395)return 12.8
  if(k==='residential'&&name==='부송1로'&&a.length>16)return 12.8
@@ -68,6 +91,9 @@ D.buildings[9344][3]-=3.5
 // Keep local transforms separate from the source survey. Carry every section,
 // facade edge, sign and roof fitting with its own building.
 if(typeof SETBACKS!=='undefined')for(let [i,[u,v,w,d]] of Object.entries(SETBACKS)){
+ // 2026-12 pilot: 655-1 has IoU 0.9996 with the original provincial SHP.
+ // Preserve its registered outline. Do not displace streets to fit a facade.
+ if(i==='7334'&&D.buildings[i][14]==='어양동 655-1')continue
  let b=D.buildings[i],x=b[2],z=b[3],c=Math.cos(b[12]),s=Math.sin(b[12])
  function adjust(a){
   for(let k=0;k<a.length;k+=2){
@@ -92,4 +118,33 @@ for(const [i,name,h,f] of [
 for(const [id,name] of [[2460,'원광대학교병원'],[2313,'익산병원'],[2316,'익산시보건소']]){
  const b=D.buildings[id],p=D.labels.find(t=>t[0]===name)
  if(p)p.splice(1,2,b[2],b[3]);else D.labels.push([name,b[2],b[3],'hospital'])
+}
+
+// Busong-ro frontage, south to north. The 2024 road panorama predates
+// the coffee shop. Its location follows the 2026 POI, its envelope is estimated.
+const sbBusong=D.buildings.length
+function atOn(u,d){return [412.42+.1484*u+.98893*d,700.64+.98893*u-.1484*d]}
+function cafePlan(name,lot,x,z,w,d,a,h,f){
+ const points=[[1,1],[-1,1],[-1,-1],[1,-1]].flatMap(([u,v])=>[x+Math.cos(a)*u*w/2-Math.sin(a)*v*d/2,z+Math.sin(a)*u*w/2+Math.cos(a)*v*d/2])
+ return ['retail',name,x,z,h,f,10,0,points,[1,3,2,3,1,0],Math.max(w,d),Math.min(w,d),a+(w<d?Math.PI/2:0),4,lot,'','']
+}
+D.buildings.push(cafePlan('스타벅스 익산부송점','부송동 1066-4',456.6,749.8,13.2,20.55,-.149,9.48,2))
+D.links[695]=sbBusong
+for(let [id,name,h,f] of [[11487,'온마트',10.86,2],[11505,'온마트 식품관',8.35,1],[11504,'샤브20 익산부송점',10.65,2],[11518,'스타벅스 익산어양점',10.25,2],[11492,'스타벅스 익산영등DT점',12.31,3]]){
+ const b=D.buildings[id]
+ b[0]='retail';b[1]=name;b[4]=h;b[5]=f
+}
+D.buildings[11505][14]='부송동 1066-1'
+const shopCourt=[],cafeCourt=[]
+for(let row of [27.42,32.69]){
+ for(let k=-15;k<=13;k++){
+  if(k>=-4&&k<=-2||k===9)continue
+  shopCourt.push([...atOn(k*2.62,row),1.422])
+ }
+}
+for(let k=0;k<8;k++)cafeCourt.push([-521.6+.389*k,-292.25+2.596*k,1.422])
+for(let [j,bay] of [...shopCourt,...cafeCourt].entries()){
+ const [x,z,a]=bay
+ F.bays.push(bay)
+ if((j*7)%11<7)F.parking.push([x,z,a+(j%2?1:-1)*Math.PI/2,[0,5,1,6,8,2,0,13,11][j%9]])
 }

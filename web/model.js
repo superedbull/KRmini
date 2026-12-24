@@ -37,11 +37,14 @@ function city(){
   if(type==='greenhouse')cap=white
   let top=[];for(let j=0;j<a.length;j+=2)top.push([a[j],y,a[j+1]])
   let face=top.slice(0,n)
+  if(i===6158||i===6142){mallModel(i,face,y,h);continue}
   let bottom=face.map(([u,_,v])=>[u,min(y-.3,altitude(u,v)-1.35),v])
   glow=type==='greenhouse'||type==='roof'?0:-y
   storeyPitch=clamp(h/max(1,f),1.6,31)
-  let medical=healthIds.has(i),special=medical||i===6158||i===6142||i===3553||i===dtShop
-  if(special)glow=0
+  let medical=healthIds.has(i),special=medical||i===3553||i===dtShop
+  let groceryBlock=i===11487||i===11504||i===11505,coffee=i===sbBusong||i===11492||i===11518
+  if(special||groceryBlock||coffee)glow=0
+  if(groceryBlock||coffee)cap=swatch(groceryBlock?'c4c3ba':'b7b2a3')
   if(medical)cap=roofColors[1]
   join(bottom,face,special?pearl:wall,.99)
   storeyPitch=0
@@ -64,6 +67,8 @@ function city(){
    }
    continue
   }
+  if(groceryBlock){grocery(i,face,y,h);continue}
+  if(coffee){coffeeShop(i,face,y,h);continue}
   if(medical){healthModel(i,face,y,h,f);continue}
   if(special){venueModel(i,face,y,h);continue}
   steeple(i,face,y)
@@ -82,6 +87,7 @@ function city(){
     }
    }
   }
+  if(i===6342||i===7188||i===7306||i===7334)pilotFacade(i,face,y,h,f)
   if(F.shops[i])businessFronts(face,b,i)
   if(commercial&&!F.shops[i]&&dep>5){
    let y1=y-h+2.7

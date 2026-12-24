@@ -36,6 +36,29 @@ function styleFor(b){
  if(!s.word)s.accent=['#455362','#564638','#704939','#494746'][v%4]
  return elevation(b,paintIdentity(b,s))
 }
+// The three blocks face the church across Seonhwa-ro 53-gil.
+// Panel arrays follow the lower south roof visible on the supplied aerial view.
+function globalRoof(b,s,y,end){
+ const x=b[2],z=b[3],first=s.num==='101'
+ if(end===b[5]){
+  let a=.74,u=x-4.5,v=z-6.7
+  box(u,y-.04,v,5.1,2.95,4.22,porcelain,a)
+  box(u,y+2.87,v,5.34,.23,4.48,frostTrim,a)
+  box(u,y+3.1,v,3.68,.27,2.27,sill,a)
+  for(let j=0;j<4;j++)box(u+.12,y+1.8+j*.12,v+2.85,1.96,.07,.09,coolSlate,a)
+  return
+ }
+ const core=end===(first?13:16)
+ let a=core?(first?-.17:.122):-.75
+ let u=x+(core?(first?-1.9:-.3):13.6),v=z+(core?(first?8.6:8.35):-7.8)
+ let cols=core?6:4,rows=core?4:3
+ const w=1.01*cols,d=1.07*rows
+ box(u,y+.02,v,w+.39,.23,d+.4,aluminium,a)
+ for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+  const dx=(col-(cols-1)*.5)*1.01,dz=(row-(rows-1)*.5)*1.07
+  box(u+cos(a)*dx-sin(a)*dz,y+.25,v+sin(a)*dx+cos(a)*dz,.95,.079,1.01,inkStone,a,.95,1.01,azureGlass[(col+row)%2?0:3])
+ }
+}
 function apartment(i,b){
  let [,,x,z,h,f,,,,,len,dep,theta,n]=b,style=styleFor(b),ground=roofs[i]-h
  let defaultSection=[0,f,b[8],b[9]],split=b[17]||[defaultSection],pitch=h/f
@@ -50,7 +73,8 @@ function apartment(i,b){
   for(let j=0;j<count;j++){
    let e=sides[j],k=(j+1)%count,w=e.l
    if(!start&&typeof CLEAR!=='undefined'&&CLEAR.frontage?.[i]?.[j])e.reach=CLEAR.frontage[i][j]
-   let head=i===global101?w>7.6&&w<15:style.newer?(w>=7.8&&w<=15.1):abs(sin(e.a-theta))>.77&&w>3.3
+   const county=style.profile==='global'
+   let head=county?(j===0||j===4&&count>=8):style.newer?(w>=7.8&&w<=15.1):abs(sin(e.a-theta))>.77&&w>3.3
    if(style.profile==='fore'){
     e.sail=j===(style.num==='104'?5:6)
     e.reverse=style.num==='101'||style.num==='103'
@@ -67,7 +91,18 @@ function apartment(i,b){
     residenceCrown(e,y,style,front)
    }
    if(!start&&w>2.1)segmentPanel(e,0,base-.65,w,1.34,style.foot,.036)
-   if(head){
+   if(head&&county){
+    // Each wing has one continuous end panel, even across a stepped roof.
+    if(!start){
+     let height=pitch*(j===0?f:(i===global101?13:i===global101+1?18:17))
+     for(let side of [-1,1])normalStrip(e,w*side*.46,ground,w*.077,height,.185,style.band,.021)
+     segmentPanel(e,0,ground,w*.84,height,silverPaint,.045)
+     segmentPanel(e,0,ground,w*.821,height,style.wall,.062)
+     for(let k=1;k<height/pitch;k++)segmentPanel(e,0,ground+k*pitch,w*.835,.033,silverPaint,.068)
+     segmentPanel(e,0,ground,w*.86,pitch*3,style.foot,.074)
+     signs.push({e,y:ground+height,base:ground,H:height,full:true})
+    }
+   }else if(head){
     if(style.gable==='e102'){
      const c=ends.e102
      const cap=exposedEnd(e,nextLevel),mark=cap?min(11.8,H*.68):0
@@ -106,7 +141,9 @@ function apartment(i,b){
    }
   }
   for(let j=0;j<t.length;j+=3)tri(top[t[j]],top[t[j+1]],top[t[j+2]],style.top,.94)
-  if(end===f){
+  if(style.profile==='global'){
+   globalRoof(b,style,y,end)
+  }else if(end===f){
    let c=face.reduce((a,p)=>[a[0]+p[0]/count,a[1]+p[2]/count],[0,0])
    let u=b[17]?c[0]:x,v=b[17]?c[1]:z
    let rooftop=(xx,zz,ww,dd,ht,a)=>{
@@ -269,7 +306,7 @@ function exteriorDetail(){
      segmentPanel(e,u,level+pitchH-.14,w*.98,.136,shaftShadow,out+.018)
      if(k>4.1)normalStrip(e,u,level+pitchH-.046,w*.975,.08,.118,porcelain,out+.012)
     }
-    if(kind==='global'&&(j===3||j===10||j===end-1))segmentPanel(e,u,level,w,pitchH,style.band,out-.006)
+    if(kind==='global'&&(j===3||j===10||j===15||j===19))segmentPanel(e,u,level,w,pitchH,style.band,out-.006)
     if(g==='dongsin'&&front){
      const bay=col%6
      const vertical=bay===2||bay===3

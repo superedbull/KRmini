@@ -7,6 +7,24 @@ const nodes={drawer:{...element(),hidden:true}},document={querySelectorAll:()=>[
 const Option=function(){},Path2D=function(){},innerWidth=1366,innerHeight=896,devicePixelRatio=1,requestAnimationFrame=()=>{}
 const check=String.raw`
  resize();city();indexEstates()
+ {
+  const J=crossings6.find(t=>t.arms[0].sampled)
+  assert(J&&J.arms.length===4)
+  assert(!TREES.some(([x,z])=>hypot(x-J.x,z-J.z)<29))
+  const legends=[]
+  ctx.fillText=t=>legends.push(t)
+  for(let b of J.arms){
+   let spec=b.survey, at=approachAt(J,b),d=hypot(spec.node[0]-J.x,spec.node[1]-J.z)
+   assert(hypot(...at(d).slice(0,2).map((v,k)=>v-spec.node[k]))<.01)
+   assert(abs(b.stopAt-d-3.39)<.001)
+   assert(spec.lanes.every(t=>t[0]>=2.5&&t[0]<=3.8))
+  }
+  for(let zoom of [.5,2,8,23])pilotPaint(ctx,J,clamp(.72/zoom,.138,.39))
+  assert(legends.includes('영등')&&legends.includes('중학교')&&!legends.includes('어린이보호'))
+  assert.equal(panels.filter(p=>p.venue==='keepRight').length,8)
+  for(let p of panels)if(p.venue)drawBoard(p,canvasOf(512))
+  for(let j of [26,53,54]){visitStreet(j);prepareCamera();assert(Number.isFinite(cam.k))}
+ }
  {let count=0,numbered=0,ref={},signs=0
  assert(showLand)
  for(let [i,b] of D.buildings.entries()){
@@ -20,7 +38,9 @@ const check=String.raw`
   }
   for(let p of boards){drawBoard(p,canvasOf(512));signs++}
  }
- assert.equal(count,413);assert.equal(numbered,397)
+ assert.equal(count,415);assert.equal(numbered,399)
+ assert.deepEqual(globalTowers.map(b=>b[5]),[16,20,20])
+ assert.equal(residentialLabels.find(g=>g.name.includes('글로벌카운티')).list.length,3)
  assert(buf.subarray(0,ptr).every(Number.isFinite))
  const total=ptr/9,{list,packed}=partitionCity(buf,ptr)
  assert.equal(packed.length,ptr)
@@ -30,7 +50,7 @@ const check=String.raw`
  let n=0
  for(let [w,h] of [[1366,896],[390,844]]){
   width=w;heightPx=h
-  for(let i of [11435,11469,11451,5981,7430,7076,6799]){
+  for(let i of [11435,11469,11451,5981,7430,7076,6799,global101,global101+1,global101+2]){
    assert(visitBlock(i));limit();prepareCamera()
    let ranges=visibleBatches(list,view),shown=ranges.reduce((n,r)=>n+r[1],0)
    assert(shown>0&&shown<total);assert(ranges.every(([i,n])=>i>=0&&i+n<=total))
@@ -55,7 +75,7 @@ const check=String.raw`
  let farRev=meshRevision
  for(let a=0;a<12;a++){yaw+=.1;exteriorDetail()}
  assert.equal(farRev,meshRevision);assert.equal(architecturalMesh.length,0)
- console.log('Target estate labels shown',n,'/14')
- assert.equal(n,14)}
+ console.log('Target estate labels shown',n,'/20')
+ assert.equal(n,20)}
 `
 try{eval(code.slice(0,code.lastIndexOf('})();'))+check+'\n})();')}catch(e){console.error(e.stack.slice(0,850));process.exitCode=1}

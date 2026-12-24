@@ -1,5 +1,5 @@
 // Name the complex once. Keep anchor selection independent of source polygon order.
-const blocksByEstate=new Map(),residentialLabels=[],blockLinks={forena:11435,koaroo:11469,raon:11451,hillstate:11474,desian:11440,xi:7425,jeil:5981,areum:10249,hyundai:6799,donga:9430}
+const blocksByEstate=new Map(),residentialLabels=[],blockLinks={'o2-101':global101,'o2-102':global101+1,'o2-103':global101+2,forena:11435,koaroo:11469,raon:11451,hillstate:11474,desian:11440,xi:7425,jeil:5981,areum:10249,hyundai:6799,donga:9430}
 function indexEstates(){
  const nav=document.createElement('div')
  nav.id='blockNav'

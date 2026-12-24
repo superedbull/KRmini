@@ -121,7 +121,8 @@ function bayPaint(s,col,bays,front){
  if(p==='fore')return j===1||j===4?swatch('535d70'):swatch('8794a2')
  if(p==='des')return j>=3?j===4?B:D:W
  if(p==='hill')return j===1?D:j===3||j===4?B:W
- if(p==='global'||p==='ipark')return col===0||col===bays-1||j===3?B:j===4?D:W
+ if(p==='global')return col===0&&bays>3?B:col===bays-1&&!front?D:W
+ if(p==='ipark')return col===0||col===bays-1||j===3?B:j===4?D:W
  if(p==='eco')return j<2&&bays>=3?B:W
  if(p==='dongsin')return front&&(j===2||j===3)?inkStone:W
  if(p==='grand')return front&&(j===1||j===2)?ends.grand.navy:W
@@ -218,7 +219,8 @@ function addressArt(i,e,base,H,s,fallback){
   for(let x of [.127,.873])sign(x,.49,w*.219,H*.835,'vine')
   sign(.5,.733,w*.405,min(3.5,H*.13));lower(.145,'#393733');return
  }
- let shift=['hill','global','ipark','o2'].includes(p)
+ if(p==='global'){sign(.5,.807,min(w*.62,6.25),min(H*.18,7.65));return}
+ let shift=['hill','ipark','o2'].includes(p)
  let cx=shift?.618:p==='ko'?.34:p==='rose'?.463:p==='blue'?.366:p==='olive'?.578:p==='samsung'?.524:.50
  let cy=p==='shinil'?.808:p==='bisa'?.734:p==='ko'?.786:p==='jeil4'?.782:p==='eco'?.888:.816
  let sh=min(H*.278,s.tower?8.1:7.6),sw=min(w*(shift?.547:p==='ko'?.605:p==='blue'?.622:.736),s.tower?8.3:7.4)

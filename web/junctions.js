@@ -41,12 +41,16 @@ function locateJunctions(){
    b.left=arms.some(t=>sin(t.a-b.a)>.48)
    b.right=arms.some(t=>sin(t.a-b.a)<-.48)
    b.straight=arms.some(t=>cos(t.a-b.a)<-.74)
-   b.sampled=Math.abs(r.x+357.65)<2&&Math.abs(r.z-379.1)<2
+   b.survey=pilotArm(r,b);b.sampled=!!b.survey
    b.pocket=b.sampled&&b.name==='무왕로'
-   if(b.sampled)b.l=67
+   if(b.sampled){
+    b.l=67
+    b.stopAt=hypot(b.survey.node[0]-r.x,b.survey.node[1]-r.z)+3.39
+   }
    else if(b.w>=12&&b.l>9)b.l=max(b.l,34)
   }
   r.phase=crossings6.length*7%32
+  if(arms[0].sampled)trimPilotTrees(r)
   crossings6.push(r)
  }
 }
@@ -54,9 +58,10 @@ function signalState(r,b){
  let t=(simTime+r.phase+b.group*17)%34
  return t<10?3:t<14?2:t<16?1:0
 }
-function paintJunctions(g,x,z,size){
+function paintJunctions(g,x,z,size,density=1){
  for(let r of crossings6){
   if(abs(r.x-x)>size*.52+62||abs(r.z-z)>size*.52+62)continue
+  if(r.arms[0].sampled){pilotPaint(g,r,clamp(.72/density,.138,.39));continue}
   for(let b of r.arms){
    let {w,cross:d}=b
    g.save();g.translate(r.x,r.z);g.rotate(b.a)
@@ -72,27 +77,7 @@ function paintJunctions(g,x,z,size){
    if(b.incoming&&b.l>6){
     g.fillRect(d+5.81,start+.17,.46,end-start-.28)
     let n=max(1,b.one?b.n:floor(b.n/2))
-    let extra=b.pocket?1:0
-    if(extra){
-     g.fillStyle='#626c72'
-     g.beginPath();g.moveTo(d+5,start-2.47);g.lineTo(d+36,start-2.47);g.lineTo(d+57,start);g.lineTo(d+5,start);g.fill()
-     start-=2.47;g.fillStyle='#faf8ea';g.fillRect(d+5.81,start+.17,.46,2.48)
-     g.fillStyle='#626c72';g.fillRect(d+6.3,start,33,-start-.15)
-     g.fillStyle='#faf8ea'
-    }
-    let lane=(end-start)/(n+extra)
-    if(b.sampled){
-     g.fillStyle='#477f9e';g.fillRect(d+.14,-w*.5,.56,w)
-     g.fillStyle='#a26159'
-     let count=b.name==='무왕로'?2:3,first=1
-     g.fillRect(d+6.31,start+first*lane+.11,32.29,count*lane-.18)
-     for(let i=first;i<first+count;i++){
-      g.save();g.translate(d+31.75,start+lane*(i+.5));g.rotate(-PI/2);g.fillStyle='#faf5ea';g.font='bold 1.66px "Malgun Gothic"';g.textAlign='center'
-      if(b.name==='하나로')for(let j=0;j<4;j++)g.fillText('어린이보호'[j],0,-2.17*j)
-      g.restore()
-     }
-     g.fillStyle='#faf8ea'
-    }
+    let extra=0,lane=(end-start)/n
     for(let j=0;j<n+extra;j++){
      let y=start+(j+.5)*lane
      if(j&&w>9)g.fillRect(d+6.34,y-lane*.5,.14+min(16,b.l-6),.142)
@@ -117,9 +102,14 @@ function paintJunctions(g,x,z,size){
  }
 }
 function setupSignals(){
+ for(let r of crossings6)if(r.arms[0].sampled)pilotFittings(r)
  for(let r of crossings6)for(let b of r.arms){
   if(!b.incoming||b.l<6)continue
   let {x,z}=r,{a,w,cross}=b,c=cos(a),s=sin(a),v=-w*.5-.76,u=cross+.72
+  if(b.survey){
+   u=hypot(b.survey.node[0]-x,b.survey.node[1]-z)-2.71
+   v=-b.survey.lanes.reduce((v,t)=>v+t[0],0)-.52
+  }
   let X=x+u*c-v*s,Z=z+u*s+v*c,Y=altitude(X,Z)
   box(X,Y-.25,Z,.23,6.96,.23,steel,a)
   box(X,Y-.06,Z,.368,.69,.368,coolSlate,a)
@@ -140,10 +130,11 @@ function setupSignals(){
    let x=a[j-2],z=a[j-1],dx=a[j]-x,dz=a[j+1]-z,l=hypot(dx,dz),ang=Math.atan2(dz,dx),n=ceil(l/2.35)
    for(let i=0;i<n;i++){
     let u=x+dx*(i+.5)/n,v=z+dz*(i+.5)/n
+    if(u>-417&&u< -315&&abs(v-379)<18)continue
     if(u<-1314||u>-379&&u< -331||u> -20||ST.points.some(q=>q[0]==='crossing'&&hypot(q[1]-u,q[2]-v)<4.2)||crossings6.some(r=>hypot(r.x-u,r.z-v)<max(...r.arms.map(q=>q.cross))+7))continue
     let y=altitude(u,v)
     box(u,y-.08,v,l/n+.014,.28,.465,slate,ang)
-    box(u,y+.18,v,.096,.73,.09,tire,ang)
+    setRail(u,y,v)
     for(let h of [.39,.82])box(u,y+h,v,l/n+.03,.07,.072,black,ang)
    }
   }

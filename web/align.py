@@ -128,5 +128,9 @@ def verify(out):
  print('road',remaining[:20],'building',new[:20])
  if remaining or new:raise RuntimeError('Overlap in street layer')
  print('positions',len(out),'resized',sum(q[2:]!=[1,1] for q in out.values()))
- Path('data/setbacks.json').write_text(json.dumps(out,separators=(',',':'),sort_keys=True))
-if __name__=='__main__':verify(solve())
+ return out  # historic diagnostic only
+if __name__=='__main__':
+ # No automatic displacement or scaling of official footprints.
+ print('Existing raw overlaps:',len(hits))
+ for i,j,a in hits[:20]:print('review',i,j,round(a,3))
+ print('Read-only. Validate projection, survey dates, width and footprint before editing.')

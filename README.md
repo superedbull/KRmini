@@ -4,6 +4,8 @@
 
 [미니 익산 열기](https://iksan-seasons.nearbyclove128.chatgpt.site/) · [아파트 외벽 보기](https://iksan-seasons.nearbyclove128.chatgpt.site/#koaroo) · [전북 건물 자료](jeonbuk/README.md) · [지역 추가 방법](CONTRIBUTING.md)
 
+[무왕로 × 하나로 시범 구간](https://iksan-seasons.nearbyclove128.chatgpt.site/#pilot) · [실측 자료 연결과 검증](PILOT.md)
+
 강원 **속초**도 [별도 지도](sokcho/README.md)로 추가했습니다. V-World 기본지도 위에 속초 8경과 명소, 설악산 능선을 표시합니다.
 
 ## 내 동네에서 시작하기
@@ -34,7 +36,7 @@ cd web
 node build.cjs ../KRmini-Iksan.html
 ```
 
-생성된 `KRmini-Iksan.html`을 브라우저에서 엽니다. 서버에 올릴 때는 `web/dist`의 `index.html`과 `ground.webp`를 같이 배포합니다. [전체 저장소](https://github.com/superedbull/KRmini.git)를 일반 복제하면 전북 ZIP 18개와 도구도 받습니다.
+생성된 `KRmini-Iksan.html`을 브라우저에서 엽니다. 서버에 올릴 때는 `web/dist`의 아이콘을 포함한 모든 파일을 함께 배포합니다. [전체 저장소](https://github.com/superedbull/KRmini.git)를 일반 복제하면 전북 ZIP 18개와 도구도 받습니다.
 
 - 드래그로 이동하고 오른쪽 드래그로 회전합니다. 마우스 휠이나 두 손가락으로 확대합니다.
 - **지명**은 기본으로 켜집니다. 단지명과 지명을 함께 끌 수 있습니다. 상호는 건물 간판에 표시합니다.
@@ -55,7 +57,7 @@ node build.cjs ../KRmini-Iksan.html
 
 ## 표현 범위와 출처
 
-익산 장면에는 약 4.92 × 4.33km 범위의 건물 외곽 11,655개가 들어 있습니다. 아파트 413개 동 중 397개에 동 번호를 표시합니다. 37개 동은 개별 사진을 참고했고, 223개 동에는 같은 단지의 사례를 적용했으며 153개 동은 추정했습니다. 사진을 참고한 동도 창호·글자·로고의 세부 형태는 모델링한 표현입니다. 차량과 사람은 시뮬레이션입니다.
+익산 장면에는 약 4.92 × 4.33km 범위의 건물 외곽 11,658개가 들어 있습니다. 아파트 415개 동 중 399개에 동 번호를 표시합니다. 37개 동은 개별 사진을 참고했고, 225개 동에는 같은 단지의 사례를 적용했으며 153개 동은 추정했습니다. 사진을 참고한 동도 창호·글자·로고의 세부 형태는 모델링한 표현입니다. 차량과 사람은 시뮬레이션입니다.
 
 - [국토교통부 GIS건물통합정보](https://www.data.go.kr/data/15083092/fileData.do) · [공공누리 제1유형](https://www.kogl.or.kr/info/licenseType1.do). 파일명 기준 2026-12-09 전북 원본을 지역별로 분리했습니다. 원본의 좌표와 속성을 보존했습니다.
 - © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 및 [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) · ODbL 1.0. [Shi et al. 동아시아 건물 자료](https://doi.org/10.5281/zenodo.8174931) · CC BY 4.0.

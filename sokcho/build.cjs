@@ -43,12 +43,13 @@ function shared(f){
  if(f==='model'){
   s=s.replace(between(f,s,' mdGroundData();',' for(let i=0;i<D.buildings.length;i++){'),()=>' clearParking();locateJunctions();groundMesh()\n')
   s=patch(f,s,[['  if(i===2466){coveredWalk(i);continue}\n  if(i===681){madong(i,D.buildings[i]);continue}\n','  if(replacedByModel.has(i))continue\n'],
-   ['special=medical||i===6158||i===6142||i===3553||i===dtShop','special=medical'],[' seonhwaDetail();streets()',' landmarkModels();streets()']])
+   ['  if(i===6158||i===6142){mallModel(i,face,y,h);continue}\n',''],['special=medical||i===3553||i===dtShop','special=medical'],
+   ['groceryBlock=i===11487||i===11504||i===11505,coffee=i===sbBusong||i===11492||i===11518','groceryBlock=false,coffee=false'],['  if(i===6342||i===7188||i===7306||i===7334)pilotFacade(i,face,y,h,f)\n',''],[' seonhwaDetail();streets()',' landmarkModels();streets()']])
  }
  return patches[f]?patch(f,s,patches[f]):s
 }
 const own=f=>read(f+'.js')
-const js=[own('land'),shared('urban'),shared('engine'),own('relief'),...['cpu','street','identity','frontage','venues','madong','streetFinish','pavement','junctions','trees6','paint6','residences','life','sidewalk','architecture','medical','model','search','overlay'].map(shared),
+const js=[own('land'),shared('urban'),shared('engine'),own('relief'),...['cpu','street','identity','frontage','venues','madong','streetFinish','pavement','pilot','junctions','trees6','paint6','residences','life','sidewalk','architecture','medical','retail','model','search','overlay'].map(shared),
  own('basemap'),own('sights'),...['explore','neighborhood','districtNav','frame'].map(shared),own('models'),shared('controls'),own('overrides')].join('\n')
 const key=(process.env.VWORLD_API_KEY||'').trim()
 if(key&&!/^[\w-]+$/.test(key))throw Error('VWORLD_API_KEY has unexpected characters')
@@ -60,6 +61,8 @@ if(code.includes('</script>'))throw Error('escape')
 const D=JSON.parse(data('district')),count=f=>D.buildings.filter(f).length.toLocaleString('ko-KR')
 const template=read('../web/template.html'),oldSources=between('template',template,'<div id="mapSources" hidden>','</dialog>')
 const sources=patch('sources',read('sources.html'),[['{{buildings}}',count(()=>true)],['{{heights}}',count(b=>b[6]===6||b[6]===8)],['{{floors}}',count(b=>b[6]===6||b[6]===7)],['{{guessed}}',count(b=>b[6]===0||b[6]===2)],['{{stores}}',JSON.parse(data('stores')).length.toLocaleString('ko-KR')]])
+// Tab icon: a hill over the sea. Inline, so the page stays one file.
+const icon='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#09685d"/><path fill="#fff" d="M4 21 12 9l5 7 3-4 8 9z"/><path fill="#7fd0e6" d="M4 23h24v5H4z"/></svg>')
 const towns=['동명동','중앙동','조양동','교동','대포동'].map(t=>'<button data-town="'+t+'">'+t+'</button>').join('')
 const page=patch('template',template,[
  [oldSources,sources],['<title>미니 익산 · 동네 산책</title>','<title>미니 속초 · 동네 산책</title>'],['익산 동부 3D 지도','속초 3D 지도'],['</svg>미니 익산</h1>','</svg>미니 속초</h1>'],['IKSAN&nbsp;','SOKCHO&nbsp;'],
@@ -68,6 +71,7 @@ const page=patch('template',template,[
  ['미니 익산 사용 안내','미니 속초 사용 안내'],['<b>미니 익산</b>','<b>미니 속초</b>'],
  ['동네 둘러보기에서 아파트 단지와 동을 골라 외벽을 볼 수 있습니다.','둘러보기에서 속초 8경과 명소로 이동하거나 아파트 단지와 동을 고를 수 있습니다.']
 ]).replace('{{style}}',()=>read('../web/ui.css')).replace('{{tools}}',()=>patch('tools',read('../web/tools.html'),[['동네 둘러보기','속초 둘러보기'],['무왕로 따라가기','동해대로 따라가기'],['7개 장소 · 42초','속초 8경 · 48초']]))
+ .replace('{{png}}',icon).replace('{{touch}}',icon).replace('{{icon}}',icon)
  .replace('{{src}}',()=>'data:image/webp;base64,'+fs.readFileSync('data/ground.webp').toString('base64')).replace('{{code}}',()=>code)
 const out=path.resolve(process.argv[2]||'dist/index.html')
 fs.mkdirSync(path.dirname(out),{recursive:true})

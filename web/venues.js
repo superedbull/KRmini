@@ -1,6 +1,15 @@
 // Fixed facades around Muwang-ro. The DT envelope is a visual estimate.
 const pearl=paint('f0efe7'),glaze=paint('31535b'),pineGlass=paint('35615e'),wineRed=paint('bc2029'),ivoryMetal=paint('d5d5d2'),ochreMetal=paint('bc9d69'),charred=paint('2a2727'),redNeon=paint('fe3b30'),arches=paint('ffc325')
 function venueArt(g,key,fill,text){
+ if(key==='전자랜드 POWER CENTER'||key==='전자랜드 세일'){
+  g.clearRect(0,0,1,1)
+  text(key,.5,.505,.963,.685,key==='전자랜드 세일'?'#26459c':'#f6f2e7');return
+ }
+ if(key==='keepRight'){
+  g.clearRect(0,0,1,1);g.fillStyle='#1d5c9e';g.beginPath();g.arc(.5,.5,.48,0,TAU);g.fill()
+  text('↘',.5,.49,.8,.81,'white');return
+ }
+ if(key.startsWith('brand/'))return brandedArt(g,key.slice(6),fill,text)
  if(key.startsWith('med/'))return healthArt(g,key.slice(4),fill,text)
  if(['rose','vertical','entry','inscription'].includes(key)){madongArt(g,key,fill,text);return}
  const say=(s,col='#fff',h=.76,w=.96)=>text(s,.5,.49,w,h,col)
@@ -9,12 +18,7 @@ function venueArt(g,key,fill,text){
   fill(0,0,1,1,'#b7181b')
   g.lineWidth=.122;g.strokeStyle='#ffc400';g.beginPath();g.moveTo(.09,.84);g.bezierCurveTo(.12,-.08,.50,-.08,.50,.76);g.bezierCurveTo(.50,-.08,.88,-.08,.91,.84);g.stroke()
  }else if(key==='Mc'){fill(0,0,1,1,'#282728');say("McDonald’s",'white',.80)}
- else if(key==='Home'){
-  fill(0,0,1,1,'#edece6');text('Home',.356,.51,.682,.83,'#d41523');text('plus',.786,.57,.356,.64,'#d41523')
- }else if(key==='롯데마트'){
-  fill(0,0,1,1,'#faf9f5');text(key,.567,.52,.802,.77,'#d41822')
-  g.save();g.scale(.213,1);g.beginPath();g.ellipse(.43,.49,.31,.362,.52,0,TAU);g.strokeStyle='#d41822';g.lineWidth=.083;g.stroke();g.restore()
- }else if(key==='CGV'){
+ else if(key==='CGV'){
   fill(0,0,1,1,'#ced1ce');say('CGV','#d81821',.83)
   g.beginPath();g.ellipse(.934,.107,.05,.095,0,0,TAU);g.fillStyle='#ee9827';g.fill()
  }else if(key==='clock'){
@@ -27,13 +31,13 @@ function venueArt(g,key,fill,text){
  else {fill(0,0,1,1,key==='LOTTE MART'?'#be1c27':'#3b4247');say(key,'#fff',.68)}
 }
 function venueModel(i,face,y,h){
- const mc=i===dtShop,home=i===6142,mart=i===6158,cgv=i===3553,base=y-h
+ const mc=i===dtShop,cgv=i===3553,base=y-h
  const b=D.buildings[i]
  for(let j=0;j<face.length;j++){
   let e=sectionOf(face,j),w=e.l
   if(w<.35)continue
   // Reduce the depth of projections only at tight service-lane elevations.
-  const limitDepth=home&&j===1?1.08:home&&j===3||mart&&j===2||cgv&&(j===4||j===5)?.38:cgv&&[0,6,11].includes(j)?.96:4
+  const limitDepth=cgv&&(j===4||j===5)?.38:cgv&&[0,6,11].includes(j)?.96:4
   const panel=(u,v,l,H,m,d=.12)=>segmentPanel(e,u,base+v,l,H,m,d)
   const bar=(u,v,l,H,m,d=.28,o=.01)=>normalStrip(e,u,base+v,l,H,min(d,limitDepth-min(o,limitDepth*.48)),m,min(o,limitDepth*.48),pearl)
   const sign=(u,v,l,H,txt,d=.58)=>board(e,u,base+v,l,H,min(d,limitDepth+.038),{index:i,venue:txt})
@@ -68,38 +72,6 @@ function venueModel(i,face,y,h){
     bar(-9.94,0,4.19,10.28,charred,.69);sign(-9.94,6.3,2.53,2.53,'gold',.72)
     bar(2.38,.07,.167,3.87,slate,.48);bar(5.49,.07,.167,3.87,slate,.48)
    }
-  }else if(home){
-   if(w<11)continue
-   let right=j===0
-   for(let t=5;t<h;t+=3.6)panel(0,t,w,.053,silverPaint,.075)
-   for(let t=2.8;t<w;t+=4.8)panel(t-w/2,0,.035,h-.21,silverPaint,.078)
-   glasswork(0,0,w,5.8,1,glaze)
-   bar(0,5.22,w,1.05,wineRed,1.92)
-   for(let q=-w/2+.83;q<w/2;q+=7.5)bar(q,-.22,.94,5.5,wineRed,.98,.49)
-   if(right){
-    glasswork(w*.232,6.35,w*.418,h-7.86,7,glaze,1.72)
-    for(let k=0;k<=6;k++)bar(w*(.022+k*.07),6.31,1.64,h-7.22,pearl,.66)
-    sign(w*.462,h-8.53,5.56,5.56,'clock')
-    sign(-w*.248,h-10.31,w*.349,6.28,'Home')
-    bar(.25,4.76,23,1.97,wineRed,2.94)
-   }else if(w>30)sign(0,h-9.55,24,5.41,'Home')
-  }else if(mart){
-   if(w<9)continue
-   for(let n=0;n<4;n++){
-    let v=5.39+n*4.58
-    glasswork(0,v,w,2.93,1,pineGlass,1.22)
-    bar(0,v-.32,w,.36,pearl,.56)
-   }
-   glasswork(0,.05,w,4.6,1,glaze)
-   bar(0,4.21,w,.727,pearl,2.1)
-   if(w>22){
-    let u=j===5?w*.346:0
-    bar(u,-.38,w*.188,h+1.59,wineRed,.63)
-    bar(u,h-5.62,min(26,w*.82),7.56,white,1.16)
-    sign(u,h-5.09,min(24,w*.78),5.91,'롯데마트',1.23)
-    bar(u,3.59,min(w,16.2),1.612,wineRed,2.32)
-    sign(u,3.62,min(14,w*.8),1.53,'LOTTE MART',2.386)
-   }
   }else if(cgv){
    if(w<1)continue
    glasswork(0,0,w,12.89,3,pineGlass)
@@ -125,7 +97,7 @@ function venueModel(i,face,y,h){
      for(let k=0;k<8;k++)panel(s*14-1.29+k*.36,13,.11,h-16.42,silverPaint,.17)
      sign(s*22.4,h-10.7,10.4,5.63,'CGV')
     }
-    sign(17.8,3.48,17.17,2.39,'KB',.68);sign(-18.7,3.32,15,2.11,'Shinhan',.68)
+    sign(17.8,3.48,17.17,2.39,'KB',.68);normalStrip(e,-18.32,base+2.91,14.95,1.57,.66,charred);sign(-18.32,2.98,8.9,1.35,'brand/star',.72)
     bar(0,4.62,13.5,.92,charred,2.55);sign(0,4.66,9,.84,'CGV',2.58)
    }else if(j===4||j===11)sign(0,h-10,10.3,5,'CGV')
   }
