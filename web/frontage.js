@@ -7,7 +7,8 @@ function sectionOf(face,j){
 }
 function surface(e,u,y,w,h,m,out=.04){
  let at=(du,v)=>[e.x+(u+du)*e.dx+out*e.dz,v,e.z+(u+du)*e.dz-out*e.dx]
- quad(at(w/2,y),at(w/2,y+h),at(-w/2,y+h),at(-w/2,y),m)
+ // [OPT-04] CULL_FACE 호환을 위해 외벽 상점면 와인딩을 일관되게 외향 고정(docs/ENGINE_OPTIMIZATION.md)
+ quad(at(w/2,y),at(w/2,y+h),at(-w/2,y+h),at(-w/2,y),m,1,-1)
 }
 function board(e,u,y,w,h,out,meta){
  panels.push({...meta,x:e.x+e.dx*u+out*e.dz,z:e.z+e.dz*u-out*e.dx,y:y+h/2,dx:e.dx,dz:e.dz,w,h,id:panels.length})
