@@ -42,11 +42,24 @@ function foliageAtlas(){
 function foliageLayer(){
  foliageAtlas()
  if(!eye&&scale<.32)return
- for(let [x,y,z,r,m,s] of cameraRows(facadeTrees,14,920)){
+ // [OPT-02] 나뭇잎 빌보드는 GPU 인스턴싱(billboardProg)에 위임하고 근접 가지만 CPU 생성(docs/ENGINE_OPTIMIZATION.md)
+ if(gl&&!eye)return
+ for(let [x,y,z,r,m,s] of cameraRows(facadeTrees,14,gl?160:920)){
   let h=y+1.83*r,d=(x-centerX)*si-(z-centerZ)*co
   if(eye){d=d*cp-(h-eye.y)*sp;if(d<.9||d>730)continue}
   let k=eye?focal/d:scale,b=r*k*1.65
   if(b<1.1)continue
+  if(gl){
+   if(k<=8)continue
+   let [u,v]=project(x,h,z)
+   if(u< -b||u>width+b||v< -b||v>heightPx+b)continue
+   for(let l=0;l<4;l++){
+    let a=l*1.57+s*11,dx=cos(a)*r*.47,dz=sin(a)*r*.47,Y=h-r*.94
+    let q=ring(x,Y,z,.074,.076,4,a),p=ring(x+dx,h-.11*r,z+dz,.042,.046,4,a)
+    join(q,p,bark)
+   }
+   continue
+  }
   let [u,v]=project(x,h,z)
   if(u< -b||u>width+b||v< -b||v>heightPx+b)continue
   let j=floor(s*8),rad=r*(1.29+.26*hashUnit(floor(s*78132)))

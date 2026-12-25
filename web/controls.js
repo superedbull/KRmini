@@ -219,7 +219,7 @@ function boot(){
  try{
   loadMartArt();resize();city();indexEstates();setSwitch('landToggle',showLand);buildStreetMap();filter()
   if(gl)try{renderer=makeGL()}catch(err){console.warn(err)}
-  if(!renderer){renderer=software();gl=null}
+  if(!renderer){grove(true);renderer=software();gl=null}
   buf=new Float32Array(27*62000);ptr=0;openingView();render()
   $('status').hidden=true
   if(testing){timeCamera();return}

@@ -157,10 +157,13 @@ function football(field,small=false){
 }
 function parkedLayer(){
  if(!eye&&scale<.52)return
- for(let [x,z,a,c] of cameraRows(F.parking,14,max(235,(eye?.agl||0)*1.86+18))){
+ // [OPT-02] 원·중거리 주차 차량은 GPU 인스턴싱(carInstProg)에 위임(docs/ENGINE_OPTIMIZATION.md)
+ if(gl&&!eye&&scale<=6)return
+ for(let [x,z,a,c] of cameraRows(F.parking,14,gl&&eye?115:max(235,(eye?.agl||0)*1.86+18))){
+  const near=eye?hypot(x-eye.x,z-eye.z)<102:scale>6
+  if(gl&&!near)continue
   if(!showObject(x,z,3.3))continue
-  let y=altitude(x,z)+.018,m=cars[c%cars.length],near=eye?hypot(x-eye.x,z-eye.z)<102:scale>6
-  if(!eye&&scale<.52)continue
+  let y=altitude(x,z)+.018,m=cars[c%cars.length]
   if(near)carMesh({x,z,y,a,col:m})
   else{
    box(x,y+.06,z,4.37,.8,1.86,m,a)

@@ -3,7 +3,7 @@ const porcelain=paint('f3f1e9'),frostTrim=paint('dadbd7'),silverPaint=paint('b0b
 const ochre=paint('ccaa72'),almond=paint('d8c198'),roseClay=paint('b38c79'),mistBlue=paint('9caaaf'),creamAsh=paint('e6e4db'),coolSlate=paint('67777b'),roofA=paint('829e95 829e95 829e95 e1ebee'),roofB=paint('769f86 769f86 769f86 deece7'),roofC=paint('91a8a7 91a8a7 91a8a7 e2e7eb')
 const azureGlass=['243c47','3c515a','425862','334b5a','30424c','62777b','283943','567078','485859','7b8987','303e44','354752'].map(paint)
 const accents=[silverPaint,walnut,roseClay,almond,veil,mistBlue,creamAsh],jambs=[paint('6a736c'),paint('727373'),paint('b9afa0')]
-const modules=[],facadeTrees=[],fans=paint('929d9d'),fanBlack=paint('405056'),shaftShadow=paint('999d98')
+const modules=[],facadeTrees=[],treeInstances=[],fans=paint('929d9d'),fanBlack=paint('405056'),shaftShadow=paint('999d98')
 function exposedEnd(e,upper){
  if(!upper)return true
  // Probe inside the lower wall to find podium edges that remain visible.
@@ -469,13 +469,20 @@ function crown(x,y,z,r,m,s,n=6){
  }
  glow=0
 }
-function grove(){
+// [OPT-02] WebGL2에서는 3D 나무를 정적 VBO 대신 treeInstances 배열로 분리(docs/ENGINE_OPTIMIZATION.md)
+function grove(forceStatic=false){
+ const emitStatic=!gl||forceStatic
  for(let [x,z,r] of TREES){
   let y=altitude(x,z),s=hashUnit(floor(x*3753+z*92)),m=leaves[floor(s*leaves.length)]
-  let t=ring(x,y-.28,z,.155,.16,3,s),u=ring(x,y+1.56*r,z,.10,.10,3,s)
-  join(t,u,bark)
-  crown(x,y+1.83*r,z,r,m,s*14,6)
-  facadeTrees.push([x,y,z,r,m,s])
+  if(emitStatic){
+   let t=ring(x,y-.28,z,.155,.16,3,s),u=ring(x,y+1.56*r,z,.10,.10,3,s)
+   join(t,u,bark)
+   crown(x,y+1.83*r,z,r,m,s*14,6)
+  }
+  if(!forceStatic){
+   treeInstances.push([x,y,z,r,s,m])
+   facadeTrees.push([x,y,z,r,m,s])
+  }
  }
 }
 
