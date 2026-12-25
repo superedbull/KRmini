@@ -24,6 +24,8 @@ function resize(){
  limit();prepareCamera();dirty=true
 }
 function render(){
+ // [OPT-01] WebGL 컨텍스트 손실 중 불필요한 드로우 호출 방지(docs/ENGINE_OPTIMIZATION.md)
+ if(gl&&gl.isContextLost())return
  limit();prepareCamera()
  const L=daylight()
  skyKey=[width,heightPx,cam.x,cam.z,cam.k,cam.a,cam.e,cam.py,cam.px,minutes,eye?.x,eye?.y,eye?.z,eye?.a,eye?.e,eye?.zoom].join()

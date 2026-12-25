@@ -60,16 +60,21 @@ function routesInView(){
 }
 let routeFrame=''
 
-// Spatial batches for the large static mesh. Preserve triangle ordering inside a
+// Spatial + tier batches for the large static mesh. Preserve triangle ordering inside a
 // batch and use the *actual* bounds, including upper floors and long roads.
+// Tiers: 0 = buildings (front-to-back first for Hi-Z), 1 = 3D trees, 2 = street props, 3 = terrain (drawn last).
 function partitionCity(src,length){
- // 80 m cells, sized for a residential block. The key uses 16 bits per axis.
- const keys=new Int32Array(length/27),groups=new Map(),divisor=80*3
+ // 80 m cells, sized for a residential block. Tier sits above the 32-bit cell key.
+ const keys=new Float64Array(length/27),groups=new Map(),divisor=80*3
+ const tEnd=cityTiers.terrainEnd,bEnd=cityTiers.bldEnd,pEnd=cityTiers.propEnd
+ const hasTiers=bEnd>tEnd&&pEnd>=bEnd
  for(let i=0;i<length;i+=27){
-  const id=(floor((src[i]+src[i+9]+src[i+18])/divisor)+16384)*65536+floor((src[i+2]+src[i+11]+src[i+20])/divisor)+16384
+  const tier=!hasTiers?0:i<tEnd?3:i<bEnd?0:i<pEnd?2:1
+  const cell=(floor((src[i]+src[i+9]+src[i+18])/divisor)+16384)*65536+floor((src[i+2]+src[i+11]+src[i+20])/divisor)+16384
+  const id=tier*4294967296+cell
   keys[i/27]=id
   let q=groups.get(id)
-  if(!q){q={id,count:0,l:Infinity,r:-Infinity,b:Infinity,t:-Infinity,f:Infinity,d:-Infinity};groups.set(id,q)}
+  if(!q){q={id,tier,count:0,l:Infinity,r:-Infinity,b:Infinity,t:-Infinity,f:Infinity,d:-Infinity};groups.set(id,q)}
   q.count+=3
   for(let j=i;j<i+27;j+=9){
    let x=src[j],y=src[j+1],z=src[j+2]
@@ -81,6 +86,7 @@ function partitionCity(src,length){
   q.start=pos;q.next=9*pos;pos+=q.count
   q.x=(q.r+q.l)*.5;q.y=(q.b+q.t)*.5;q.z=(q.f+q.d)*.5
   q.w=(q.r-q.l)*.5;q.h=(q.t-q.b)*.5;q.depth=(q.d-q.f)*.5
+  q.rad=hypot(q.w,q.depth)
  }
  let packed=new Float32Array(length)
  for(let i=0;i<length;i+=27){
@@ -109,6 +115,38 @@ function visibleBatches(list,m,walls=false){
   else ranges.push([g.start,g.count])
  }
  return ranges
+}
+// [OPT-01] 4티어 분류 + 전방→후방 4대역 정렬로 Hi-Z/Early-Z 극대화(docs/ENGINE_OPTIMIZATION.md)
+function visibleCityBatches(list,m,shadowPass=false){
+ const planes=[]
+ for(let axis=0;axis<3;axis++)for(let side of [-1,1]){
+  let a=m[3]+side*m[axis],b=m[7]+side*m[axis+4],c=m[11]+side*m[axis+8]
+  planes.push([a,b,c,m[15]+side*m[axis+12],abs(a),abs(b),abs(c)])
+ }
+ const buckets=[[],[],[],[]]
+ outer:for(let g of list){
+  const tr=g.tier||0
+  if(shadowPass&&tr===3)continue
+  for(let j=0;j<6;j++){
+   let p=planes[j]
+   if(g.x*p[0]+g.y*p[1]+g.z*p[2]+p[3]+g.w*p[4]+g.h*p[5]+g.depth*p[6]<-.0001)continue outer
+  }
+  let dist=0
+  if(!shadowPass&&tr===0)dist=hypot(g.x-centerX,g.z-centerZ)-g.rad
+  buckets[tr].push([g.start,g.count,dist])
+ }
+ // 4 coarse front-to-back distance bands preserve contiguous range merging while feeding Hi-Z.
+ if(!shadowPass)buckets[0].sort((a,b)=>(min(3,floor(max(0,a[2])/280))-min(3,floor(max(0,b[2])/280)))||(a[0]-b[0]))
+ const merge=arr=>{
+  const out=[]
+  for(let b of arr){
+   let last=out[out.length-1]
+   if(last&&last[0]+last[1]===b[0])last[1]+=b[1]
+   else out.push([b[0],b[1]])
+  }
+  return out
+ }
+ return {b0:merge(buckets[0]),b1:merge(buckets[1]),b2:merge(buckets[2]),b3:merge(buckets[3])}
 }
 let stillFrame='',stillRevision=0,stillMesh=new Float32Array(),stillPool=null
 function viewStamp(){return [width,heightPx,dpr,centerX,centerZ,sx,sy,scale,yaw,pitch,eye?.y,focal,minutes,season,meshRevision,patchMap.revision].join('|')}

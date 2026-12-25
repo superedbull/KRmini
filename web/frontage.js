@@ -210,16 +210,18 @@ function addBoards(){
   glow=(p.apt?-3200:-3000)-slot;quad(at(0,0),at(0,1),at(1,1),at(1,0),white);glow=0
  }
 }
-function bindArtwork(g,u){
- function add(unit,name,n){
+// [OPT-01] 분리된 셰이더 프로그램(cutoutProg/groundProg)에 텍스처 유닛 바인딩(docs/ENGINE_OPTIMIZATION.md)
+function bindArtwork(g,u,artProg,gndProg){
+ function add(unit,name,n,prog){
   g.activeTexture(g.TEXTURE0+unit)
   g.bindTexture(g.TEXTURE_2D,g.createTexture())
   g.texImage2D(g.TEXTURE_2D,0,g.RGBA,n,n,0,g.RGBA,g.UNSIGNED_BYTE,null)
   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR)
   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE)
+  if(prog)g.useProgram(prog)
   g.uniform1i(u(name),unit)
  }
- add(3,'artwork',4096);add(4,'localMap',1)
+ add(3,'artwork',4096,artProg);add(4,'localMap',1,gndProg)
  let sizeX=1,sizeY=1,revision=-1
  const ranges=new Float32Array(16)
  const an=g.getExtension('EXT_texture_filter_anisotropic')
@@ -232,6 +234,7 @@ function bindArtwork(g,u){
   }
   if(revision!==patchMap.revision){
    revision=patchMap.revision
+   if(gndProg)g.useProgram(gndProg)
    const layers=patchMap.layers,n=patchMap.count,p=layers[0]
    g.uniform1i(u('mapLevels'),n)
    if(p){
@@ -244,7 +247,7 @@ function bindArtwork(g,u){
     }
     for(let i=0;i<n;i++){
      let q=layers[i]
-     ranges.set([q.x,q.z,1/q.w,1/q.h],i*4)
+     ranges.set([q.x,q.z,1/q.w,q.h?1/q.h:1],i*4)
      if(!q.dirty&&!resize)continue
      g.texSubImage2D(g.TEXTURE_2D,0,(i%2)*q.W,(i>>1)*q.H,g.RGBA,g.UNSIGNED_BYTE,q.canvas)
      q.dirty=false

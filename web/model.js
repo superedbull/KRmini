@@ -3,6 +3,8 @@ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 const whiteMap=paint('ffffff'),roofColors=['9bb4ac','a6b3ac','77aca1','a9aca4','739fab','babab0','68a294','c28063'].map(c=>paint(c+' '+c+' '+c+' e9eff0'))
 const facades=['f7efdc','dfd9c9','f4f2e4','ebd4bb','fff2df','c8d6d8','e8e3d8','fdf9ed'].map(paint)
 roofColors.push(...['737e85','678daf','b09174','73726d'].map(v=>paint(v+' '+v+' '+v+' e9eff0')))
+// [OPT-01] 정적 도시 버퍼를 지형·건물·소품·나무 4티어 경계로 기록(docs/ENGINE_OPTIMIZATION.md)
+const cityTiers={terrainEnd:0,bldEnd:0,propEnd:0}
 function city(){
  mdGroundData();clearParking();if(typeof infillWest!=="undefined"&&infillWest){indexLots();fitWestYards()}estateYardObjects();locateJunctions();addConvenience()
  const boundary=[],xs=relief.X,zs=relief.Z
@@ -17,6 +19,7 @@ function city(){
  let edge=boundary.map(([x,z])=>[x,altitude(x,z),z])
  join(edge.map(([x,y,z])=>[x,-22,z]),edge,stone)
  join(edge.map(([x,y,z])=>[x,-31,z]),edge.map(([x,y,z])=>[x,-22,z]),slate)
+ cityTiers.terrainEnd=ptr
  for(let i=0;i<D.buildings.length;i++){
   let [type,name,x,z,h,f,src,floorObs,a,t,len,dep,theta,n]=D.buildings[i],y=roofs[i],apt=type==='apartments',commercial=type==='retail'||type==='commercial'
   if(retiredParts.has(i))continue
@@ -98,9 +101,11 @@ function city(){
    glow=.32;join(a,b,[steel,red,brick,aqua,gold,glass,skyblue,roof][floor(rand()*8)]);glow=0
   }
  }
+ cityTiers.bldEnd=ptr
  courtObjects();schoolObjects()
  if(typeof riverObjects!=="undefined"&&riverArea)riverObjects();setupRail();if(infillWest)makeUnderpass();if(western)buildTerraces();civicParking();parkFurniture()
  seonhwaDetail();streets()
  cityParks();populateFronts()
+ cityTiers.propEnd=ptr
  grove()
 }
