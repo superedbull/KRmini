@@ -47,7 +47,7 @@ function nearestAlong(route,x,z){
  }
  return [t,best]
 }
-const traffic=[],carHits=[],lights=[]
+const traffic=[],carHits=[],lights=[],movingCarFar=[],movingCarMed=[]
 let motion=true,simTime=0,rate=1,focusCar=null
 function trafficSetup(){
  for(let path of routes){
@@ -97,6 +97,26 @@ function streets(){
 // Apply the same rigid rotation to wheels, body, glass and lights. Use
 // explicit tunnel grades below the surface, never the ground above a portal.
 function carMesh(t){
+ // [OPT-05] 평지 원·중거리 주행 승용차를 CPU 메시 대신 movingCarFar/Med 인스턴스 배열로 수집(docs/ENGINE_OPTIMIZATION.md)
+ if(gl&&!t.bus&&!t.walk){
+  const far=!eye&&scale<1.85
+  const med=!far&&(eye?hypot(t.x-eye.x,t.z-eye.z)>=115:scale<5.3)
+  if(far||med){
+   const {x,y,z,a}=t
+   let grade=0,bank=0
+   if(eye||scale>=1.42){
+    const C=cos(a),S=sin(a),d=1.4
+    const deck=(u,v)=>{const X=x+C*u-S*v,Z=z+S*u+C*v;return altitude(X,Z)+(typeof overpassRise==='function'?overpassRise(X,Z):0)}
+    grade=clamp(t.slope??((deck(d,0)-deck(-d,0))/(2*d)),-.25,.25)
+    bank=t.slope!=null?0:clamp((deck(0,.9)-deck(0,-.9))/1.8,-.08,.08)
+   }
+   if(abs(bank)<.015){
+    const dst=far?movingCarFar:movingCarMed
+    dst.push(x,y,z,grade,a,t.col)
+    return
+   }
+  }
+ }
  const first=ptr
  carBody(t)
  if(t.walk||(!eye&&scale<1.42))return
@@ -190,7 +210,7 @@ function carBody(t){
  }
 }
 function moving(){
- ptr=0;carHits.length=0
+ ptr=0;carHits.length=0;movingCarFar.length=0;movingCarMed.length=0
  routesInView()
  for(let t of traffic){
   if(t!==focusCar&&(!t.path.onScreen||t.walk&&!eye&&scale<.59))continue

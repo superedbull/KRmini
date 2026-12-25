@@ -156,7 +156,7 @@ const streetStone=['d9d3c8','d2c5ad','cbc7bb','d5d7d4','dfd9c7','c2b2a3','bdc6c6
 const windowShade=['365363','354c55','446477','39576a','63808a','475d66','486773','61747c'].map(swatch)
 const doorPaint=['485957','4a5c65','593d30','6c523c','475a65','385961'].map(swatch)
 const coffeeInk=['29313d','ece8de','385077','a62e2f','222936','8b8c8b'].map(swatch)
-function* frontageDetail(seen,centerX,centerZ,eye,scale){
+function* frontageDetail(seen,centerX,centerZ,eye,scale,ranges){
  const candidates=[]
  for(const row of gridAround(facadeRows,centerX,centerZ,eye?250:335,eye?250:335)){
   const {i,e}=row,b=D.buildings[i]
@@ -172,6 +172,7 @@ function* frontageDetail(seen,centerX,centerZ,eye,scale){
  for(let [{e,i,j,seed},d,k] of candidates){
   if(ptr>27*60000)break
   yield
+  const begin=ptr/9
   const b=D.buildings[i],f=b[5],step=b[4]/f,y=roofs[i],base=y-b[4],w=e.l
   const fine=k>7&&d<106,close=k>12&&d<72
   const shops=F.shops[i],commercial=!!shops||b[0]==='retail'||b[0]==='commercial'
@@ -229,6 +230,12 @@ function* frontageDetail(seen,centerX,centerZ,eye,scale){
   }
   if(!shops?.some(s=>s[0]===j&&s[1]===f))panel(0,y-.29,w,.25,trim,.105)
   extrusion(0,y-.06,w,.18,.21,home?porcelain:trim,-.075)
+  if(ranges&&ptr/9>begin){
+   const R=w*.5+3
+   // [OPT-05] 가로변 외벽 프러스텀 컬링 범위 기록(dx=0,dz=0으로 지붕 코니스 누락 방지, docs/ENGINE_OPTIMIZATION.md)
+   ranges.push({start:begin,count:ptr/9-begin,x:e.x,z:e.z,y:base+b[4]*.5,h:b[4]*.5+4,
+    w:abs(e.dx)*R+4,depth:abs(e.dz)*R+4,dx:0,dz:0})
+  }
  }
 }
 // Baesan-ro 3-gil 42, May 2024. White side piers, blue glazing,

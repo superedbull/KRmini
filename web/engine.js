@@ -411,7 +411,7 @@ function makeGL(){
  else wp=instPosR.xyz+vec3(rxz.x,-.28,rxz.y);
  gl_Position=light*vec4(wp,1.);
  }`
- // GPU-instanced parked cars (1 draw call for all medium/far parked cars!)
+ // GPU-instanced cars (parked + moving far/medium sedans, 1 draw call per tier!)
  const vsCarInst=`#version 300 es
  precision highp float;
  layout(location=0) in vec3 lpos;
@@ -421,27 +421,38 @@ function makeGL(){
  layout(location=4) in vec2 instRotMat;
  uniform mat4 view,light;
  uniform vec3 sun;
- uniform float day, evening;
+ uniform float day, evening, uMinDist;
  uniform vec4 atmosphere;
  uniform sampler2D palette;
  out vec3 col,shade,spot,wp,attributeV,faceN;
  void main(){
- if(atmosphere.w>.5&&length(instPos.xz-atmosphere.xz)<102.){gl_Position=vec4(2.,2.,2.,1.);col=shade=spot=wp=attributeV=faceN=vec3(0.);return;}
+ if(uMinDist>.5&&atmosphere.w>.5&&length(instPos.xz-atmosphere.xz)<uMinDist){gl_Position=vec4(2.,2.,2.,1.);col=shade=spot=wp=attributeV=faceN=vec3(0.);return;}
+ vec3 lp=lpos,ln=lnorm;
+ float gr=instPos.w;
+ if(abs(gr)>.0005){
+  float ca=inversesqrt(1.+gr*gr),sa=ca*gr;
+  lp=vec3(ca*lpos.x-sa*lpos.y,sa*lpos.x+ca*lpos.y,lpos.z);
+  ln=vec3(ca*lnorm.x-sa*lnorm.y,sa*lnorm.x+ca*lnorm.y,lnorm.z);
+ }
  float cs=cos(instRotMat.x),sn=sin(instRotMat.x);
- wp=instPos.xyz+vec3(lpos.x*cs-lpos.z*sn,lpos.y,lpos.x*sn+lpos.z*cs);
- vec3 norm=vec3(lnorm.x*cs-lnorm.z*sn,lnorm.y,lnorm.x*sn+lnorm.z*cs);
+ wp=instPos.xyz+vec3(lp.x*cs-lp.z*sn,lp.y,lp.x*sn+lp.z*cs);
+ vec3 norm=vec3(ln.x*cs-ln.z*sn,ln.y,ln.x*sn+ln.z*cs);
  faceN=norm;
- float matIdx=lmeta.x>.5?`+nightBlue+`.:instRotMat.y;
+ float matIdx=lmeta.x<.5?instRotMat.y:lmeta.x<1.5?`+nightBlue+`.:lmeta.x<2.5?`+black+`.:lmeta.x<3.5?`+warm+`.:`+red+`.;
  attributeV=vec3(0.,0.,matIdx);
  gl_Position=view*vec4(wp,1.);
  vec3 base=texelFetch(palette,ivec2(int(matIdx),0),0).rgb;
  float N=max(dot(norm,sun),0.);
  spot=(light*vec4(wp+norm*.112,1.)).xyz*.5+.5;
- vec3 warm=mix(vec3(1.0,.99,.93),vec3(1.2,.74,.43),evening);
+ vec3 warmCol=mix(vec3(1.0,.99,.93),vec3(1.2,.74,.43),evening);
  vec3 ambient=mix(vec3(.24,.32,.52),vec3(.64,.68,.73),day)*(.86+norm.y*.14);
- vec3 lit=warm*(.20+day*.32)*(.20+.8*N);
+ vec3 lit=warmCol*(.20+day*.32)*(.20+.8*N);
  shade=ambient*base;
  col=lit*base;
+ if(lmeta.y>.01){
+  float power=lmeta.y*(1.-day)*(.68+.32*sin(floor(wp.z*.13)+floor(wp.x*.17)));
+  shade=mix(shade,vec3(1.25,.87,.37),power);
+ }
  }`
  // GPU-instanced foliage billboards (1 draw call for all seasonal leaf cards!)
  const vsBillboard=`#version 300 es
@@ -541,7 +552,7 @@ function makeGL(){
  const meshShadowVAO=G.createVertexArray();G.bindVertexArray(meshShadowVAO);G.bindBuffer(G.ARRAY_BUFFER,posBuf)
  G.enableVertexAttribArray(0);G.vertexAttribPointer(0,3,G.FLOAT,false,12,0)
  G.bindVertexArray(null)
- const detailVAO=makeVAO36(detail),stillVAO=makeVAO36(still),movingVAOs=movingRing.map(makeVAO36)
+ const detailVAO=makeVAO36(detail),stillVAO=makeVAO36(still),movingVAOs=movingRing.map(b=>makeVAO36(b))
  const partition=partitionCity(buf,ptr)
  const multi=G.getExtension('WEBGL_multi_draw')
  const starts=new Int32Array(partition.list.length),sizes=new Int32Array(partition.list.length)
@@ -602,41 +613,72 @@ function makeGL(){
   G.enableVertexAttribArray(2);G.vertexAttribPointer(2,2,G.FLOAT,false,24,16);G.vertexAttribDivisor(2,1)
   G.bindVertexArray(null);return v
  })
- // Unit 2-box parked car mesh + instanced VAO
- const carUnitVerts=(()=>{
+ // [OPT-05] 주행 차량(원·중거리) 및 주차 차량 단위 메시 + 삼중 버퍼링 인스턴스 VAO(docs/ENGINE_OPTIMIZATION.md)
+ function buildCarUnitMesh(specs){
   const out=[]
-  const pushTri=(a,b,c,cx,cy,cz,part)=>{
+  const pushTri=(a,b,c,cx,cy,cz,part,glw)=>{
    let ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2]
    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx
    let mx=(a[0]+b[0]+c[0])/3-cx,my=(a[1]+b[1]+c[1])/3-cy,mz=(a[2]+b[2]+c[2])/3-cz
    if(nx*mx+ny*my+nz*mz<0){const t=b;b=c;c=t;nx=-nx;ny=-ny;nz=-nz}
    const l=hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l
-   for(let p of [a,b,c])out.push(p[0],p[1],p[2],nx,ny,nz,part,1)
+   for(let p of [a,b,c])out.push(p[0],p[1],p[2],nx,ny,nz,part,glw)
   }
-  const addBox=(y0,y1,w0,d0,w1,d1,sidePart,topPart)=>{
-   const r=(y,w,d)=>[[-w/2,y,-d/2],[w/2,y,-d/2],[w/2,y,d/2],[-w/2,y,d/2]]
+  const addBox=(ox,oz,y0,y1,w0,d0,w1,d1,sidePart,topPart,glw=0)=>{
+   const r=(y,w,d)=>[[ox-w/2,y,oz-d/2],[ox+w/2,y,oz-d/2],[ox+w/2,y,oz+d/2],[ox-w/2,y,oz+d/2]]
    const B=r(y0,w0,d0),T=r(y1,w1,d1),cy=(y0+y1)*.5
-   for(let j=0;j<4;j++){const k=(j+1)%4;pushTri(B[j],T[j],T[k],0,cy,0,sidePart);pushTri(T[k],B[k],B[j],0,cy,0,sidePart)}
-   pushTri(T[0],T[1],T[2],0,cy,0,topPart);pushTri(T[2],T[3],T[0],0,cy,0,topPart)
+   for(let j=0;j<4;j++){const k=(j+1)%4;pushTri(B[j],T[j],T[k],ox,cy,oz,sidePart,glw);pushTri(T[k],B[k],B[j],ox,cy,oz,sidePart,glw)}
+   pushTri(T[0],T[1],T[2],ox,cy,oz,topPart,glw);pushTri(T[2],T[3],T[0],ox,cy,oz,topPart,glw)
   }
-  addBox(.06,.86,4.37,1.86,4.37,1.86,0,0)
-  addBox(.86,1.47,2.95,1.77,1.98,1.62,1,0)
+  for(let s of specs)addBox(...s)
   return new Float32Array(out)
- })()
- const carVertCount=carUnitVerts.length/8
- const carUnitBuf=G.createBuffer(),carInstRing=Array.from({length:RING},()=>G.createBuffer())
- G.bindBuffer(G.ARRAY_BUFFER,carUnitBuf);G.bufferData(G.ARRAY_BUFFER,carUnitVerts,G.STATIC_DRAW)
- const carInstVAOs=carInstRing.map(b=>{
-  const v=G.createVertexArray();G.bindVertexArray(v)
-  G.bindBuffer(G.ARRAY_BUFFER,carUnitBuf)
-  G.enableVertexAttribArray(0);G.vertexAttribPointer(0,3,G.FLOAT,false,32,0)
-  G.enableVertexAttribArray(1);G.vertexAttribPointer(1,3,G.FLOAT,false,32,12)
-  G.enableVertexAttribArray(2);G.vertexAttribPointer(2,2,G.FLOAT,false,32,24)
-  G.bindBuffer(G.ARRAY_BUFFER,b)
-  G.enableVertexAttribArray(3);G.vertexAttribPointer(3,4,G.FLOAT,false,24,0);G.vertexAttribDivisor(3,1)
-  G.enableVertexAttribArray(4);G.vertexAttribPointer(4,2,G.FLOAT,false,24,16);G.vertexAttribDivisor(4,1)
-  G.bindVertexArray(null);return v
- })
+ }
+ const carUnitVerts=buildCarUnitMesh([
+  [0,0,.06,.86,4.37,1.86,4.37,1.86,0,0,0],
+  [0,0,.86,1.47,2.95,1.77,1.98,1.62,1,0,0]
+ ])
+ const movingFarVerts=buildCarUnitMesh([
+  [0,0,.15,.85,4.45,1.83,4.45,1.83,0,0,0],
+  [0,0,.85,1.52,3.1,1.77,2,1.64,1,0,0]
+ ])
+ const movingMedVerts=buildCarUnitMesh([
+  [0,0,.20,.86,4.45,1.83,4.45,1.83,0,0,0],
+  [-.23,0,.84,1.47,2.56,1.70,2.56,1.70,1,1,0],
+  [-.30,0,1.46,1.58,2.14,1.74,2.14,1.74,0,0,0],
+  [4.45*.31,-1.83*.43,.015,.495,.65,.25,.65,.25,2,2,0],
+  [-4.45*.31,-1.83*.43,.015,.495,.65,.25,.65,.25,2,2,0],
+  [4.45*.31,1.83*.43,.015,.495,.65,.25,.65,.25,2,2,0],
+  [-4.45*.31,1.83*.43,.015,.495,.65,.25,.65,.25,2,2,0],
+  [4.45*.5,-1.83*.34,.47,.68,.11,.4,.11,.4,3,3,1],
+  [4.45*.5,1.83*.34,.47,.68,.11,.4,.11,.4,3,3,1],
+  [-4.45*.5,-1.83*.34,.5,.72,.105,.35,.105,.35,4,4,.54],
+  [-4.45*.5,1.83*.34,.5,.72,.105,.35,.105,.35,4,4,.54]
+ ])
+ const carVertCount=carUnitVerts.length/8,movingFarCount=movingFarVerts.length/8,movingMedCount=movingMedVerts.length/8
+ const makeCarInstVAOs=(unitVerts)=>{
+  const ub=G.createBuffer(),ring=Array.from({length:RING},()=>G.createBuffer())
+  G.bindBuffer(G.ARRAY_BUFFER,ub);G.bufferData(G.ARRAY_BUFFER,unitVerts,G.STATIC_DRAW)
+  const vaos=ring.map(b=>{
+   const v=G.createVertexArray();G.bindVertexArray(v)
+   G.bindBuffer(G.ARRAY_BUFFER,ub)
+   G.enableVertexAttribArray(0);G.vertexAttribPointer(0,3,G.FLOAT,false,32,0)
+   G.enableVertexAttribArray(1);G.vertexAttribPointer(1,3,G.FLOAT,false,32,12)
+   G.enableVertexAttribArray(2);G.vertexAttribPointer(2,2,G.FLOAT,false,32,24)
+   G.bindBuffer(G.ARRAY_BUFFER,b)
+   G.enableVertexAttribArray(3);G.vertexAttribPointer(3,4,G.FLOAT,false,24,0);G.vertexAttribDivisor(3,1)
+   G.enableVertexAttribArray(4);G.vertexAttribPointer(4,2,G.FLOAT,false,24,16);G.vertexAttribDivisor(4,1)
+   G.bindVertexArray(null);return v
+  })
+  return {ring,vaos}
+ }
+ const {ring:carInstRing,vaos:carInstVAOs}=makeCarInstVAOs(carUnitVerts)
+ const {ring:movingFarRing,vaos:movingFarVAOs}=makeCarInstVAOs(movingFarVerts)
+ const {ring:movingMedRing,vaos:movingMedVAOs}=makeCarInstVAOs(movingMedVerts)
+ const movingCarBuf=new Float32Array(2400*6)
+ for(let i=0;i<RING;i++){
+  G.bindBuffer(G.ARRAY_BUFFER,movingFarRing[i]);G.bufferData(G.ARRAY_BUFFER,movingCarBuf.byteLength,G.STREAM_DRAW)
+  G.bindBuffer(G.ARRAY_BUFFER,movingMedRing[i]);G.bufferData(G.ARRAY_BUFFER,movingCarBuf.byteLength,G.STREAM_DRAW)
+ }
  function buildInstCells(items,packItem,cellSize=160){
   const groups=new Map(),keys=new Int32Array(items.length)
   for(let i=0;i<items.length;i++){
@@ -967,7 +1009,7 @@ function makeGL(){
    }
    // 1c) GPU-instanced parked cars (triple-buffered, CULL_FACE ON!)
    if(carVisCount){
-    setCommon(carInstProg,L,fog)
+    setCommon(carInstProg,L,fog);G.uniform1f(u('uMinDist',carInstProg),102)
     G.enable(G.CULL_FACE);G.cullFace(G.BACK)
     G.bindVertexArray(carInstVAOs[instSlot]);G.drawArraysInstanced(G.TRIANGLES,0,carVertCount,carVisCount)
     G.disable(G.CULL_FACE)
@@ -1013,13 +1055,31 @@ function makeGL(){
   }
   if(savedView)savedView(drawCity)
   else drawCity()
+  const hasDynCars=movingCarFar.length||movingCarMed.length
+  if(ptr||hasDynCars)movingSlot=(movingSlot+1)%RING
   if(ptr){
-   movingSlot=(movingSlot+1)%RING
    setCommon(dynProg,L,fog);G.uniform3f(u('eyeVector',dynProg),-si*cp,sp,co*cp);G.uniform1f(u('zoom',dynProg),scale)
    G.bindVertexArray(movingVAOs[movingSlot]);G.bindBuffer(G.ARRAY_BUFFER,movingRing[movingSlot])
    if(ptr>movingSizes[movingSlot]){movingSizes[movingSlot]=max(ptr,movingSizes[movingSlot]*2,81000);G.bufferData(G.ARRAY_BUFFER,movingSizes[movingSlot]*4,G.STREAM_DRAW)}
    G.bufferSubData(G.ARRAY_BUFFER,0,buf,0,ptr);G.drawArrays(G.TRIANGLES,0,ptr/9)
    G.bindVertexArray(null)
+  }
+  if(hasDynCars){
+   setCommon(carInstProg,L,fog);G.uniform1f(u('uMinDist',carInstProg),0)
+   G.enable(G.CULL_FACE);G.cullFace(G.BACK)
+   if(movingCarFar.length){
+    const n=min(movingCarFar.length,movingCarBuf.length)
+    movingCarBuf.set(movingCarFar.length===n?movingCarFar:movingCarFar.slice(0,n))
+    G.bindBuffer(G.ARRAY_BUFFER,movingFarRing[movingSlot]);G.bufferSubData(G.ARRAY_BUFFER,0,movingCarBuf.subarray(0,n))
+    G.bindVertexArray(movingFarVAOs[movingSlot]);G.drawArraysInstanced(G.TRIANGLES,0,movingFarCount,n/6)
+   }
+   if(movingCarMed.length){
+    const n=min(movingCarMed.length,movingCarBuf.length)
+    movingCarBuf.set(movingCarMed.length===n?movingCarMed:movingCarMed.slice(0,n))
+    G.bindBuffer(G.ARRAY_BUFFER,movingMedRing[movingSlot]);G.bufferSubData(G.ARRAY_BUFFER,0,movingCarBuf.subarray(0,n))
+    G.bindVertexArray(movingMedVAOs[movingSlot]);G.drawArraysInstanced(G.TRIANGLES,0,movingMedCount,n/6)
+   }
+   G.disable(G.CULL_FACE);G.bindVertexArray(null)
   }
  }
 }

@@ -74,9 +74,17 @@ function cityParks(){
    for(let i=0;i<2;i++)walk.push(mix(pts[2*j+i],pts[(2*j+2+i)%N],f))
   }
   pts=walk
-  let path={n,l,pts};parkPaths.push(path)
+  let bx0=Infinity,bx1=-Infinity,bz0=Infinity,bz1=-Infinity
+  for(let k=0;k<pts.length;k+=2){
+   if(pts[k]<bx0)bx0=pts[k];if(pts[k]>bx1)bx1=pts[k]
+   if(pts[k+1]<bz0)bz0=pts[k+1];if(pts[k+1]>bz1)bz1=pts[k+1]
+  }
+  let path={n,l,pts,bx0:bx0-6,bx1:bx1+6,bz0:bz0-6,bz1:bz1+6,cx:(bx0+bx1)*.5,cz:(bz0+bz1)*.5,hw:(bx1-bx0)*.5+8,hd:(bz1-bz0)*.5+8,walkers:[]};parkPaths.push(path)
   let count=clamp(floor(l/24),5,64)
-  for(let j=0;j<count;j++)walkers.push({path,j,seed:rand()*9,phase:j/count*l,kind:j%5===0?'dog':j%3===1?'run':'walk',col:peopleColors[j%peopleColors.length],sign:j%3===1?-1:1})
+  for(let j=0;j<count;j++){
+   const w={path,j,seed:rand()*9,phase:j/count*l,kind:j%5===0?'dog':j%3===1?'run':'walk',col:peopleColors[j%peopleColors.length],sign:j%3===1?-1:1}
+   walkers.push(w);path.walkers.push(w)
+  }
  }
  for(let side of [-1,1]){
   let top=[]
@@ -174,7 +182,21 @@ function parkedLayer(){
 function scenery(){
  if(!eye&&scale<1.1)return
  errands()
- for(let w of walkers)stroll(w)
+ // [OPT-05] 공원 산책로 경계상자(bbox) 컬링으로 화면 밖 보행자 연산 생략(docs/ENGINE_OPTIMIZATION.md)
+ const eyeLim=eye?max(210,eye.agl*1.86)+14:0
+ for(let path of parkPaths){
+  if(eye){
+   const dx=max(0,path.bx0-centerX,centerX-path.bx1),dz=max(0,path.bz0-centerZ,centerZ-path.bz1)
+   if(dx*dx+dz*dz>eyeLim*eyeLim)continue
+  }else{
+   const X=path.cx-centerX,Z=path.cz-centerZ
+   const u=sx+(X*co+Z*si)*scale,w=sy+(Z*co-X*si)*sp*scale
+   const a=(abs(co)*path.hw+abs(si)*path.hd)*scale+30
+   const b=((abs(si)*path.hw+abs(co)*path.hd)*sp+45*cp)*scale+30
+   if(u<-a||u>width+a||w<-b||w>heightPx+b)continue
+  }
+  for(let w of path.walkers)stroll(w)
+ }
  if(minutes>=490&&minutes<1090)for(const {field,source} of campusViews){
   if(source==='youngman'){
    if(hypot(centerX-field[0],centerZ-field[1])<min(230,eye?160:width/scale+45))football(field,true)

@@ -268,7 +268,8 @@ function exteriorDetail(sliced=false){
  }
  const task=nextWalls,old=buf,oldptr=ptr,lastGlow=glow,lastTint=tint,lastPitch=storeyPitch
  buf=task.data;ptr=task.offset;glow=0;tint=1;storeyPitch=0
- const until=performance.now()+3.75
+ // [OPT-05] 외벽 디테일 프레임당 3ms 타임슬라이싱 + frontageDetail 범위 컬링 연계(docs/ENGINE_OPTIMIZATION.md)
+ const until=performance.now()+3.0
  try{
   do{
    if(task.iter.next().done){
@@ -276,7 +277,7 @@ function exteriorDetail(sliced=false){
     focusKey=task.key;facadeRanges=task.ranges;meshRevision++;nextWalls=null
     break
    }
-  }while(!sliced||!architecturalMesh.length||performance.now()<until)
+  }while(!sliced||performance.now()<until)
   task.data=buf;task.offset=ptr
  }finally{buf=old;ptr=oldptr;glow=lastGlow;tint=lastTint;storeyPitch=lastPitch}
  if(sliced&&(nextWalls||focusKey!==key))requestAnimationFrame(()=>{dirty=true})
@@ -290,7 +291,7 @@ function* buildFacingWalls(task,step,tier,centerX,centerZ,pitch,scale,eye,focal,
   if(d>reach+r)return 0
   return eye?focal/max(3,hypot(d,y-eye.y)-r*.45):scale
  }
- if(typeof facadeRows!=="undefined")yield* frontageDetail(seen,centerX,centerZ,eye,scale)
+ if(typeof facadeRows!=="undefined")yield* frontageDetail(seen,centerX,centerZ,eye,scale,task.ranges)
  yield
  let list=[]
  for(let p of gridAround(modules,centerX,centerZ,reach+135,reach+135)){
