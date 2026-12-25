@@ -1,4 +1,4 @@
-const patchMap={count:0,layers:[],revision:0}
+const patchMap={count:0,layers:[],revision:0,paintedThisFrame:false,staging:false}
 const pitchX=98.04,pitchZ=1444.63,pitchA=-.0598
 function extents(a){
  let x=Infinity,z=x,u=-x,v=-x
@@ -128,8 +128,10 @@ function paintSheet(p,x,z,w,h,c,s,W,H){
  drawStreetMap(g,x,z,size,false,min(px,py))
  Object.assign(p,{canvas,x,z,w,h,co:c,si:s,W,H,dirty:true})
  patchMap.revision++
+ patchMap.paintedThisFrame=true
 }
 function pavement(){
+ patchMap.paintedThisFrame=false
  const pixelScale=scale*dpr
  const count=eye?4:pixelScale<.61?0:1
  let P=patchMap
@@ -180,7 +182,8 @@ function pavement(){
   let p=P.layers[i],w=near*ratio**i
   let x=centerX,z=centerZ
   if(p.canvas&&abs(x-p.x)<w*.17&&abs(z-p.z)<w*.17&&w>=p.w*.78&&w<=p.w*1.22)continue
-  if(painted&&p.canvas){dirty=true;break}
+  // [OPT-07] WebGL2 지상 최초 진입 시에도 프레임당 1레이어만 그려 진입 멈춤 제거(docs/ENGINE_OPTIMIZATION.md)
+  if(painted&&(gl||p.canvas)){dirty=true;break}
   paintSheet(p,x,z,w,w,1,0,side,side)
   painted=true
  }

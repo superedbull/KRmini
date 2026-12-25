@@ -251,7 +251,8 @@ function makeGL(){
   if(mapLevels==1){
    vec2 delta=wp.xz-roadArea[0].xy;
    vec2 uv=vec2(dot(delta,roadAxis),dot(delta,vec2(-roadAxis.y,roadAxis.x)))*roadArea[0].zw+.5;
-   sampleColor=texture(localMap,uv,-.48).rgb;
+   if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)sampleColor=texture(ground,(wp.xz-bounds.xy)/bounds.zw,-.26).rgb;
+   else sampleColor=texture(localMap,uv,-.48).rgb;
   }else{
    sampleColor=texture(ground,(wp.xz-bounds.xy)/bounds.zw,-.26).rgb;
    if(mapLevels==4){
@@ -531,12 +532,19 @@ function makeGL(){
   return cache.get(s)
  }
  G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL)
- const mesh=G.createBuffer(),posBuf=G.createBuffer(),detail=G.createBuffer(),still=G.createBuffer()
+ const mesh=G.createBuffer(),posBuf=G.createBuffer(),still=G.createBuffer()
+ // [OPT-07] 외벽 detail VBO 이중 버퍼 + 프레임당 1.5MB 분할 업로드(GPU IPC 포화 방지, docs/ENGINE_OPTIMIZATION.md)
+ const detailBufs=[G.createBuffer(),G.createBuffer()]
+ const DETAIL_INIT_BYTES=48*1024*1024,DETAIL_CHUNK_FLOATS=393216 // 1.5 MB/frame avoids GPU IPC ring saturation
+ const detailCaps=[DETAIL_INIT_BYTES,DETAIL_INIT_BYTES],detailDrawnFrame=[-9,-9]
+ for(let i=0;i<2;i++){G.bindBuffer(G.ARRAY_BUFFER,detailBufs[i]);G.bufferData(G.ARRAY_BUFFER,DETAIL_INIT_BYTES,G.STATIC_DRAW)}
+ let activeDetailSlot=0,activeDetailLen=0,activeDetailRanges=[]
+ let queuedDetailRev=-1,stageDetailSlot=-1,stageDetailSrc=null,stageDetailRanges=[],stageDetailOff=0,frameCounter=0
  // [OPT-04] 동적/인스턴스 VBO 삼중 버퍼링(RING=3)으로 GPU 파이프라인 대기 제거(docs/ENGINE_OPTIMIZATION.md)
  const RING=3
  const movingRing=Array.from({length:RING},()=>G.createBuffer())
  const movingSizes=new Int32Array(RING)
- let oldRevision=-1,movingSlot=0
+ let movingSlot=0
  function makeVAO36(b){
   const v=G.createVertexArray();G.bindVertexArray(v);G.bindBuffer(G.ARRAY_BUFFER,b)
   for(let k=0;k<3;k++){G.enableVertexAttribArray(k);G.vertexAttribPointer(k,3,G.FLOAT,false,36,k*12)}
@@ -552,7 +560,7 @@ function makeGL(){
  const meshShadowVAO=G.createVertexArray();G.bindVertexArray(meshShadowVAO);G.bindBuffer(G.ARRAY_BUFFER,posBuf)
  G.enableVertexAttribArray(0);G.vertexAttribPointer(0,3,G.FLOAT,false,12,0)
  G.bindVertexArray(null)
- const detailVAO=makeVAO36(detail),stillVAO=makeVAO36(still),movingVAOs=movingRing.map(b=>makeVAO36(b))
+ const detailVAOs=detailBufs.map(b=>makeVAO36(b)),stillVAO=makeVAO36(still),movingVAOs=movingRing.map(b=>makeVAO36(b))
  const partition=partitionCity(buf,ptr)
  const multi=G.getExtension('WEBGL_multi_draw')
  const starts=new Int32Array(partition.list.length),sizes=new Int32Array(partition.list.length)
@@ -922,12 +930,13 @@ function makeGL(){
  // Orthographic culling keeps back faces resident in the detail buffer.
  const nearStarts=new Int32Array(8192),nearSizes=new Int32Array(8192)
  function drawWalls(){
-  if(!architecturalMesh.length)return
-  G.bindVertexArray(detailVAO)
-  if(!facadeRanges.length){G.drawArrays(G.TRIANGLES,0,architecturalMesh.length/9);G.bindVertexArray(null);return}
-  const front=facadeRanges[0].start
+  if(!activeDetailLen)return
+  detailDrawnFrame[activeDetailSlot]=frameCounter
+  G.bindVertexArray(detailVAOs[activeDetailSlot])
+  if(!activeDetailRanges.length){G.drawArrays(G.TRIANGLES,0,activeDetailLen/9);G.bindVertexArray(null);return}
+  const front=activeDetailRanges[0].start
   if(front)G.drawArrays(G.TRIANGLES,0,front)
-  const ranges=visibleBatches(facadeRanges,view,true)
+  const ranges=visibleBatches(activeDetailRanges,view,true)
   if(multi&&ranges.length>2&&ranges.length<=nearStarts.length){
    for(let j=0;j<ranges.length;j++){nearStarts[j]=ranges[j][0];nearSizes[j]=ranges[j][1]}
    multi.multiDrawArraysWEBGL(G.TRIANGLES,nearStarts,0,nearSizes,0,ranges.length)
@@ -942,22 +951,40 @@ function makeGL(){
   G.uniform4f(u('atmosphere',p),eye?.x||0,eye?.y||0,eye?.z||0,eye?1:0)
   G.uniform3fv(u('fogColor',p),fog)
  }
- let last=-1,light
+ let last=-1,light,lastSunKey=''
  return L=>{
+  frameCounter++
   if(last!==season){
    G.texImage2D(G.TEXTURE_2D,0,G.RGBA,palettes.length,1,0,G.RGBA,G.UNSIGNED_BYTE,new Uint8Array(palettes.flatMap(a=>[...colorRGB(a[season]),255])))
    last=season
   }
   let [x,y,z]=L.sun,r=hypot(x,z)
-  if(oldRevision!==meshRevision){
-   G.bindBuffer(G.ARRAY_BUFFER,detail);G.bufferData(G.ARRAY_BUFFER,architecturalMesh,G.STATIC_DRAW);oldRevision=meshRevision
+  // Double-buffered chunked detail VBO upload (~1.5 MB/frame into inactive buffer -> avoids GPU IPC saturation).
+  if(queuedDetailRev!==meshRevision){
+   queuedDetailRev=meshRevision
+   if(!architecturalMesh.length){
+    activeDetailLen=0;activeDetailRanges=[];stageDetailSlot=-1;stageDetailSrc=null;stillRevision++
+   }else{
+    stageDetailSlot=1-activeDetailSlot
+    stageDetailSrc=architecturalMesh;stageDetailRanges=facadeRanges;stageDetailOff=0
+    if(stageDetailSrc.byteLength>detailCaps[stageDetailSlot]){
+     detailCaps[stageDetailSlot]=Math.ceil(stageDetailSrc.byteLength/(8*1024*1024))*8*1024*1024
+     G.bindBuffer(G.ARRAY_BUFFER,detailBufs[stageDetailSlot])
+     G.bufferData(G.ARRAY_BUFFER,detailCaps[stageDetailSlot],G.STATIC_DRAW)
+    }
+   }
   }
   let span=eye?max(395,(eye.agl||0)*3):min(3420,Math.ceil((max(width,heightPx)/scale*.94+176)/100)*100)
   let cx=span>=3420?0:round(centerX/62)*62,cz=span>=3420?0:round(centerZ/62)*62
   // Only the permanent massing casts a distant sun shadow. Small detail
   // changes during a pan do not invalidate the full depth texture.
-  let key=L.sun.join()+[span,cx,cz].join()
-  if(mapKey!==key){
+  const sunKey=L.sun.join()
+  let key=sunKey+[span,cx,cz].join()
+  let didShadow=false
+  // [OPT-07] 그림자맵 갱신과 노면 재드로우 프레임 분리(1프레임 지연으로 스파이크 중첩 방지, docs/ENGINE_OPTIMIZATION.md)
+  const deferShadow=patchMap.paintedThisFrame&&mapKey!==''&&sunKey===lastSunKey
+  if(mapKey!==key&&!deferShadow){
+   didShadow=true;lastSunKey=sunKey
    let s=1/span,j=1/3600
    light=new Float32Array([z/r*s,-x*y/r*s,-x*j,0,0,r*s,-y*j,0,-x/r*s,-z*y/r*s,-z*j,0,(-z*cx+x*cz)*s/r,(x*cx+z*cz)*y/r*s,0,1])
    G.bindFramebuffer(G.FRAMEBUFFER,fbo);G.viewport(0,0,res,res);G.clear(G.DEPTH_BUFFER_BIT)
@@ -978,10 +1005,28 @@ function makeGL(){
    }
    G.bindVertexArray(null)
    G.bindFramebuffer(G.FRAMEBUFFER,null);mapKey=key
+  }else if(mapKey!==key&&deferShadow){
+   requestAnimationFrame(()=>{dirty=true})
   }
   G.viewport(0,0,world.width,world.height)
   const fog=L.sky2.map(v=>v/255)
-  updatePaper()
+  const texBytes=updatePaper(didShadow)
+  // Pace detail VBO chunk uploads so VBO + texture transfers never saturate Chromium's 16 MB GPU IPC ring buffer.
+  if(stageDetailSrc){
+   if(frameCounter-detailDrawnFrame[stageDetailSlot]>1&&!didShadow&&texBytes<=2*1024*1024){
+    const n=min(DETAIL_CHUNK_FLOATS,stageDetailSrc.length-stageDetailOff)
+    if(n>0){
+     G.bindBuffer(G.ARRAY_BUFFER,detailBufs[stageDetailSlot])
+     G.bufferSubData(G.ARRAY_BUFFER,stageDetailOff*4,stageDetailSrc,stageDetailOff,n)
+     stageDetailOff+=n
+    }
+    if(stageDetailOff>=stageDetailSrc.length){
+     activeDetailSlot=stageDetailSlot;activeDetailLen=stageDetailSrc.length;activeDetailRanges=stageDetailRanges
+     stageDetailSlot=-1;stageDetailSrc=null;stillRevision++
+    }else requestAnimationFrame(()=>{dirty=true})
+   }else requestAnimationFrame(()=>{dirty=true})
+  }
+  patchMap.detailStaging=stageDetailSrc!==null
   G.clear(G.DEPTH_BUFFER_BIT|G.COLOR_BUFFER_BIT)
   function drawCity(){
    const vr=getCityRanges(view,false)
@@ -1015,7 +1060,7 @@ function makeGL(){
     G.disable(G.CULL_FACE)
    }
    // 2) Architectural detail walls (CULL_FACE ON!)
-   if(architecturalMesh.length){
+   if(activeDetailLen){
     setCommon(dynProg,L,fog);G.uniform3f(u('eyeVector',dynProg),-si*cp,sp,co*cp);G.uniform1f(u('zoom',dynProg),scale)
     G.enable(G.CULL_FACE);G.cullFace(G.BACK);drawWalls();G.disable(G.CULL_FACE)
    }

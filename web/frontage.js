@@ -218,52 +218,151 @@ function addBoards(){
 }
 // [OPT-01] 분리된 셰이더 프로그램(cutoutProg/groundProg)에 텍스처 유닛 바인딩(docs/ENGINE_OPTIMIZATION.md)
 function bindArtwork(g,u,artProg,gndProg){
- function add(unit,name,n,prog){
-  g.activeTexture(g.TEXTURE0+unit)
-  g.bindTexture(g.TEXTURE_2D,g.createTexture())
+ const an=g.getExtension('EXT_texture_filter_anisotropic')
+ const maxAniso=an?min(8,g.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):0
+ function makeTex(n,aniso=false){
+  const t=g.createTexture()
+  g.bindTexture(g.TEXTURE_2D,t)
   g.texImage2D(g.TEXTURE_2D,0,g.RGBA,n,n,0,g.RGBA,g.UNSIGNED_BYTE,null)
   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR)
   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE)
-  if(prog)g.useProgram(prog)
-  g.uniform1i(u(name),unit)
+  if(aniso&&an)g.texParameterf(g.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,maxAniso)
+  return t
  }
- add(3,'artwork',4096,artProg);add(4,'localMap',1,gndProg)
- let sizeX=1,sizeY=1,revision=-1
+ g.activeTexture(g.TEXTURE3);makeTex(4096,false)
+ if(artProg)g.useProgram(artProg);g.uniform1i(u('artwork'),3)
+ g.activeTexture(g.TEXTURE4)
+ // [OPT-07] localMap 이중 버퍼 + 256/512px(4MB/프레임) 스트립 분할 업로드 및 지상 점진 스트리밍(docs/ENGINE_OPTIMIZATION.md)
+ const localTex=[makeTex(1,true),makeTex(1,true)]
+ const localSize=[[1,1],[1,1]]
+ g.bindTexture(g.TEXTURE_2D,localTex[0])
+ if(gndProg)g.useProgram(gndProg);g.uniform1i(u('localMap'),4)
+ let activeSlot=0,activeLevels=0,revision=-1
+ let stageSlot=-1,stageY=0,stageW=0,stageH=0,stageCanvas=null,stageRanges=new Float32Array(16),stageCo=1,stageSi=0
+ let eyeStripLayer=-1,eyeStripY=0
  const ranges=new Float32Array(16)
- const an=g.getExtension('EXT_texture_filter_anisotropic')
- if(an)g.texParameterf(g.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,min(8,g.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+ let stripCvs=null,stripCtx=null
+ const STRIP_H=256,EYE_STRIP_H=512 // <= 4 MB/frame keeps Chromium GPU IPC ring buffer unsaturated
+ function ensureStrip(w,h){
+  if(!stripCvs){stripCvs=canvasOf(max(w,1024),max(h,EYE_STRIP_H));stripCtx=stripCvs.getContext('2d',{alpha:false})}
+  else if(stripCvs.width<w||stripCvs.height<h){stripCvs.width=max(stripCvs.width,w);stripCvs.height=max(stripCvs.height,h)}
+ }
  g.activeTexture(g.TEXTURE1)
- return ()=>{
+ return (deferMap=false)=>{
+  let uploadedBytes=0
   g.activeTexture(g.TEXTURE3)
+  let artCount=0,moreArt=false
   for(let s of artSlots)if(s?.dirty){
+   if(artCount>=2){moreArt=true;break}
    g.texSubImage2D(g.TEXTURE_2D,0,s.left,s.top,g.RGBA,g.UNSIGNED_BYTE,s.canvas);s.dirty=false
+   artCount++;uploadedBytes+=s.R*s.R*4
   }
+  if(moreArt)requestAnimationFrame(()=>{dirty=true})
+  const layers=patchMap.layers,n=patchMap.count,p=layers[0]
   if(revision!==patchMap.revision){
    revision=patchMap.revision
-   if(gndProg)g.useProgram(gndProg)
-   const layers=patchMap.layers,n=patchMap.count,p=layers[0]
-   g.uniform1i(u('mapLevels'),n)
-   if(p){
-    g.activeTexture(g.TEXTURE4)
-    let span=n===1?1:2,X=p.W*span,Y=p.H*span
-    let resize=X!==sizeX||Y!==sizeY
-    if(resize){
-     g.texImage2D(g.TEXTURE_2D,0,g.RGBA,X,Y,0,g.RGBA,g.UNSIGNED_BYTE,null)
-     sizeX=X;sizeY=Y
-    }
-    for(let i=0;i<n;i++){
-     let q=layers[i]
-     ranges.set([q.x,q.z,1/q.w,q.h?1/q.h:1],i*4)
-     if(!q.dirty&&!resize)continue
-     g.texSubImage2D(g.TEXTURE_2D,0,(i%2)*q.W,(i>>1)*q.H,g.RGBA,g.UNSIGNED_BYTE,q.canvas)
-     q.dirty=false
-    }
+   if(!n||!p){
+    stageSlot=-1;eyeStripLayer=-1;activeLevels=0
+    if(gndProg)g.useProgram(gndProg);g.uniform1i(u('mapLevels'),0)
+   }else if(n===1&&activeLevels===1&&p.canvas){
+    // Start chunked double-buffered 256px strip upload (4 MB/frame) into the inactive texture slot.
+    stageSlot=1-activeSlot;stageY=0;stageW=p.W;stageH=p.H;stageCanvas=p.canvas
+    stageCo=p.co;stageSi=p.si;stageRanges.set([p.x,p.z,1/p.w,p.h?1/p.h:1],0)
+    p.dirty=false
+   }else if(n===4&&activeLevels===4){
+    // Eye mode: queue all dirty 2048^2 quadrants; each uploads in 512px strips (4 MB/frame).
+    if(eyeStripLayer>=0&&layers[eyeStripLayer]?.dirty)eyeStripY=0
+   }else if(n===4){
+    // First entry into eye/ground mode: allocate 4096^2 texture (null, 0ms) and stream painted quadrants via 512px strips!
+    stageSlot=-1;eyeStripLayer=-1;eyeStripY=0;activeLevels=4
+    if(gndProg)g.useProgram(gndProg);g.uniform1i(u('mapLevels'),4)
+    g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,localTex[activeSlot])
+    const side=p.W||2048,X=side*2,Y=(p.H||2048)*2
+    const sz=localSize[activeSlot]
+    if(X!==sz[0]||Y!==sz[1]){g.texImage2D(g.TEXTURE_2D,0,g.RGBA,X,Y,0,g.RGBA,g.UNSIGNED_BYTE,null);sz[0]=X;sz[1]=Y}
+    for(let i=0;i<4;i++)ranges.set([1e9,1e9,1,1],i*4)
+    g.uniform2f(u('roadAxis'),1,0);g.uniform4fv(u('roadArea[0]'),ranges)
+   }else{
+    // First activation of ortho mode (0/4 -> 1): upload synchronously so active slot is immediately valid.
+    stageSlot=-1;eyeStripLayer=-1;activeLevels=n
+    if(gndProg)g.useProgram(gndProg);g.uniform1i(u('mapLevels'),n)
+    g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,localTex[activeSlot])
+    const X=p.W,Y=p.H,sz=localSize[activeSlot],resize=X!==sz[0]||Y!==sz[1]
+    if(resize){g.texImage2D(g.TEXTURE_2D,0,g.RGBA,X,Y,0,g.RGBA,g.UNSIGNED_BYTE,null);sz[0]=X;sz[1]=Y}
+    ranges.set([p.x,p.z,1/p.w,p.h?1/p.h:1],0)
+    if(p.dirty||resize){g.texSubImage2D(g.TEXTURE_2D,0,0,0,g.RGBA,g.UNSIGNED_BYTE,p.canvas);p.dirty=false;uploadedBytes+=X*Y*4}
     g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)
     g.generateMipmap(g.TEXTURE_2D)
-    g.uniform2f(u('roadAxis'),p.co,p.si)
-    g.uniform4fv(u('roadArea[0]'),ranges)
+    g.uniform2f(u('roadAxis'),p.co,p.si);g.uniform4fv(u('roadArea[0]'),ranges)
    }
   }
+  // Advance staged ortho strip upload (skip on shadow-rebuild frames to avoid stacking GPU work).
+  if(stageSlot>=0){
+   if(deferMap){
+    patchMap.staging=true;requestAnimationFrame(()=>{dirty=true})
+   }else{
+    g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,localTex[stageSlot])
+    const sz=localSize[stageSlot]
+    if(stageY===0&&(sz[0]!==stageW||sz[1]!==stageH)){
+     g.texImage2D(g.TEXTURE_2D,0,g.RGBA,stageW,stageH,0,g.RGBA,g.UNSIGNED_BYTE,null);sz[0]=stageW;sz[1]=stageH
+    }
+    const h=min(STRIP_H,stageH-stageY)
+    ensureStrip(stageW,h)
+    stripCtx.drawImage(stageCanvas,0,stageY,stageW,h,0,0,stageW,h)
+    g.texSubImage2D(g.TEXTURE_2D,0,0,stageY,stageW,h,g.RGBA,g.UNSIGNED_BYTE,stripCvs)
+    uploadedBytes+=stageW*h*4
+    stageY+=h
+    if(stageY>=stageH){
+     g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)
+     g.generateMipmap(g.TEXTURE_2D)
+     activeSlot=stageSlot;stageSlot=-1;stageCanvas=null
+     if(gndProg)g.useProgram(gndProg)
+     g.uniform1i(u('mapLevels'),1)
+     g.uniform2f(u('roadAxis'),stageCo,stageSi)
+     g.uniform4fv(u('roadArea[0]'),stageRanges)
+     stillRevision++
+    }else{
+     g.bindTexture(g.TEXTURE_2D,localTex[activeSlot])
+     requestAnimationFrame(()=>{dirty=true})
+    }
+   }
+  }
+  // Advance staged eye-mode quadrant strip upload (4 strips of 2048x512 = 4 MB/frame).
+  if(activeLevels===4){
+   if(eyeStripLayer<0){
+    for(let i=0;i<4;i++)if(layers[i]?.dirty&&layers[i]?.canvas){eyeStripLayer=i;eyeStripY=0;break}
+   }
+   if(eyeStripLayer>=0){
+    if(deferMap){
+     requestAnimationFrame(()=>{dirty=true})
+    }else{
+     const q=layers[eyeStripLayer]
+     if(q?.canvas){
+      g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,localTex[activeSlot])
+      const h=min(EYE_STRIP_H,q.H-eyeStripY)
+      ensureStrip(q.W,h)
+      stripCtx.drawImage(q.canvas,0,eyeStripY,q.W,h,0,0,q.W,h)
+      g.texSubImage2D(g.TEXTURE_2D,0,(eyeStripLayer%2)*q.W,(eyeStripLayer>>1)*q.H+eyeStripY,q.W,h,g.RGBA,g.UNSIGNED_BYTE,stripCvs)
+      uploadedBytes+=q.W*h*4
+      eyeStripY+=h
+      if(eyeStripY>=q.H){
+       q.dirty=false
+       ranges.set([q.x,q.z,1/q.w,q.h?1/q.h:1],eyeStripLayer*4)
+       eyeStripLayer=-1;eyeStripY=0
+       g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)
+       g.generateMipmap(g.TEXTURE_2D)
+       if(gndProg)g.useProgram(gndProg);g.uniform4fv(u('roadArea[0]'),ranges)
+       stillRevision++
+       for(let i=0;i<4;i++)if(layers[i]?.dirty&&layers[i]?.canvas){requestAnimationFrame(()=>{dirty=true});break}
+      }else requestAnimationFrame(()=>{dirty=true})
+     }else{eyeStripLayer=-1;eyeStripY=0}
+    }
+   }
+  }
+  let moreEye=false
+  if(activeLevels===4)for(let i=0;i<4;i++)if(!layers[i]?.canvas||layers[i]?.dirty){moreEye=true;break}
+  patchMap.staging=stageSlot>=0||eyeStripLayer>=0||moreEye||moreArt
   g.activeTexture(g.TEXTURE1)
+  return uploadedBytes
  }
 }
