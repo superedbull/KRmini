@@ -532,7 +532,7 @@ function makeGL(){
   return cache.get(s)
  }
  G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL)
- const mesh=G.createBuffer(),posBuf=G.createBuffer(),still=G.createBuffer()
+ const mesh=G.createBuffer(),posBuf=G.createBuffer()
  // [OPT-07] 외벽 detail VBO 이중 버퍼 + 프레임당 1.5MB 분할 업로드(GPU IPC 포화 방지, docs/ENGINE_OPTIMIZATION.md)
  const detailBufs=[G.createBuffer(),G.createBuffer()]
  const DETAIL_INIT_BYTES=48*1024*1024,DETAIL_CHUNK_FLOATS=393216 // 1.5 MB/frame avoids GPU IPC ring saturation
@@ -542,9 +542,12 @@ function makeGL(){
  let queuedDetailRev=-1,stageDetailSlot=-1,stageDetailSrc=null,stageDetailRanges=[],stageDetailOff=0,frameCounter=0
  // [OPT-04] 동적/인스턴스 VBO 삼중 버퍼링(RING=3)으로 GPU 파이프라인 대기 제거(docs/ENGINE_OPTIMIZATION.md)
  const RING=3
+ // [OPT-08] 위치 캐시 근접 정적 VBO(nearStaticRing) 및 간판용 stillRing 삼중 버퍼링(docs/ENGINE_OPTIMIZATION.md)
+ const stillRing=Array.from({length:RING},()=>G.createBuffer()),stillSizes=new Int32Array(RING)
+ const nearStaticRing=Array.from({length:RING},()=>G.createBuffer()),nearStaticSizes=new Int32Array(RING)
  const movingRing=Array.from({length:RING},()=>G.createBuffer())
  const movingSizes=new Int32Array(RING)
- let movingSlot=0
+ let stillSlot=0,nearStaticSlot=0,nearStaticRev=-1,movingSlot=0
  function makeVAO36(b){
   const v=G.createVertexArray();G.bindVertexArray(v);G.bindBuffer(G.ARRAY_BUFFER,b)
   for(let k=0;k<3;k++){G.enableVertexAttribArray(k);G.vertexAttribPointer(k,3,G.FLOAT,false,36,k*12)}
@@ -560,7 +563,7 @@ function makeGL(){
  const meshShadowVAO=G.createVertexArray();G.bindVertexArray(meshShadowVAO);G.bindBuffer(G.ARRAY_BUFFER,posBuf)
  G.enableVertexAttribArray(0);G.vertexAttribPointer(0,3,G.FLOAT,false,12,0)
  G.bindVertexArray(null)
- const detailVAOs=detailBufs.map(b=>makeVAO36(b)),stillVAO=makeVAO36(still),movingVAOs=movingRing.map(b=>makeVAO36(b))
+ const detailVAOs=detailBufs.map(b=>makeVAO36(b)),stillVAOs=stillRing.map(b=>makeVAO36(b)),nearStaticVAOs=nearStaticRing.map(b=>makeVAO36(b)),movingVAOs=movingRing.map(b=>makeVAO36(b))
  const partition=partitionCity(buf,ptr)
  const multi=G.getExtension('WEBGL_multi_draw')
  const starts=new Int32Array(partition.list.length),sizes=new Int32Array(partition.list.length)
@@ -1013,7 +1016,7 @@ function makeGL(){
   const texBytes=updatePaper(didShadow)
   // Pace detail VBO chunk uploads so VBO + texture transfers never saturate Chromium's 16 MB GPU IPC ring buffer.
   if(stageDetailSrc){
-   if(frameCounter-detailDrawnFrame[stageDetailSlot]>1&&!didShadow&&texBytes<=2*1024*1024){
+   if(frameCounter-detailDrawnFrame[stageDetailSlot]>1&&!didShadow&&texBytes<=1024*1024){
     const n=min(DETAIL_CHUNK_FLOATS,stageDetailSrc.length-stageDetailOff)
     if(n>0){
      G.bindBuffer(G.ARRAY_BUFFER,detailBufs[stageDetailSlot])
@@ -1064,6 +1067,22 @@ function makeGL(){
     setCommon(dynProg,L,fog);G.uniform3f(u('eyeVector',dynProg),-si*cp,sp,co*cp);G.uniform1f(u('zoom',dynProg),scale)
     G.enable(G.CULL_FACE);G.cullFace(G.BACK);drawWalls();G.disable(G.CULL_FACE)
    }
+   // 2b) Position-cached close-up 3D parked cars & tree branches (opaque dynProg, zero per-frame rotation rebuild!)
+   if(nearStaticMesh.length){
+    setCommon(dynProg,L,fog);G.uniform3f(u('eyeVector',dynProg),-si*cp,sp,co*cp);G.uniform1f(u('zoom',dynProg),scale)
+    if(nearStaticRev!==nearStaticRevision){
+     nearStaticSlot=(nearStaticSlot+1)%RING
+     G.bindBuffer(G.ARRAY_BUFFER,nearStaticRing[nearStaticSlot])
+     if(nearStaticMesh.byteLength>nearStaticSizes[nearStaticSlot]){
+      nearStaticSizes[nearStaticSlot]=max(nearStaticMesh.byteLength,nearStaticSizes[nearStaticSlot]*2,4*1024*1024)
+      G.bufferData(G.ARRAY_BUFFER,nearStaticSizes[nearStaticSlot],G.DYNAMIC_DRAW)
+     }
+     G.bufferSubData(G.ARRAY_BUFFER,0,nearStaticMesh)
+     nearStaticRev=nearStaticRevision
+    }
+    G.bindVertexArray(nearStaticVAOs[nearStaticSlot])
+    G.drawArrays(G.TRIANGLES,0,nearStaticMesh.length/9)
+   }
    // 3) Ground + Waterfront reflections (CULL_FACE ON, drawn AFTER buildings for Early-Z!)
    if(vr.b3.length){
     setCommon(groundProg,L,fog);G.uniform3f(u('eyeVector',groundProg),-si*cp,sp,co*cp)
@@ -1071,17 +1090,20 @@ function makeGL(){
     G.enable(G.CULL_FACE);G.cullFace(G.BACK)
     G.bindVertexArray(meshVAO);drawBatchList(vr.b3);G.disable(G.CULL_FACE)
    }
-   // 4) Alpha-cutout signs & close-up branches/cars in still buffer (orphaned to avoid stall)
+   // 4) Alpha-cutout signs & close-up branches/cars in triple-buffered still ring (eliminates ground-mode stalls!)
    if(stillMesh.length){
     setCommon(cutoutProg,L,fog)
-    G.bindVertexArray(stillVAO)
     if(stationary!==stillRevision){
-     G.bindBuffer(G.ARRAY_BUFFER,still)
-     stillBytes=max(stillBytes,Math.ceil(stillMesh.byteLength/262144)*262144)
-     G.bufferData(G.ARRAY_BUFFER,stillBytes,G.STREAM_DRAW)
+     stillSlot=(stillSlot+1)%RING
+     G.bindBuffer(G.ARRAY_BUFFER,stillRing[stillSlot])
+     if(stillMesh.byteLength>stillSizes[stillSlot]){
+      stillSizes[stillSlot]=max(stillMesh.byteLength,stillSizes[stillSlot]*2,2*1024*1024)
+      G.bufferData(G.ARRAY_BUFFER,stillSizes[stillSlot],G.STREAM_DRAW)
+     }
      G.bufferSubData(G.ARRAY_BUFFER,0,stillMesh)
      stationary=stillRevision
     }
+    G.bindVertexArray(stillVAOs[stillSlot])
     G.drawArrays(G.TRIANGLES,0,stillMesh.length/9)
    }
    // 5) GPU-instanced seasonal foliage billboards (triple-buffered!)

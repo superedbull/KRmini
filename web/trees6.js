@@ -39,13 +39,27 @@ function foliageAtlas(){
   artSlots[44+j]={canvas,id:-11-j,left:j*512,top:3584,R,dirty:true}
  }
 }
-function foliageLayer(){
+// [OPT-08] allAround=true로 회전 무관 360° 근접 나뭇가지 1회 수집(docs/ENGINE_OPTIMIZATION.md)
+function foliageLayer(allAround=false){
  foliageAtlas()
  if(!eye&&scale<.32)return
  // [OPT-02] 나뭇잎 빌보드는 GPU 인스턴싱(billboardProg)에 위임하고 근접 가지만 CPU 생성(docs/ENGINE_OPTIMIZATION.md)
  if(gl&&!eye)return
- for(let [x,y,z,r,m,s] of cameraRows(facadeTrees,14,gl?160:920)){
-  let h=y+1.83*r,d=(x-centerX)*si-(z-centerZ)*co
+ const lim=gl?min(160,focal/8+6):920
+ const rows=allAround?gridAround(facadeTrees,centerX,centerZ,lim,lim):cameraRows(facadeTrees,14,lim)
+ for(let [x,y,z,r,m,s] of rows){
+  let h=y+1.83*r
+  if(gl&&allAround){
+   const dist=hypot(x-centerX,z-centerZ,h-eye.y)
+   if(dist<.9||focal/dist<=8)continue
+   for(let l=0;l<4;l++){
+    let a=l*1.57+s*11,dx=cos(a)*r*.47,dz=sin(a)*r*.47,Y=h-r*.94
+    let q=ring(x,Y,z,.074,.076,4,a),p=ring(x+dx,h-.11*r,z+dz,.042,.046,4,a)
+    join(q,p,bark)
+   }
+   continue
+  }
+  let d=(x-centerX)*si-(z-centerZ)*co
   if(eye){d=d*cp-(h-eye.y)*sp;if(d<.9||d>730)continue}
   let k=eye?focal/d:scale,b=r*k*1.65
   if(b<1.1)continue

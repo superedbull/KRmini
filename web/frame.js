@@ -149,9 +149,29 @@ function visibleCityBatches(list,m,shadowPass=false){
  return {b0:merge(buckets[0]),b1:merge(buckets[1]),b2:merge(buckets[2]),b3:merge(buckets[3])}
 }
 let stillFrame='',stillRevision=0,stillMesh=new Float32Array(),stillPool=null
+let nearStaticRevision=0,nearStaticMesh=new Float32Array(),nearStaticPool=null,nearKey=''
 function viewStamp(){return [width,heightPx,dpr,centerX,centerZ,sx,sy,scale,yaw,pitch,eye?.y,focal,minutes,season,meshRevision,patchMap.revision].join('|')}
 function prepareStill(stamp){
  if(stillFrame===stamp)return
+ if(gl){
+  // [OPT-08] 위치 기반 근접 3D 주차차량/나뭇가지를 시선각 의존 간판(stillMesh)과 분리 캐싱(docs/ENGINE_OPTIMIZATION.md)
+  const modeId=eye?1:(scale>6?2:0)
+  const key=modeId===0?'0':modeId===1?[1,round(eye.x*2),round(eye.z*2),round(eye.y),round(focal/20)].join():[2,round(centerX/16),round(centerZ/16),round(scale),width,heightPx].join()
+  if(key!==nearKey){
+   nearKey=key
+   let old=buf,offset=ptr
+   ptr=0;buf=nearStaticPool||new Float32Array(270000)
+   if(modeId){parkedLayer(true);foliageLayer(true)}
+   else foliageAtlas()
+   nearStaticPool=buf;nearStaticMesh=buf.subarray(0,ptr);nearStaticRevision++;buf=old;ptr=offset
+  }else foliageAtlas()
+  let old=buf,offset=ptr
+  ptr=0;buf=stillPool||new Float32Array(27000)
+  addBoards()
+  stillPool=buf;stillMesh=buf.subarray(0,ptr);stillRevision++;buf=old;ptr=offset
+  stillFrame=stamp
+  return
+ }
  let old=buf,offset=ptr
  ptr=0;buf=stillPool||new Float32Array(270000)
  parkedLayer();foliageLayer();addBoards()

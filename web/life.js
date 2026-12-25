@@ -163,14 +163,17 @@ function football(field,small=false){
  let l=ring(x,y-.09,z,.106,.106,8,t),h=ring(x,y+.077,z,.123,.123,8,t)
  join(l,h,ballWhite);hull(h,black)
 }
-function parkedLayer(){
+// [OPT-08] allAround=true로 회전 무관 360° 근접 주차차량 1회 수집(docs/ENGINE_OPTIMIZATION.md)
+function parkedLayer(allAround=false){
  if(!eye&&scale<.52)return
  // [OPT-02] 원·중거리 주차 차량은 GPU 인스턴싱(carInstProg)에 위임(docs/ENGINE_OPTIMIZATION.md)
  if(gl&&!eye&&scale<=6)return
- for(let [x,z,a,c] of cameraRows(F.parking,14,gl&&eye?115:max(235,(eye?.agl||0)*1.86+18))){
+ const span=allAround?(eye?106:hypot(width,heightPx)/scale*.75+24):(gl&&eye?115:max(235,(eye?.agl||0)*1.86+18))
+ const rows=allAround?gridAround(F.parking,centerX,centerZ,span,span):cameraRows(F.parking,14,span)
+ for(let [x,z,a,c] of rows){
   const near=eye?hypot(x-eye.x,z-eye.z)<102:scale>6
   if(gl&&!near)continue
-  if(!showObject(x,z,3.3))continue
+  if(!allAround&&!showObject(x,z,3.3))continue
   let y=altitude(x,z)+.018,m=cars[c%cars.length]
   if(near)carMesh({x,z,y,a,col:m})
   else{
