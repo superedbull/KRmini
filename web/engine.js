@@ -519,16 +519,32 @@ function makeGL(){
   return cache.get(s)
  }
  G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL)
- const mesh=G.createBuffer(),moving=G.createBuffer(),detail=G.createBuffer()
+ const mesh=G.createBuffer(),posBuf=G.createBuffer(),moving=G.createBuffer(),detail=G.createBuffer(),still=G.createBuffer()
  let oldRevision=-1
- function bind(b){
-  G.bindBuffer(G.ARRAY_BUFFER,b)
+ function makeVAO36(b){
+  const v=G.createVertexArray();G.bindVertexArray(v);G.bindBuffer(G.ARRAY_BUFFER,b)
   for(let k=0;k<3;k++){G.enableVertexAttribArray(k);G.vertexAttribPointer(k,3,G.FLOAT,false,36,k*12)}
+  G.bindVertexArray(null);return v
  }
+ function extractPos(src,countVerts){
+  const posOnly=new Float32Array(countVerts*3)
+  for(let i=0,s=0,p=0;i<countVerts;i++,s+=9,p+=3){posOnly[p]=src[s];posOnly[p+1]=src[s+1];posOnly[p+2]=src[s+2]}
+  return posOnly
+ }
+ // [OPT-03] 그림자 전용 12B 위치 VBO(posBuf/postsPos) 및 전체 버퍼 VAO 구성(docs/ENGINE_OPTIMIZATION.md)
+ const meshVAO=makeVAO36(mesh)
+ const meshShadowVAO=G.createVertexArray();G.bindVertexArray(meshShadowVAO);G.bindBuffer(G.ARRAY_BUFFER,posBuf)
+ G.enableVertexAttribArray(0);G.vertexAttribPointer(0,3,G.FLOAT,false,12,0)
+ G.bindVertexArray(null)
+ const detailVAO=makeVAO36(detail),stillVAO=makeVAO36(still),movingVAO=makeVAO36(moving)
  const partition=partitionCity(buf,ptr)
  const multi=G.getExtension('WEBGL_multi_draw')
  const starts=new Int32Array(partition.list.length),sizes=new Int32Array(partition.list.length)
- bind(mesh);G.bufferData(G.ARRAY_BUFFER,partition.packed,G.STATIC_DRAW)
+ {
+  const src=partition.packed
+  G.bindBuffer(G.ARRAY_BUFFER,mesh);G.bufferData(G.ARRAY_BUFFER,src,G.STATIC_DRAW)
+  G.bindBuffer(G.ARRAY_BUFFER,posBuf);G.bufferData(G.ARRAY_BUFFER,extractPos(src,src.length/9),G.STATIC_DRAW)
+ }
  partition.packed=null
  // Build 6-sided 2-tier unit 3D tree mesh + instanced cells
  const treeUnitVerts=(()=>{
@@ -674,9 +690,9 @@ function makeGL(){
  G.bindBuffer(G.ARRAY_BUFFER,billInstBuf);G.bufferData(G.ARRAY_BUFFER,max(24,billInst.vis.byteLength),G.DYNAMIC_DRAW)
  G.bindBuffer(G.ARRAY_BUFFER,carInstBuf);G.bufferData(G.ARRAY_BUFFER,max(24,carInst.vis.byteLength),G.DYNAMIC_DRAW)
  let treeVisCount=0,billVisCount=0,carVisCount=0,lastInstCam=''
- let still=G.createBuffer(),stationary=-1,stillBytes=0,lastCam='',ranges={b0:[],b1:[],b2:[],b3:[]},streamSize=0
+ let stationary=-1,stillBytes=0,lastCam='',ranges={b0:[],b1:[],b2:[],b3:[]},streamSize=0
  // Three boxes per post, one shared WebGL2 geometry. Cull rows in ~100 m batches.
- const posts=G.createBuffer(),instances=G.createBuffer(),rows=[],groups=new Map()
+ const posts=G.createBuffer(),postsPos=G.createBuffer(),instances=G.createBuffer(),rows=[],groups=new Map()
  for(let k=0;k<railTranslations.length;k+=3){
   const [x,y,z]=railTranslations.slice(k,k+3),id=floor(x/96)*1000+floor(z/96)
   if(!groups.has(id))groups.set(id,[])
@@ -692,9 +708,23 @@ function makeGL(){
  G.bufferData(G.ARRAY_BUFFER,new Float32Array(offsets),G.STATIC_DRAW)
  const saved=buf,oldPtr=ptr
  ptr=0;buf=new Float32Array(27*36)
- railPost(0,0,0);bind(posts);G.bufferData(G.ARRAY_BUFFER,buf,G.STATIC_DRAW)
+ railPost(0,0,0)
  const postVertices=ptr/9
+ {
+  G.bindBuffer(G.ARRAY_BUFFER,posts);G.bufferData(G.ARRAY_BUFFER,buf.subarray(0,ptr),G.STATIC_DRAW)
+  G.bindBuffer(G.ARRAY_BUFFER,postsPos);G.bufferData(G.ARRAY_BUFFER,extractPos(buf,postVertices),G.STATIC_DRAW)
+ }
  buf=saved;ptr=oldPtr
+ const railVAO=makeVAO36(posts);G.bindVertexArray(railVAO)
+ G.bindBuffer(G.ARRAY_BUFFER,instances)
+ G.enableVertexAttribArray(3);G.vertexAttribPointer(3,3,G.FLOAT,false,12,0);G.vertexAttribDivisor(3,1)
+ G.bindVertexArray(null)
+ const railShadowVAO=G.createVertexArray();G.bindVertexArray(railShadowVAO)
+ G.bindBuffer(G.ARRAY_BUFFER,postsPos)
+ G.enableVertexAttribArray(0);G.vertexAttribPointer(0,3,G.FLOAT,false,12,0)
+ G.bindBuffer(G.ARRAY_BUFFER,instances)
+ G.enableVertexAttribArray(3);G.vertexAttribPointer(3,3,G.FLOAT,false,12,0);G.vertexAttribDivisor(3,1)
+ G.bindVertexArray(null)
  function drawBatchList(arr){
   if(!arr.length)return
   if(multi&&arr.length>3){
@@ -702,17 +732,17 @@ function makeGL(){
    multi.multiDrawArraysWEBGL(G.TRIANGLES,starts,0,sizes,0,arr.length)
   }else for(let [start,count] of arr)G.drawArrays(G.TRIANGLES,start,count)
  }
- function drawRailPosts(m){
+ function drawRailPosts(m,shadowPass=false){
   if(!rows.length||!eye&&scale<.67)return
   const active=visibleBatches(rows,m)
   if(!active.length)return
-  bind(posts);G.bindBuffer(G.ARRAY_BUFFER,instances)
-  G.enableVertexAttribArray(3);G.vertexAttribDivisor(3,1)
+  G.bindVertexArray(shadowPass?railShadowVAO:railVAO)
+  G.bindBuffer(G.ARRAY_BUFFER,instances)
   for(let [start,count] of active){
    G.vertexAttribPointer(3,3,G.FLOAT,false,12,start*12)
    G.drawArraysInstanced(G.TRIANGLES,0,postVertices,count)
   }
-  G.vertexAttribDivisor(3,0);G.disableVertexAttribArray(3);G.vertexAttrib3f(3,0,0,0)
+  G.bindVertexArray(null)
  }
  function getCityRanges(m,shadowPass=false){
   if(shadowPass)return visibleCityBatches(partition.list,m,true)
@@ -840,8 +870,8 @@ function makeGL(){
  const nearStarts=new Int32Array(8192),nearSizes=new Int32Array(8192)
  function drawWalls(){
   if(!architecturalMesh.length)return
-  bind(detail)
-  if(!facadeRanges.length){G.drawArrays(G.TRIANGLES,0,architecturalMesh.length/9);return}
+  G.bindVertexArray(detailVAO)
+  if(!facadeRanges.length){G.drawArrays(G.TRIANGLES,0,architecturalMesh.length/9);G.bindVertexArray(null);return}
   const front=facadeRanges[0].start
   if(front)G.drawArrays(G.TRIANGLES,0,front)
   const ranges=visibleBatches(facadeRanges,view,true)
@@ -849,6 +879,7 @@ function makeGL(){
    for(let j=0;j<ranges.length;j++){nearStarts[j]=ranges[j][0];nearSizes[j]=ranges[j][1]}
    multi.multiDrawArraysWEBGL(G.TRIANGLES,nearStarts,0,nearSizes,0,ranges.length)
   }else for(let [start,count] of ranges)G.drawArrays(G.TRIANGLES,start,count)
+  G.bindVertexArray(null)
  }
  const setCommon=(p,L,fog)=>{
   G.useProgram(p)
@@ -866,7 +897,7 @@ function makeGL(){
   }
   let [x,y,z]=L.sun,r=hypot(x,z)
   if(oldRevision!==meshRevision){
-   bind(detail);G.bufferData(G.ARRAY_BUFFER,architecturalMesh,G.STATIC_DRAW);oldRevision=meshRevision
+   G.bindBuffer(G.ARRAY_BUFFER,detail);G.bufferData(G.ARRAY_BUFFER,architecturalMesh,G.STATIC_DRAW);oldRevision=meshRevision
   }
   let span=eye?max(395,(eye.agl||0)*3):min(3420,Math.ceil((max(width,heightPx)/scale*.94+176)/100)*100)
   let cx=span>=3420?0:round(centerX/62)*62,cz=span>=3420?0:round(centerZ/62)*62
@@ -879,7 +910,7 @@ function makeGL(){
    G.bindFramebuffer(G.FRAMEBUFFER,fbo);G.viewport(0,0,res,res);G.clear(G.DEPTH_BUFFER_BIT)
    G.useProgram(shadow);G.uniformMatrix4fv(u('light',shadow),false,light)
    const sr=getCityRanges(light,true)
-   bind(mesh);drawBatchList(sr.b0);drawBatchList(sr.b1);drawBatchList(sr.b2);drawRailPosts(light)
+   G.bindVertexArray(meshShadowVAO);drawBatchList(sr.b0);drawBatchList(sr.b1);drawBatchList(sr.b2);drawRailPosts(light,true)
    if(treeInstances.length){
     const sc=cullInstCells(treeInst,light,Infinity)
     if(sc){
@@ -889,6 +920,7 @@ function makeGL(){
      G.bindVertexArray(null)
     }
    }
+   G.bindVertexArray(null)
    G.bindFramebuffer(G.FRAMEBUFFER,null);mapKey=key
   }
   G.viewport(0,0,world.width,world.height)
@@ -908,20 +940,18 @@ function makeGL(){
     carVisCount=showCars&&parkedItems.length?cullInstCells(carInst,view,eye?max(210,(eye.agl||0)*1.86)+18:Infinity):0
     if(carVisCount){G.bindBuffer(G.ARRAY_BUFFER,carInstBuf);G.bufferSubData(G.ARRAY_BUFFER,0,carInst.vis.subarray(0,carVisCount*6))}
    }
-   // 1) Front-to-back buildings, then props, rail posts (NO discard -> Hardware Early-Z ON!)
+   // 1) Front-to-back buildings, then props, rail posts (28B compact VBO + VAO, NO discard!)
    setCommon(staticProg,L,fog);G.uniform3f(u('eyeVector',staticProg),-si*cp,sp,co*cp);G.uniform1f(u('zoom',staticProg),scale)
-   bind(mesh);drawBatchList(vr.b0);drawBatchList(vr.b1);drawBatchList(vr.b2);drawRailPosts(view)
+   G.bindVertexArray(meshVAO);drawBatchList(vr.b0);drawBatchList(vr.b1);drawBatchList(vr.b2);drawRailPosts(view,false)
    // 1b) GPU-instanced 3D trees (1 draw call, NO discard!)
    if(treeVisCount){
     setCommon(treeInstProg,L,fog);G.uniform3f(u('eyeVector',treeInstProg),-si*cp,sp,co*cp);G.uniform1f(u('zoom',treeInstProg),scale)
     G.bindVertexArray(treeInstVAO);G.drawArraysInstanced(G.TRIANGLES,0,treeVertCount,treeVisCount)
-    G.bindVertexArray(null)
    }
    // 1c) GPU-instanced parked cars (1 draw call, NO discard!)
    if(carVisCount){
     setCommon(carInstProg,L,fog)
     G.bindVertexArray(carInstVAO);G.drawArraysInstanced(G.TRIANGLES,0,carVertCount,carVisCount)
-    G.bindVertexArray(null)
    }
    // 2) Architectural detail walls (lean fsDyn shader, NO discard!)
    if(architecturalMesh.length){
@@ -932,13 +962,14 @@ function makeGL(){
    if(vr.b3.length){
     setCommon(groundProg,L,fog);G.uniform3f(u('eyeVector',groundProg),-si*cp,sp,co*cp)
     G.uniform1f(u('foliage',groundProg),season);G.uniform1f(u('waterClock',groundProg),simTime%3000)
-    bind(mesh);drawBatchList(vr.b3)
+    G.bindVertexArray(meshVAO);drawBatchList(vr.b3)
    }
    // 4) Alpha-cutout signs & close-up branches/cars in still buffer
    if(stillMesh.length){
     setCommon(cutoutProg,L,fog)
-    bind(still)
+    G.bindVertexArray(stillVAO)
     if(stationary!==stillRevision){
+     G.bindBuffer(G.ARRAY_BUFFER,still)
      if(stillMesh.byteLength>stillBytes){
       stillBytes=Math.ceil(stillMesh.byteLength/262144)*262144
       G.bufferData(G.ARRAY_BUFFER,stillBytes,G.DYNAMIC_DRAW)
@@ -959,16 +990,17 @@ function makeGL(){
     G.uniform4f(u('atmosphere',billboardProg),eye?.x||0,eye?.y||0,eye?.z||0,eye?1:0)
     G.uniform3fv(u('fogColor',billboardProg),fog)
     G.bindVertexArray(billVAO);G.drawArraysInstanced(G.TRIANGLES,0,6,billVisCount)
-    G.bindVertexArray(null)
    }
+   G.bindVertexArray(null)
   }
   if(savedView)savedView(drawCity)
   else drawCity()
   if(ptr){
    setCommon(dynProg,L,fog);G.uniform3f(u('eyeVector',dynProg),-si*cp,sp,co*cp);G.uniform1f(u('zoom',dynProg),scale)
-   bind(moving)
+   G.bindVertexArray(movingVAO);G.bindBuffer(G.ARRAY_BUFFER,moving)
    if(ptr>streamSize){streamSize=max(ptr,streamSize*2,81000);G.bufferData(G.ARRAY_BUFFER,streamSize*4,G.STREAM_DRAW)}
    G.bufferSubData(G.ARRAY_BUFFER,0,buf,0,ptr);G.drawArrays(G.TRIANGLES,0,ptr/9)
+   G.bindVertexArray(null)
   }
  }
 }
