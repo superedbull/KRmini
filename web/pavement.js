@@ -50,7 +50,38 @@ const fineRoads=D.roads.map(([k,name,a,n,one],id)=>{
 }).filter(t=>!['stream','construction','proposed'].includes(t.k)).sort((a,b)=>a.w-b.w)
 const fieldLots=D.areas.filter(t=>t[0]==='parking').map(t=>extents(t[2]))
 const gardenWalks=F.parks.map(t=>extents(t[1]))
-let districtGround
+// [OPT-06] 노면 경계 사전 계산·그림자 스프라이트·Liang-Barsky 선분 클리핑·경로 일괄 처리(docs/ENGINE_OPTIMIZATION.md)
+const erasedExtents=erased.map(([a,w])=>({...extents(a),w}))
+const paths5Extents=D.paths5.map((a,i)=>({...extents(a),i}))
+const lanesExtents=F.lanes.map((a,i)=>({...extents(a),i}))
+let districtGround,treeShadowSprite
+function getTreeShadowSprite(){
+ if(treeShadowSprite)return treeShadowSprite
+ const c=canvasOf(64),g=c.getContext('2d')
+ const grad=g.createRadialGradient(32,32,0,32,32,32*.91)
+ grad.addColorStop(0,'#132f1c72');grad.addColorStop(1,'#1c331800')
+ g.fillStyle=grad;g.fillRect(0,0,64,64)
+ return treeShadowSprite=c
+}
+function clipSeg(x0,z0,x1,z1,minX,maxX,minZ,maxZ){
+ let dx=x1-x0,dz=z1-z0,t0=0,t1=1
+ const clip=(p,q)=>{
+  if(p===0)return q>=0
+  const r=q/p
+  if(p<0){if(r>t1)return false;if(r>t0)t0=r}
+  else{if(r<t0)return false;if(r<t1)t1=r}
+  return true
+ }
+ if(!clip(-dx,x0-minX)||!clip(dx,maxX-x0)||!clip(-dz,z0-minZ)||!clip(dz,maxZ-z0))return null
+ return [x0+t0*dx,z0+t0*dz,x0+t1*dx,z0+t1*dz,t0,t1]
+}
+function addRotRect(g,cx,cy,c,s,x0,y0,x1,y1){
+ g.moveTo(cx+c*x0-s*y0,cy+s*x0+c*y0)
+ g.lineTo(cx+c*x1-s*y0,cy+s*x1+c*y0)
+ g.lineTo(cx+c*x1-s*y1,cy+s*x1+c*y1)
+ g.lineTo(cx+c*x0-s*y1,cy+s*x0+c*y1)
+ g.closePath()
+}
 function buildStreetMap(){
  const N=4096,c=canvasOf(N),g=c.getContext('2d')
  const sx=N/(D.w-westEdge),sz=N/(southEdge+D.h)
@@ -92,7 +123,7 @@ function paintSheet(p,x,z,w,h,c,s,W,H){
  g.fillStyle='#c8c4b8';g.fillRect(0,0,W,H)
  let px=W/w,py=H/h
  g.setTransform(c*px,-s*py,s*px,c*py,W/2-px*(c*x+s*z),H/2-py*(c*z-s*x))
- g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium'
  let size=max(abs(c)*w+abs(s)*h,abs(s)*w+abs(c)*h)
  drawStreetMap(g,x,z,size,false,min(px,py))
  Object.assign(p,{canvas,x,z,w,h,co:c,si:s,W,H,dirty:true})
@@ -115,7 +146,8 @@ function pavement(){
    // Sample both axes independently. Keep the entire visible footprint inside
    // the texture, with a guard band to pan and rotate without a redraw.
    const limit=gl?4096:3072
-   const resolution=t=>min(limit,max(512,ceil(t/256)*256))
+   const stepRes=gl?512:256
+   const resolution=t=>min(limit,max(512,ceil(t/stepRes)*stepRes))
    // A fixed world square encloses the camera footprint at every azimuth.
    // Anchor at the pivot rather than the view centre, which orbits with yaw.
    const halfX=max(sx,width-sx)/scale+3
@@ -143,23 +175,68 @@ function pavement(){
  const near=clamp(altitudeHere*3.25/max(1,eye.zoom||1),4.6,1950)
  const far=min(6400,max(near,min(near*110,max(near*8,focal*dpr*.63))))
  const ratio=(far/near)**(1/3)
+ let painted=false
  for(let i=0;i<4;i++){
   let p=P.layers[i],w=near*ratio**i
   let x=centerX,z=centerZ
-  if(p.canvas&&abs(x-p.x)<w*.113&&abs(z-p.z)<w*.113&&w>=p.w*.81&&w<=p.w*1.17)continue
+  if(p.canvas&&abs(x-p.x)<w*.17&&abs(z-p.z)<w*.17&&w>=p.w*.78&&w<=p.w*1.22)continue
+  if(painted&&p.canvas){dirty=true;break}
   paintSheet(p,x,z,w,w,1,0,side,side)
+  painted=true
  }
 }
 function drawStreetMap(g,x,z,size,overview,density=.84){
+ // [OPT-06] 저밀도 구간 districtGround 직접 블릿으로 2D 도로 재드로우 생략(docs/ENGINE_OPTIMIZATION.md)
+ if(!overview&&density<=.92&&districtGround){
+  g.drawImage(districtGround,westEdge,-D.h,D.w-westEdge,southEdge+D.h)
+  g.setTransform(1,0,0,1,0,0)
+  return
+ }
  g.fillStyle='#d2d2bc';g.fillRect(westEdge,-D.h,D.w-westEdge,southEdge+D.h)
  g.drawImage(groundImg,-D.w,-D.h,2*D.w,2*D.h)
  g.lineCap='round';g.lineJoin='round'
- const near=b=>b.u>=x-size*.5-25&&b.v>=z-size*.5-25&&b.x<=x+size*.5+25&&b.z<=z+size*.5+25
+ const half=size*.5
+ const near=b=>b.u>=x-half-25&&b.v>=z-half-25&&b.x<=x+half+25&&b.z<=z+half+25
  function line(a,w,col,fill=false){
-  g.beginPath();g.moveTo(a[0],a[1])
-  for(let j=2;j<a.length;j+=2)g.lineTo(a[j],a[j+1])
-  if(fill){g.closePath();g.fillStyle=col;g.fill();return}
-  g.lineWidth=w;g.strokeStyle=col;g.stroke()
+  if(fill){
+   g.beginPath();g.moveTo(a[0],a[1])
+   for(let j=2;j<a.length;j+=2)g.lineTo(a[j],a[j+1])
+   g.closePath();g.fillStyle=col;g.fill();return
+  }
+  if(overview||a.length<=4){
+   g.beginPath();g.moveTo(a[0],a[1])
+   for(let j=2;j<a.length;j+=2)g.lineTo(a[j],a[j+1])
+   g.lineWidth=w;g.strokeStyle=col;g.stroke();return
+  }
+  const pad=half+w+25,x0=x-pad,x1=x+pad,z0=z-pad,z1=z+pad
+  let has=false,lx=NaN,lz=NaN
+  g.beginPath()
+  for(let j=2;j<a.length;j+=2){
+   const u=a[j-2],v=a[j-1],X=a[j],Z=a[j+1]
+   if(max(u,X)<x0||min(u,X)>x1||max(v,Z)<z0||min(v,Z)>z1)continue
+   const cl=clipSeg(u,v,X,Z,x0,x1,z0,z1)
+   if(!cl)continue
+   if(!has||cl[0]!==lx||cl[1]!==lz)g.moveTo(cl[0],cl[1])
+   g.lineTo(cl[2],cl[3]);lx=cl[2];lz=cl[3];has=true
+  }
+  if(has){g.lineWidth=w;g.strokeStyle=col;g.stroke()}
+ }
+ function dashedLine(a,w,col,dash){
+  const pad=half+w+25,x0=x-pad,x1=x+pad,z0=z-pad,z1=z+pad
+  g.setLineDash(dash);g.lineWidth=w;g.strokeStyle=col
+  let s=0
+  for(let j=2;j<a.length;j+=2){
+   const u=a[j-2],v=a[j-1],X=a[j],Z=a[j+1],l=hypot(X-u,Z-v)
+   if(max(u,X)>=x0&&min(u,X)<=x1&&max(v,Z)>=z0&&min(v,Z)<=z1){
+    const cl=clipSeg(u,v,X,Z,x0,x1,z0,z1)
+    if(cl){
+     g.lineDashOffset=-(s+cl[4]*l)
+     g.beginPath();g.moveTo(cl[0],cl[1]);g.lineTo(cl[2],cl[3]);g.stroke()
+    }
+   }
+   s+=l
+  }
+  g.lineDashOffset=0;g.setLineDash([])
  }
  // A variable-width street is the union of tapered spans and round joins.
  // All subpaths have the same winding, so a bend never cuts a triangular hole.
@@ -195,16 +272,23 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
  if(infillWest)baesanGround(g,near,line,density)
  estateGround(near,line)
  schoolGround(g,near,line,density)
- for(let [a,w] of erased)if(near(extents(a)))line(a,w+2.1,'#c8c4b8')
- for(let [i,pts] of D.paths5.entries())if(near(extents(pts))){
-  let p=CLEAR.foot[1][i]
-  street(pts,3.48,p,.37,'#968f7d');street(pts,3.48,p,0,'#d6c6a7')
+ for(let b of erasedExtents)if(near(b))line(b.a,b.w+2.1,'#c8c4b8')
+ for(let b of paths5Extents)if(near(b)){
+  let p=CLEAR.foot[1][b.i]
+  street(b.a,3.48,p,.37,'#968f7d');street(b.a,3.48,p,0,'#d6c6a7')
  }
- for(let b of fieldLots)if(near(b))line(b.a,1,'#8a928e',true)
- if(!overview&&density>1.05)for(let [u,v,r] of gridAround(TREES,x,z,size*.54,size*.54))if(abs(x-u)<size*.54&&abs(z-v)<size*.54){
-  let grad=g.createRadialGradient(u,v,0,u,v,r*1.82)
-  grad.addColorStop(0,'#132f1c72');grad.addColorStop(1,'#1c331800')
-  g.fillStyle=grad;g.fillRect(u-r*2,v-r*2,r*4,r*4)
+ {
+  let hasLot=false;g.beginPath()
+  for(let b of fieldLots)if(near(b)){
+   let a=b.a;g.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)g.lineTo(a[j],a[j+1]);g.closePath();hasLot=true
+  }
+  if(hasLot){g.fillStyle='#8a928e';g.fill()}
+ }
+ if(!overview&&density>1.05){
+  const spr=getTreeShadowSprite(),lim=size*.54
+  for(let [u,v,r] of gridAround(TREES,x,z,lim,lim))if(abs(x-u)<lim&&abs(z-v)<lim){
+   g.drawImage(spr,u-r*2,v-r*2,r*4,r*4)
+  }
  }
  if(near({x:389,u:480,z:640,v:788})){
   line([...atOn(-51,16),...atOn(-51,43),...atOn(68,43),...atOn(68,16)],1,'#777e82',true)
@@ -216,16 +300,25 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   for(let [u,v,a] of countyBays){g.save();g.translate(u,v);g.rotate(a);g.fillStyle='#868c86';g.fillRect(-1.44,-2.8,2.88,5.6);g.restore()}
   line([-2112.2,1811,-2110,1815.5,-2105.1,1823.5,-2104,1826],2.45,'#c2b9a2')
  }
- for(let [i,a] of F.lanes.entries())if(near(extents(a))){
-  let p=CLEAR.lanes[1][i]
-  street(a,5.32,p,.58,'#e2daca');street(a,5.32,p,0,'#8d9393')
+ for(let b of lanesExtents)if(near(b)){
+  let p=CLEAR.lanes[1][b.i]
+  street(b.a,5.32,p,.58,'#e2daca');street(b.a,5.32,p,0,'#8d9393')
  }
  courtGround(g,near,line,density)
  churchPaving(g,x,z,size)
  landmarkGround(g,near,line,density)
- for(let [u,v,a] of gridAround(F.bays,x,z,size*.52,size*.52)){
-  if(abs(x-u)>size*.51||abs(z-v)>size*.51)continue
-  g.save();g.translate(u,v);g.rotate(a);g.fillStyle='#969991';g.fillRect(-1.3,-2.52,2.6,5.04);g.strokeStyle='#f9f8ea';g.lineWidth=.10;g.strokeRect(-1.285,-2.39,2.57,4.78);g.restore()
+ {
+  const bays=gridAround(F.bays,x,z,size*.52,size*.52),lim=size*.51
+  let vis=[]
+  for(let b of bays)if(abs(x-b[0])<=lim&&abs(z-b[1])<=lim)vis.push(b)
+  if(vis.length){
+   g.beginPath()
+   for(let [u,v,a] of vis)addRotRect(g,u,v,cos(a),sin(a),-1.3,-2.52,1.3,2.52)
+   g.fillStyle='#969991';g.fill()
+   g.beginPath()
+   for(let [u,v,a] of vis)addRotRect(g,u,v,cos(a),sin(a),-1.285,-2.39,1.285,2.39)
+   g.strokeStyle='#f9f8ea';g.lineWidth=.10;g.stroke()
+  }
  }
  for(let [i,b] of gardenWalks.entries())if(near(b)){
   let a=b.a.concat(b.a.slice(0,2)),p=CLEAR.parks[1][i];street(a,3.1,p,.26,'#968971');street(a,3.1,p,0,'#d4b189')
@@ -245,9 +338,9 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   if(w>=8){street(a,w,curb,1.72,'#cbb991');street(a,w,curb,1.34,'#ded5c7')}
   if(!overview&&density>3.1&&!profile&&w>=5.5){
    const total=w+margin*1.95
-   g.setLineDash([.098,.47]);line(a,total,'#a6958148');g.setLineDash([])
+   dashedLine(a,total,'#a6958148',[.098,.47])
    line(a,w+1.68,'#ebe0cc');line(a,w+1.4,'#cfbda8')
-   g.setLineDash([.23,.14]);line(a,w+1.22,'#e1c478');g.setLineDash([])
+   dashedLine(a,w+1.22,'#e1c478',[.23,.14])
   }
   street(a,w,profile,.6,'#ebe5d6');street(a,w,profile,.27,'#525b60')
  }
@@ -258,47 +351,51 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   n=n||max(2,round(w/3.32))
   let s=0,nominal=w
   if(profile)a=profile.filter((v,j)=>j%3!==2)
+  const segPad=half+nominal+16,sx0=x-segPad,sx1=x+segPad,sz0=z-segPad,sz1=z+segPad
   for(let j=2;j<a.length;j+=2){
-   let u=a[j-2],v=a[j-1],dx=a[j]-u,dz=a[j+1]-v,l=hypot(dx,dz)
+   let u=a[j-2],v=a[j-1],X=a[j],Z=a[j+1],dx=X-u,dz=Z-v,l=hypot(dx,dz)
    if(l<.01)continue
+   if(!overview&&(max(u,X)<sx0||min(u,X)>sx1||max(v,Z)<sz0||min(v,Z)>sz1)){s+=l;continue}
    if(id===hanaroSouth&&hanaroActive)n=v<3230?4:round(nominal/3.3)
-   let w0=w,w1=w
+   let w0=w,w1=w,u0=u,v0=v,lDraw=l,sDraw=s
    if(profile){
     let h=j*1.5
     w0=profile[h-1];w1=profile[h+2];w=min(w0,w1)
     if(w<3.25){s+=l;continue}
+   }else if(!overview&&l>80){
+    const cl=clipSeg(u,v,X,Z,sx0,sx1,sz0,sz1)
+    if(!cl){s+=l;continue}
+    u0=cl[0];v0=cl[1];lDraw=(cl[5]-cl[4])*l;sDraw=s+cl[4]*l
    }
-   g.save();g.translate(u,v);g.rotate(Math.atan2(dz,dx))
-   if(name==='선화로53길'&&u< -2100&&v>=1800)line([0,0,min(l,83),0],w,'#aa5a50')
-   if(name==='선화로53길'||(name==='무왕로20길'&&v>550&&w>5))line([0,0,l,0],.14,'#f7bd43')
+   g.save();g.translate(u0,v0);g.rotate(Math.atan2(dz,dx))
+   if(name==='선화로53길'&&u< -2100&&v>=1800)line([0,0,min(lDraw,83),0],w,'#aa5a50')
+   if(name==='선화로53길'||(name==='무왕로20길'&&v>550&&w>5))line([0,0,lDraw,0],.14,'#f7bd43')
    for(let side of [-1,1]){
     let edge=(w0*.5-.27)*side,other=(w1*.5-.27)*side
-    line([0,edge,l,other],hair,w>=8||name==='무왕로20길'?'#ffce58':'#ede9db')
-    if(w>=8&&density>2.4)line([0,(w0*.5+.21)*side,l,(w1*.5+.21)*side],.13,'#fffbf5')
+    line([0,edge,lDraw,other],hair,w>=8||name==='무왕로20길'?'#ffce58':'#ede9db')
+    if(w>=8&&density>2.4)line([0,(w0*.5+.21)*side,lDraw,(w1*.5+.21)*side],.13,'#fffbf5')
    }
-   if(nominal===7.2||nominal===6.6)line([0,0,l,0],max(.16,hair),'#ffc75a')
+   if(nominal===7.2||nominal===6.6)line([0,0,lDraw,0],max(.16,hair),'#ffc75a')
    if(!one&&nominal>=8){
-    if(density<3.3)line([0,0,l,0],max(.365,hair),'#fbd063')
-    else for(let t of [-.15,.15])line([0,t,l,t],hair,'#fbd063')
+    if(density<3.3)line([0,0,lDraw,0],max(.365,hair),'#fbd063')
+    else for(let t of [-.15,.15])line([0,t,lDraw,t],hair,'#fbd063')
    }
    if(nominal>=8&&w>=n*2.35){
-    g.setLineDash([3.1,5]);g.lineDashOffset=s
-    for(let i=1;i<n;i++)if(one||abs(i/n-.5)>.01)line([0,w0*(i/n-.5),l,w1*(i/n-.5)],stripe,'#faf9ef')
+    g.setLineDash([3.1,5]);g.lineDashOffset=sDraw
+    for(let i=1;i<n;i++)if(one||abs(i/n-.5)>.01)line([0,w0*(i/n-.5),lDraw,w1*(i/n-.5)],stripe,'#faf9ef')
     g.setLineDash([])
    }
    g.restore();s+=l
   }
  }
- for(let [k,u,v,a,w] of ST.points)if(k==='crossing'&&hypot(u-pilotSite.x,v-pilotSite.z)>33&&!crossings6.some(r=>hypot(r.x-u,r.z-v)<22)&&abs(u-x)<size*.68&&abs(v-z)<size*.68){
-  g.save();g.translate(u,v);g.rotate(a)
-  if(k==='traffic_signals'){g.fillStyle='#6c767b';g.fillRect(-w*.55,-w*.5,w*1.1,w)}
-  g.fillStyle='#f2eee4'
-  for(let side of k==='crossing'?[0]:[-1,1]){
-   let along=side*(w*.5+3.8)
-   for(let j=-w*.5+.5;j<w*.5;j+=1.11)g.fillRect(along-1.8,j-.295,3.6,.59)
-   if(side)g.fillRect(along+side*3.1,side===1?-w*.5:0,.38,w*.48)
+ {
+  let hasCross=false;g.beginPath()
+  for(let [k,u,v,a,w] of ST.points)if(k==='crossing'&&hypot(u-pilotSite.x,v-pilotSite.z)>33&&!crossings6.some(r=>hypot(r.x-u,r.z-v)<22)&&abs(u-x)<size*.68&&abs(v-z)<size*.68){
+   const c=cos(a),s=sin(a)
+   for(let j=-w*.5+.5;j<w*.5;j+=1.11)addRotRect(g,u,v,c,s,-1.8,j-.295,1.8,j+.295)
+   hasCross=true
   }
-  g.restore()
+  if(hasCross){g.fillStyle='#f2eee4';g.fill()}
  }
  paintJunctions(g,x,z,size,density)
  if(hanaroActive&&near({x:-570,z:3165,u:-547,v:3181})){
@@ -318,15 +415,27 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   for(let j=-2;j<=2;j++){let y=j*1.05;g.beginPath();g.moveTo(-1.76,y-.55);g.lineTo(-1.76,y+.03);g.lineTo(1.76,y+.55);g.lineTo(1.76,y-.03);g.fill()}
   g.restore()
  }
- if(!overview&&density>1.05)for(let b of gridAround(D.buildings,x,z,size*.5+80,size*.5+80)){
-  if(abs(b[2]-x)>size*.5+78||abs(b[3]-z)>size*.5+78)continue
-  if(oldFootprints.has(b))continue
-  let a=b[8].slice(0,2*b[13]);a.push(a[0],a[1])
-  line(a,.58,'#c4bdb0')
-  line(a,8,'#25291f0c');line(a,4.5,'#25291f14');line(a,2.1,'#25292622')
+ if(!overview&&density>1.05){
+  let hasBld=false;g.beginPath()
+  for(let b of gridAround(D.buildings,x,z,half+80,half+80)){
+   if(abs(b[2]-x)>half+78||abs(b[3]-z)>half+78)continue
+   if(oldFootprints.has(b))continue
+   let a=b[8],n=2*b[13]
+   g.moveTo(a[0],a[1]);for(let j=2;j<n;j+=2)g.lineTo(a[j],a[j+1]);g.closePath();hasBld=true
+  }
+  if(hasBld){
+   g.lineWidth=.58;g.strokeStyle='#c4bdb0';g.stroke()
+   g.lineWidth=8;g.strokeStyle='#25291f0c';g.stroke()
+   g.lineWidth=4.5;g.strokeStyle='#25291f14';g.stroke()
+   g.lineWidth=2.1;g.strokeStyle='#25292622';g.stroke()
+  }
  }
- for(let [u,v,a] of gridAround(F.parking,x,z,size*.54,size*.54))if(abs(x-u)<size*.53&&abs(z-v)<size*.53){
-  g.save();g.translate(u+.13,v-.11);g.rotate(a);g.fillStyle='#1821286a';g.fillRect(-2.45,-1.05,4.95,2.26);g.restore()
+ {
+  let hasPark=false;g.beginPath()
+  for(let [u,v,a] of gridAround(F.parking,x,z,size*.54,size*.54))if(abs(x-u)<size*.53&&abs(z-v)<size*.53){
+   addRotRect(g,u+.13,v-.11,cos(a),sin(a),-2.45,-1.05,2.50,1.21);hasPark=true
+  }
+  if(hasPark){g.fillStyle='#1821286a';g.fill()}
  }
  if(waterfront&&near({x:-1884,u:-1637,z:3626,v:3899})){
   line(D.roads[1376][2].slice(10),max(.14,hair),'#e3b449')

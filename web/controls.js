@@ -15,7 +15,8 @@ function limit(){
  if(overview&&drawer.hidden)cam.py+=off()?26:12
 }
 function resize(){
- hudKey=layoutStamp=metricsKey=""
+ // [OPT-06] 리사이즈 시 #sky 배경 캔버스 캐시 무효화(docs/ENGINE_OPTIMIZATION.md)
+ hudKey=layoutStamp=metricsKey=skyCacheKey=""
  width=innerWidth;heightPx=innerHeight;dpr=min(devicePixelRatio||1,gl?3:1.65,(gl?4800:3100)/max(width,heightPx),sqrt((gl?9500000:3700000)/(width*heightPx)))
  if(testMode==="fhd"){width=1920;heightPx=1080;dpr=1}
  for(let el of [back,world,overlay]){el.width=round(width*dpr);el.height=round(heightPx*dpr)}

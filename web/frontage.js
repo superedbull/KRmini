@@ -187,6 +187,7 @@ function addBoards(){
  }
  candidates.sort((a,b)=>b.score-a.score)
  let keep=new Set(candidates.slice(0,44).map(q=>q.p.id))
+ let newPainted=0,deferred=false
  for(let j=0;j<min(candidates.length,44);j++){
   let {p}=candidates[j]
   let lo=j<4?0:4,hi=j<4?4:44,slot=-1
@@ -197,9 +198,12 @@ function addBoards(){
   if(slot<0)continue
   let big=slot<4,R=big?1024:512,left=big?slot*1024:(slot-4)%8*512,top=big?0:1024+floor((slot-4)/8)*512
   if(artSlots[slot]?.id!==p.id){
+   // [OPT-06] 간판 2D 래스터화를 프레임당 최대 3슬롯으로 분산(docs/ENGINE_OPTIMIZATION.md)
+   if(gl&&newPainted>=3){deferred=true;continue}
    let c=artSlots[slot]?.canvas||canvasOf(R)
    drawBoard(p,c)
    artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,R}
+   newPainted+=big?2:1
   }
   let at=(r,t)=>[p.x+p.w*p.dx*(.5-r),p.y+p.h*(.5-t),p.z+p.w*p.dz*(.5-r),(left+1+(R-2)*r)/4096,(top+1+(R-2)*t)/4096]
   if(p.venue==='brand/martPoster'){
@@ -210,6 +214,7 @@ function addBoards(){
   }
   glow=(p.apt?-3200:-3000)-slot;quad(at(0,0),at(0,1),at(1,1),at(1,0),white);glow=0
  }
+ if(deferred)requestAnimationFrame(()=>{stillFrame='';dirty=true})
 }
 // [OPT-01] 분리된 셰이더 프로그램(cutoutProg/groundProg)에 텍스처 유닛 바인딩(docs/ENGINE_OPTIMIZATION.md)
 function bindArtwork(g,u,artProg,gndProg){

@@ -82,12 +82,23 @@ function seasonalWeather(c){
  if(amount<.17)return
  let t=simTime,n=round((snow?335:92)*width*heightPx/880000*amount)
  c.save();c.setTransform(dpr,0,0,dpr,0,0)
- for(let i=0;i<n;i++){
-  let a=hashUnit(i*19867+423),s=hashUnit(i*116601+151),scale=(.56+1.68*a)*(.67+.33*amount)
-  let x=(s*(width+106)+t*(17+a*20)+25*sin(t*1.69+i*312))%(width+106)-53
-  let y=((hashUnit(i*3557+347)*(heightPx+40)+t*(24+a*47)+(snow?1:8)*cos(t*1.87+i))%(heightPx+40))-16
-  c.fillStyle=snow?'#ffffff':i%3?'#ffc1d9':'#fff0f5';c.globalAlpha=.41+.46*a
-  c.beginPath();c.ellipse(x,y,scale*(snow?.73:1.7),scale*(snow?.92:.29+.7*abs(sin(i+t*3))),i+t*1.76,0,TAU);c.fill()
+ // [OPT-06] 계절 날씨(벚꽃/눈) 입자를 색상별 2~3개 경로로 배칭(docs/ENGINE_OPTIMIZATION.md)
+ const groups=snow?[['#ffffff',.54],['#ffffff',.78]]:[['#ffc1d9',.54],['#ffc1d9',.78],['#fff0f5',.66]]
+ const W=width+106,H=heightPx+40,scaleBase=.67+.33*amount
+ for(let g=0;g<groups.length;g++){
+  c.fillStyle=groups[g][0];c.globalAlpha=groups[g][1];c.beginPath()
+  for(let i=0;i<n;i++){
+   let a=hashUnit(i*19867+423)
+   let bucket=snow?(a<.5?0:1):(i%3?(a<.5?0:1):2)
+   if(bucket!==g)continue
+   let s=hashUnit(i*116601+151),sc=(.56+1.68*a)*scaleBase
+   let x=(s*W+t*(17+a*20)+25*sin(t*1.69+i*312))%W-53
+   let y=((hashUnit(i*3557+347)*H+t*(24+a*47)+(snow?1:8)*cos(t*1.87+i))%H)-16
+   let rx=sc*(snow?.73:1.7),ry=sc*(snow?.92:.29+.7*abs(sin(i+t*3))),rot=i+t*1.76
+   c.moveTo(x+rx*cos(rot),y+rx*sin(rot))
+   c.ellipse(x,y,rx,ry,rot,0,TAU)
+  }
+  c.fill()
  }
  c.restore()
 }
