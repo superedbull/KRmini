@@ -74,8 +74,10 @@ function drawTiles(g,x,z,size,density,overview){
  return complete
 }
 // Roads in their real colours: asphalt, kerbs and paint over the base map, whose roads are cream.
+const roadAsphalt='#565d62'
+const uniformRoads=REGION.id==='sokcho'
 function roadPaint(g,near,x,z,size,overview,density){
- const segments=(typeof bridgeRoads==='function'?bridgeRoads(g,near):fineRoads).filter(b=>!b.trail&&b.k!=='motorway'&&near(b))
+ const segments=(typeof bridgeRoads==='function'?bridgeRoads(g,near):fineRoads).filter(b=>!b.trail&&(uniformRoads||b.k!=='motorway')&&near(b))
  const stroke=(a,offset,w,col,dash)=>{
   g.beginPath();g.setLineDash(dash||[])
   for(let j=2;j<a.length;j+=2){
@@ -90,21 +92,21 @@ function roadPaint(g,near,x,z,size,overview,density){
  // The synthetic F.parks loops are routes for simulated walkers.
  if(D.pitch&&abs(pitchX-x)<size*.5+70&&abs(pitchZ-z)<size*.5+70){g.setLineDash([]);drawPitch(g)}
  for(const b of paths5Extents)if(near(b))stroke(b.a,0,F.footWidths?.[b.i]??3.48,'#ead8bb')
- for(const b of lanesExtents)if(near(b))stroke(b.a,0,F.laneWidths?.[b.i]??5.32,'#8d9393')
+ for(const b of lanesExtents)if(near(b))stroke(b.a,0,F.laneWidths?.[b.i]??5.32,uniformRoads?roadAsphalt:'#8d9393')
  if(F.bays.length&&!overview&&density>.55){
   g.setLineDash([]);g.beginPath()
   for(const [u,v,a] of gridAround(F.bays,x,z,size*.52,size*.52))addRotRect(g,u,v,cos(a),sin(a),-1.285,-2.39,1.285,2.39)
   g.fillStyle='#969991';g.fill();g.strokeStyle='#f9f8ea';g.lineWidth=.1;g.stroke()
  }
- // Pavement beside wide roads, then the carriageway. Old concrete lanes are paler than fresh asphalt.
- for(const b of segments)if(b.w>=8)stroke(b.a,0,b.w+4.6,'#c9c6bd')
+ // Draw carriageways after all kerbs so intersecting streets share their surface.
+ for(const b of segments)if(b.w>=8&&b.k!=='motorway')stroke(b.a,0,b.w+4.6,'#c9c6bd')
  for(const b of segments)stroke(b.a,0,b.w+(b.w>=8?.5:.2),'#3f4549')
- for(const b of segments)stroke(b.a,0,b.w,b.w<5?'#8b8d89':b.w<8?'#6c7174':'#565d62')
+ for(const b of segments)stroke(b.a,0,b.w,uniformRoads?roadAsphalt:b.w<5?'#8b8d89':b.w<8?'#6c7174':'#565d62')
  g.lineCap='butt'
  // Keep thin paint visible from far away without widening it up close.
  const hair=clamp(.75/density,.13,.5)
  if(!overview&&density>.55)for(const b of segments){
-  if(b.w<6)continue
+  if(b.w<6||uniformRoads&&b.k==='motorway')continue
   const n=b.n
   for(const side of [-1,1])stroke(b.a,side*(b.w*.5-.3),hair,b.w>=8?'#e9e6da':'#d8d5c8')
   // Exactly n-1 boundaries. A two-way road with an odd lane count has
@@ -117,10 +119,15 @@ function roadPaint(g,near,x,z,size,overview,density){
  }
  g.setLineDash([])
  if(density>.55)paintJunctions(g,x,z,size,density)
+ if(uniformRoads&&near(portStreet.bounds))portStreet.draw(g,stroke,density)
+ if(uniformRoads&&near(approachRoad.bounds))approachRoad.draw(g,stroke,density)
  if(typeof entranceRoad!=='undefined'&&near(entranceRoad.bounds))entranceRoad.paintRoad(g,stroke,density)
 }
 function drawStreetMap(g,x,z,size,overview,density=.55){
- const near=b=>b.u>=x-size*.5-25&&b.v>=z-size*.5-25&&b.x<=x+size*.5+25&&b.z<=z+size*.5+25
+ const near=b=>{
+  const r=size*.5+max(25,(b.w||0)*.5+3)
+  return b.u>=x-r&&b.v>=z-r&&b.x<=x+r&&b.z<=z+r
+ }
  g.lineJoin='round'
  let complete=false
  if(VWORLD_KEY){
@@ -137,6 +144,7 @@ function drawStreetMap(g,x,z,size,overview,density=.55){
   }
   for(const b of gridAround(D.buildings,x,z,size*.5+78,size*.5+78)){
    if(abs(b[2]-x)>size*.5+78||abs(b[3]-z)>size*.5+78)continue
+   if(uniformRoads&&portStreet.blocked.has(b))continue
    const a=b[8];g.beginPath()
    for(let j=0;j<b[13];j++)g.lineTo(a[2*j],a[2*j+1])
    g.closePath();for(const [w,c] of [[6,'#25291f10'],[3,'#25291f18']]){g.lineWidth=w;g.strokeStyle=c;g.stroke()}

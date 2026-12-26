@@ -18,7 +18,7 @@ const entranceRoad=(()=>{
   }
   if(density<.55)return
   // Overpaint the generic centre mark and both white edges only on this section.
-  stroke(pts,0,1.63,'#5b5e60')
+  stroke(pts,0,1.63,roadAsphalt)
   for(const sign of [-1,1]){
    stroke(pts,sign*.75,.155,'#ffc536')
    stroke(pts,sign*(b.w*.5-.3),clamp(.87/density,.18,.58),'#ffcc45')

@@ -474,6 +474,478 @@
           "date": null
         }
       ]
+    },
+    {
+      "task": "S-abc9c8cb7ca0ed63+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "대포항길 동행. 굽은 왕복 4차로와 이중 황색 중앙선이 46과 52 사이의 붉은 횡단보도로 이어진다. 삼각형, 정지선, 전방 마름모와 회색 보도가 보인다. 북측 건어물 상가와 남측 할인마트를 함께 확인했다.",
+      "unknown": "두 지점의 진행 방향과 역방향 시야를 대조했다. 반대 차로 독립 촬영, 양 끝까지 연속 판독, 도색의 정확한 치수는 미확인. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=kotqyCynUGUUOoW8OfZPJg,61.21,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=ik_o3yp9JMQSBfv0y_gLjA,61.21,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=kotqyCynUGUUOoW8OfZPJg,21.11,-5.88,80,Float",
+          "month": "2024-05",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=ik_o3yp9JMQSBfv0y_gLjA,141.43,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-abc9c8cb7ca0ed63-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "서행. 차선 점선, 황색 연석선, 두 팔 가로등, 우측 대흥건어물과 어촌회센타 방면 곡선을 확인했다. 421-1의 일반 건물 한 동이 이 차로를 가리는 문제를 표시 단계에서 조정했다.",
+      "unknown": "두 지점의 진행 방향과 역방향 시야를 대조했다. 반대 차로 독립 촬영, 양 끝까지 연속 판독, 도색의 정확한 치수는 미확인. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=ik_o3yp9JMQSBfv0y_gLjA,-98.25,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=ik_o3yp9JMQSBfv0y_gLjA,-178.46,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=kotqyCynUGUUOoW8OfZPJg,-19,10,80,Float",
+          "month": "2024-05",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-1bb97710088cc8a4-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "대포항1길 입구 방향. 횡단보도 너머 안쪽 직진·좌회전 겸용, 바깥쪽 직진 표시와 52번지 쪽 진입부를 확인했다. 일반·위성 지도에서 1978과 2604 사이 노면 연속을 대조했다. 두 원선 사이 노면을 화면에서 잇는다.",
+      "unknown": "서단 접근부 시야만 확인. 동쪽 나머지 구간, 421-1의 다른 외곽, 반대 차로 실측은 재검토. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=ik_o3yp9JMQSBfv0y_gLjA,61.21,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=ik_o3yp9JMQSBfv0y_gLjA,141.43,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-3d6565f21443f05b",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "대포항길 46. 회색 2층, 검은 틀 남청색 창, 충청도 건어물 할인마트 황색·적색 간판과 보라색 차양, 젓갈과 전통 수제젓갈 표기, 오른쪽 계단실을 확인했다.",
+      "unknown": "서쪽 이마트24의 정확한 건물 연결, 뒷면과 옥상은 미확인. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=ik_o3yp9JMQSBfv0y_gLjA,141.43,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=ik_o3yp9JMQSBfv0y_gLjA,-178.46,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-acfd81135b4362d0",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "대포항길 52. 진희회집의 회색 외장, 검은 창틀과 청색 유리, 선홍색 띠·차양, 금속 난간, 둥근 마크와 수조를 확인했다. 간판 표기는 점포 자료에 맞췄다.",
+      "unknown": "메뉴 사진과 글자, 세부 치수, 뒷면과 현재 영업 상태는 미확인. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=ik_o3yp9JMQSBfv0y_gLjA,141.43,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=ik_o3yp9JMQSBfv0y_gLjA,61.21,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-c3b7d357b0a83547",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "대포항길 45. 대흥 건어물·젓갈 총 직판장 적색 간판과 황색 글씨, 적색 차양, 전구, 진열대와 옆 녹색 천막을 확인했다.",
+      "unknown": "수조, 전구 수량과 차양 크기는 근사치. 건물 후면 미확인. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=ik_o3yp9JMQSBfv0y_gLjA,-98.25,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=kotqyCynUGUUOoW8OfZPJg,-19,10,80,Float",
+          "month": "2024-05",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-51f9a2f83c1f5c7f",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "대포동 421-25. 북측 상가의 둥근 모서리와 옅은 벽, 유리, 계단, 수조와 청록색 옥상 설비를 대조했다.",
+      "unknown": "옥상 글자 및 점포 연결, 옆 점포 경계 미확인. 상호는 미표시. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=kotqyCynUGUUOoW8OfZPJg,-19,10,80,Float",
+          "month": "2024-05",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=kotqyCynUGUUOoW8OfZPJg,21.11,-5.88,80,Float",
+          "month": "2024-05",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-b76d807a8ff4587c",
+      "status": "재검토",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "대포동 421-1 서측 외곽과 일반·위성 지도 및 거리뷰의 통행로가 충돌한다. 차도에 놓인 일반 건물 모형과 평면 그림자만 억제했다.",
+      "unknown": "원본 자료를 보존했다. 철거나 오등록 여부 및 실제 주소를 추가 확인할 것. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=kotqyCynUGUUOoW8OfZPJg,61.21,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=ik_o3yp9JMQSBfv0y_gLjA,-98.25,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-75089da22b5ad2d5",
+      "status": "재검토",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "대포동 421-1 동측 외곽과 일반·위성 지도 및 거리뷰의 통행로가 충돌한다. 차도에 놓인 일반 건물 모형과 평면 그림자만 억제했다.",
+      "unknown": "원본 자료를 보존했다. 철거나 오등록 여부 및 실제 주소를 추가 확인할 것. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14316386.63,4604193.22,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=kotqyCynUGUUOoW8OfZPJg,61.21,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=ik_o3yp9JMQSBfv0y_gLjA,61.21,-5.47,80,Float",
+          "month": "2024-05",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-a643d3cdc6999363+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "설악금강대교로 남행. 서측 어선원복지관 방면 출입구와 주차장, 신호기 및 분홍색 유도선, 동측 녹색 펜스·공터와 보도가 보인다. 원선 1967과 1968 사이의 실제 노면 연속을 확인했다.",
+      "unknown": "횡단보도와 유도선의 치수, 차로가 증감하는 정확한 위치, 현장 신호 주기와 양 끝 연속 판독은 미확인. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315128.99,4607176.87,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315128.99,4607176.87,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oiQTpkean4yegPFIfbyXQg,159.79,-2.25,80,Float",
+          "month": "2025-08",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oiQTpkean4yegPFIfbyXQg,-120,10,80,Float",
+          "month": "2025-08",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oiQTpkean4yegPFIfbyXQg,-160.11,10,80,Float",
+          "month": "2025-08",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-a643d3cdc6999363-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "북쪽을 바라본 교차로. 흰색 횡단보도, 외측 초록과 안쪽 분홍 유도선, 흰색 직진 화살표와 신호기, 복지관 쪽 가로수를 확인했다.",
+      "unknown": "횡단보도와 유도선의 치수, 차로가 증감하는 정확한 위치, 현장 신호 주기와 양 끝 연속 판독은 미확인. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315128.99,4607176.87,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315128.99,4607176.87,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=2fXYAiQTvLH52C3xKzEqLQ,-27.14,-2.25,80,Float",
+          "month": "2025-08",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oiQTpkean4yegPFIfbyXQg,-160.11,10,80,Float",
+          "month": "2025-08",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-4eee4c5f1ca4aa86+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "남쪽은 편도 2개 통행 차로와 검정·노랑 기둥의 중앙 울타리, 흰색 마름모 표시가 보인다. 도로 동쪽 대게촌과 주차장, 반대편 펜스가 맞닿는다.",
+      "unknown": "횡단보도와 유도선의 치수, 차로가 증감하는 정확한 위치, 현장 신호 주기와 양 끝 연속 판독은 미확인. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315128.99,4607176.87,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315128.99,4607176.87,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=2fXYAiQTvLH52C3xKzEqLQ,159.79,-2.25,80,Float",
+          "month": "2025-08",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=2fXYAiQTvLH52C3xKzEqLQ,91.61,-2.25,80,Float",
+          "month": "2025-08",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-4eee4c5f1ca4aa86-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "북행 진입부의 주황 분리봉 구간과 황색 이중선, 정지선과 횡단보도, 동측 지선 진입부와 초록 펜스 뒤 공터를 확인했다.",
+      "unknown": "횡단보도와 유도선의 치수, 차로가 증감하는 정확한 위치, 현장 신호 주기와 양 끝 연속 판독은 미확인. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315128.99,4607176.87,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315128.99,4607176.87,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=2fXYAiQTvLH52C3xKzEqLQ,-27.14,-2.25,80,Float",
+          "month": "2025-08",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=2fXYAiQTvLH52C3xKzEqLQ,91.61,-2.25,80,Float",
+          "month": "2025-08",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-6679c716d1680262",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "설악금강대교로 58. 진회색 패널, 유리 점포와 붉은 대게 마크·속초대게촌 간판, 베트남쌀국수 하롱베이 상부 가로간판, 세로 간판과 도로변 전면 주차장을 확인했다.",
+      "unknown": "건축물·점포 자료상 3층. 거리에서 보이는 두 단의 외관으로 내부 층 구성을 판단하지 않는다. 주차 구획과 간판 크기는 추정. 일반·위성 지도 갱신일과 거리뷰의 촬영 일자는 미상.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315128.99,4607176.87,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315128.99,4607176.87,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=2fXYAiQTvLH52C3xKzEqLQ,159.79,-2.25,80,Float",
+          "month": "2025-08",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=2fXYAiQTvLH52C3xKzEqLQ,91.61,-2.25,80,Float",
+          "month": "2025-08",
+          "date": null
+        }
+      ]
     }
   ]
 }

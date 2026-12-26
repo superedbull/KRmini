@@ -3,7 +3,7 @@ const expoTower=D.buildings.findIndex(b=>b[1].includes('EXPO상징탑')),hakmu=n
 // Keep the GIS record for review. Its generic 15 × 1 m shell would overlap
 // the memorial seen here. Do not change the registered parcel or its name.
 const memorialOutline=nearestBuilding(1994.63,3733.46,2)
-for(const i of [expoTower,hakmu,memorialOutline,...stayIds,...shopIds,...civicIds,...resortOverlap])if(i>=0)replacedByModel.add(i)
+for(const i of [expoTower,hakmu,memorialOutline,...stayIds,...shopIds,...portShopIds,...northShopIds,...bridgeShopIds,...portStreet.occluded,...civicIds,...resortOverlap])if(i>=0)replacedByModel.add(i)
 
 // Seorak and Geumgang bridges. The deck height is an estimate; the axis is the V-World centreline.
 const bridgeRoute=routes.filter(r=>r.name==='설악금강대교로'&&!r.one).sort((a,b)=>b.len-a.len)[0]
@@ -112,6 +112,7 @@ function regionModels(){
  drawOeongchi()
  stayModels()
  shopModels()
+ drawPortShops();drawNorthShops();drawBridgeFront();portStreet.fixtures();approachRoad.fixtures()
  civicModels()
  drawExpoTower()
  drawSeorakLight()

@@ -1,7 +1,7 @@
 // Simple landmark models, placed by the `model` of a sight in region.json. Sizes without a registered height are estimates.
 healthIds.clear();estatePlans.clear();estatePatterns.length=0;colorPlans.length=0 // Iksan-only styles
 const lightWhite=paint('f8f7f1'),lightRed=paint('cf3b2c'),granite=paint('a9a596 a9a596 a39c8c dfe5e8'),darkRock=paint('6f7069 6f7069 6c6a62 c9d2d6')
-const tileRoof=paint('3f4a50 3f4a50 3f4a50 dfe7ea'),redPillar=paint('9c3f2e'),greenBeam=paint('3f7a68'),bridgeRed=paint('d0402f'),bridgeBlue=paint('2f6fb0'),deckGrey=paint('8b9294')
+const tileRoof=paint('3f4a50 3f4a50 3f4a50 dfe7ea'),redPillar=paint('9c3f2e'),greenBeam=paint('3f7a68'),bridgeRed=paint('d0402f'),bridgeBlue=paint('2f6fb0'),deckGrey=paint(uniformRoads?roadAsphalt.slice(1):'8b9294')
 const nearestBuilding=(x,z,r)=>{let best=-1;D.buildings.forEach((b,i)=>{const d=hypot(b[2]-x,b[3]-z);if(d<r){r=d;best=i}});return best}
 const sight=name=>SIGHTS.find(s=>s.name===name)
 const replacedByModel=new Set()
