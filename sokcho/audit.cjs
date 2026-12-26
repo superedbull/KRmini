@@ -232,6 +232,7 @@ function audit(id){
  csv(out,'road-directions','방향키 원선키 원선번호 도로명 분류 폭m 화면차도폭m 차로수 일방통행 길이m 시작X 시작Z 끝X 끝Z 좌측건물 중간건물 우측건물 평면중첩후보 '+fields,directions)
  csv(out,'building-review','건물키 건물번호 지번 이름 용도 X Z 높이m 층수 출처코드 지붕형태 동일외곽번호 인접구간및위치 평면중첩후보 '+fields,buildings)
  csv(out,'ground-review','격자키 서X 북Z 동X 남Z '+fields,grid)
+ if(id==='sokcho')summary.facilities=require('./facilities.cjs')(lots,out,csv)
  fs.writeFileSync(path.join(out,'ledger-summary.json'),JSON.stringify(summary,null,2)+'\n')
  console.log(JSON.stringify(summary))
 }

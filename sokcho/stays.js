@@ -11,7 +11,7 @@ const stayIds=[5062,5048,7601].filter(i=>{
   b[13]===4&&hypot(b[2]+647.81,b[3]+2055.72)<1
 })
 const stayPaint={
- ivory:swatch('f5f0e7'),rose:swatch('af8f81'),buff:swatch('e2d5c5'),
+ ivory:swatch('f5f0e7'),rose:swatch('ad9284'),buff:swatch('e2d5c5'),
  blue:swatch('547088'),shadow:swatch('343f50'),smoke:swatch('465163'),
  metal:swatch('888b95'),chalk:swatch('fcfbf6'),warm:swatch('d3b687')
 }
@@ -42,7 +42,7 @@ function stayModels(){
   if(id===5048){
    join(at(h-.48),at(h),m.rose)
    cap(h,m.buff)
-   quad(...at(h-.48),m.buff,1,1)
+   quad(...at(h-.48),m.shadow,1,1)
    for(const [u,,w] of ground){
     const X=mix(x,u,.82),Z=mix(z,w,.83),y=min(g,altitude(X,Z))-.4
     box(X,y,Z,.62,g+h-.45-y,.62,m.rose,a)

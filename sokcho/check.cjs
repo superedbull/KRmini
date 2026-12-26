@@ -42,10 +42,10 @@ const check=String.raw`
  assert(!overlapsBuilding(b0[2],b0[3],1e5,.4,.4,.3))
  for(const [id,w] of Object.entries(ASPHALT)){
   const [,,line,n,,raw]=D.roads[id]
-  if((ST.seafood7&&+id===271)||ST.cheong7?.passage?.[id]||ST.terminal7?.passage?.[id]||ST.north8?.passage?.[id]||ST.south8?.passage?.[id]){
+  if((ST.seafood7&&+id===271)||ST.cheong7?.passage?.[id]||ST.terminal7?.passage?.[id]||ST.north8?.passage?.[id]||ST.campus9?.passage?.[id]||ST.estate9?.passage?.[id]||ST.harbor9?.passage?.[id]||ST.daepo9?.passage?.[id]||ST.center9?.passage?.[id]||ST.south8?.passage?.[id]){
    assert(n===0&&w>=2.2&&w<raw,'passage '+id)
   }else if((ST.fact7&&[ST.fact7.north,ST.fact7.south,1765].includes(+id))||
-    (ST.seafood7&&[509,1994].includes(+id))||ST.exit7?.reserved?.[id]||ST.south8?.reserved?.[id]||ST.market8?.reserved?.[id]||ST.north8?.reserved?.[id]||ST.beach8?.reserved?.[id]||ST.expo7?.reserved?.[id]||ST.cheong7?.reserved?.[id]||ST.lake6?.reserved?.[id]||ST.joy6?.reserved?.[id]||ST.east6?.reserved?.[id]||ST.west6?.reserved?.[id]||ST.blocks6?.reserved?.[id]){
+    (ST.seafood7&&[509,1994].includes(+id))||ST.exit7?.reserved?.[id]||ST.campus9?.reserved?.[id]||ST.estate9?.reserved?.[id]||ST.harbor9?.reserved?.[id]||ST.daepo9?.reserved?.[id]||ST.center9?.reserved?.[id]||ST.south8?.reserved?.[id]||ST.market8?.reserved?.[id]||ST.north8?.reserved?.[id]||ST.beach8?.reserved?.[id]||ST.expo7?.reserved?.[id]||ST.cheong7?.reserved?.[id]||ST.lake6?.reserved?.[id]||ST.joy6?.reserved?.[id]||ST.east6?.reserved?.[id]||ST.west6?.reserved?.[id]||ST.blocks6?.reserved?.[id]){
    assert(w>=n*3&&w<=raw&&n>=1,'width '+id+' '+[n,w,raw])
   }else if(ST.central5?.reserved[id]||ST.north6?.reserved?.[id]){
    assert(w<=raw&&w>=3.5*n&&n>=2)
@@ -135,7 +135,7 @@ const check=String.raw`
    }
   }
   console.log('visitor parking clearance samples',parkingSamples)
-  const areas=[ST.south5,ST.central5,ST.abai5,ST.west6,ST.north6,ST.border6,ST.joy6,ST.fact7,ST.expo7,ST.cheong7,ST.south8,ST.beach8].filter(o=>o?.refs)
+  const areas=[ST.south5,ST.central5,ST.abai5,ST.west6,ST.north6,ST.border6,ST.joy6,ST.fact7,ST.expo7,ST.cheong7,ST.south8,ST.beach8,ST.campus9,ST.estate9,ST.harbor9,ST.daepo9,ST.center9].filter(o=>o?.refs)
   const targets=new Map([ST.south5.cheongdae,ST.south5.oncheon,ST.quay5.end,
    ST.abai5.portLink,2454,ST.abai5.west,...ST.central5.links,1062,1063,2414,2425,2344,ST.east6.shore,...ST.west6.links,...ST.north6.links,...ST.border6.links,...ST.joy6.links,
    1717,1765,...ST.fact7.links,795,801,796,813,...(ST.south8?.links||[])].map(i=>[i,0]))
@@ -304,7 +304,7 @@ const check=String.raw`
    assert.equal(!!coastFocus,anim)
    motion=true;tick(.05);limit();prepareCamera()
    assert(view.every(Number.isFinite))
-   if(["daegwang","soya","cheonghak","rodeo","abai","quay","emart",'joyroad','border','lake','lakeeast','carpark','gyodong','subok','cheonghak2','by53','by','dong','yeongrang','yrsea','marketpark','marketgate','marketbus','beach1','beach2','onjeong','mart','ssari','hutees','terminalrear','alley105'].includes(key)){
+   if(["daegwang","soya","cheonghak","rodeo","abai","quay","emart",'joyroad','border','lake','lakeeast','carpark','gyodong','subok','cheonghak2','by53','by','dong','yeongrang','yrsea','marketpark','marketgate','marketbus','beach1','beach2','onjeong','mart','ssari','hutees','terminalrear','alley105','council','hallroof','yeongtower','yeongpark','searoof','rosetown','roseentry','rosegate','eastport','eastfish','daepobay','daepostay','daepogate','marketstreet'].includes(key)){
     pavement();exteriorDetail();prepareStill(viewStamp());moving();labels()
     assert(architecturalMesh.every(Number.isFinite)&&stillMesh.every(Number.isFinite)&&buf.subarray(0,ptr).every(Number.isFinite),key)
    }
