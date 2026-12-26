@@ -21,7 +21,7 @@ function links(d,[x,z]){
  const lon=d.lon+x/d.dx,lat=d.lat-z/d.dy,rad=Math.PI/180,R=6378137
  const p=(R*rad*lon).toFixed(2)+','+(R*Math.asinh(Math.tan(lat*rad))).toFixed(2)
  const naver='https://map.naver.com/p?c='+p+',18.00,0,0,'
- return [naver+'0,dh',naver+'2,dh','https://map.kakao.com/link/roadview/'+lat.toFixed(7)+','+lon.toFixed(7)]
+ return [naver+'0,dh',naver+'1,dh','https://map.kakao.com/link/roadview/'+lat.toFixed(7)+','+lon.toFixed(7)]
 }
 const points=(a,n=a.length/2)=>Array.from({length:n},(_,j)=>[a[2*j],a[2*j+1]])
 const sub=([x,z],[u,v])=>[x-u,z-v],dot=([x,z],[u,v])=>x*u+z*v,cross=([x,z],[u,v])=>x*v-z*u

@@ -41,7 +41,13 @@ const check=String.raw`
  assert(!overlapsBuilding(b0[2],b0[3],1e5,.4,.4,.3))
  for(const [id,w] of Object.entries(ASPHALT)){
   const [,,line,n,,raw]=D.roads[id]
-  if([2171,2443,2449].includes(+id)&&ST.ureong){
+  if(ST.central5?.reserved[id]){
+   assert(w<=raw&&w>=3.5*n&&n>=2)
+  }else if(ST.abai5&&[2182,2184,2192].includes(+id)){
+   assert(n<=1&&w>=2.9&&w<raw)
+  }else if(ST.abai5&&[2202,754,2196,2189,2300,2301,2454].includes(+id)){
+   assert(n>=1&&w>=3*n&&w<=raw)
+  }else if([2171,2443,2449].includes(+id)&&ST.ureong){
    assert.equal(n,2);assert(w<raw&&w>=3*n)
   }else assert(w<raw&&w>=3.5*n&&n>=2&&raw>5*n)
   assert.equal(roadWidths.get(line),sourceWidths?raw:w)
@@ -90,6 +96,45 @@ const check=String.raw`
   assert(!traffic.some(t=>t.path.id===ST.court.merged))
   assert(!fineRoads.some(r=>retiredRoads.has(r.id)))
   assert(D.retiredBuildings.every(i=>!registry.some(row=>row.b===i)))
+ }
+ if(ST.quay5){
+  assert.equal(deckLift(undefined,788,390),0)
+  for(const [p,count] of [[ST.central5.north,3],[ST.central5.bank,4],[ST.central5.rodeo,4]]){
+   assert.equal(crossings6.find(c=>c.x===p[0]&&c.z===p[1])?.arms.length,count,"central junction "+p)
+  }
+  for(const [x,z] of [[879.27,380.67],[881.2,500.38],[-854.05,227.47]]){
+   assert.equal(crossings6.find(c=>c.x===x&&c.z===z)?.arms.length,4,"junction "+x)
+  }
+  for(const sign of ["대박문어유통","emart"])assert(panels.some(p=>p.siteText===sign),sign)
+  const areas=[ST.south5,ST.central5,ST.abai5]
+  const targets=new Map([ST.south5.cheongdae,ST.south5.oncheon,ST.quay5.end,
+   ST.abai5.portLink,2454,ST.abai5.west,...ST.central5.links].map(i=>[i,0]))
+  for(const area of areas){
+   for(const id of area.merged||[])assert(!traffic.some(t=>t.path.id===id))
+   for(const [id,refs] of Object.entries(area.refs)){
+    assert.equal(routes[id].a.length,refs.length)
+    assert.deepEqual(laneRefs[id],refs)
+   }
+  }
+  const active=new Set()
+  for(const t of traffic)if(!t.walk){
+   const path=t.path,key=[path.id,t.sign,t.lane,+t.bus].join(',')
+   if(active.has(key))continue
+   active.add(key)
+   path.a.forEach((a,j)=>{
+    const road=abs(laneRefs[path.id][j])-1
+    if(!targets.has(road))return
+    const count=ceil(a.l/.5)
+    for(let k=0;k<count;k++){
+     const [x,z,angle,blocked]=along(path,a.s+a.l*(k+.5)/count,t.shift,t)
+     const lift=deckLift(path,x,z),y=altitude(x,z)+lift+(lift>0?.1:.018)
+     assert(!blocked&&!trafficOverlap({...t,x,z,a:angle,y}),[road,key,x,z].join(' '))
+     targets.set(road,targets.get(road)+1)
+    }
+   })
+  }
+  for(const [id,n] of targets)assert(n>0,'no new road samples on '+id)
+  console.log('new street clearance samples',Array.from(targets.values()).reduce((a,b)=>a+b,0))
  }
  // Scene mesh.
  assert(buf.subarray(0,ptr).every(Number.isFinite))
@@ -146,7 +191,7 @@ const check=String.raw`
   seaField.bind(testGL,()=>0)
   assert.equal(seaMask.length,D.n*D.m*4)
   const seaAt=(x,z)=>seaMask[4*(round((x-D.start[0])/D.step[0])+round((z-D.start[1])/D.step[1])*D.n)]
-  for(const p of [[220,-256],[70,-2850],[2551,-395],[1200,-1300],[2111,2538]])assert.equal(seaAt(...p),0)
+  for(const p of [[690,282],[220,-256],[70,-2850],[2551,-395],[1200,-1300],[2111,2538]])assert.equal(seaAt(...p),0)
   for(const p of [[1726,526],[2878,-1700]])assert.equal(seaAt(...p),255)
   for(const b of [memorialOutline,expoTower,hakmu,4617,4234,5062,5048,7601,15548,15569,18042,18043,17832,17911,18614,18625,17906,17957,17378])assert(replacedByModel.has(b))
   assert.equal(D.links[4365],15569);assert.equal(D.links[5524],15548)
@@ -218,6 +263,10 @@ const check=String.raw`
    assert.equal(!!coastFocus,anim)
    motion=true;tick(.05);limit();prepareCamera()
    assert(view.every(Number.isFinite))
+   if(["daegwang","soya","cheonghak","rodeo","abai","quay","emart"].includes(key)){
+    pavement();exteriorDetail();prepareStill(viewStamp());moving();labels()
+    assert(architecturalMesh.every(Number.isFinite)&&stillMesh.every(Number.isFinite)&&buf.subarray(0,ptr).every(Number.isFinite),key)
+   }
    if(anim){
     assert(hypot(cam.x-x,cam.z-z)>.001,key)
     const paused=[cam.x,cam.z,simTime]

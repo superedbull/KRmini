@@ -9,7 +9,11 @@ for(const i of [expoTower,hakmu,memorialOutline,...stayIds,...shopIds,...portSho
 const bridgeRoute=routes.filter(r=>r.name==='설악금강대교로'&&!r.one).sort((a,b)=>b.len-a.len)[0]
 const deckTop=13.5
 function deckLevel(z){return deckTop*smooth(clamp((z+1420)/190,0,1))*smooth(clamp((-330-z)/190,0,1))}
-function deckLift(path,x,z){return path===bridgeRoute?max(0,deckLevel(z)-altitude(x,z)):0}
+function deckLift(path,x,z){
+ if(!path)return 0 // parked cars have no driving route
+ if(ST.abai5&&(path.id===136||path.id===ST.abai5.rampId))return abai5Street.lift(x,z)
+ return path===bridgeRoute?max(0,deckLevel(z)-altitude(x,z)):0
+}
 ST.points=ST.points.filter(([k,x,z])=>nearestAlong(bridgeRoute,x,z)[1]>bridgeRoute.w*.5+3||deckLevel(z)<1)
 // One continuous north-to-south deck. Use the same stations for cutting out
 // the painted ground road, placing the mesh and aligning the lane boundaries.
@@ -64,7 +68,7 @@ function bridges(){
    quad(prev.low[0],prev.low[1],now.low[1],now.low[0],slate,.7)
    for(const j of [0,1]){
     quad(prev.low[j],prev.road[j],now.road[j],now.low[j],stone)
-    quad(prev.road[j],prev.rail[j],now.rail[j],now.road[j],lightWhite,.95)
+    if(z< -786||z> -758)quad(prev.road[j],prev.rail[j],now.rail[j],now.road[j],lightWhite,.95)
    }
    // One centre line and two separators for four lanes. The dash pattern
    // is the same estimate as the street map, with no inferred turn arrows.
@@ -114,6 +118,7 @@ function regionModels(){
  shopModels()
  drawPortShops();drawNorthShops();drawBridgeFront();portStreet.fixtures();approachRoad.fixtures()
  cheongdaeStreet.fixtures();courtStreet.fixtures();harringtonStreet.fixtures()
+ for(const area of [quay5Street,south5Street,central5Street,abai5Street])area.build()
  civicModels()
  drawExpoTower()
  drawSeorakLight()

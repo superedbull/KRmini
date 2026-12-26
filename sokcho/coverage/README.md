@@ -1,6 +1,6 @@
 # 미니 속초 차도와 건물 겹침 검사
 
-조양동과 동명동의 같은 두 사각형 안에서 화면에 그린 차도와 건물 본체가 공유하는 수평 면적을 잰다. 행정동 전체 통계나 실제 지적 경계의 측량값으로 사용할 수 없다.
+속초의 일곱 고정 구역 안에서 화면에 그린 차도와 건물 본체가 공유하는 수평 면적을 잰다. 행정동 전체 통계나 실제 지적 경계의 측량값으로 사용할 수 없다.
 
 ## 재현
 
@@ -11,6 +11,7 @@ python -m pip install -r sokcho/coverage/requirements.txt
 node sokcho/audit.cjs
 node sokcho/build.cjs
 python sokcho/coverage/cover.py
+python sokcho/coverage/network.py
 ```
 
 기본 입력은 `sokcho/dist/index.html`이고 결과는 `sokcho/dist/coverage/`에 생성된다. `audit.cjs`가 만드는 원자료 대장 `sokcho/dist/audit/building-review.csv`에서 건물번호와 건물키를 읽는다. 다른 위치의 대장은 `--audit`로 지정한다. 표시 단계에서 추가한 본체와 상가는 원자료 대장에 없으므로 건물키가 비어 있다.
@@ -20,6 +21,14 @@ python sokcho/coverage/cover.py
 ```sh
 python sokcho/coverage/cover.py --before /path/to/v3.html --after sokcho/dist/index.html --out sokcho/dist/coverage
 ```
+
+## 5판 추가 검사
+
+추가 창의 X와 Z 범위는 대광로제비앙 −60…425, 1030…1235, 소야교 −960…−703, 145…320, 청학동 −332…172, −1170…−638, 아바이마을 674…920, −1160…−740, 청초호 부두 712…992, 279…559다. [결과와 한계](../AUDIT.md)를 함께 본다.
+
+`network.py`는 표시 중인 차도 중심선의 양 끝을 조사해 `network.csv`에 재검토 후보를 적는다. 같은 이름은 420m, 다른 이름과 무명 길은 차로 수에 따라 70m 또는 140m 이내에서 앞 방향의 접속 대상을 찾는다. 이미 같은 이름으로 이어지거나 전방으로 진행할 수 있는 선을 거른다. 각 끝의 우선 후보와 연결한 직선에서 1m 이상 차도가 안 보이는 쌍만 남긴다. 일반지도·위성지도·거리뷰 링크는 이동을 돕는다. 자동으로 사진을 판독하거나 도로를 신설하지 않는다. 폭, 방위, 교량, 실제 막다른 길과 굽은 선 때문에 누락과 오탐이 가능하다. 이 목록은 원자료 기준 양방향 검수 대장을 보완한다.
+
+`gaps.csv`의 `polyline` 행은 꺾이는 경로를 따라 잰다. 부두 동쪽 분기와 청학로 북쪽은 최단 직선 대신 신호 접속부를 지난다. 아바이마을은 교각 아래 실제 표시 중심선을 따른다. 이전 빌드에 없는 경로는 현재판에만 기록할 수 있다. 겹치는 측정 구간은 합산하지 않는다.
 
 ## 3판과 4판 모형의 평면 겹침
 

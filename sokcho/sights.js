@@ -56,6 +56,14 @@ const sightTitle=o=>(o.n?o.n+'경 ':'')+o.name
   (REGION.id==='sokcho'?'<div id="coastChoices"><h3>움직이는 바다와 거리</h3>'+
    button('coast','waves','해변','아침 윤슬과 파도')+
    ['dolphins','surf','cruise','guide'].map((k,i)=>button('coast',k,'따라가기',['돌고래 무리','파도 타기','유람선','깃발 관광단'][i])).join('')+
+   '<h3>청대로에서 청초호까지</h3>'+
+   button('coast','daegwang','청대로','대광로제비앙 앞')+
+   button('coast','soya','온천로','소야교사거리')+
+   button('coast','cheonghak','청학로','대명맨션 일대')+
+   button('coast','rodeo','로데오거리','청학가로사거리')+
+   button('coast','abai','아바이마을','금강대교')+
+   button('coast','quay','청초호','부두와 주차장')+
+   button('coast','emart','청초호반로','이마트 속초점')+
    '<h3>도심 산책</h3>'+
    button('coast','cheongdae','청대로','설악빌리지 앞')+
    button('coast','court','수복로·법대로','법원사거리')+

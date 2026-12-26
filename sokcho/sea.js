@@ -8,7 +8,9 @@ const seaField=(()=>{
  // renderers interpolate their weights on the same georeferenced grid.
  const ramp=(v,a,b)=>smooth(clamp((v-a)/(b-a),0,1))
  const open=(x,z)=>{
-  const harbour=ramp(z,-2580,-1810)*(1-ramp(z,70,437))
+  // The SE fishing apron is inside the lagoon, sheltered by Cheongho.
+  // Keep the offshore swell outside while retaining the bay's ripples.
+  const harbour=ramp(z,-2580,-1810)*(1-ramp(z,390,530))
   const channel=910+408*exp(-(((z+1410)/625)**2))+27*sin(z*.006)
   const daepo=ramp(z,1850,2250)*(1-ramp(z,2740,3110))
   const pier=2155+52*cos((z-2390)*.006)
