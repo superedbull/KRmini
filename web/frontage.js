@@ -172,7 +172,7 @@ function drawBoard(p,c){
  if(p.brand)brandFace(g,p.brand,t,fill,textFit)
  if(fl>1){fill(.81,.788,.16,.145,tone);textFit(fl+'F',.89,.865,.128,.089,ink)}
 }
-let posterBounds=null,lastBoardsSig='',lastRankYaw=1e9,lastRankPitch=1e9,lastRankX=1e9,lastRankZ=1e9,lastRankScale=0,lastRankEye=-1,boardsDeferred=false
+let posterBounds=null,lastBoardsSig='',lastRankYaw=1e9,lastRankPitch=1e9,lastRankX=1e9,lastRankZ=1e9,lastRankScale=0,lastRankEye=-1,boardsDeferred=false,boardFrame=0
 const boardSlotMap=new Map()
 function addBoards(){
  if(!eye&&scale<.67){
@@ -180,16 +180,17 @@ function addBoards(){
   if(gl&&lastBoardsSig==='')return false
   lastBoardsSig='';lastRankScale=0;return true
  }
- // [NG-06] Angle/position hysteresis skips redundant sign re-ranking on micro-rotation frames (GPU already projects world-space quads!)
+ // [NG-06] + [NG-07c] Tight angle/position hysteresis skips micro-frame re-ranking while keeping new signs responsive during rotate/zoom
  const eyeFlag=eye?1:0
  if(gl&&!boardsDeferred&&lastBoardsSig!==''&&eyeFlag===lastRankEye){
-  const moveLim=eye?7:32/max(.25,scale)
+  const moveLim=eye?5:24/max(.25,scale)
   const dYaw=abs(Math.atan2(sin(yaw-lastRankYaw),cos(yaw-lastRankYaw)))
-  if(dYaw<.075&&abs(pitch-lastRankPitch)<.055&&abs(scale-lastRankScale)<lastRankScale*.07&&hypot(centerX-lastRankX,centerZ-lastRankZ)<moveLim){
+  if(dYaw<.04&&abs(pitch-lastRankPitch)<.035&&abs(scale-lastRankScale)<lastRankScale*.04&&hypot(centerX-lastRankX,centerZ-lastRankZ)<moveLim){
    return false
   }
  }
  lastRankYaw=yaw;lastRankPitch=pitch;lastRankX=centerX;lastRankZ=centerZ;lastRankScale=scale;lastRankEye=eyeFlag
+ boardFrame++
  posterBounds=null
  let candidates=[]
  for(let p of cameraRows(panels,80,540,175)){
@@ -200,39 +201,61 @@ function addBoards(){
   if(dir<=.022)continue
   let [x,y]=project(p.x,p.y,p.z),k=eye?focal/depth:scale,w=k*p.w,h=k*p.h
   if(w<7||h<2||x< -w||x>width+w||y< -w-h||y>heightPx+w+h)continue
-  candidates.push({p,score:(w*h*dir)*(p.venue?20:p.brand?4:p.apt?(p.style.role==="primary"?5:1.75):1)/(1+.65*abs(x-width/2)/width)})
+  // [NG-07c] 1.35x sticky-score hysteresis prevents boundary rank #4/#44 thrashing during zoom & rotate
+  const cached=boardSlotMap.has(p.id)?1.35:1
+  candidates.push({p,score:cached*(w*h*dir)*(p.venue?20:p.brand?4:p.apt?(p.style.role==="primary"?5:1.75):1)/(1+.65*abs(x-width/2)/width)})
  }
  candidates.sort((a,b)=>b.score-a.score)
  const topN=min(candidates.length,44)
- // [NG-02] O(1) persistent sign slot lookup + unchanged stillMesh skip (eliminates O(N^2) slice/some & redundant uploads)
- const keepBig=new Set(),keepSmall=new Set()
- for(let j=0;j<topN;j++){if(j<4)keepBig.add(candidates[j].p.id);else keepSmall.add(candidates[j].p.id)}
- let newBytes=0,deferred=false
- const blockPaint=gl&&((typeof isInteracting==='function'&&isInteracting())||(typeof frameHeavyUsed!=='undefined'&&frameHeavyUsed)||patchMap.staging)
+ // [NG-02] + [NG-07c] O(1) persistent sign slot lookup + LRU eviction + live zoom/rotate painting (1 sign/frame)
+ const keepAll=new Set(),keepBig=new Set(),keepSmall=new Set()
+ for(let j=0;j<topN;j++){
+  const id=candidates[j].p.id
+  keepAll.add(id)
+  if(j<4)keepBig.add(id);else keepSmall.add(id)
+ }
+ const interacting=typeof isInteracting==='function'&&isInteracting()
+ const blockPaint=gl&&((typeof frameHeavyUsed!=='undefined'&&frameHeavyUsed)||patchMap.staging)
+ const maxNewBytes=interacting?1024*1024:2*1024*1024 // Allow 1 sign/frame even while zooming/rotating (<=1ms CPU)!
+ let newBytes=0,newCount=0,deferred=false
  const chosen=[]
  for(let j=0;j<topN;j++){
   const p=candidates[j].p,big=j<4,lo=big?0:4,hi=big?4:44
   const oldSlot=boardSlotMap.get(p.id)
+  const hasValidOld=oldSlot!==undefined&&artSlots[oldSlot]?.id===p.id&&!artSlots[oldSlot].dirty
   let slot=oldSlot
-  if(slot===undefined||slot<lo||slot>=hi||artSlots[slot]?.id!==p.id){
+  // [NG-07c] During zoom/rotate, keep an already-cached sign in its existing clean slot instead of thrashing big<->small!
+  if(hasValidOld&&(interacting||(slot>=lo&&slot<hi))){
+   slot=oldSlot
+  }else if(slot===undefined||slot<lo||slot>=hi||artSlots[slot]?.id!==p.id){
+   // LRU victim selection: always evict the least-recently-used unused slot so recently visible signs survive brief rotations!
    slot=-1
    const keepBand=big?keepBig:keepSmall
+   let oldest=Infinity
    for(let s=lo;s<hi;s++){
     const cur=artSlots[s]
-    if(!cur||!keepBand.has(cur.id)){slot=s;break}
+    if(!cur){slot=s;break}
+    if(!keepBand.has(cur.id)&&!keepAll.has(cur.id)&&(cur.lastUsed||0)<oldest){oldest=cur.lastUsed||0;slot=s}
+   }
+   if(slot<0){
+    oldest=Infinity
+    for(let s=lo;s<hi;s++){
+     const cur=artSlots[s]
+     if(!keepBand.has(cur.id)&&(cur.lastUsed||0)<oldest){oldest=cur.lastUsed||0;slot=s}
+    }
    }
   }
   if(slot<0){
-   if(oldSlot!==undefined&&artSlots[oldSlot]?.id===p.id&&!artSlots[oldSlot].dirty)slot=oldSlot
+   if(hasValidOld)slot=oldSlot
    else continue
   }
   let useBig=slot<4,R=useBig?1024:512,left=useBig?slot*1024:(slot-4)%8*512,top=useBig?0:1024+floor((slot-4)/8)*512
   if(artSlots[slot]?.id!==p.id){
-   // [NG-07b] Match paint budget to same-frame GPU upload budget (1 big 4MB OR <=2 small 2MB) and skip while staging/interacting so quads NEVER point to un-uploaded/stale atlas slots!
    const szBytes=R*R*4
-   if(gl&&(blockPaint||(newBytes>0&&newBytes+szBytes>2*1024*1024))){
+   const overBudget=gl&&(blockPaint||(interacting&&newCount>=1)||(newBytes>0&&newBytes+szBytes>maxNewBytes))
+   if(overBudget){
     deferred=true
-    if(oldSlot!==undefined&&artSlots[oldSlot]?.id===p.id&&!artSlots[oldSlot].dirty){
+    if(hasValidOld){
      slot=oldSlot;useBig=slot<4;R=useBig?1024:512;left=useBig?slot*1024:(slot-4)%8*512;top=useBig?0:1024+floor((slot-4)/8)*512
     }else continue
    }else{
@@ -240,14 +263,14 @@ function addBoards(){
     if(old&&boardSlotMap.get(old.id)===slot)boardSlotMap.delete(old.id)
     let c=old?.canvas||canvasOf(R)
     drawBoard(p,c)
-    artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,R,justPainted:true}
+    artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,R,justPainted:true,lastUsed:boardFrame}
     boardSlotMap.set(p.id,slot)
-    newBytes+=szBytes
+    newBytes+=szBytes;newCount++
    }
   }else if(gl&&artSlots[slot].dirty){
-   // Safety guard: never emit a quad for a slot whose previous upload is still pending
    deferred=true;continue
   }
+  if(artSlots[slot])artSlots[slot].lastUsed=boardFrame
   chosen.push(p,slot,R,left,top)
   if(p.venue==='brand/martPoster'){
    let at=(r,t)=>[p.x+p.w*p.dx*(.5-r),p.y+p.h*(.5-t),p.z+p.w*p.dz*(.5-r)]
@@ -258,7 +281,7 @@ function addBoards(){
   }
  }
  boardsDeferred=deferred
- if(deferred&&!(typeof isInteracting==='function'&&isInteracting()))requestAnimationFrame(()=>{stillFrame='';dirty=true})
+ if(deferred)requestAnimationFrame(()=>{stillFrame='';dirty=true})
  if(gl){
   let sig=''
   for(let i=0;i<chosen.length;i+=5)sig+=chosen[i].id+':'+chosen[i+1]+','
