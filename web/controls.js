@@ -1,7 +1,7 @@
 let dirty=true,renderer,overview=false,rotating=false,move=null,started=false,wasMoved=false,toastTimer
 // [NG-05] + [NG-07] Interactive deferral + unified per-frame heavy work budget
 let interactUntil=0,settleTimer=0,frameHeavyUsed=false
-const isInteracting=()=>performance.now()<interactUntil
+const isInteracting=()=>performance.now()<interactUntil||(pointers.size>0&&wasMoved)
 function markInteracting(ms=135){
  interactUntil=performance.now()+ms
  clearTimeout(settleTimer)
@@ -61,7 +61,8 @@ function flash(s){
 }
 function stopRotate(){
  railFollowing=false
- rotating=false;$('cycle').textContent='자동 회전';$('cycle').classList.remove('active')
+ if(rotating){rotating=false;layoutStamp='';dirty=true}
+ $('cycle').textContent='자동 회전';$('cycle').classList.remove('active')
 }
 function userMove(){if(touring)exitMode();move=null;stopRotate();overview=false;dirty=true}
 function resetTowns(town=''){
@@ -144,10 +145,11 @@ overlay.onpointermove=e=>{
   cam.a-=(x-p[0])*.006;cam.e+=(y-p[1])*.005;dirty=true
  }else pan(x-p[0],y-p[1])
 }
-overlay.onpointercancel=e=>{pointers.delete(e.pointerId);wasMoved=true}
+overlay.onpointercancel=e=>{pointers.delete(e.pointerId);wasMoved=true;if(!pointers.size)markInteracting(100)}
 overlay.onpointerup=e=>{
  if(!pointers.has(e.pointerId))return
  pointers.delete(e.pointerId)
+ if(wasMoved&&!pointers.size)markInteracting(100)
  if(!wasMoved&&!turning&&!pointers.size){
   if(eye){let hit=hits.find(h=>inBox(e.clientX,e.clientY,h));if(hit)inspect(hit[4]);return}
   pickAt(e.clientX,e.clientY)
@@ -181,7 +183,7 @@ function loop(t){
  if(move){
   let k=smooth(clamp((t-move.start)/560,0,1))
   for(let key of ['x','z','k','e','a','lift'])cam[key]=mix(move.from[key],move.to[key],k)
-  if(k===1)move=null
+  if(k===1){move=null;layoutStamp=''}
   dirty=true
  }
  if(rotating){cam.a+=min(65,t-lastTime)*.000145;dirty=true}

@@ -87,9 +87,9 @@ function drawEstateLabels(c,small){
  let stamp=stillFrame+'|'+estateFocus+'|'+hudKey
  const font='700 '+(small?12:13)+'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif'
  c.font=font
- const interacting=typeof isInteracting==='function'&&isInteracting()
- // [NG-07d] During active drag/rotate/zoom, keep existing speech bubbles glued to their 3D world anchors (no jumping between buildings!); re-layout once on settle!
- if(interacting&&typeBoxes.length){
+ const lockLabels=(typeof isInteracting==='function'&&isInteracting())||rotating||!!move
+ // [NG-07d/e] Keep speech bubbles glued to their 3D world anchors during drag, right-drag rotate, auto-rotate & fly(); re-layout once on settle!
+ if(lockLabels&&typeBoxes.length){
   for(let o of typeBoxes){
    const [px,py]=project(o.wx,o.wy,o.wz)
    o.offScreen=px< -o.w-20||px>width+o.w+20||py<24||py>heightPx-72
