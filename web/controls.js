@@ -1,6 +1,6 @@
 let dirty=true,renderer,overview=false,rotating=false,move=null,started=false,wasMoved=false,toastTimer
-// [NG-05] Zero-stutter interactive gesture tracking (defers heavy background bakes until ~130ms after drag/rotate/zoom settles)
-let interactUntil=0,settleTimer=0
+// [NG-05] + [NG-07] Interactive deferral + unified per-frame heavy work budget
+let interactUntil=0,settleTimer=0,frameHeavyUsed=false
 const isInteracting=()=>performance.now()<interactUntil
 function markInteracting(ms=135){
  interactUntil=performance.now()+ms
@@ -35,6 +35,7 @@ function resize(){
 function render(){
  // [OPT-01] WebGL 컨텍스트 손실 중 불필요한 드로우 호출 방지(docs/ENGINE_OPTIMIZATION.md)
  if(gl&&gl.isContextLost())return
+ frameHeavyUsed=false
  limit();prepareCamera()
  const L=daylight()
  skyKey=[width,heightPx,cam.x,cam.z,cam.k,cam.a,cam.e,cam.py,cam.px,minutes,eye?.x,eye?.y,eye?.z,eye?.a,eye?.e,eye?.zoom].join()

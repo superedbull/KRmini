@@ -132,13 +132,14 @@ function makeGL(){
  }
  }`
  const shadowSnippet=`
- float shadowFactor(vec3 spot,float stepSize,sampler2DShadow depthMap){
+ float shadowFactor(vec3 spot,float stepSize,sampler2DShadow depthMap,bool fast){
   vec3 p=spot-vec3(0.,0.,max(.000023,stepSize*.65));
   if(abs(p.x-.5)>.492||abs(p.y-.5)>.492)return 3.;
+  if(fast)return texture(depthMap,p)*4.;
   vec2 o=vec2(stepSize,0.);
   return texture(depthMap,p+o.xyy)+texture(depthMap,p-o.xyy)+texture(depthMap,p+o.yxy)+texture(depthMap,p-o.yxy);
  }`
- // [OPT-01] + [NG-01] Early-Z static opaque shader with UBO and zoom-based window ALU fast-path
+ // [OPT-01] + [NG-01] + [NG-07] Early-Z static opaque shader with UBO, window ALU fast-path & distance 1-tap PCF LOD
  const fsStatic=`#version 300 es
  precision highp float;
  precision highp sampler2DShadow;
@@ -147,7 +148,9 @@ function makeGL(){
  out vec4 color;`+shadowSnippet+`
  void main(){
  float day=uSunDay.w,zoom=uEyeZoom.w;
- float s=shadowFactor(spot,uParams.x,depthMap);
+ float camDist=uAtmo.w>.5?distance(wp,uAtmo.xyz):0.;
+ bool fastSh=(uAtmo.w<.5&&zoom<1.15)||(uAtmo.w>.5&&camDist>160.);
+ float s=shadowFactor(spot,uParams.x,depthMap,fastSh);
  vec3 c=shade+col*(.06+.235*s);
  if(attributeV.x < -780.){
   vec3 V=normalize(mix(uEyeZoom.xyz,uAtmo.xyz-wp,uAtmo.w));
@@ -207,10 +210,10 @@ function makeGL(){
    c*=.989+.022*noise;
   }
  }
- float haze=smoothstep(180.,2000.,distance(wp,uAtmo.xyz))*uAtmo.w;
+ float haze=smoothstep(180.,2000.,camDist)*uAtmo.w;
  color=vec4(mix(c,uFogEve.xyz,haze*.86),1.);
  }`
- // [OPT-01] + [NG-01] Dynamic opaque shader using FrameGlobals UBO
+ // [OPT-01] + [NG-01] + [NG-07] Dynamic opaque shader using FrameGlobals UBO & distance 1-tap PCF LOD
  const fsDyn=`#version 300 es
  precision highp float;
  precision highp sampler2DShadow;
@@ -219,7 +222,9 @@ function makeGL(){
  out vec4 color;`+shadowSnippet+`
  void main(){
  float day=uSunDay.w,zoom=uEyeZoom.w;
- float s=shadowFactor(spot,uParams.x,depthMap);
+ float camDist=uAtmo.w>.5?distance(wp,uAtmo.xyz):0.;
+ bool fastSh=(uAtmo.w<.5&&zoom<1.15)||(uAtmo.w>.5&&camDist>160.);
+ float s=shadowFactor(spot,uParams.x,depthMap,fastSh);
  vec3 c=shade+col*(.06+.235*s);
  if(attributeV.x< -780.){
   vec3 V=normalize(mix(uEyeZoom.xyz,uAtmo.xyz-wp,uAtmo.w));
@@ -240,10 +245,10 @@ function makeGL(){
   float noise=fract(52.982*fract(dot(floor((wp.xz+wp.y*vec2(1.73,.77))*9.5),vec2(.06711,.005837))));
   c*=.989+.022*noise;
  }
- float haze=smoothstep(180.,2000.,distance(wp,uAtmo.xyz))*uAtmo.w;
+ float haze=smoothstep(180.,2000.,camDist)*uAtmo.w;
  color=vec4(mix(c,uFogEve.xyz,haze*.86),1.);
  }`
- // [OPT-01] + [NG-01] Ground shader with Nearest-to-Farthest Virtual Texture Clipmap Early-Out (1 fetch vs 5!)
+ // [OPT-01] + [NG-01] + [NG-07] Ground shader with Nearest-to-Farthest Clipmap Early-Out & distance 1-tap PCF LOD
  const fsGround=`#version 300 es
  precision highp float;
  precision highp sampler2DShadow;
@@ -256,7 +261,9 @@ function makeGL(){
  out vec4 color;`+shadowSnippet+`
  void main(){
  float day=uSunDay.w,foliage=uParams.y,waterClock=uParams.z;
- float s=shadowFactor(spot,uParams.x,depthMap);
+ float camDist=uAtmo.w>.5?distance(wp,uAtmo.xyz):0.;
+ bool fastSh=(uAtmo.w<.5&&uEyeZoom.w<1.15)||(uAtmo.w>.5&&camDist>160.);
+ float s=shadowFactor(spot,uParams.x,depthMap,fastSh);
  vec3 c=shade+col*(.06+.235*s);
  if(attributeV.x < -990.){
   vec3 V=normalize(mix(uEyeZoom.xyz,uAtmo.xyz-wp,uAtmo.w));
@@ -359,7 +366,7 @@ function makeGL(){
  out vec4 color;`+shadowSnippet+`
  void main(){
  float day=uSunDay.w;
- float s=shadowFactor(spot,uParams.x,depthMap);
+ float s=shadowFactor(spot,uParams.x,depthMap,false);
  vec3 c=shade+col*(.06+.235*s);
  if(attributeV.x < -3900.){
   vec4 leaves=texture(artwork,attributeV.yz);
@@ -499,10 +506,57 @@ function makeGL(){
  void main(){
  vec4 leaves=texture(artwork,uv);
  if(leaves.a<.43)discard;
- float s=shadowFactor(spot,uParams.x,depthMap);
+ float s=shadowFactor(spot,uParams.x,depthMap,true);
  vec3 c=leaves.rgb*(.31+.69*uSunDay.w)*(.77+.085*s);
  float haze=smoothstep(180.,2000.,distance(wpOut,uAtmo.xyz))*uAtmo.w;
  color=vec4(mix(c,uFogEve.xyz,haze*.86),1.);
+ }`
+ // [NG-07] GPU-instanced animated pedestrians (vertex-shader limb swing eliminates CPU stroke3/ribbon mesh building!)
+ const vsPersonInst=`#version 300 es
+ precision highp float;
+ layout(location=0) in vec3 lpos;
+ layout(location=1) in vec3 lnorm;
+ layout(location=2) in vec2 lmeta; // x=partId (0=torso,1=head,2=cap,3=L-leg,4=R-leg,5=L-arm,6=R-arm,7=L-hand,8=R-hand), y=pivotY
+ layout(location=3) in vec4 instPosSize; // xyz=pos, w=size
+ layout(location=4) in vec4 instAnim;    // x=yaw, y=beat, z=col, w=jog
+ `+uboSnippet+`
+ uniform sampler2D palette;
+ out vec3 col,shade,spot,wp,attributeV,faceN;
+ void main(){
+ float sz=instPosSize.w,yaw=instAnim.x,beat=instAnim.y,jog=instAnim.w;
+ float lift=abs(beat)*(jog>.5?.074:.032);
+ float lean=jog>.5?.12:.032;
+ float part=lmeta.x;
+ vec3 lp=lpos,ln=lnorm;
+ if(part>2.5){
+  float side=(part==3.||part==5.||part==7.)?1.:-1.;
+  float isLeg=part<4.5?1.:0.;
+  float ang=(isLeg>.5?(jog>.5?.62:.38):-(jog>.5?.75:.45))*beat*side;
+  float csA=cos(ang),snA=sin(ang),py=lmeta.y;
+  float dy=lp.y-py,dx=lp.x;
+  lp.x=dx*csA-dy*snA;lp.y=py+dx*snA+dy*csA;
+  float nx=ln.x,ny=ln.y;
+  ln.x=nx*csA-ny*snA;ln.y=nx*snA+ny*csA;
+ }
+ lp.x+=lean*clamp((lp.y-.7)*.9,0.,1.);
+ lp.y+=lift;
+ lp*=sz;
+ float cs=cos(yaw),sn=sin(yaw);
+ wp=instPosSize.xyz+vec3(lp.x*cs-lp.z*sn,lp.y,lp.x*sn+lp.z*cs);
+ vec3 norm=vec3(ln.x*cs-ln.z*sn,ln.y,ln.x*sn+ln.z*cs);
+ faceN=norm;
+ float matIdx=part<.5||part==5.||part==6.?instAnim.z:part<1.5||part>6.5?`+skin+`.:part<2.5?(jog>.5?`+white+`.:`+black+`.):`+trousers+`.;
+ attributeV=vec3(0.,0.,matIdx);
+ gl_Position=view*vec4(wp,1.);
+ vec3 base=texelFetch(palette,ivec2(int(matIdx),0),0).rgb;
+ float day=uSunDay.w;
+ float N=max(dot(norm,uSunDay.xyz),0.);
+ spot=(light*vec4(wp+norm*.112,1.)).xyz*.5+.5;
+ vec3 warmCol=mix(vec3(1.0,.99,.93),vec3(1.2,.74,.43),uFogEve.w);
+ vec3 ambient=mix(vec3(.24,.32,.52),vec3(.64,.68,.73),day)*(.86+norm.y*.14);
+ vec3 lit=warmCol*(.20+day*.32)*(.20+.8*N);
+ shade=ambient*base;
+ col=lit*base;
  }`
  // [OPT-01] 셰이더 캐시 및 비동기 병렬 링크(첫 화면 컴파일 지연 단축, docs/ENGINE_OPTIMIZATION.md)
  const shaderCache=new Map()
@@ -558,8 +612,8 @@ function makeGL(){
   }else c=mix(uSky1,uSky2,v);
   color=vec4(c,1.);
  }`
- let staticProg=linkAsync(vs,fsStatic),dynProg=linkAsync(vs,fsDyn),groundProg=linkAsync(vs,fsGround),cutoutProg=linkAsync(vs,fsCutout),treeInstProg=linkAsync(vsTreeInst,fsStatic),treeShadowProg=linkAsync(vsTreeShadow,fsEmpty),carInstProg=linkAsync(vsCarInst,fsDyn),billboardProg=linkAsync(vsBillboard,fsBillboard),shadow=linkAsync('#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 pos;layout(location=3) in vec3 offsetRail;'+uboSnippet+'void main(){gl_Position=light*vec4(pos+offsetRail,1.);}',fsEmpty),skyProg=linkAsync(vsSky,fsSky)
- const progs=[staticProg,dynProg,groundProg,cutoutProg,treeInstProg,treeShadowProg,carInstProg,billboardProg,shadow,skyProg]
+ let staticProg=linkAsync(vs,fsStatic),dynProg=linkAsync(vs,fsDyn),groundProg=linkAsync(vs,fsGround),cutoutProg=linkAsync(vs,fsCutout),treeInstProg=linkAsync(vsTreeInst,fsStatic),treeShadowProg=linkAsync(vsTreeShadow,fsEmpty),carInstProg=linkAsync(vsCarInst,fsDyn),personInstProg=linkAsync(vsPersonInst,fsDyn),billboardProg=linkAsync(vsBillboard,fsBillboard),shadow=linkAsync('#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 pos;layout(location=3) in vec3 offsetRail;'+uboSnippet+'void main(){gl_Position=light*vec4(pos+offsetRail,1.);}',fsEmpty),skyProg=linkAsync(vsSky,fsSky)
+ const progs=[staticProg,dynProg,groundProg,cutoutProg,treeInstProg,treeShadowProg,carInstProg,personInstProg,billboardProg,shadow,skyProg]
  const skyVAO=G.createVertexArray()
  const frameUBO=new Float32Array(64),frameUBOBuf=G.createBuffer()
  G.bindBuffer(G.UNIFORM_BUFFER,frameUBOBuf)
@@ -814,6 +868,34 @@ function makeGL(){
  const {ring:movingMedRing,vaos:movingMedVAOs}=makeCarInstVAOs(movingMedVerts)
  const {ring:movingNearSedanRing,vaos:movingNearSedanVAOs}=makeCarInstVAOs(movingNearSedanVerts)
  const {ring:movingNearSuvRing,vaos:movingNearSuvVAOs}=makeCarInstVAOs(movingNearSuvVerts)
+ // [NG-07] Static unit 3D pedestrian mesh + triple-buffered GPU instance ring
+ const personUnitVerts=buildCarUnitMesh([
+  [0,0,.83,1.445,.28,.39,.33,.462,0,0,0],        // 0: torso
+  [.045,0,1.445,1.72,.25,.244,.25,.244,1,1,0],   // 1: head
+  [.007,0,1.655,1.765,.30,.267,.30,.267,2,2,0],  // 2: cap
+  [0,.11,.08,.91,.16,.16,.18,.18,3,3,.91],       // 3: L leg
+  [0,-.11,.08,.91,.16,.16,.18,.18,4,4,.91],      // 4: R leg
+  [0,.235,1.10,1.41,.13,.13,.14,.14,5,5,1.40],   // 5: L upper arm
+  [0,-.235,1.10,1.41,.13,.13,.14,.14,6,6,1.40],  // 6: R upper arm
+  [.04,.245,.86,1.12,.11,.11,.12,.12,7,7,1.40],  // 7: L forearm
+  [.04,-.245,.86,1.12,.11,.11,.12,.12,8,8,1.40]  // 8: R forearm
+ ])
+ const personVertCount=personUnitVerts.length/8
+ const personUnitBuf=G.createBuffer(),personInstRing=Array.from({length:RING},()=>G.createBuffer())
+ G.bindBuffer(G.ARRAY_BUFFER,personUnitBuf);G.bufferData(G.ARRAY_BUFFER,personUnitVerts,G.STATIC_DRAW)
+ const personInstBuf=new Float32Array(2400*8)
+ const personInstVAOs=personInstRing.map(b=>{
+  G.bindBuffer(G.ARRAY_BUFFER,b);G.bufferData(G.ARRAY_BUFFER,personInstBuf.byteLength,G.STREAM_DRAW)
+  const v=G.createVertexArray();G.bindVertexArray(v)
+  G.bindBuffer(G.ARRAY_BUFFER,personUnitBuf)
+  G.enableVertexAttribArray(0);G.vertexAttribPointer(0,3,G.FLOAT,false,32,0)
+  G.enableVertexAttribArray(1);G.vertexAttribPointer(1,3,G.FLOAT,false,32,12)
+  G.enableVertexAttribArray(2);G.vertexAttribPointer(2,2,G.FLOAT,false,32,24)
+  G.bindBuffer(G.ARRAY_BUFFER,b)
+  G.enableVertexAttribArray(3);G.vertexAttribPointer(3,4,G.FLOAT,false,32,0);G.vertexAttribDivisor(3,1)
+  G.enableVertexAttribArray(4);G.vertexAttribPointer(4,4,G.FLOAT,false,32,16);G.vertexAttribDivisor(4,1)
+  G.bindVertexArray(null);return v
+ })
  const movingCarBuf=new Float32Array(2400*6)
  for(let i=0;i<RING;i++){
   G.bindBuffer(G.ARRAY_BUFFER,movingFarRing[i]);G.bufferData(G.ARRAY_BUFFER,movingCarBuf.byteLength,G.STREAM_DRAW)
@@ -1020,11 +1102,12 @@ function makeGL(){
   const bi=G.getUniformBlockIndex(p,'FrameGlobals')
   if(bi!==G.INVALID_INDEX)G.uniformBlockBinding(p,bi,0)
  }
- for(let p of [staticProg,dynProg,groundProg,cutoutProg,treeInstProg,carInstProg]){
+ for(let p of [staticProg,dynProg,groundProg,cutoutProg,treeInstProg,carInstProg,personInstProg]){
   G.useProgram(p);G.uniform1i(u('palette',p),1);G.uniform1i(u('depthMap',p),0)
  }
  G.useProgram(billboardProg);G.uniform1i(u('depthMap',billboardProg),0);G.uniform1i(u('artwork',billboardProg),3)
- G.activeTexture(G.TEXTURE2);G.bindTexture(G.TEXTURE_2D,G.createTexture())
+ const groundTex=G.createTexture()
+ G.activeTexture(G.TEXTURE2);G.bindTexture(G.TEXTURE_2D,groundTex)
  G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,districtGround||groundImg)
  param(G.TEXTURE_WRAP_S,G.CLAMP_TO_EDGE);param(G.TEXTURE_WRAP_T,G.CLAMP_TO_EDGE)
  param(G.TEXTURE_MIN_FILTER,G.LINEAR_MIPMAP_LINEAR);param(G.TEXTURE_MAG_FILTER,G.LINEAR)
@@ -1214,7 +1297,7 @@ function makeGL(){
   const shStillCovers=mapKey!==''&&sunKey===lastSunKey&&hypot(centerX-lastShCx,centerZ-lastShCz)<lastShSpan*.45
   const deferShadow=(patchMap.paintedThisFrame&&mapKey!==''&&sunKey===lastSunKey)||(interacting&&shStillCovers)
   if(mapKey!==key&&!deferShadow){
-   didShadow=true;lastSunKey=sunKey;lastShCx=cx;lastShCz=cz;lastShSpan=span
+   didShadow=true;frameHeavyUsed=true;lastSunKey=sunKey;lastShCx=cx;lastShCz=cz;lastShSpan=span
    let s=1/span,j=1/3600
    light=new Float32Array([z/r*s,-x*y/r*s,-x*j,0,0,r*s,-y*j,0,-x/r*s,-z*y/r*s,-z*j,0,(-z*cx+x*cz)*s/r,(x*cx+z*cz)*y/r*s,0,1])
    uploadFrameUBO(L,fog)
@@ -1344,13 +1427,23 @@ function makeGL(){
   if(savedView)savedView(drawCity)
   else drawCity()
   const hasDynCars=movingCarFar.length||movingCarMed.length||movingCarNearSedan.length||movingCarNearSuv.length
-  if(ptr||hasDynCars)movingSlot=(movingSlot+1)%RING
+  const hasDynPeople=movingPeople.length>0
+  if(ptr||hasDynCars||hasDynPeople)movingSlot=(movingSlot+1)%RING
   if(ptr){
    G.useProgram(dynProg)
    G.bindVertexArray(movingVAOs[movingSlot]);G.bindBuffer(G.ARRAY_BUFFER,movingRing[movingSlot])
    if(ptr>movingSizes[movingSlot]){movingSizes[movingSlot]=max(ptr,movingSizes[movingSlot]*2,81000);G.bufferData(G.ARRAY_BUFFER,movingSizes[movingSlot]*4,G.STREAM_DRAW)}
    G.bufferSubData(G.ARRAY_BUFFER,0,buf,0,ptr);G.drawArrays(G.TRIANGLES,0,ptr/9)
    G.bindVertexArray(null)
+  }
+  if(hasDynPeople){
+   G.useProgram(personInstProg)
+   G.enable(G.CULL_FACE);G.cullFace(G.BACK)
+   const n=min(movingPeople.length,personInstBuf.length)
+   personInstBuf.set(movingPeople.length===n?movingPeople:movingPeople.slice(0,n))
+   G.bindBuffer(G.ARRAY_BUFFER,personInstRing[movingSlot]);G.bufferSubData(G.ARRAY_BUFFER,0,personInstBuf.subarray(0,n))
+   G.bindVertexArray(personInstVAOs[movingSlot]);G.drawArraysInstanced(G.TRIANGLES,0,personVertCount,n/8)
+   G.disable(G.CULL_FACE);G.bindVertexArray(null)
   }
   if(hasDynCars){
    G.useProgram(carInstProg);G.uniform1f(u('uMinDist',carInstProg),0)

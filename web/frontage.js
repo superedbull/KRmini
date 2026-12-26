@@ -221,8 +221,8 @@ function addBoards(){
   if(slot<0)continue
   const R=big?1024:512,left=big?slot*1024:(slot-4)%8*512,top=big?0:1024+floor((slot-4)/8)*512
   if(artSlots[slot]?.id!==p.id){
-   // [OPT-06] + [NG-05] Skip synchronous 2D sign rasterization during active mouse drag/rotate/zoom; cap to 3/frame when settled
-   if(gl&&(newPainted>=3||(typeof isInteracting==='function'&&isInteracting()))){deferred=true;continue}
+   // [OPT-06] + [NG-05] + [NG-07] Skip synchronous 2D sign rasterization during drag/rotate or when heavy frame budget is spent
+   if(gl&&(newPainted>=3||(typeof isInteracting==='function'&&isInteracting())||(typeof frameHeavyUsed!=='undefined'&&frameHeavyUsed))){deferred=true;continue}
    const old=artSlots[slot]
    if(old&&boardSlotMap.get(old.id)===slot)boardSlotMap.delete(old.id)
    let c=old?.canvas||canvasOf(R)

@@ -191,6 +191,7 @@ function stepSheetBake(){
  paintBand(b.g,b.x,b.z,b.w,b.h,b.c,b.s,b.W,b.H,0,b.y,b.W,bh)
  b.y+=bh
  patchMap.paintedThisFrame=true
+ frameHeavyUsed=true
  if(b.y>=b.H){
   const p=b.p
   p.altCanvas=p.canvas

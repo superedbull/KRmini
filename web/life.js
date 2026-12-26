@@ -22,8 +22,15 @@ function stroke3(a,b,r,col,n=4){
  for(let i=2;i<n;i++){tri(_sA[0],_sA[i-1],_sA[i],col);tri(_sB[0],_sB[i-1],_sB[i],col)}
 }
 const _rA=[0,0,0],_rB=[0,0,0],_rC=[0,0,0],_rD=[0,0,0]
+const movingPeople=[]
 function person(x,z,a,phase,col,size=1,jog=false,rest=0){
- const y=altitude(x,z)+.044,ca=cos(a),sa=sin(a),beat=sin(phase)*(1-rest)
+ const y=altitude(x,z)+.044
+ // [NG-07] GPU-instanced animated pedestrians (8 floats/person, 1 draw call for all walkers & football players!)
+ if(gl){
+  movingPeople.push(x,y,z,size,a,sin(phase)*(1-rest),col,jog?1:0)
+  return
+ }
+ const ca=cos(a),sa=sin(a),beat=sin(phase)*(1-rest)
  let lift=abs(beat)*(jog?.074:.032)
  let lean=jog?.12:.032
  // [NG-04] + [NG-06] Unified screen-size pedestrian LOD + zero-alloc ribbon emitter

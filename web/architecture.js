@@ -238,8 +238,8 @@ function apartment(i,b){
 // that continuing it on a later frame never mixes coordinates or LOD.
 let nextWalls=null,spareWalls=null
 function exteriorDetail(sliced=false){
- // [NG-05] Pause facade geometry rebuilds while user is actively dragging/rotating/zooming (zero mid-drag CPU spikes)
- if(sliced&&typeof isInteracting==='function'&&isInteracting()&&architecturalMesh.length)return
+ // [NG-05] + [NG-07] Pause facade rebuilds during active drag/rotate OR if this frame already spent its heavy budget (sheetBake)
+ if(sliced&&architecturalMesh.length&&((typeof isInteracting==='function'&&isInteracting())||(typeof frameHeavyUsed!=='undefined'&&frameHeavyUsed)))return
  // An empty detail layer stays empty throughout an overview rotation.
  if(!eye&&scale<1.46){
   if(nextWalls){spareWalls=nextWalls.data;nextWalls=null}

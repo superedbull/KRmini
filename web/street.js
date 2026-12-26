@@ -216,7 +216,7 @@ function carBody(t){
  }
 }
 function moving(){
- ptr=0;carHits.length=0;movingCarFar.length=0;movingCarMed.length=0;movingCarNearSedan.length=0;movingCarNearSuv.length=0
+ ptr=0;carHits.length=0;movingCarFar.length=0;movingCarMed.length=0;movingCarNearSedan.length=0;movingCarNearSuv.length=0;movingPeople.length=0
  routesInView()
  const skipWalk=!eye&&scale<.59,hasWest=typeof infillWest!=="undefined"&&infillWest
  const processCar=t=>{
