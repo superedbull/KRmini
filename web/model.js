@@ -99,7 +99,7 @@ function city(){
   }
  }
  courtObjects();schoolObjects()
- if(typeof riverObjects!=="undefined"&&riverArea)riverObjects();setupRail();if(infillWest)makeUnderpass();if(western)buildTerraces();civicParking();parkFurniture()
+ if(typeof riverObjects!=="undefined"&&riverArea)riverObjects();setupRail();if(infillWest)makeUnderpass();if(western)buildTerraces();civicParking();parkFurniture();inHwaBlockObjects()
  seonhwaDetail();streets()
  cityParks();populateFronts()
  grove()
