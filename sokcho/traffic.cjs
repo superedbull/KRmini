@@ -10,7 +10,7 @@ function indexTrafficLanes(D,ST){
   byName.get(name).push({line,id,one})
  })
  return ST.routes.map(([name,walk,w,one,coords],id)=>{
-  for(const area of [ST.south8,ST.beach8,ST.fact7,ST.expo7,ST.cheong7,ST.west6,ST.north6,ST.border6,ST.joy6,ST.south5,ST.central5,ST.abai5])if(area?.refs?.[id])return area.refs[id]
+  for(const area of [ST.campus9,ST.estate9,ST.harbor9,ST.daepo9,ST.center9,ST.south8,ST.beach8,ST.fact7,ST.expo7,ST.cheong7,ST.west6,ST.north6,ST.border6,ST.joy6,ST.south5,ST.central5,ST.abai5])if(area?.refs?.[id])return area.refs[id]
   if(ST.court?.route===id)return ST.court.refs
   if(ST.ureong?.route===id)return ST.ureong.refs
   const roads=byName.get(name)||[],refs=[]

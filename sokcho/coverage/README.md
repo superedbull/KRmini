@@ -1,6 +1,6 @@
 # 미니 속초 차도와 건물 겹침 검사
 
-속초의 20개 고정 구역 안에서 화면에 그린 차도와 건물 본체가 공유하는 수평 면적을 잰다. 행정동 전체 통계나 실제 지적 경계의 측량값으로 사용할 수 없다.
+속초의 25개 고정 구역 안에서 화면에 그린 차도와 건물 본체가 공유하는 수평 면적을 잰다. 행정동 전체 통계나 실제 지적 경계의 측량값으로 사용할 수 없다.
 
 ## 재현
 
@@ -21,6 +21,20 @@ python sokcho/coverage/network.py
 ```sh
 python sokcho/coverage/cover.py --before /path/to/v3.html --after sokcho/dist/index.html --out sokcho/dist/coverage
 ```
+
+## 9판의 주동과 접속 후보
+
+8판 소스 27d51920603986a9a6bc8bb3f9173d82db993430의 배포 HTML과 해당 remaining.csv를 보존한다. 재현에는 8판의 도로 검수 이월표가 필요하다. 9판에서 시청·영랑호리조트·동명항·대포항·대광로제비앙 5곳을 더했다.
+
+~~~sh
+python -B sokcho/coverage/cover.py --before /path/to/v8.html
+python -B sokcho/coverage/reconcile.py --before /path/to/v8.html --queue /path/to/v8/remaining.csv
+python -B sokcho/coverage/network.py
+python -B sokcho/coverage/screen.py --queue /path/to/v8/remaining.csv
+python -B sokcho/coverage/housing.py
+~~~
+
+screen.csv의 상태 열은 입력 당시의 값이다. 최신 이월 여부는 reconciled.csv와 remaining.csv를 쓴다. 판독순위는 변경된 원선을 따로 분리한다. 직선이나 가정한 폭이 건물과 겹쳐도 실제 도로의 단절로 확정할 수 없다. housing.csv는 신규 102동, 주차면과 놀이터 바닥을 표시 건물 및 도로와, 단지 지선을 건물과 비교한다. 지형·높이·장식·차량·보행자와 시설 상호 간의 간섭은 별도 검토한다.
 
 ## 8판의 주차장과 접속 도로
 

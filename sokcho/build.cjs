@@ -125,7 +125,7 @@ function shared(f){
  }
  if(f==='model'){
   span(' mdGroundData();',' cityTiers.terrainEnd=ptr',' locateJunctions();groundMesh()\n')
-  span('  if(retiredParts.has(i))','  if(apt){apartment',"  if(retiredParts.has(i)||replacedByModel.has(i))continue\n  if(typeof north6Street!=='undefined'&&north6Street.shell(i))continue\n  if(typeof quay5Street!=='undefined'&&quay5Street.shell(i))continue\n  if(typeof beach8Street!=='undefined'&&beach8Street.shell(i))continue\n  if(typeof harbourStreet!=='undefined'&&harbourStreet.shell(i))continue\n")
+  span('  if(retiredParts.has(i))','  if(apt){apartment',"  if(retiredParts.has(i)||replacedByModel.has(i))continue\n  if(typeof north6Street!=='undefined'&&north6Street.shell(i))continue\n  if(typeof quay5Street!=='undefined'&&quay5Street.shell(i))continue\n  if(typeof campus9Street!=='undefined'&&campus9Street.shell(i))continue\n  if(typeof estate9Street!=='undefined'&&estate9Street.shell(i))continue\n  if(typeof harbor9Street!=='undefined'&&harbor9Street.shell(i))continue\n  if(typeof daepo9Street!=='undefined'&&daepo9Street.shell(i))continue\n  if(typeof beach8Street!=='undefined'&&beach8Street.shell(i))continue\n  if(typeof harbourStreet!=='undefined'&&harbourStreet.shell(i))continue\n")
   span('  if(typeof civicIds','  let bottom=')
   span('  let medical=','  storeyPitch=0','  join(bottom,face,wall,.99)\n')
   span('  if(i===11572','  steeple(')
@@ -166,12 +166,13 @@ if(region==='sokcho'){
  require('./court.cjs')(D,ST,widths)
  require('./harrington.cjs')(D,ST,widths,F,ROOFS)
  require('./harbour.cjs')(D,ST,widths,F,ROOFS)
- for(const area of ['quay5','south5','central5','abai5','mirinae5','lake6','west6','north6','border6','blocks6','joy6','east6','fact7','seafood7','expo7','cheong7','terminal7','exit7','market8','beach8','north8','south8'])require('./'+area+'.cjs')(D,ST,widths,F,ROOFS)
+ for(const area of ['quay5','south5','central5','abai5','mirinae5','lake6','west6','north6','border6','blocks6','joy6','east6','fact7','seafood7','expo7','cheong7','terminal7','exit7','market8','beach8','north8','south8','campus9','estate9','harbor9','daepo9','center9'])require('./'+area+'.cjs')(D,ST,widths,F,ROOFS)
+ require('./apartments9.cjs')(D,ST,widths,F,ROOFS)
 }
 const details=home+'site-details.json'
 if(fs.existsSync(details))require('./details.cjs')(JSON.parse(read(details)),D,F)
 const js=['const ASPHALT='+JSON.stringify(widths),own('land'),shared('urban'),shared('engine'),own('relief'),...(region==='sokcho'?[own('sea')]:[]),between('river',web('river'),'function waterfrontAtlas(){','function bindWaterfront('),own('water'),...['cpu','street','identity','frontage','venues','madong','streetFinish','pavement','pilot','junctions','trees6','paint6','residences','life','sidewalk','architecture','medical','retail','model','search','overlay'].map(shared),
- own('houses'),own('basemap'),own('sights'),own('models'),...(region==='sokcho'?['stays','shops','portshops','portnorth','port','cheongho','bridgefront','cheongdae','court','harrington','harbour','quay5','south5','central5','abai5','lake6','west6','north6','border6','blocks6','joy6','fact7','expo7','cheong7','market8','beach8','north8','south8','parking8','civic','oeongchi'].map(own):[]),REGION.special?read(home+'special.js'):'',...(region==='sokcho'?['expo','seorak','memorial','daepo','boats','tourists','coast'].map(own):[]),own('region'),...['explore','neighborhood','avenues','districtNav','frame','benchmark'].map(shared),own('overrides'),shared('controls')].join('\n')
+ own('houses'),own('basemap'),own('sights'),own('models'),...(region==='sokcho'?['stays','shops','portshops','portnorth','port','cheongho','bridgefront','cheongdae','court','harrington','harbour','quay5','south5','central5','abai5','lake6','west6','north6','border6','blocks6','joy6','fact7','expo7','cheong7','market8','beach8','north8','south8','campus9','estate9','harbor9','daepo9','apartments9','parking8','civic','oeongchi'].map(own):[]),REGION.special?read(home+'special.js'):'',...(region==='sokcho'?['expo','seorak','memorial','daepo','boats','tourists','coast'].map(own):[]),own('region'),...['explore','neighborhood','avenues','districtNav','frame','benchmark'].map(shared),own('overrides'),shared('controls')].join('\n')
 const key=(process.env.VWORLD_API_KEY||'').trim()
 if(key&&!/^[\w-]+$/.test(key))throw Error('VWORLD_API_KEY has unexpected characters')
 if(key&&out&&!out.startsWith(path.resolve(home+'dist')+path.sep))console.warn('This single-file export contains the V-World key. Do not commit it.')
@@ -190,7 +191,7 @@ const icon='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.o
 const numbered=(REGION.sights||[]).filter(s=>s.n).length,tour=numbered>=4?numbered:Math.min(8,(REGION.sights||[]).length)
 const towns=(REGION.towns||[]).map(([t])=>'<button data-town="'+t+'">'+t+'</button>').join('')
 const page=patch('template',template,[
- [oldSources,region==='sokcho'?sources.replace('<h3>지도와 건물</h3>','<h3>미니 속초 8판 · 2026.12.26</h3><p>속초 둘러보기에서 관광수산시장과 속초해수욕장 주차장, 온정로1길과 동명동 골목을 만나보세요. 네이버 일반지도·위성지도·거리뷰를 대조했습니다. 주차면과 차단기 위치, 내부 경로는 일부를 추정한 모형입니다. 주차 장면은 연출이며 실제 빈자리나 통행 가능 여부는 현장 안내를 확인하세요.</p><h3>지도와 건물</h3>'):sources],['<title>미니 익산 · 동네 산책</title>','<title>'+REGION.title+' · 동네 산책</title>'],['미니 익산 3D 지도',REGION.title+' 3D 지도'],['</svg>미니 익산</h1>','</svg>'+REGION.title+'</h1>'],
+ [oldSources,region==='sokcho'?sources.replace('<h3>지도와 건물</h3>','<h3>미니 속초 9판 · 2026.12.26</h3><p>속초 둘러보기에서 아파트 29개 단지와 배치도, 항구 주차장, 호텔과 아파트 단지, 시청과 의회동을 둘러보세요. 건물의 일부 면과 시설 배치는 사진과 지도에 근거한 추정입니다. 네이버 일반지도·위성지도·거리뷰를 대조했습니다. 주차면과 차단기 위치, 내부 경로는 일부를 추정한 모형입니다. 주차 장면은 연출이며 실제 빈자리나 통행 가능 여부는 현장 안내를 확인하세요.</p><h3>지도와 건물</h3>'):sources],['<title>미니 익산 · 동네 산책</title>','<title>'+REGION.title+' · 동네 산책</title>'],['미니 익산 3D 지도',REGION.title+' 3D 지도'],['</svg>미니 익산</h1>','</svg>'+REGION.title+'</h1>'],
  [between('towns',template,'<button data-town="영등동">','</div>'),towns],
  ['국토교통부 GIS건물통합정보 2026.12 · 상가 2026.09</span>','건물 2026.12 · 상가 2026.09</span><a href="https://www.vworld.kr/" target="_blank" rel="noopener">© V-World</a>'],
  ['미니 익산 사용 안내',REGION.title+' 사용 안내'],['<b>미니 익산</b>','<b>'+REGION.title+'</b>'],

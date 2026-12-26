@@ -139,6 +139,20 @@ const oceanLife=(()=>{
 // Presets follow the same simulation positions used by the renderer. Moving
 // the map or picking another destination releases tracking immediately.
 const coastViews={
+ council:['속초시청 · 본관과 의회동',123,-1.34,0.65,8,()=>[625,-1318]],
+ hallroof:['중앙로 · 시청 옥상과 주차장',139,-0.24,1.26,1,()=>[627,-1323]],
+ yeongtower:['영랑호리조트 · 타워동과 현관',140,-1.22,0.5,29,()=>[-657,-2056]],
+ yeongpark:['영랑호리조트 · 옥상과 주차열',163,-0.48,1.17,8,()=>[-641,-2057]],
+ searoof:['씨크루즈호텔 · 외벽과 옥상',127,0.4,0.92,40,()=>[179.89,-702.84]],
+ rosetown:['대광로제비앙 · 주동과 단지 시설',228,-0.22,0.98,10,()=>[433,1109]],
+ roseentry:['대광로제비앙 · 104동 지하 진입부',62,1.65,0.54,6,()=>[415,1121.46]],
+ rosegate:['대광로제비앙 · 정문과 상가',106,-1.08,0.71,4,()=>[516,1105]],
+ eastport:['동명항 · 주차장과 부두 상가',155,0.16,1.04,0,()=>[1375,-1850]],
+ eastfish:['동명항 · 활어센터',124,-0.32,0.74,3,()=>[1434,-1728]],
+ daepobay:['대포항 · 제1주차장',160,0.21,1.06,0,()=>[2101,2208]],
+ daepostay:['대포항 · 카시아와 라마다',310,-1.16,0.68,19,()=>[2196,2203]],
+ daepogate:['대포항 · 남쪽 출입부',97,0.38,0.73,2,()=>[2126,2225]],
+ marketstreet:['수복로 · 시장 앞 상가',175,-0.38,1.04,2,()=>[332,-1083]],
  marketpark:['관광수산시장 · 대형주차장',198,-.87,1.01,2,()=>[260,-1112]],
  marketgate:['관광수산시장 · 정문',65,-1.16,.55,2,()=>[292,-1090]],
  marketbus:['관광수산시장 · 버스 주차장',110,.92,.91,2,()=>[224,-1098]],
@@ -205,6 +219,14 @@ for(const [coast,,name,x,z] of REGION.closeups){
  if(existing)existing.coast=coast
  else landmarks.unshift({name,x,z,y:altitude(x,z),t:'landmark',coast})
 }
+for(const p of apartmentTour.rows){
+ if(p.plan)continue
+ const blocks=p.ids.map(i=>D.buildings[i])
+ const radius=Math.max(...blocks.map(b=>hypot(b[2]-p.x,b[3]-p.z)+b[10]*.5))
+ const height=Math.max(...blocks.map(b=>b[4]))
+ const span=max(119,radius*2.7,height*1.8)
+ coastViews['apt-'+p.key]=[p.name,span,-.37,.85,height*.4,()=>[p.x,p.z]]
+}
 let coastFocus=null
 $('hops').insertAdjacentHTML('afterend','<div hidden role="status" id="parkingStatus" style="pointer-events:none;position:fixed;z-index:4;bottom:clamp(158px,25vh,214px);left:50%;transform:translateX(-50%);background:#083d38ed;color:white;font-weight:700;font-size:13px;border:1px solid #fff9;box-shadow:0 4px 16px #22373528;white-space:nowrap;padding:9px 16px;border-radius:20px"></div>')
 function followCoast(){
@@ -230,6 +252,11 @@ function visitCoast(key){
  const angle=key==='daegwang'?(off()?-1.34:.19):key==='cheonghak'?(off()?-.34:-1.92):a
  cam={x,z,a:angle,e,k:calcScale(off()?span*.81:span),px:0,py:0,lift}
  if(['dolphins','surf','cruise','guide','parking'].includes(key))coastFocus=preset
+ if(key==='roseentry'){
+  enterMode('walk')
+  Object.assign(eye,{x:425.6,z:1122.54,a:-1.477,e:.033,agl:1.94,zoom:.86})
+  tick(0)
+ }
  limit();prepareCamera();dirty=true
  return true
 }

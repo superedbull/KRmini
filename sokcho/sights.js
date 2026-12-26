@@ -48,12 +48,40 @@ function drawSight(c,o,small){
  c.fillStyle='#fff';c.fillText(sightTitle(o),x,y+.5)
  hits.push([x-w,y-14,x+w,y+14,{x:s.x,z:s.z,y:s.y,name:s.name,note:s.note}])
 }
+function apartmentList(){
+ const description=p=>p.units.toLocaleString('ko-KR')+'세대 · '+p.blocks+'동'
+ function plan(p){
+  const x=p.towers.map(t=>t[0]),z=p.towers.map(t=>t[1])
+  const w=Math.max(...x)-Math.min(...x)+80,h=Math.max(...z)-Math.min(...z)+80
+  const content=p.towers.map(([x,z,w,d,a],i)=>
+   '<g transform="translate('+x+' '+z+')"><rect x="'+(-w/2)+'" y="'+(-d/2)+'" width="'+w+'" height="'+d+'" transform="rotate('+(a*180/Math.PI)+')" rx="1.5" fill="#227a71"/><text text-anchor="middle" y="3" fill="white" stroke="#176b63" stroke-width="2.6" paint-order="stroke" font-size="10">'+(p.key==='heidi'?['삼성','울산바위'][i]:101+i)+'</text></g>').join('')
+  return '<details style="padding:9px 0;border-top:1px solid #d6e3df"><summary style="cursor:pointer;font-size:13px">'+p.name+'  ·  '+p.plan+'</summary><p style="font-size:12px">'+p.lot+'<br>'+description(p)+'<br>'+p.status+'</p><svg role="img" aria-label="'+p.name+' 주동 배치 추정도" style="width:100%;max-height:225px;background:#edf4ee;border-radius:10px" viewBox="'+[Math.min(...x)-40,Math.min(...z)-40,w,h].join(' ')+'">'+content+'</svg><small>북쪽이 위 · 주동 위치 추정</small></details>'
+ }
+ return '<details id="homes9" style="margin:14px 0;color:#164e48"><summary style="cursor:pointer;padding:12px;background:#e0f3ed;border-radius:12px;font-size:14px;font-weight:800">아파트 29개 단지 · 배치도</summary><p style="font-size:12px;line-height:1.55">세대수와 동수는 등록한 목록 기준입니다. 동 위치와 층수, 외벽 색은 일부 추정입니다.</p>'+
+  ST.apartments9.rows.map(p=>p.plan?plan(p):'<button class="hop" style="display:block;text-align:left;white-space:normal" data-coast="apt-'+p.key+'">'+p.name+'<br><span>'+p.lot+' · '+description(p)+'</span></button>').join('')+'</details>'
+}
 const sightTitle=o=>(o.n?o.n+'경 ':'')+o.name
 
 {
  const button=(kind,j,tag,name)=>'<button class="hop" data-'+kind+'="'+j+'"><span>'+tag+'</span>'+name+'</button>'
  $('hops').innerHTML='<div class="row"><h2>'+REGION.short+' 둘러보기</h2><span class="grow"></span><button id="hopClose" aria-label="장소 닫기">✕</button></div>'+
-  (REGION.id==='sokcho'?'<div id="coastChoices"><h3>관광지 주차장</h3>'+
+  (REGION.id==='sokcho'?'<div id="coastChoices">'+apartmentList()+'<h3>건물과 단지 둘러보기</h3>'+
+   button('coast','council','속초시청','본관과 의회동')+
+   button('coast','hallroof','중앙로','시청 옥상과 주차장')+
+   button('coast','yeongtower','영랑호리조트','타워동과 현관')+
+   button('coast','yeongpark','영랑호리조트','옥상과 주차열')+
+   button('coast','searoof','씨크루즈호텔','외벽과 옥상')+
+   button('coast','rosetown','대광로제비앙','주동과 단지 시설')+
+   button('coast','roseentry','대광로제비앙','104동 지하 진입부')+
+   button('coast','rosegate','대광로제비앙','정문과 상가')+
+   button('coast','marketstreet','수복로','시장 앞 상가')+
+   '<h3>항구와 관광지 주차장</h3>'+
+   button('coast','eastport','동명항','주차장과 부두 상가')+
+   button('coast','eastfish','동명항','활어센터')+
+   button('coast','daepobay','대포항','제1주차장')+
+   button('coast','daepostay','대포항','카시아와 라마다')+
+   button('coast','daepogate','대포항','남쪽 출입부')+
+   ''+
    button('coast','marketpark','관광수산시장','대형주차장')+
    button('coast','marketgate','수복로','시장 정문과 차단기')+
    button('coast','marketbus','중앙시장로3길','버스 주차장')+

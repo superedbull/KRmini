@@ -31,6 +31,10 @@ function whereWalking(){
  return streetName
 }
 function sourceInfo(i){
+ if(typeof apartmentTour!=="undefined"&&apartmentTour.ids.has(i)){
+  const b=D.buildings[i],p=apartmentTour.byId.get(i)
+  return "<p><b>"+esc(b[1])+"</b><br>"+esc(p.lot)+" · "+p.units+"세대 · "+p.blocks+"동<br>지도 배치 추정 모형입니다. 동별 높이·외벽·옥상과 시설 일부는 미확인입니다.</p>"
+ }
  if(ST.quay5&&i===ST.quay5.shop)return '<p>청초호 부두 · 네이버 거리뷰 2026년 9월<br>상호와 정면을 대조했습니다. 외곽과 높이는 추정값입니다.</p>'
  if(ST.quay5&&i===17322)return '<p>이마트 속초점 · 네이버 거리뷰 2026년 9월<br>등록 외곽에 주차장 쪽 출입구와 외벽을 반영했습니다. 후면은 미확인입니다.</p>'
  if(typeof harbourStreet!=='undefined'&&harbourStreet.owns(i))return harbourStreet.sourceInfo(i)

@@ -18,7 +18,7 @@ function civicModels(){
  const top=Array.from({length:verts.length/2},(_,i)=>[verts[2*i],y,verts[2*i+1]])
  const face=top.slice(0,b[13]),e=sectionOf(face,0)
  join(face.map(([x,,z])=>[x,min(base-.2,altitude(x,z)-.4),z]),face,lightWhite)
- for(let j=0;j<t.length;j+=3)tri(top[t[j]],top[t[j+1]],top[t[j+2]],lightWhite)
+ for(let j=0;j<t.length;j+=3)tri(top[t[j]],top[t[j+1]],top[t[j+2]],swatch("829660"))
  for(let j=0;j<face.length;j++){
   const f=sectionOf(face,j)
   box(f.x,y,f.z,f.l,.19,.16,grey,f.a)

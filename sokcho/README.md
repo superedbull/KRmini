@@ -14,6 +14,14 @@
 
 '지붕 추정'은 항공사진이 없어 지붕 색과 형태를 다른 건물에서 빌려 온 건물 수입니다.
 
+## 미니 속초 9판에서 바로 보기
+
+[아파트 29곳의 지도와 배치도](apartments9.md) · [시설과 도로 검수 대장](AUDIT.md) · [측정 방법](coverage/README.md)
+
+[디오션자이](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=9#coast-apt-ocean) · [힐스테이트속초](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=9#coast-apt-hill) · [중앙하이츠더228](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=9#coast-apt-heights) · [대광로제비앙 104동 입구](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=9#coast-roseentry) · [동명항](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=9#coast-eastport) · [대포항 제1주차장](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=9#coast-daepobay) · [라마다와 카시아](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=9#coast-daepostay) · [시청과 의회](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=9#coast-council) · [영랑호리조트](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=9#coast-yeongtower)
+
+**속초 둘러보기 → 아파트 29개 단지 · 배치도**에서 26곳으로 이동하거나 입주 예정 한 곳과 지도 밖 두 곳의 배치도를 펼칠 수 있습니다. 118동 중 102동은 새로 만든 근사 모형입니다. 주차선과 차량은 모형용이며 실제 개방 여부와 빈자리는 안내하지 않습니다.
+
 ## 미니 속초 8판에서 바로 보기
 
 [주차 따라가기](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=8#coast-parking) · [시장 대형주차장](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=8#coast-marketpark) · [속초해수욕장 제1주차장](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=8#coast-beach1) · [제2주차장](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=8#coast-beach2) · [누적 검수 대장](AUDIT.md)
@@ -121,7 +129,7 @@
 - **아파트와 학교**에서 동별 외벽과 옥상을 열 수 있습니다. 속초 학교 18개 보기 지점은 같은 지번에서 이름을 확인한 교육시설 건물 묶음입니다. 실제 학교 경계와 운동장 크기는 별도 확인이 필요합니다. 축구장의 위치와 회전은 OpenStreetMap 자료를 이용하며 선과 골대 규격은 모형입니다.
 - **도로와 교량**에서 노면 표시와 차량은 구간별 차로 수와 화면 폭을 함께 사용합니다. 설악대교와 금강대교의 상판 높이를 산책과 차량에 적용하고 상판 아래 중복 노면을 제외했습니다. 건물 외곽과 겹치는 차량·보행자·반려견은 겹친 순간에만 숨깁니다. 원본 좌표는 보존하고 실사 자료를 대조한 표시 보정은 4판 검수 기록에 남깁니다.
 - **지형과 물**은 화면에 그리는 삼각형에서 높이를 계산합니다. 해안과 호수는 수면 격자로 구분하고 물 가까이 있는 지붕과 나무의 반영을 계산합니다. 강의 실제 유속과 유향은 미확인입니다. 지도 타일이 늦게 도착해도 정지 화면의 노면을 다시 그립니다.
-- **[양방향 검수 대장](AUDIT.md)** 에서 원선별 중첩 후보와 실제 판독 기록을 구분합니다. 속초의 건물 21,506개와 5,540구간을 수록했습니다. 8판까지 건물 292건, 도로 방향별 212건, 격자 2건을 판독해 일부확인 또는 재검토로 기록했습니다.
+- **[양방향 검수 대장](AUDIT.md)** 에서 원선별 중첩 후보와 실제 판독 기록을 구분합니다. 속초의 건물 21,506개와 5,540구간을 수록했습니다. 9판까지 건물 303건, 도로 방향별 214건, 격자 11건을 판독해 일부확인 또는 재검토로 기록했습니다.
 
 ## 실행하기
 
