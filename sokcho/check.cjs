@@ -84,7 +84,26 @@ const check=String.raw`
    const {gap}=nearby(path.slice(1).map((p,j)=>edge(path[j],p)),lot)
    assert.equal(n,4);assert(gap<raw/2&&gap>=ASPHALT[id]/2+.299)
   }
-  assert(replacedByModel.size===2)
+  for(const x of [2290,2304,2330,2352])for(const z of [1535,1547,1558])assert(altitude(x,z)<resortDeck-3,'pool below terrain')
+  for(const [,[x,y,z]] of arrivalPath){
+   assert(walkHeight(x,z)>=y-.01&&y>=altitude(x,z),'resort driveway')
+  }
+  assert.equal(REGION.closeups.length,9)
+  assert.equal(new Set(REGION.closeups.map(a=>a[0])).size,REGION.closeups.length)
+  assert.equal(replacedByModel.size,12)
+  for(const b of [memorialOutline,expoTower,hakmu,4617,4234,5062,5048,7601,15548,15569,18042,18043])assert(replacedByModel.has(b))
+  assert.equal(D.links[4365],15569);assert.equal(D.links[5524],15548)
+  assert(S.every((r,i)=>r[6]!=='대포동 995'||D.buildings[D.links[i]]?.[14]!=='대포동 641-4'))
+  for(const sign of ['만석닭강정','STARBUCKS COFFEE','속초시청 중앙로183','씨크루즈']){
+   const p=panels.find(q=>q.siteText===sign)
+   assert(p&&[p.x,p.y,p.z,p.w,p.h].every(Number.isFinite),sign)
+   drawBoard(p,canvasOf(512))
+  }
+  for(const [,category,name] of REGION.closeups){
+   assert(category&&name)
+   query.value=name;filter();assert(places.some(p=>p.name===name),name)
+  }
+  query.value='';filter()
   assert(bridgeSections.length>0)
   for(const b of fineRoads){
    if(!bridgeIds.has(b.id)||b.n!==4)assert(groundRoads.includes(b))
@@ -110,6 +129,50 @@ const check=String.raw`
  location.hash='#building-0';openingView();assert(view.every(Number.isFinite))
  assert(Object.values(regionalBenchmarks).every(([x,z,k])=>inside(x,z)&&k>0))
  console.log('routes checked',checked,'street groups',avenueNames.length,'walls',facadeRows.length,'schools',campusViews.length)
+ if(REGION.id==='sokcho'){
+  const life=oceanLife,N=360
+  assert.equal(life.pods.length*3,15);assert.equal(life.breaks.length,5);assert.equal(seaFleet.length,10);assert.equal(guidedWalk.members.length,8)
+  for(let n=0;n<N;n++){
+   const k=n/N
+   for(const [i] of life.pods.entries())for(let j=0;j<3;j++){
+    const {x,z}=life.swim(TAU*k/.28,j,i)
+    assert(boatWater(x,z,3)&&life.sea(x,z),'dolphin '+i+' '+x+' '+z)
+   }
+   for(const [i] of life.breaks.entries()){
+    const {x,z}=life.surf(24*k,i)
+    assert(boatWater(x,z,8)&&life.sea(x,z),'surfer '+i+' '+x+' '+z)
+   }
+   for(const track of seaFleet){
+    const {x,z}=seaPose(track,k*abs(track[5]))
+    assert(boatWater(x,z,track[7]*.6)&&life.sea(x,z),'boat '+track)
+    for(const [X,Z] of [...life.pods,...life.breaks])assert(hypot(x-X,z-Z)>51,'boat near swimmers')
+   }
+   for(const [gap] of guidedWalk.members){
+    const [x,z]=guidedWalk.position(guidedWalk.distance(k*105)-gap)
+    const [edgeX]=entranceRoad.at(z,roadWidths.get(D.roads[2562][2])*.5)
+    assert(x-edgeX>.33&&x-edgeX<2.18,'tourist outside sidewalk')
+   }
+  }
+  for(const key of Object.keys(coastViews)){
+   location.hash='#coast-'+key;openingView()
+   const [x,z]=coastViews[key][5](simTime)
+   assert(abs(cam.x-x)<.001&&abs(cam.z-z)<.001&&inside(x,z),key)
+   const anim=['dolphins','surf','guide','cruise'].includes(key)
+   assert.equal(!!coastFocus,anim)
+   motion=true;tick(.05);limit();prepareCamera()
+   assert(view.every(Number.isFinite))
+   if(anim){
+    assert(hypot(cam.x-x,cam.z-z)>.001,key)
+    const paused=[cam.x,cam.z,simTime]
+    motion=false;tick(.05);assert.deepEqual([cam.x,cam.z,simTime],paused)
+    motion=true;ptr=0;life.draw(simTime)
+    assert(ptr>0&&ptr<=buf.length&&buf.subarray(0,ptr).every(Number.isFinite),key)
+   }
+   userMove();assert.equal(coastFocus,null)
+  }
+  console.log('coastal trajectories',N*(life.pods.length*3+life.breaks.length+seaFleet.length+guidedWalk.members.length),'presets',Object.keys(coastViews).length)
+  ptr=0
+ }
  // Each sight shows its own label, at desktop and phone size.
  // Numbered views are listed in order, and Sokcho has all eight.
  {const n=SIGHTS.filter(s=>s.n).map(s=>s.n);assert.deepEqual(n,[...n].sort((a,b)=>a-b));if(REGION.id==='sokcho')assert.deepEqual(n,[1,2,3,4,5,6,7,8])}

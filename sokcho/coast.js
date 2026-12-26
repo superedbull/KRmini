@@ -1,0 +1,172 @@
+// Fictional coastal activity, in local metres. The map clock also controls
+// these actors. Do not use the simulation for sightings or navigation.
+const oceanLife=(()=>{
+ const greyBack=paint('365872'),flank=paint('709bb6'),belly=paint('d1e6eb'),spray=paint('edffff')
+ const swell=paint('16899c'),crest=paint('45c7c3'),wetsuit=paint('15283e'),tan=paint('ca845a')
+ const shirt=[paint('ef5143'),paint('ffc134'),paint('098eaa'),paint('e65092')]
+ const sea=(x,z)=>{
+  const i=round((x-D.start[0])/D.step[0]),j=round((z-D.start[1])/D.step[1]),k=j*D.n+i
+  return inside(x,z)&&wetCells[k]===1&&D.dem[k]===0
+ }
+ function frame(x,y,z,a,pitch=0,roll=0){
+  const c=cos(a),s=sin(a),C=cos(pitch),S=sin(pitch),cr=cos(roll),sr=sin(roll)
+  return (u,h,v)=>{
+   const side=cr*v+sr*h,rise=cr*h-sr*v,dx=C*u-S*rise
+   return [x+c*dx-s*side,y+S*u+C*rise,z+s*dx+c*side]
+  }
+ }
+ // Keep the fins visible from both sides with hardware back-face culling.
+ function sheet(a,b,c,m){tri(a,b,c,m,1,1);tri(c,b,a,m,1,1)}
+ function ripple(x,z,age,r){
+  if(age<0||age>1.35)return
+  const k=1-age/1.35,R=r*(.17+1.25*age)
+  for(let j=0;j<18;j++){
+   const a=j*TAU/18,b=a+.27,dr=.155*k*(1+.5*sin(j*77))
+   const at=(q,d)=>[x+d*cos(q),.047,z+d*sin(q)]
+   quad(at(a,R),at(b,R),at(b,R+dr),at(a,R+dr),j%3?spray:foam)
+   if(age<.55){
+    const h=age*(2.55+.7*sin(j*22)-4.905*age)
+    if(h>0)tri(at(a,R),at(b,R),[x+cos(a)*(R+.2),h,z+sin(a)*(R+.2)],spray)
+   }
+  }
+ }
+ // Travel on a continuous circuit. Only the part of the trajectory above
+ // water is visible. A breach has a ballistic centre and a tangent body.
+ const pods=[[1975,505],[2520,-870],[2580,1890],[2770,3510],[1640,-2630]]
+ function swim(t,j=0,pod=0){
+  const [x0,z0]=pods[pod],a=t*.28+.43*pod-j*.109
+  const r=20+3*j,k=13+2.7*j,x=x0+sin(a)*r,z=z0+cos(a)*k
+  const u=(t+1.44*j+pod*.6+.4)%4.16-.89
+  return {x,z,u,y:1.73-4.905*u*u,angle:Math.atan2(-k*sin(a),r*cos(a)),speed:hypot(r*cos(a),k*sin(a))*.28}
+ }
+ function dolphin(t,j,pod){
+  const {x,z,u,y,angle,speed}=swim(t,j,pod)
+  if(y< -1.9||!showObject(x,z,4)||!sea(x,z))return
+  const f=frame(x,y,z,angle,Math.atan2(-9.81*u,speed),.14*sin(u*3))
+  const size=j===2?.83:1,tail=.14*sin(u*7)
+  const at=(v,h,d)=>f(v*size,(h+max(0,-v-.48)*tail-.066*v*v)*size,d*size)
+  const sections=[[-1.38,.045,.045],[-1.13,.09,.085],[-.8,.158,.14],[-.48,.237,.215],[.0,.3,.29],[.48,.312,.28],[.78,.266,.22],[.96,.17,.174],[1.03,.085,.101],[1.24,.064,.078],[1.3,.019,.029]]
+  let prev
+  for(const [v,h,d] of sections){
+   const ring=Array.from({length:10},(_,i)=>at(v,h*cos(i*TAU/10)-(v>1?.079:0),d*sin(i*TAU/10)))
+   if(prev)for(let i=0;i<10;i++){
+    const n=(i+1)%10
+    quad(prev[i],ring[i],ring[n],prev[n],i<2||i>=8?greyBack:i>=3&&i<=6?belly:flank,1,-1)
+   }
+   prev=ring
+  }
+  const fin=(pts,m)=>{for(let i=2;i<pts.length;i++)sheet(pts[0],pts[i-1],pts[i],m)}
+  fin([at(-.33,.21,0),at(-.39,.44,0),at(-.49,.63,0),at(-.28,.57,0),at(.18,.26,0)],greyBack)
+  for(const side of [-1,1]){
+   fin([at(.62,-.09,.195*side),at(.37,-.15,.45*side),at(.04,-.205,.61*side),at(.21,-.15,.25*side)],greyBack)
+   fin([at(-1.13,0,0),at(-1.39,-.01,.385*side),at(-1.61,.04,.52*side),at(-1.5,.02,.13*side),at(-1.38,0,0)],greyBack)
+   stroke3(at(.83,.025,.20*side),at(.86,.025,.21*side),.025,black,5)
+  }
+ }
+ function podAt(t,id){
+  const [x,z]=pods[id]
+  if(!showObject(x,z,34))return
+  for(let j=0;j<3;j++){
+   dolphin(t,j,id)
+   for(const moment of [-.59,.59]){
+    const dt=(swim(t,j,id).u-moment+4.16)%4.16
+    if(dt>1.35)continue
+    const q=swim(t-dt,j,id)
+    ripple(q.x,q.z,dt,moment<0?.69:1)
+   }
+  }
+ }
+ // Shoreward run, carving across a moving crest, then paddle back out.
+ const breaks=[[1794,526],[1834,603],[1762,455],[1870,674],[1807,563]]
+ function surf(t,i=0){
+  const [X,Z]=breaks[i],u=(t/24+i*.197+.097)%1,a=TAU*u
+  const x=X-19*sin(a),z=Z+9*sin(a)+4.7*cos(a)+.92*sin(3*a)
+  const dx=-19*cos(a),dz=9*cos(a)-4.7*sin(a)+2.76*cos(3*a)
+  const ride=smooth(clamp((cos(a)-.03)*2.6,0,1))
+  return {x,z,angle:Math.atan2(dz,dx),ride,y:.095+.54*ride+.034*sin(t*3+i),roll:.21*sin(3*a)*ride}
+ }
+ function surfWave(x,z,y,t,i,k){
+  if(k<.04)return
+  const f=frame(x,0,z,PI-.42)
+  let last
+  for(let j=-28;j<=28;j++){
+   const v=j*.235,fade=cos(j*PI/56),u=.4-.038*v*v+.135*sin(v*2+t*3+i),h=y*fade*k
+   const row=[f(u-3.7,.015,v),f(u-.7,h+.035,v),f(u+.18,h+.115+sin(v*5+t*5)*.037,v),f(u+.48,.105*fade,v),f(u+.83+.1*sin(v*7),.022,v)]
+   if(last)for(let n=0;n<4;n++)quad(last[n],row[n],row[n+1],last[n+1],[swell,crest,foam,(j%3?spray:crest)][n])
+   last=row
+  }
+ }
+ function surfer(t,i){
+  const {x,z,y,angle,ride,roll}=surf(t,i)
+  if(!showObject(x,z,10)||!sea(x,z))return
+  const f=frame(x,y+.21*ride,z,angle,.026+.04*sin(t*2),roll),m=shirt[i%4]
+  surfWave(x,z,y,t,i,ride)
+  let prev
+  for(const [u,w,h] of [[-1.09,.139,.06],[-.8,.252,.018],[-.3,.31,0],[.4,.29,0],[.94,.19,.076],[1.17,.021,.15]]){
+   const row=[f(u,h,-w),f(u,h,-w*.72),f(u,h+.012,w*.72),f(u,h,w)]
+   if(prev)for(const n of [0,3]){
+    const edge=p=>[p[0],p[1]-.069,p[2]]
+    quad(edge(prev[n]),edge(row[n]),row[n],prev[n],m,1,n===0?-1:1)
+   }
+   if(prev)for(let n=0;n<3;n++)quad(prev[n],row[n],row[n+1],prev[n+1],n===1?white:m)
+   prev=row
+  }
+  const bend=.055*sin(t*2.9+i),P=(u,h,v,pu,ph,pv)=>f(mix(pu,u,ride),mix(ph,h,ride),mix(pv,v,ride))
+  const hip=P(-.06,.72+bend,-.055,-.17,.17,0),neck=P(.14,1.18+bend,.14,.37,.33,0)
+  stroke3(hip,neck,.173,m,7)
+  stroke3(neck,P(.18,1.32+bend,.16,.55,.44,0),.086,tan)
+  const head=P(.2,1.411+bend,.16,.61,.48,0)
+  stroke3(head,[head[0],head[1]+.155,head[2]],.128,tan,7)
+  spire(head[0],head[1]+.126,head[2],.146,.122,wetsuit,7)
+  for(let s of [-1,1]){
+   const beat=sin(t*4)*s,knee=P(s*.32,.415+bend,.17,-.52,.12,.095*s),foot=P(s*.37,.067,0,-.95,.17,.095*s)
+   stroke3(hip,knee,.105,wetsuit,5);stroke3(knee,foot,.073,wetsuit,5)
+   const elbow=P(s*.39+.06,1.06+bend,.22,.27+.21*beat,.24,.33*s)
+   const hand=P(s*.67+.12,1.03+.22*s*sin(t*2.5),.29,.35+.48*beat,.11+.19*s*cos(t*4),s*.43)
+   stroke3(neck,elbow,.072,m,5);stroke3(elbow,hand,.057,tan,5)
+  }
+ }
+ function draw(t){
+  drawBoats(t)
+  if(!eye&&scale<.58)return
+  for(let id=0;id<pods.length;id++)podAt(t,id)
+  for(let i=0;i<breaks.length;i++)surfer(t,i)
+  drawGuidedTour(t)
+ }
+ return {draw,swim,surf,sea,pods,breaks}
+})()
+
+// Presets follow the same simulation positions used by the renderer. Moving
+// the map or picking another destination releases tracking immediately.
+const coastViews={
+ dolphins:['돌고래 무리',18,.18,.5,1,t=>{const q=oceanLife.swim(t,1);return [q.x,q.z]}],
+ surf:['파도 타기',12,-.12,.48,.96,t=>{const q=oceanLife.surf(t);return [q.x,q.z]}],
+ cruise:['유람선',68,-.46,.52,2,boatCenter],
+ guide:['깃발 관광단',21,1.13,.50,1.25,tourCenter],
+ ...Object.fromEntries(REGION.closeups.map(([key,,name,x,z,span,a,e,lift])=>[key,[name,span,a,e,lift,()=>[x,z]]]))
+}
+for(const [coast,,name,x,z] of REGION.closeups){
+ const existing=SIGHTS.find(s=>s.name===name)
+ if(existing)existing.coast=coast
+ else landmarks.unshift({name,x,z,y:altitude(x,z),t:'landmark',coast})
+}
+let coastFocus=null
+function followCoast(){
+ if(!coastFocus)return
+ if(move||eye||touring||rotating){coastFocus=null;return}
+ ;[cam.x,cam.z]=coastFocus[5](simTime)
+}
+function visitCoast(key){
+ if(!Object.hasOwn(coastViews,key))return false
+ $('hops').hidden=$('roadStep').hidden=true
+ closePanel();closeMenu();exitMode();stopRotate()
+ move=null;overview=false;sightFocus=estateFocus=-1
+ if(activeTown||query.value||categoryEl.value){
+  activeTown=query.value=categoryEl.value='';filter()
+ }
+ const preset=coastViews[key],[,span,a,e,lift,center]=preset,[x,z]=center(simTime)
+ cam={x,z,a,e,k:calcScale(off()?span*.81:span),px:0,py:0,lift}
+ if(['dolphins','surf','cruise','guide'].includes(key))coastFocus=preset
+ limit();prepareCamera();dirty=true
+ return true
+}

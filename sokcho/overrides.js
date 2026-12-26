@@ -15,6 +15,7 @@ function resetTowns(town=''){
  const [x,z]=loc(p[1],p[2]);fly({x,z,e:.78,a:-.2,k:calcScale(off()?700:1150)})
 }
 function openRegionView(key){
+ if(key.startsWith('coast-')&&typeof visitCoast==='function'&&visitCoast(key.slice(6)))return
  const i=SIGHTS.findIndex(s=>s.n&&key==='view-'+s.n)
  if(i>=0){visitSight(i);return}
  if(/^scene-\d+$/.test(key)&&SCENES[+key.slice(6)]){visitScene(+key.slice(6));return}
@@ -31,6 +32,8 @@ function whereWalking(){
 }
 function sourceInfo(i){
  if(i<0)return '<p class="warning">건물 외곽과 일치하지 않아 간판을 배치하지 않았습니다.</p>'
+ if(typeof resortOverlap!=='undefined'&&resortOverlap.includes(i))return '<p>이 작은 등록 외곽은 대포동 641-4입니다. 대포동 995의 롯데리조트 본관은 항공사진을 바탕으로 배치하여 높이와 외곽이 추정값입니다.</p>'
+ if(typeof memorialOutline!=='undefined'&&i===memorialOutline)return '<p>대포동 178-67 등록 외곽에 인접한 참전기념탑입니다. 시설의 사업 지번과 외곽 지번이 달라 위치와 배치를 사진에 맞춰 추정했습니다.</p>'
  const b=D.buildings[i],high=b[6]===6||b[6]===8,level=b[6]===6||b[6]===7
  return '<div class="facts"><b>'+esc(b[1]||b[15]||'건물 정보')+'</b><p>'+esc([b[14],b[15]].filter(Boolean).join(' · '))+'<br>'+
   (high?'등록 높이 ':'추정 높이 ')+b[4]+' m · '+(level?'등록 지상 ':'추정 ')+b[5]+'층'+(b[16]?'<br>사용승인 '+esc(b[16]):'')+

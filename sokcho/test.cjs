@@ -41,4 +41,10 @@ test('A review must have three dated views before it can count as complete',t=>{
  }
  const log=read();assert.deepEqual(log.unmatched(),['test'])
  assert.equal(log.get('test')[0],'직접완료');assert.deepEqual(log.unmatched(),[])
+ Object.assign(row.sources[2],{date:null,month:'2024-05'})
+ assert.throws(read,/incomplete review/)
+ row.status='일부확인'
+ assert.match(read().get('test')[5],/거리뷰 2024-05 /)
+ row.sources[2].month='2024-13'
+ assert.throws(read,/missing evidence/)
 })

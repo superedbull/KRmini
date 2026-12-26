@@ -53,6 +53,9 @@ const sightTitle=o=>(o.n?o.n+'경 ':'')+o.name
 {
  const button=(kind,j,tag,name)=>'<button class="hop" data-'+kind+'="'+j+'"><span>'+tag+'</span>'+name+'<b>↗</b></button>'
  $('hops').innerHTML='<div class="row"><h2>'+REGION.short+' 둘러보기</h2><span class="grow"></span><button id="hopClose" aria-label="장소 닫기">✕</button></div>'+
+  (REGION.id==='sokcho'?'<div id="coastChoices"><h3>움직이는 바다와 거리</h3>'+
+   ['dolphins','surf','cruise','guide'].map((k,i)=>button('coast',k,'따라가기',['돌고래 무리','파도 타기','유람선','깃발 관광단'][i])).join('')+
+   '<h3>속초 랜드마크</h3>'+REGION.closeups.map(([key,category,name])=>button('coast',key,category,name)).join('')+'</div>':'')+
   (SIGHTS.some(s=>s.n)?'<h3>'+REGION.eight+'</h3>':'')+SIGHTS.map((s,i)=>s.n?button('sight',i,s.n+'경',s.name):'').join('')+
   (SCENES.some(s=>s[0]==='조망')?'<h3>조망</h3>':'')+SCENES.map((s,i)=>s[0]==='조망'?button('scene',i,'드론',s[1]):'').join('')+
   '<h3>명소</h3>'+SIGHTS.map((s,i)=>s.n?'':button('sight',i,'명소',s.name)).join('')+
@@ -61,7 +64,10 @@ const sightTitle=o=>(o.n?o.n+'경 ':'')+o.name
 $('neighbour').onclick=()=>{closePanel();closeMenu();$('hops').hidden=!$('hops').hidden}
 $('hops').onclick=e=>{
  const b=e.target.closest('button');if(!b)return
- if(b.dataset.sight!==undefined)visitSight(+b.dataset.sight)
+ if(b.dataset.coast&&typeof visitCoast==='function'&&visitCoast(b.dataset.coast)){
+  try{history.replaceState(null,'','#coast-'+b.dataset.coast)}catch{}
+ }
+ else if(b.dataset.sight!==undefined)visitSight(+b.dataset.sight)
  else if(b.dataset.scene!==undefined)visitScene(+b.dataset.scene)
  else if(b.id==='hopClose')$('hops').hidden=true
 }
