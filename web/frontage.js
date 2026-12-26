@@ -205,6 +205,8 @@ function addBoards(){
    artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,R}
    newPainted+=big?2:1
   }
+  // A reused slot still contains its previous sign until the GPU upload runs.
+  if(gl&&artSlots[slot].dirty){deferred=true;continue}
   let at=(r,t)=>[p.x+p.w*p.dx*(.5-r),p.y+p.h*(.5-t),p.z+p.w*p.dz*(.5-r),(left+1+(R-2)*r)/4096,(top+1+(R-2)*t)/4096]
   if(p.venue==='brand/martPoster'){
    const corners=[at(0,0),at(0,1),at(1,1),at(1,0)].map(q=>project(...q.slice(0,3)))
@@ -239,7 +241,8 @@ function bindArtwork(g,u,artProg,gndProg){
  if(gndProg)g.useProgram(gndProg);g.uniform1i(u('localMap'),4)
  let activeSlot=0,activeLevels=0,revision=-1
  let stageSlot=-1,stageY=0,stageW=0,stageH=0,stageCanvas=null,stageRanges=new Float32Array(16),stageCo=1,stageSi=0
- let eyeStripLayer=-1,eyeStripY=0
+ let eyeStripLayer=-1,eyeStripY=0,eyeStripKey
+ const sheetKey=q=>[q.x,q.z,q.w,q.h,q.W,q.H].join()
  const ranges=new Float32Array(16)
  let stripCvs=null,stripCtx=null
  const STRIP_H=256,EYE_STRIP_H=512 // <= 4 MB/frame keeps Chromium GPU IPC ring buffer unsaturated
@@ -268,7 +271,11 @@ function bindArtwork(g,u,artProg,gndProg){
     p.dirty=false
    }else if(n===4&&activeLevels===4){
     // Eye mode: queue all dirty 2048^2 quadrants; each uploads in 512px strips (4 MB/frame).
-    if(eyeStripLayer>=0&&layers[eyeStripLayer]?.dirty)eyeStripY=0
+    // Painting a different quadrant must not restart a partly transferred layer.
+    if(eyeStripLayer>=0&&layers[eyeStripLayer]?.dirty){
+     const next=sheetKey(layers[eyeStripLayer])
+     if(next!==eyeStripKey){eyeStripKey=next;eyeStripY=0}
+    }
    }else if(n===4){
     // First entry into eye/ground mode: allocate 4096^2 texture (null, 0ms) and stream painted quadrants via 512px strips!
     stageSlot=-1;eyeStripLayer=-1;eyeStripY=0;activeLevels=4
@@ -296,7 +303,7 @@ function bindArtwork(g,u,artProg,gndProg){
   }
   // Check if ground eye-mode strip needs to upload this frame (prioritize ground over background shop signs).
   if(activeLevels===4&&eyeStripLayer<0){
-   for(let i=0;i<4;i++)if(layers[i]?.dirty&&layers[i]?.canvas){eyeStripLayer=i;eyeStripY=0;break}
+   for(let i=0;i<4;i++)if(layers[i]?.dirty&&layers[i]?.canvas){eyeStripLayer=i;eyeStripY=0;eyeStripKey=sheetKey(layers[i]);break}
   }
   const mapDeferred=deferMap||uploadedBytes>1024*1024
   // Advance staged ortho strip upload (skip on shadow or heavy art-upload frames).
@@ -338,6 +345,15 @@ function bindArtwork(g,u,artProg,gndProg){
     const q=layers[eyeStripLayer]
     if(q?.canvas){
      g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,localTex[activeSlot])
+     // Do not project a partially replaced quadrant at its old coordinates.
+     // Fall through to the coarser road map until all of its strips are ready.
+     if(!eyeStripY&&ranges[eyeStripLayer*4]!==1e9){
+      ranges.set([1e9,1e9,1,1],eyeStripLayer*4)
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR)
+      if(gndProg)g.useProgram(gndProg)
+      g.uniform4fv(u('roadArea[0]'),ranges)
+      stillRevision++
+     }
      const h=min(EYE_STRIP_H,q.H-eyeStripY)
      ensureStrip(q.W,h)
      stripCtx.drawImage(q.canvas,0,eyeStripY,q.W,h,0,0,q.W,h)

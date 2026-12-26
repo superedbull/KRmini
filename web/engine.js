@@ -535,9 +535,9 @@ function makeGL(){
  const mesh=G.createBuffer(),posBuf=G.createBuffer()
  // [OPT-07] 외벽 detail VBO 이중 버퍼 + 프레임당 1.5MB 분할 업로드(GPU IPC 포화 방지, docs/ENGINE_OPTIMIZATION.md)
  const detailBufs=[G.createBuffer(),G.createBuffer()]
- const DETAIL_INIT_BYTES=48*1024*1024,DETAIL_CHUNK_FLOATS=393216 // 1.5 MB/frame avoids GPU IPC ring saturation
- const detailCaps=[DETAIL_INIT_BYTES,DETAIL_INIT_BYTES],detailDrawnFrame=[-9,-9]
- for(let i=0;i<2;i++){G.bindBuffer(G.ARRAY_BUFFER,detailBufs[i]);G.bufferData(G.ARRAY_BUFFER,DETAIL_INIT_BYTES,G.STATIC_DRAW)}
+ const DETAIL_CHUNK_FLOATS=393216 // 1.5 MB/frame avoids GPU IPC ring saturation
+ // Allocate each detail slot on first use, including sparse scenes.
+ const detailCaps=[0,0],detailDrawnFrame=[-9,-9]
  let activeDetailSlot=0,activeDetailLen=0,activeDetailRanges=[]
  let queuedDetailRev=-1,stageDetailSlot=-1,stageDetailSrc=null,stageDetailRanges=[],stageDetailOff=0,frameCounter=0
  // [OPT-04] 동적/인스턴스 VBO 삼중 버퍼링(RING=3)으로 GPU 파이프라인 대기 제거(docs/ENGINE_OPTIMIZATION.md)
@@ -570,7 +570,15 @@ function makeGL(){
  {
   const src=partition.packed
   G.bindBuffer(G.ARRAY_BUFFER,mesh);G.bufferData(G.ARRAY_BUFFER,src,G.STATIC_DRAW)
-  G.bindBuffer(G.ARRAY_BUFFER,posBuf);G.bufferData(G.ARRAY_BUFFER,extractPos(src,src.length/9),G.STATIC_DRAW)
+  // Avoid retaining a second city-sized CPU position array at startup.
+  G.bindBuffer(G.ARRAY_BUFFER,posBuf);G.bufferData(G.ARRAY_BUFFER,src.byteLength/3,G.STATIC_DRAW)
+  const chunk=262144*9,posOnly=new Float32Array(min(src.length,chunk)/3)
+  for(let start=0;start<src.length;start+=chunk){
+   const end=min(start+chunk,src.length)
+   let p=0
+   for(let j=start;j<end;j+=9){posOnly[p++]=src[j];posOnly[p++]=src[j+1];posOnly[p++]=src[j+2]}
+   G.bufferSubData(G.ARRAY_BUFFER,start/3*4,posOnly,0,p)
+  }
  }
  partition.packed=null
  // Build 6-sided 2-tier unit 3D tree mesh + instanced cells
@@ -971,7 +979,7 @@ function makeGL(){
     stageDetailSlot=1-activeDetailSlot
     stageDetailSrc=architecturalMesh;stageDetailRanges=facadeRanges;stageDetailOff=0
     if(stageDetailSrc.byteLength>detailCaps[stageDetailSlot]){
-     detailCaps[stageDetailSlot]=Math.ceil(stageDetailSrc.byteLength/(8*1024*1024))*8*1024*1024
+     detailCaps[stageDetailSlot]=Math.ceil(stageDetailSrc.byteLength/524288)*524288
      G.bindBuffer(G.ARRAY_BUFFER,detailBufs[stageDetailSlot])
      G.bufferData(G.ARRAY_BUFFER,detailCaps[stageDetailSlot],G.STATIC_DRAW)
     }
