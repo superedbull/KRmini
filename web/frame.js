@@ -60,25 +60,26 @@ function routesInView(){
 }
 let routeFrame=''
 
-// Spatial + tier batches for the large static mesh. Preserve triangle ordering inside a
-// batch and use the *actual* bounds, including upper floors and long roads.
-// Tiers: 0 = buildings (front-to-back first for Hi-Z), 1 = 3D trees, 2 = street props, 3 = terrain (drawn last).
+// [NG-01] 2-level Sector BVH (320m macro-sectors over 80m cells) for trivial-accept/reject frustum culling
 function partitionCity(src,length){
- // 80 m cells, sized for a residential block. Tier sits above the 32-bit cell key.
+ // 80 m cells grouped into 320 m (4x4) macro-sectors so sector children stay contiguous in VBO memory.
  const keys=new Float64Array(length/27),groups=new Map(),divisor=80*3
  const tEnd=cityTiers.terrainEnd,bEnd=cityTiers.bldEnd,pEnd=cityTiers.propEnd
  const hasTiers=bEnd>tEnd&&pEnd>=bEnd
  for(let i=0;i<length;i+=27){
   const tier=!hasTiers?0:i<tEnd?3:i<bEnd?0:i<pEnd?2:1
-  const cell=(floor((src[i]+src[i+9]+src[i+18])/divisor)+16384)*65536+floor((src[i+2]+src[i+11]+src[i+20])/divisor)+16384
-  const id=tier*4294967296+cell
+  const gx=floor((src[i]+src[i+9]+src[i+18])/divisor)+4096
+  const gz=floor((src[i+2]+src[i+11]+src[i+20])/divisor)+4096
+  const sx=gx>>2,sz=gz>>2,lx=gx&3,lz=gz&3
+  const cell=(((sx*2048+sz)*16)+lx*4+lz)
+  const id=tier*1073741824+cell
   keys[i/27]=id
   let q=groups.get(id)
-  if(!q){q={id,tier,count:0,l:Infinity,r:-Infinity,b:Infinity,t:-Infinity,f:Infinity,d:-Infinity};groups.set(id,q)}
+  if(!q){q={id,tier,secKey:tier*4194304+sx*2048+sz,count:0,l:Infinity,r:-Infinity,b:Infinity,t:-Infinity,f:Infinity,d:-Infinity};groups.set(id,q)}
   q.count+=3
   for(let j=i;j<i+27;j+=9){
    let x=src[j],y=src[j+1],z=src[j+2]
-   q.l=min(q.l,x);q.r=max(q.r,x);q.b=min(q.b,y);q.t=max(q.t,y);q.f=min(q.f,z);q.d=max(q.d,z)
+   if(x<q.l)q.l=x;if(x>q.r)q.r=x;if(y<q.b)q.b=y;if(y>q.t)q.t=y;if(z<q.f)q.f=z;if(z>q.d)q.d=z
   }
  }
  let list=[...groups.values()].sort((a,b)=>a.id-b.id),pos=0
@@ -88,6 +89,20 @@ function partitionCity(src,length){
   q.w=(q.r-q.l)*.5;q.h=(q.t-q.b)*.5;q.depth=(q.d-q.f)*.5
   q.rad=hypot(q.w,q.depth)
  }
+ // Build contiguous 320m macro-sector BVH nodes above 80m cells
+ const sectors=[]
+ for(let i=0;i<list.length;){
+  const sk=list[i].secKey,tier=list[i].tier,first=i
+  let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity,f=Infinity,d=-Infinity,cnt=0
+  const start=list[i].start
+  while(i<list.length&&list[i].secKey===sk){
+   const g=list[i]
+   if(g.l<l)l=g.l;if(g.r>r)r=g.r;if(g.b<b)b=g.b;if(g.t>t)t=g.t;if(g.f<f)f=g.f;if(g.d>d)d=g.d
+   cnt+=g.count;i++
+  }
+  const w=(r-l)*.5,h=(t-b)*.5,depth=(d-f)*.5
+  sectors.push({tier,first,end:i,start,count:cnt,x:(r+l)*.5,y:(t+b)*.5,z:(d+f)*.5,w,h,depth,rad:hypot(w,depth)})
+ }
  let packed=new Float32Array(length)
  for(let i=0;i<length;i+=27){
   const q=groups.get(keys[i/27])
@@ -95,20 +110,27 @@ function partitionCity(src,length){
   for(let j=0;j<27;j++)packed[p++]=src[i+j]
   q.next=p
  }
- return {list,packed}
+ return {list,sectors,packed}
+}
+const _fPlanes=new Float32Array(42)
+function extractFrustumPlanes(m){
+ let o=0
+ for(let axis=0;axis<3;axis++)for(let side=-1;side<=1;side+=2){
+  const a=m[3]+side*m[axis],b=m[7]+side*m[axis+4],c=m[11]+side*m[axis+8]
+  _fPlanes[o++]=a;_fPlanes[o++]=b;_fPlanes[o++]=c;_fPlanes[o++]=m[15]+side*m[axis+12]
+  _fPlanes[o++]=abs(a);_fPlanes[o++]=abs(b);_fPlanes[o++]=abs(c)
+ }
+ return _fPlanes
 }
 function visibleBatches(list,m,walls=false){
- const planes=[]
- for(let axis=0;axis<3;axis++)for(let side of [-1,1]){
-  let a=m[3]+side*m[axis],b=m[7]+side*m[axis+4],c=m[11]+side*m[axis+8]
-  planes.push([a,b,c,m[15]+side*m[axis+12],abs(a),abs(b),abs(c)])
- }
+ const fp=extractFrustumPlanes(m)
  const ranges=[]
- outer:for(let g of list){
+ outer:for(let i=0;i<list.length;i++){
+  const g=list[i]
   if(walls&&!eye&&-g.dz*si-g.dx*co<-.19)continue
-  for(let j=0;j<6;j++){
-   let p=planes[j]
-   if(g.x*p[0]+g.y*p[1]+g.z*p[2]+p[3]+g.w*p[4]+g.h*p[5]+g.depth*p[6]<-.0001)continue outer
+  const gx=g.x,gy=g.y,gz=g.z,gw=g.w,gh=g.h,gd=g.depth
+  for(let j=0;j<42;j+=7){
+   if(gx*fp[j]+gy*fp[j+1]+gz*fp[j+2]+fp[j+3]+gw*fp[j+4]+gh*fp[j+5]+gd*fp[j+6]<-.0001)continue outer
   }
   let last=ranges[ranges.length-1]
   if(last&&last[0]+last[1]===g.start)last[1]+=g.count
@@ -116,37 +138,67 @@ function visibleBatches(list,m,walls=false){
  }
  return ranges
 }
-// [OPT-01] 4티어 분류 + 전방→후방 4대역 정렬로 Hi-Z/Early-Z 극대화(docs/ENGINE_OPTIMIZATION.md)
-function visibleCityBatches(list,m,shadowPass=false){
- const planes=[]
- for(let axis=0;axis<3;axis++)for(let side of [-1,1]){
-  let a=m[3]+side*m[axis],b=m[7]+side*m[axis+4],c=m[11]+side*m[axis+8]
-  planes.push([a,b,c,m[15]+side*m[axis+12],abs(a),abs(b),abs(c)])
+// [OPT-01] + [NG-01] 2-level Sector BVH culling + 4-band front-to-back Hi-Z ordering + shadow sub-texel prop culling
+function visibleCityBatches(part,m,shadowPass=false,shadowSpan=0){
+ const fp=extractFrustumPlanes(m)
+ const list=part.list,sectors=part.sectors
+ const b0Bands=[[],[],[],[]],b1=[],b2=[],b3=[]
+ const pushMerged=(out,start,count)=>{
+  const last=out[out.length-1]
+  if(last&&last[0]+last[1]===start)last[1]+=count
+  else out.push([start,count])
  }
- const buckets=[[],[],[],[]]
- outer:for(let g of list){
-  const tr=g.tier||0
-  if(shadowPass&&tr===3)continue
-  for(let j=0;j<6;j++){
-   let p=planes[j]
-   if(g.x*p[0]+g.y*p[1]+g.z*p[2]+p[3]+g.w*p[4]+g.h*p[5]+g.depth*p[6]<-.0001)continue outer
+ const skipProps=shadowPass&&shadowSpan>=1100
+ for(let sIdx=0;sIdx<sectors.length;sIdx++){
+  const s=sectors[sIdx],tr=s.tier
+  if(shadowPass&&(tr===3||(skipProps&&tr===2)))continue
+  // Classify sector against all 6 planes: -1 = outside, 1 = fully inside (trivial accept), 0 = intersecting
+  let inside=1
+  const sx0=s.x,sy0=s.y,sz0=s.z,sw=s.w,sh=s.h,sd=s.depth
+  for(let j=0;j<42;j+=7){
+   const d=sx0*fp[j]+sy0*fp[j+1]+sz0*fp[j+2]+fp[j+3]
+   const r=sw*fp[j+4]+sh*fp[j+5]+sd*fp[j+6]
+   if(d+r<-.0001){inside=-1;break}
+   if(d-r<0)inside=0
   }
-  let dist=0
-  if(!shadowPass&&tr===0)dist=hypot(g.x-centerX,g.z-centerZ)-g.rad
-  buckets[tr].push([g.start,g.count,dist])
- }
- // 4 coarse front-to-back distance bands preserve contiguous range merging while feeding Hi-Z.
- if(!shadowPass)buckets[0].sort((a,b)=>(min(3,floor(max(0,a[2])/280))-min(3,floor(max(0,b[2])/280)))||(a[0]-b[0]))
- const merge=arr=>{
-  const out=[]
-  for(let b of arr){
-   let last=out[out.length-1]
-   if(last&&last[0]+last[1]===b[0])last[1]+=b[1]
-   else out.push([b[0],b[1]])
+  if(inside<0)continue
+  if(inside>0){
+   if(tr===0&&!shadowPass){
+    const dist=hypot(sx0-centerX,sz0-centerZ)-s.rad
+    const band=dist<=0?0:dist<280?0:dist<560?1:dist<840?2:3
+    pushMerged(b0Bands[band],s.start,s.count)
+   }else if(tr===0)pushMerged(b0Bands[0],s.start,s.count)
+   else if(tr===1)pushMerged(b1,s.start,s.count)
+   else if(tr===2)pushMerged(b2,s.start,s.count)
+   else pushMerged(b3,s.start,s.count)
+   continue
   }
-  return out
+  // Intersecting sector: test individual 80m cells
+  cellLoop:for(let i=s.first;i<s.end;i++){
+   const g=list[i],gx=g.x,gy=g.y,gz=g.z,gw=g.w,gh=g.h,gd=g.depth
+   for(let j=0;j<42;j+=7){
+    if(gx*fp[j]+gy*fp[j+1]+gz*fp[j+2]+fp[j+3]+gw*fp[j+4]+gh*fp[j+5]+gd*fp[j+6]<-.0001)continue cellLoop
+   }
+   if(tr===0&&!shadowPass){
+    const dist=hypot(gx-centerX,gz-centerZ)-g.rad
+    const band=dist<=0?0:dist<280?0:dist<560?1:dist<840?2:3
+    pushMerged(b0Bands[band],g.start,g.count)
+   }else if(tr===0)pushMerged(b0Bands[0],g.start,g.count)
+   else if(tr===1)pushMerged(b1,g.start,g.count)
+   else if(tr===2)pushMerged(b2,g.start,g.count)
+   else pushMerged(b3,g.start,g.count)
+  }
  }
- return {b0:merge(buckets[0]),b1:merge(buckets[1]),b2:merge(buckets[2]),b3:merge(buckets[3])}
+ let b0
+ if(shadowPass)b0=b0Bands[0]
+ else{
+  b0=[]
+  for(let k=0;k<4;k++){
+   const arr=b0Bands[k]
+   for(let i=0;i<arr.length;i++)pushMerged(b0,arr[i][0],arr[i][1])
+  }
+ }
+ return {b0,b1,b2,b3}
 }
 let stillFrame='',stillRevision=0,stillMesh=new Float32Array(),stillPool=null
 let nearStaticRevision=0,nearStaticMesh=new Float32Array(),nearStaticPool=null,nearKey=''
