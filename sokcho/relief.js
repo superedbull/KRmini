@@ -30,8 +30,8 @@ if(resortDeck){
  for(let j=0;j<D.m;j++)for(let i=0;i<D.n;i++){
   const x=D.start[0]+i*D.step[0],z=D.start[1]+j*D.step[1],k=j*D.n+i
   if(x<2270||x>2510||z<1515||z>1657||wetCells[k])continue
-  const pool=x<2372&&z<1577
-  grid[k]=min(grid[k],10*(resortDeck-(pool?6:.75)))
+  const pool=x<2372&&z<1563
+  grid[k]=min(grid[k],10*(resortDeck-(pool?4:.75)))
  }
 }
 // terrain.py pads the source grid by one sample. Only the eastern and

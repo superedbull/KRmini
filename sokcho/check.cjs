@@ -84,7 +84,10 @@ const check=String.raw`
    const {gap}=nearby(path.slice(1).map((p,j)=>edge(path[j],p)),lot)
    assert.equal(n,4);assert(gap<raw/2&&gap>=ASPHALT[id]/2+.299)
   }
-  for(const x of [2290,2304,2330,2352])for(const z of [1535,1547,1558])assert(altitude(x,z)<resortDeck-5,'pool below terrain')
+  for(const x of [2290,2304,2330,2352])for(const z of [1535,1547,1558])assert(altitude(x,z)<resortDeck-3,'pool below terrain')
+  for(const [,[x,y,z]] of arrivalPath){
+   assert(walkHeight(x,z)>=y-.01&&y>=altitude(x,z),'resort driveway')
+  }
   assert.equal(REGION.closeups.length,9)
   assert.equal(new Set(REGION.closeups.map(a=>a[0])).size,REGION.closeups.length)
   assert.equal(replacedByModel.size,12)

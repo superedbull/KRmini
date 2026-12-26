@@ -17,7 +17,7 @@ const campusViews=[]
 function walkHeight(x,z){
  let y=altitude(x,z)
  if(typeof bridgeRoute!=='undefined'&&deckLevel(z)>y&&nearestAlong(bridgeRoute,x,z)[1]<bridgeRoute.w*.5+.7)y=deckLevel(z)+.06
- return y
+ return typeof arrivalHeight==='function'?arrivalHeight(x,z,y):y
 }
 const regionalBenchmarks=(()=>{
  const [x,z]=loc(...(REGION.home||[D.lon,D.lat]))
