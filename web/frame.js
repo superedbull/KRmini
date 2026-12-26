@@ -374,13 +374,14 @@ function showPerformance(now,renderMs=0,hit=false){
  if(!f.el){f.el=document.createElement('output');f.el.id='perfReadout';f.el.setAttribute('aria-label','렌더링 속도');document.body.append(f.el)}
  const dt=f.last?now-f.last:0
  f.last=now
+ const eng=gl?'WebGL2':'CPU   '
  // Ignore idle/paused gaps (>250ms) so paused frames never poison FPS or P95.
  if(dt>0&&dt<=250){
   f.win.push({t:now,dt,r:renderMs,h:hit?1:0})
   while(f.win.length>1&&now-f.win[0].t>500)f.win.shift()
  }else{
   f.win.length=0
-  f.el.textContent='대기  ·  렌더 '+renderMs.toFixed(1)+' ms  ·  '+(gl?'WebGL2':'CPU')
+  f.el.textContent='--- fps · P95  --.-ms · 렌더 '+renderMs.toFixed(1).padStart(4)+'ms · '+eng+' · 캐시   0%'
   f.shown=now
   return
  }
@@ -389,8 +390,8 @@ function showPerformance(now,renderMs=0,hit=false){
   const dts=[]
   for(const s of f.win){sumDt+=s.dt;sumR+=s.r;sumH+=s.h;dts.push(s.dt)}
   dts.sort((a,b)=>a-b)
-  const n=dts.length,fps=round(1000*n/sumDt),p95=dts[floor((n-1)*.95)]
-  f.el.textContent=fps+' fps  ·  P95 '+p95.toFixed(1)+' ms  ·  렌더 '+(sumR/n).toFixed(1)+' ms  ·  '+(gl?'WebGL2':'CPU')+(sumH?' · 캐시 '+round(100*sumH/n)+'%':'')
+  const n=dts.length,fps=round(1000*n/sumDt),p95=dts[floor((n-1)*.95)],cache=round(100*sumH/n)
+  f.el.textContent=String(fps).padStart(3)+' fps · P95 '+p95.toFixed(1).padStart(5)+'ms · 렌더 '+(sumR/n).toFixed(1).padStart(4)+'ms · '+eng+' · 캐시 '+String(cache).padStart(3)+'%'
   f.shown=now
  }
 }

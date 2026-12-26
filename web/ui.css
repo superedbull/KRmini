@@ -74,5 +74,5 @@ body.open #dock,body.open #transport{display:none}#credit{height:27px}#toast{bot
 #visitRoof{background:#c7e6dc;color:#114c46;border-radius:9px;font-size:13px;padding:7px 11px}
 #visitBlock,#visitRoof{white-space:nowrap;font-weight:700}
 #visitBlock{background:#124e47;color:white;font-size:13px;border-radius:9px;padding:7px 13px}
-#perfReadout{position:fixed;z-index:10;right:10px;bottom:34px;background:#07352fe8;color:white;padding:6px 10px;pointer-events:none;border-radius:7px;font:600 12px monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+#perfReadout{position:fixed;z-index:10;right:10px;bottom:34px;background:#07352fe8;color:white;padding:6px 10px;pointer-events:none;border-radius:7px;font:600 12px monospace;font-variant-numeric:tabular-nums;white-space:pre;text-align:right}
 @media(max-width:790px){#perfReadout{right:10px;bottom:78px;font-size:11px;padding:5px 8px}}
