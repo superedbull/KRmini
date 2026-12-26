@@ -26,10 +26,9 @@ const patches={
  // wide level water shows all three.
  urban:[[between('urban',web('urban'),'for(let i=0;i<grid.length;i++){','function sourceAltitude('),'']],
  engine:[['/7200','/9600',3],['>.492)return 3.;','>.492)return 4.;'],
-  ['max(.000023,stepSize*.65)','max(.000023,stepSize*.65*shadowBias)'],
-  ['float shadowFactor(vec3 spot','uniform float shadowBias;\n float shadowFactor(vec3 spot'],
-  ["G.uniform1f(u('stepSize',p),.63/res)","G.uniform1f(u('stepSize',p),.63/res);G.uniform1f(u('shadowBias',p),clamp(1.5/scale,1,4))"],
-  ["G.uniform1f(u('stepSize',billboardProg),.63/res)","G.uniform1f(u('stepSize',billboardProg),.63/res);G.uniform1f(u('shadowBias',billboardProg),clamp(1.5/scale,1,4))"],
+  ['alpha:false,antialias:true,preserveDrawingBuffer:false','alpha:true,antialias:true,preserveDrawingBuffer:false,premultipliedAlpha:true'],
+  ['   G.depthMask(false);G.bindVertexArray(skyVAO);G.drawArrays(G.TRIANGLES,0,3);G.depthMask(true)\n',''],
+  ['max(.000023,stepSize*.65)','max(.000023,stepSize*.65*clamp(1.5/max(.05,uEyeZoom.w),1.,4.))'],
   ['ground,localMap,shoreAtlas;', 'ground,localMap,shoreAtlas,wetMask;\n uniform vec4 wetGrid;'],
   ['if(sampleColor.r<.289 && sampleColor.b-sampleColor.r>.153 && sampleColor.g-sampleColor.r>.121 && sampleColor.b>=sampleColor.g){',
    'vec2 water=texture(wetMask,(wp.xz-wetGrid.xy)*wetGrid.zw).rg;\n  if(water.r>.25 && sampleColor.b-sampleColor.r>.09 && sampleColor.g-sampleColor.r>.045 && sampleColor.b>=sampleColor.g){\n   sampleColor=mix(sampleColor,mix(vec3(.105,.39,.56),vec3(.15,.43,.47),water.g),.55);'],
@@ -41,7 +40,10 @@ const patches={
  sidewalk:[['||hypot(p.x+1361,p.z-611)<55','']],
  junctions:[['b.survey=pilotArm(r,b)','b.survey=null']],
  venues:[['6575','-1',3]],
- pavement:[['Object.assign(p,{canvas,x,z,w,h','Object.assign(p,{stale:false,canvas,x,z,w,h'],
+ pavement:[['Object.assign(p,{canvas:dst,x,z,w,h','Object.assign(p,{stale:false,canvas:dst,x,z,w,h'],
+  ['Object.assign(p,{canvas,x,z,w,h','Object.assign(p,{stale:false,canvas,x,z,w,h'],
+  ['Object.assign(p,{canvas:b.canvas,x:b.x,z:b.z,w:b.w,h:b.h','Object.assign(p,{stale:false,canvas:b.canvas,x:b.x,z:b.z,w:b.w,h:b.h'],
+  ['const canScroll=gl&&p.canvas','const canScroll=!p.stale&&gl&&p.canvas'],
   ['if(p.x!==undefined&&p.vw','if(!p.stale&&p.x!==undefined&&p.vw'],
   ['if(!p.canvas||!containsFrame','if(p.stale||!p.canvas||!containsFrame'],
   ['if(p.canvas&&abs(x-p.x)','if(!p.stale&&p.canvas&&abs(x-p.x)'],
@@ -50,7 +52,7 @@ const patches={
   ["||activeTown==='모현동'&&S[i][2].startsWith('모현동')||activeTown==='인화동'&&S[i][2].startsWith('인화동')",''],
   ["'익산시'",JSON.stringify(REGION.sigungu)],["<br>익산시 '","<br>"+REGION.sigungu+" '"],['전북(?:특별자치도)?','강원(?:특별자치도|도)?'],["(b===681?'35.945007,126.962133':lat+','+lon)","lat+','+lon"],
   ["else title=p.name||'선택한 지점'","else{title=p.name||'선택한 지점';subtitle=esc(p.note||'')}"]],
- overlay:[["const key='e|'+width","const key=[eye.x,eye.y,eye.z,eye.a,eye.e,focal,season].join('|')+'|e|'+width"],['  return\n }\n // A fully internal',"  bg.fillStyle='rgb('+blend([150*L.day+20,190*L.day+30,205*L.day+45],L.sky2,.45).map(round).join(',')+')';bg.fillRect(0,max(0,line),width,heightPx)\n  drawRidges(L)\n  return\n }\n // A fully internal"]],
+ overlay:[[' if(gl){if(!back.hidden)back.hidden=true;return}\n',''],["const key='e|'+width","const key=[eye.x,eye.y,eye.z,eye.a,eye.e,focal,season].join('|')+'|e|'+width"],['  return\n }\n // A fully internal',"  bg.fillStyle='rgb('+blend([150*L.day+20,190*L.day+30,205*L.day+45],L.sky2,.45).map(round).join(',')+')';bg.fillRect(0,max(0,line),width,heightPx)\n  drawRidges(L)\n  return\n }\n // A fully internal"]],
  explore:[[" $('needle').style.transform='rotate('+(-eye.a)+'rad)'"," if(showLand)drawPeakNames(c)\n $('needle').style.transform='rotate('+(-eye.a)+'rad)'"],
   ['미니 익산  ·  국토교통부 GIS건물통합정보 2026.12',REGION.title+'  ·  지도·건물 V-World(국토교통부) 2026.12'],['Iksan-view.png',REGION.id+'-view.png']],
  districtNav:[["activeTown=b[14].split(' ')[0];cam=","const estateTown=b[14].split(' ')[0];activeTown='';cam="],
@@ -61,7 +63,9 @@ const patches={
   ['const search=$(\'roadQuery\')',"school.hidden=!campusViews.length;const search=$('roadQuery')"],["학교와 운동장 둘러보기","학교 건물 둘러보기"],[/blockLinks=\{[^}]*\}/.exec(web('districtNav'))[0],'blockLinks={}'],
   [" if(i===11435)return {x:351,z:217,a:-.839,e:.363,k:calcScale(off()?117:226),px:0,py:0,lift:61}\n",''],
   ['  for(let o of opts)if(typeBoxes.length','  placeSights(c,small,add);c.font=font\n  for(let o of opts)if(typeBoxes.length'],
-  ['c.measureText(o.name).width*.5+(o.apt?10:4)','c.measureText(o.sight?sightTitle(o):o.name).width*.5+(o.apt||o.sight?10:4)'],
+  ['o.y=o.apt?(py-16-(o.lift||0)):py','o.y=o.sight?(py-17):o.apt?(py-16-(o.lift||0)):py'],
+  ["const y=o.y,wk=(small?1:0)+'|'+o.name\n   let tw=labelWidthCache.get(wk)\n   if(tw===undefined){tw=c.measureText(o.name).width;labelWidthCache.set(wk,tw)}\n   const w=tw*.5+(o.apt?10:4)",
+   "const y=o.y,lname=o.sight?sightTitle(o):o.name,wk=(small?1:0)+(o.sight?'S|':'|')+lname\n   let tw=labelWidthCache.get(wk)\n   if(tw===undefined){tw=c.measureText(lname).width;labelWidthCache.set(wk,tw)}\n   const w=tw*.5+(o.apt||o.sight?10:4)"],
   ['  if(o.apt){\n   if(o.lift){',"  if(o.sight){drawSight(c,o,small);c.font=font}else if(o.apt){\n   if(o.lift){"]],
  // Mountain roads and paths can be hundreds of metres above the map origin.
  frame:[['r.bounds=[','const [low,high]=relief.range(left,top,right,bottom)\n   r.bounds=['],
@@ -162,12 +166,12 @@ if(region==='sokcho'){
  require('./court.cjs')(D,ST,widths)
  require('./harrington.cjs')(D,ST,widths,F,ROOFS)
  require('./harbour.cjs')(D,ST,widths,F,ROOFS)
- for(const area of ['quay5','south5','central5','abai5','mirinae5','lake6','west6','north6','border6','blocks6','joy6','east6'])require('./'+area+'.cjs')(D,ST,widths,F,ROOFS)
+ for(const area of ['quay5','south5','central5','abai5','mirinae5','lake6','west6','north6','border6','blocks6','joy6','east6','fact7','seafood7','expo7','cheong7','terminal7','exit7'])require('./'+area+'.cjs')(D,ST,widths,F,ROOFS)
 }
 const details=home+'site-details.json'
 if(fs.existsSync(details))require('./details.cjs')(JSON.parse(read(details)),D,F)
 const js=['const ASPHALT='+JSON.stringify(widths),own('land'),shared('urban'),shared('engine'),own('relief'),...(region==='sokcho'?[own('sea')]:[]),between('river',web('river'),'function waterfrontAtlas(){','function bindWaterfront('),own('water'),...['cpu','street','identity','frontage','venues','madong','streetFinish','pavement','pilot','junctions','trees6','paint6','residences','life','sidewalk','architecture','medical','retail','model','search','overlay'].map(shared),
- own('houses'),own('basemap'),own('sights'),own('models'),...(region==='sokcho'?['stays','shops','portshops','portnorth','port','cheongho','bridgefront','cheongdae','court','harrington','harbour','quay5','south5','central5','abai5','lake6','west6','north6','border6','blocks6','joy6','civic','oeongchi'].map(own):[]),REGION.special?read(home+'special.js'):'',...(region==='sokcho'?['expo','seorak','memorial','daepo','boats','tourists','coast'].map(own):[]),own('region'),...['explore','neighborhood','avenues','districtNav','frame','benchmark'].map(shared),own('overrides'),shared('controls')].join('\n')
+ own('houses'),own('basemap'),own('sights'),own('models'),...(region==='sokcho'?['stays','shops','portshops','portnorth','port','cheongho','bridgefront','cheongdae','court','harrington','harbour','quay5','south5','central5','abai5','lake6','west6','north6','border6','blocks6','joy6','fact7','expo7','cheong7','civic','oeongchi'].map(own):[]),REGION.special?read(home+'special.js'):'',...(region==='sokcho'?['expo','seorak','memorial','daepo','boats','tourists','coast'].map(own):[]),own('region'),...['explore','neighborhood','avenues','districtNav','frame','benchmark'].map(shared),own('overrides'),shared('controls')].join('\n')
 const key=(process.env.VWORLD_API_KEY||'').trim()
 if(key&&!/^[\w-]+$/.test(key))throw Error('VWORLD_API_KEY has unexpected characters')
 if(key&&out&&!out.startsWith(path.resolve(home+'dist')+path.sep))console.warn('This single-file export contains the V-World key. Do not commit it.')
@@ -186,7 +190,7 @@ const icon='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.o
 const numbered=(REGION.sights||[]).filter(s=>s.n).length,tour=numbered>=4?numbered:Math.min(8,(REGION.sights||[]).length)
 const towns=(REGION.towns||[]).map(([t])=>'<button data-town="'+t+'">'+t+'</button>').join('')
 const page=patch('template',template,[
- [oldSources,region==='sokcho'?sources.replace('<h3>지도와 건물</h3>','<h3>미니 속초 6판 · 2026.12.26</h3><p>속초 둘러보기에서 조양로, 교동사거리, 청학동 골목, 청초호반로 호텔 앞, 번영로와 영랑교삼거리로 이동할 수 있습니다. 네이버 일반지도·위성지도·거리뷰를 대조해 도로를 보정했습니다. 차도 폭과 교량 높이, 일부 건물은 사진을 참고한 추정값입니다.</p><h3>지도와 건물</h3>'):sources],['<title>미니 익산 · 동네 산책</title>','<title>'+REGION.title+' · 동네 산책</title>'],['미니 익산 3D 지도',REGION.title+' 3D 지도'],['</svg>미니 익산</h1>','</svg>'+REGION.title+'</h1>'],
+ [oldSources,region==='sokcho'?sources.replace('<h3>지도와 건물</h3>','<h3>미니 속초 7판 · 2026.12.26</h3><p>속초 둘러보기에서 엑스포1교, 체스터톤스, 떡밭재로1길, 농공단지1길과 청학동 골목로 이동할 수 있습니다. 네이버 일반지도·위성지도·거리뷰를 대조해 도로를 보정했습니다. 차도 폭과 교량 높이, 일부 건물은 사진을 참고한 추정값입니다.</p><h3>지도와 건물</h3>'):sources],['<title>미니 익산 · 동네 산책</title>','<title>'+REGION.title+' · 동네 산책</title>'],['미니 익산 3D 지도',REGION.title+' 3D 지도'],['</svg>미니 익산</h1>','</svg>'+REGION.title+'</h1>'],
  [between('towns',template,'<button data-town="영등동">','</div>'),towns],
  ['국토교통부 GIS건물통합정보 2026.12 · 상가 2026.09</span>','건물 2026.12 · 상가 2026.09</span><a href="https://www.vworld.kr/" target="_blank" rel="noopener">© V-World</a>'],
  ['미니 익산 사용 안내',REGION.title+' 사용 안내'],['<b>미니 익산</b>','<b>'+REGION.title+'</b>'],

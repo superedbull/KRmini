@@ -1,5 +1,5 @@
 import unittest
-from reconcile import Network, visible
+from reconcile import Network, visible, carry
 
 
 def fixture(*lines):
@@ -9,6 +9,18 @@ def fixture(*lines):
 
 
 class ConnectionTest(unittest.TestCase):
+    def test_carry_keeps_dropped_and_changed_terminals(self):
+        row = dict(출발원선=1, 상대원선=2, 시작X=0., 시작Z=0., 도착X=10., 도착Z=0.)
+        self.assertEqual(carry([row], []), [row])
+        self.assertEqual(carry([row], [dict(row, 도착X=15.)]), [row])
+        exact = dict(row, 도착X=10.00003)
+        self.assertEqual(carry([row], [exact]), [exact])
+
+    def test_missing_source_is_not_a_confirmed_route(self):
+        model = fixture([0, 0, 4, 0])
+        row = dict(출발원선=3, 상대원선=1, 시작X=0., 시작Z=0., 도착X=10., 도착Z=0.)
+        self.assertIsNone(model.check(row, model))
+
     def test_reversed_bend(self):
         model = fixture([0, 0, 5, 1], [10, 0, 5, 1])
         match = model.trace((0, 0), (10, 0), 13)

@@ -1,35 +1,63 @@
 const faint=paint('838b88'),skin=paint('dfa780'),nut=paint('9e6740'),dogHair=paint('f2d6a4'),trousers=paint('2d4054'),kitA=paint('e9402e'),kitB=paint('1566c8'),ballWhite=paint('fffbee'),walkers=[],parkPaths=[]
 const peopleColors=[kitA,kitB,white,blue,cream,slate,steel,red,brick,busTeal,gold,nightBlue]
+// [NG-06] Zero-allocation stroke3 using pre-allocated scratch ring vertices (eliminates pedestrian GC churn)
+const _sA=Array.from({length:8},()=>[0,0,0]),_sB=Array.from({length:8},()=>[0,0,0])
+const _sCos4=[1,0,-1,0],_sSin4=[0,1,0,-1],_sCos3=[1,-.5,-.5],_sSin3=[0,.8660254,-.8660254]
 function stroke3(a,b,r,col,n=4){
  const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=hypot(dx,dz),m=hypot(l,dy)
  if(m<.0001)return
- let u=l?dz/l:1,v=l?-dx/l:0,p=v*dy/m,q=l/m,s=-u*dy/m
- let poly=x=>Array.from({length:n},(_,j)=>{let c=cos(j*TAU/n)*r,h=sin(j*TAU/n)*r;return [x[0]+u*c+p*h,x[1]+q*h,x[2]+v*c+s*h]})
- let A=poly(a),B=poly(b);join(A,B,col);hull(A,col);hull(B,col)
+ while(_sA.length<n){_sA.push([0,0,0]);_sB.push([0,0,0])}
+ const u=l?dz/l:1,v=l?-dx/l:0,p=v*dy/m,q=l/m,s=-u*dy/m
+ const ax=a[0],ay=a[1],az=a[2],bx=b[0],by=b[1],bz=b[2]
+ for(let j=0;j<n;j++){
+  let c,h
+  if(n===4){c=_sCos4[j]*r;h=_sSin4[j]*r}
+  else if(n===3){c=_sCos3[j]*r;h=_sSin3[j]*r}
+  else{const ang=j*TAU/n;c=cos(ang)*r;h=sin(ang)*r}
+  const ox=u*c+p*h,oy=q*h,oz=v*c+s*h
+  const pa=_sA[j],pb=_sB[j]
+  pa[0]=ax+ox;pa[1]=ay+oy;pa[2]=az+oz
+  pb[0]=bx+ox;pb[1]=by+oy;pb[2]=bz+oz
+ }
+ for(let i=0;i<n;i++){const j=(i+1)%n;quad(_sA[i],_sB[i],_sB[j],_sA[j],col,1,1)}
+ for(let i=2;i<n;i++){tri(_sA[0],_sA[i-1],_sA[i],col);tri(_sB[0],_sB[i-1],_sB[i],col)}
 }
+const _rA=[0,0,0],_rB=[0,0,0],_rC=[0,0,0],_rD=[0,0,0]
+const movingPeople=[]
 function person(x,z,a,phase,col,size=1,jog=false,rest=0){
- const y=altitude(x,z)+.044,ca=cos(a),sa=sin(a),beat=sin(phase)*(1-rest)
- let lift=abs(beat)*(jog?.074:.032)
- function pt(u,h,v){return [x+size*(ca*u-sa*v),y+h*size,z+size*(sa*u+ca*v)]}
- function limb(u,h,v,t,l,d,r,m){stroke3(pt(u,h,v),pt(t,l,d),r*size,m)}
- let lean=jog?.12:.032
- // Below eleven physical pixels keep the gait and head detail, but omit
- // invisible back faces and subpixel elbows. No pedestrians are removed.
- if(gl&&!eye&&scale*dpr*size<6.2){
-  function ribbon(a,b,w,m){
-   let X=co*w*size,Z=si*w*size
-   quad([a[0]-X,a[1],a[2]-Z],[a[0]+X,a[1],a[2]+Z],[b[0]+X,b[1],b[2]+Z],[b[0]-X,b[1],b[2]-Z],m)
-  }
-  for(let c of [-1,1]){
-   const u=c*beat*(jog?.5:.32)
-   ribbon(pt(0,.91+lift,.11*c),pt(u,.06+max(0,c*cos(phase))*.14*(1-rest),.115*c),.082,trousers)
-   ribbon(pt(lean,1.4+lift,.2*c),pt(lean-u*.82,.91+lift,.25*c),.066,skin)
-  }
-  ribbon(pt(.01,.82+lift,0),pt(lean,1.46+lift,0),.197,col)
-  ribbon(pt(lean,1.45+lift,0),pt(lean+.045,1.7+lift,0),.127,skin)
-  ribbon(pt(lean,1.65+lift,0),pt(lean,1.772+lift,0),.14,jog?white:black)
+ const y=altitude(x,z)+.044
+ // [NG-07] GPU-instanced animated pedestrians (8 floats/person, 1 draw call for all walkers & football players!)
+ if(gl){
+  movingPeople.push(x,y,z,size,a,sin(phase)*(1-rest),col,jog?1:0)
   return
  }
+ const ca=cos(a),sa=sin(a),beat=sin(phase)*(1-rest)
+ let lift=abs(beat)*(jog?.074:.032)
+ let lean=jog?.12:.032
+ // [NG-04] + [NG-06] Unified screen-size pedestrian LOD + zero-alloc ribbon emitter
+ const pxScale=eye?focal*dpr/max(1,hypot(x-centerX,z-centerZ)):scale*dpr
+ if(gl&&pxScale*size<6.2){
+  const rib=(u0,h0,v0,u1,h1,v1,w,m)=>{
+   const X=co*w*size,Z=si*w*size
+   const ax=x+size*(ca*u0-sa*v0),ay=y+h0*size,az=z+size*(sa*u0+ca*v0)
+   const bx=x+size*(ca*u1-sa*v1),by=y+h1*size,bz=z+size*(sa*u1+ca*v1)
+   _rA[0]=ax-X;_rA[1]=ay;_rA[2]=az-Z;_rB[0]=ax+X;_rB[1]=ay;_rB[2]=az+Z
+   _rC[0]=bx+X;_rC[1]=by;_rC[2]=bz+Z;_rD[0]=bx-X;_rD[1]=by;_rD[2]=bz-Z
+   quad(_rA,_rB,_rC,_rD,m)
+  }
+  const cph=cos(phase)
+  for(let c=-1;c<=1;c+=2){
+   const u=c*beat*(jog?.5:.32)
+   rib(0,.91+lift,.11*c,u,.06+max(0,c*cph)*.14*(1-rest),.115*c,.082,trousers)
+   rib(lean,1.4+lift,.2*c,lean-u*.82,.91+lift,.25*c,.066,skin)
+  }
+  rib(.01,.82+lift,0,lean,1.46+lift,0,.197,col)
+  rib(lean,1.45+lift,0,lean+.045,1.7+lift,0,.127,skin)
+  rib(lean,1.65+lift,0,lean,1.772+lift,0,.14,jog?white:black)
+  return
+ }
+ function pt(u,h,v){return [x+size*(ca*u-sa*v),y+h*size,z+size*(sa*u+ca*v)]}
+ function limb(u,h,v,t,l,d,r,m){stroke3(pt(u,h,v),pt(t,l,d),r*size,m)}
  for(let side of [-1,1]){
   let t=beat*side,bend=max(0,cos(phase)*side)*(1-rest),swing=(jog?.51:.32)*t
   let h=.12+bend*(jog?.38:.14),u=.05+swing*.44+bend*(jog?.26:.09)
@@ -184,7 +212,7 @@ function parkedLayer(allAround=false){
   if(gl&&!near)continue
   if(!allAround&&!showObject(x,z,3.3))continue
   let y=altitude(x,z)+.018,m=cars[c%cars.length]
-  if(near)carMesh({x,z,y,a,col:m})
+  if(near)carMesh({x,z,y,a,col:m},true)
   else{
    box(x,y+.06,z,4.37,.8,1.86,m,a)
    box(x,y+.86,z,2.95,.61,1.77,nightBlue,a,1.98,1.62,m)

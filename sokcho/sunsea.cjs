@@ -4,13 +4,12 @@ const ocean=`
  uniform highp sampler2D seaMap,seaChop;
  uniform vec4 seaGrid;
  uniform vec3 seaEye;
- uniform float evening;
  vec4 chop(vec2 p,float size){
   return textureLod(seaChop,p/256.,max(0.,log2(max(.01,size))))-.5;
  }
  vec3 eastSea(vec4 shelf,float footprint,float shadow){
   vec2 p=wp.xz;
-  float t=waterClock;
+  float t=uParams.z;
   float shore=max(0.,shelf.g*255.-16.);
   float shallow=1.-smoothstep(4.,151.,shore);
   float offshore=smoothstep(.014,.81,shelf.b);
@@ -39,15 +38,15 @@ const ocean=`
   vec3 deep=mix(vec3(.037,.413,.608),vec3(.023,.223,.392),offshore);
   vec3 water=mix(deep,vec3(.115,.704,.703),shallow);
   water+=vec3(.027,.078,.075)*(swell.z+.41*chop1.a+.43*lift);
-  vec3 sky=mix(vec3(.265,.581,.775),fogColor,.31+.49*grazing);
+  vec3 sky=mix(vec3(.265,.581,.775),uFogEve.xyz,.31+.49*grazing);
   water=mix(water,sky,fresnel);
   // A broad, coloured reflection sits beneath narrow moving highlights.
   // No moonlight substitute after the daylight source disappears.
-  float alignment=clamp(dot(ray,sun),0.,1.);
+  float alignment=clamp(dot(ray,uSunDay.xyz),0.,1.);
   float disk=pow(alignment,1180.);
   float halo=pow(alignment,51.);
-  float light=shadow*smoothstep(.45,.83,day);
-  vec3 sunTint=mix(vec3(1.,.963,.847),vec3(1.,.559,.21),evening);
+  float light=shadow*smoothstep(.45,.83,uSunDay.w);
+  vec3 sunTint=mix(vec3(1.,.963,.847),vec3(1.,.559,.21),uFogEve.w);
   water+=sunTint*light*(.26*halo+2.25*disk);
   if(shore<114.){
    float exposure=shelf.a*(1.-smoothstep(14.,114.,shore));
@@ -92,9 +91,10 @@ module.exports=function sunsea(s,patch,f='engine'){
  const start=s.indexOf('   if(vr.b3.length){'),end=s.indexOf('   // 4) Alpha-cutout',start)
  if(start<0||end<start)throw Error('Cannot locate the shared terrain pass')
  const ground=s.slice(start,end)
+ const groundWithSeaEye=ground.replace('G.useProgram(groundProg)','G.useProgram(groundProg)\n    // A finite reflection viewpoint gives the orthographic map a bounded\n    // path of glitter instead of lighting every parallel ray at once.\n    const range=max(24,max(width,heightPx)/scale*1.13)\n    G.uniform3f(u(\'seaEye\',groundProg),eye?eye.x:centerX-si*cp*range,eye?eye.y:sp*range,eye?eye.z:centerZ+co*cp*range)')
  return patch('sunsea.engine',s,[
   ["bindWaterfront(G,name=>u(name,groundProg))","bindWaterfront(G,name=>u(name,groundProg))\n seaField.bind(G,name=>u(name,groundProg))"],
-  ['uniform float day,foliage,waterClock,stepSize;','uniform float day,foliage,waterClock,stepSize;'+ocean],
+  ['uniform vec4 roadArea[4],bounds;\n uniform vec2 roadAxis;\n uniform sampler2DShadow depthMap;','uniform vec4 roadArea[4],bounds;\n uniform vec2 roadAxis;\n uniform sampler2DShadow depthMap;'+ocean],
   ['if(water.r>.25 && sampleColor.b-sampleColor.r>.09 && sampleColor.g-sampleColor.r>.045 && sampleColor.b>=sampleColor.g){',`
   bool blueWater=water.r>.25 && sampleColor.b-sampleColor.r>.09 && sampleColor.g-sampleColor.r>.045 && sampleColor.b>=sampleColor.g;
   vec4 shelf=texture(seaMap,(wp.xz-seaGrid.xy)*seaGrid.zw);
@@ -109,13 +109,8 @@ module.exports=function sunsea(s,patch,f='engine'){
   [ground,'   if(!liveSea)drawTerrain(vr)\n'],
   ['  function drawCity(){',`  const liveSea=!!savedView&&seaField.visible()
   function drawTerrain(vr){
-`+ground+`  }
+`+groundWithSeaEye+`  }
   function drawCity(){`],
-  ["G.uniform1f(u('waterClock',groundProg),simTime%3000)",`G.uniform1f(u('waterClock',groundProg),simTime%3000)
-    // A finite reflection viewpoint gives the orthographic map a bounded
-    // path of glitter instead of lighting every parallel ray at once.
-    const range=max(24,max(width,heightPx)/scale*1.13)
-    G.uniform3f(u('seaEye',groundProg),eye?eye.x:centerX-si*cp*range,eye?eye.y:sp*range,eye?eye.z:centerZ+co*cp*range)`],
   ['  else drawCity()\n  const hasDynCars=', '  else drawCity()\n  if(liveSea)drawTerrain(getCityRanges(view,false))\n  const hasDynCars=']
  ])
 }

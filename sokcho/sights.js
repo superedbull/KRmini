@@ -33,7 +33,7 @@ function placeSights(c,small,add){
   if(eye&&d>3600||!s.n&&!eye&&scale<.12)continue
   const [x,y]=project(s.x,s.y,s.z)
   if(x<20||x>width-20||y<35||y>heightPx-90)continue
-  list.push({x,y:y-17,name:s.name,n:s.n,sight:true,i,priority:(i===sightFocus?-1e4:0)+(s.n||30)+d*.01})
+  list.push({x,y:y-17,wx:s.x,wy:s.y,wz:s.z,name:s.name,n:s.n,sight:true,i,priority:(i===sightFocus?-1e4:0)+(s.n||30)+d*.01})
  }
  list.sort((a,b)=>a.priority-b.priority)
  for(const o of list)add(o)
@@ -56,6 +56,15 @@ const sightTitle=o=>(o.n?o.n+'경 ':'')+o.name
   (REGION.id==='sokcho'?'<div id="coastChoices"><h3>움직이는 바다와 거리</h3>'+
    button('coast','waves','해변','아침 윤슬과 파도')+
    ['dolphins','surf','cruise','guide'].map((k,i)=>button('coast',k,'따라가기',['돌고래 무리','파도 타기','유람선','깃발 관광단'][i])).join('')+
+   '<h3>교량과 호텔, 골목길</h3>'+
+   button('coast','expohotel','엑스포로','체스터톤스')+
+   button('coast','expobridge','엑스포1교','철새길')+
+   button('coast','expojunction','엑스포로','호수공원')+
+   button('coast','fact','농공단지1길','방축길 삼거리')+
+   button('coast','factbridge','떡밭재로1길','동해고속도로 하부')+
+   button('coast','clinic','중앙로','내과 옆 골목')+
+   button('coast','gongbang','번영로31번길','지원공방 앞')+
+   button('coast','terminalalley','영랑로','터미널 뒤 골목')+
    '<h3>조양동에서 영랑동까지</h3>'+
    button('coast','joyroad','조양로','부영2단지 앞')+
    button('coast','border','중앙로','버리깨길 입구')+
