@@ -3,6 +3,8 @@ let hits=[],dots=[],skyCacheKey=''
 function inBox(x,y,a){return x>=a[0]&&y>=a[1]&&x<=a[2]&&y<=a[3]}
 // [OPT-06] #sky 2D 배경 그라데이션 캐싱으로 중복 fillRect 제거(docs/ENGINE_OPTIMIZATION.md)
 function baseMap(L){
+ // [NG-06] In WebGL2 (alpha:false), sky is rendered directly by GPU skyProg (eliminates #sky 2D layer compositing)
+ if(gl){if(!back.hidden)back.hidden=true;return}
  const s1=L.sky1.map(round).join(','),s2=L.sky2.map(round).join(',')
  if(eye){
   const line=round(sy-focal*Math.tan(eye.e))
@@ -85,7 +87,7 @@ function pickAt(x,y){
  else closePanel()
 }
 const labelHeight=p=>p.y??altitude(p.x,p.z)
-let compassAngle=NaN,metricsKey=''
+let compassAngle=NaN,metricsKey='',lastHudAt=0
 // Keep the entrance and its sign clear of labels projected through the facade.
 function facingFacade(view){
  const f=view?.facadeView
@@ -103,8 +105,12 @@ function labels(){
   compassAngle=cam.a
   $('needle').style.transform='rotate('+(-cam.a)+'rad)'
  }
- const locationKey=[cam.x,cam.z,scale,small,cam.e>1.557].join()
+ const locationKey=[round(cam.x*2),round(cam.z*2),round(scale*20),small,cam.e>1.557].join()
  if(metricsKey===locationKey)return
+ // [NG-05] Throttle DOM HUD coordinate updates to 10Hz during active drag/zoom to prevent 120Hz layout thrashing
+ const nowHud=performance.now()
+ if(typeof isInteracting==='function'&&isInteracting()&&nowHud-lastHudAt<100)return
+ lastHudAt=nowHud
  metricsKey=locationKey
  let delta=[1,2,5,10,20,50,100,200,500,1000,2000].filter(i=>i*scale<(small?58:94)).pop()||1
  $('meters').textContent=delta>=1000?delta/1000+' km':delta+' m'

@@ -33,7 +33,7 @@ function placeSights(c,small,add){
   if(eye&&d>3600||!s.n&&!eye&&scale<.12)continue
   const [x,y]=project(s.x,s.y,s.z)
   if(x<20||x>width-20||y<35||y>heightPx-90)continue
-  list.push({x,y:y-17,name:s.name,n:s.n,sight:true,i,priority:(i===sightFocus?-1e4:0)+(s.n||30)+d*.01})
+  list.push({x,y:y-17,wx:s.x,wy:s.y,wz:s.z,name:s.name,n:s.n,sight:true,i,priority:(i===sightFocus?-1e4:0)+(s.n||30)+d*.01})
  }
  list.sort((a,b)=>a.priority-b.priority)
  for(const o of list)add(o)

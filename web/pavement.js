@@ -114,7 +114,59 @@ function containsFrame(p,f){
  return 2*abs(dx*p.co+dz*p.si)+f.w*c+f.h*s<p.w*.987&&
         2*abs(dz*p.co-dx*p.si)+f.h*c+f.w*s<p.h*.987
 }
+function paintBand(g,x,z,w,h,c,s,W,H,rx,ry,rw,rh){
+ g.save()
+ g.setTransform(1,0,0,1,0,0)
+ g.beginPath();g.rect(rx,ry,rw,rh);g.clip()
+ g.fillStyle='#c8c4b8';g.fillRect(rx,ry,rw,rh)
+ const px=W/w,py=H/h
+ g.setTransform(c*px,-s*py,s*px,c*py,W/2-px*(c*x+s*z),H/2-py*(c*z-s*x))
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium'
+ let clipBox=null
+ if(c===1&&s===0){
+  clipBox={x0:x+(rx-W*.5)/px,x1:x+(rx+rw-W*.5)/px,z0:z+(ry-H*.5)/py,z1:z+(ry+rh-H*.5)/py}
+ }else{
+  const invPx=1/px,invPy=1/py
+  const corners=[[rx,ry],[rx+rw,ry],[rx+rw,ry+rh],[rx,ry+rh]]
+  let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity
+  for(const [u,v] of corners){
+   const lx=(u-W*.5)*invPx,lz=(v-H*.5)*invPy
+   const wx=x+c*lx-s*lz,wz=z+s*lx+c*lz
+   if(wx<x0)x0=wx;if(wx>x1)x1=wx;if(wz<z0)z0=wz;if(wz>z1)z1=wz
+  }
+  clipBox={x0,x1,z0,z1}
+ }
+ const size=max(abs(c)*w+abs(s)*h,abs(s)*w+abs(c)*h)
+ drawStreetMap(g,x,z,size,false,min(px,py),clipBox)
+ g.restore()
+}
 function paintSheet(p,x,z,w,h,c,s,W,H){
+ // [NG-03] Toroidal scroll-blit reuse on constant-scale pan (reuses ~75% overlapping pixels!)
+ if(gl&&p.canvas&&c===1&&s===0&&p.co===1&&p.si===0&&W===p.W&&H===p.H&&abs(w-p.w)<.01&&abs(h-p.h)<.01){
+  const px=W/w,py=H/h
+  const dxPx=round((p.x-x)*px),dyPx=round((p.z-z)*py)
+  if((dxPx!==0||dyPx!==0)&&abs(dxPx)<W*.65&&abs(dyPx)<H*.65){
+   x=p.x-dxPx/px;z=p.z-dyPx/py
+   let dst=p.altCanvas||canvasOf(W,H)
+   if(dst.width!==W)dst.width=W
+   if(dst.height!==H)dst.height=H
+   const g=dst.getContext('2d',{alpha:false})
+   g.setTransform(1,0,0,1,0,0)
+   g.drawImage(p.canvas,dxPx,dyPx)
+   const pad=2
+   if(dyPx>0)paintBand(g,x,z,w,h,c,s,W,H,0,0,W,min(H,dyPx+pad))
+   else if(dyPx<0)paintBand(g,x,z,w,h,c,s,W,H,0,max(0,H+dyPx-pad),W,min(H,-dyPx+pad))
+   const yMid0=dyPx>0?dyPx:0,yMid1=dyPx<0?H+dyPx:H,hMid=max(0,yMid1-yMid0)
+   if(hMid>0){
+    if(dxPx>0)paintBand(g,x,z,w,h,c,s,W,H,0,max(0,yMid0-pad),min(W,dxPx+pad),min(H,hMid+2*pad))
+    else if(dxPx<0)paintBand(g,x,z,w,h,c,s,W,H,max(0,W+dxPx-pad),max(0,yMid0-pad),min(W,-dxPx+pad),min(H,hMid+2*pad))
+   }
+   p.altCanvas=p.canvas
+   Object.assign(p,{canvas:dst,x,z,w,h,co:c,si:s,W,H,dirty:true})
+   patchMap.revision++;patchMap.paintedThisFrame=true
+   return
+  }
+ }
  let canvas=p.canvas||canvasOf(W,H)
  if(canvas.width!==W)canvas.width=W
  if(canvas.height!==H)canvas.height=H
@@ -130,18 +182,43 @@ function paintSheet(p,x,z,w,h,c,s,W,H){
  patchMap.revision++
  patchMap.paintedThisFrame=true
 }
+// [NG-03] Virtual Texture time-sliced 4-band incremental baker for large ortho redraws (eliminates 60ms zoom CPU stalls)
+let sheetBake=null
+function stepSheetBake(){
+ const b=sheetBake
+ if(!b)return
+ const bh=min(b.bandH,b.H-b.y)
+ paintBand(b.g,b.x,b.z,b.w,b.h,b.c,b.s,b.W,b.H,0,b.y,b.W,bh)
+ b.y+=bh
+ patchMap.paintedThisFrame=true
+ frameHeavyUsed=true
+ if(b.y>=b.H){
+  const p=b.p
+  p.altCanvas=p.canvas
+  Object.assign(p,{canvas:b.canvas,x:b.x,z:b.z,w:b.w,h:b.h,co:b.c,si:b.s,W:b.W,H:b.H,dirty:true,density:b.density})
+  patchMap.revision++
+  sheetBake=null
+ }else requestAnimationFrame(()=>{dirty=true})
+}
 function pavement(){
  patchMap.paintedThisFrame=false
  const pixelScale=scale*dpr
  const count=eye?4:pixelScale<.61?0:1
  let P=patchMap
  if(P.count!==count){
-  for(let p of P.layers)if(p.canvas)p.canvas.width=p.canvas.height=1
+  sheetBake=null
+  for(let p of P.layers){if(p.canvas)p.canvas.width=p.canvas.height=1;if(p.altCanvas)p.altCanvas.width=p.altCanvas.height=1}
   P.count=count;P.layers=Array.from({length:count},()=>({}));P.revision++
  }
  if(!count)return // Even the full district texture is oversampled here.
  if(!eye){
   let p=P.layers[0]
+  // [NG-05] Defer heavy 2D road map re-baking during active mouse drag/rotate/zoom (seamless fallback to current localMap + districtGround)
+  if(gl&&p.canvas&&typeof isInteracting==='function'&&isInteracting())return
+  if(sheetBake){
+   stepSheetBake()
+   if(sheetBake)return
+  }
   if(p.x!==undefined&&p.vw===width&&p.vh===heightPx&&p.x0===centerX&&p.z0===centerZ&&p.yaw===yaw&&p.pitch===pitch&&p.k===pixelScale&&p.sx===sx&&p.sy===sy)return
   let f=groundFrame()
   if(!p.canvas||!containsFrame(p,f)||pixelScale>p.density*1.19||pixelScale<p.density*.70||p.vw!==width||p.vh!==heightPx){
@@ -155,17 +232,27 @@ function pavement(){
    const halfX=max(sx,width-sx)/scale+3
    const halfZ=(max(abs(sy-terrainRange[0]*cp*scale),abs(heightPx-sy+terrainRange[1]*cp*scale))/scale+3)/sp
    const side=2.085*hypot(halfX,halfZ)
+   let tx,tz,tw,th,tc,ts,tW,tH
    if(gl&&side*pixelScale<=limit*1.18){
     const n=resolution(side*pixelScale*1.39)
-    paintSheet(p,centerX,centerZ,side,side,1,0,n,n)
+    tx=centerX;tz=centerZ;tw=side;th=side;tc=1;ts=0;tW=n;tH=n
    }else{
-    // Very oblique or very high-DPI views benefit from anisotropic coverage.
     let w=f.w*1.32,h=f.h*1.23
-    let W=resolution(w*pixelScale*(gl?1.46:1.21))
-    let H=resolution(h*pixelScale*max(.48,sp)*(gl?1.46:1.21))
-    paintSheet(p,f.x,f.z,w,h,co,si,W,H)
+    tW=resolution(w*pixelScale*(gl?1.46:1.21))
+    tH=resolution(h*pixelScale*max(.48,sp)*(gl?1.46:1.21))
+    tx=f.x;tz=f.z;tw=w;th=h;tc=co;ts=si
    }
-   p.density=pixelScale
+   const canScroll=gl&&p.canvas&&tc===1&&ts===0&&p.co===1&&p.si===0&&tW===p.W&&tH===p.H&&abs(tw-p.w)<.01&&abs(th-p.h)<.01&&abs((p.x-tx)*(tW/tw))<tW*.65&&abs((p.z-tz)*(tH/th))<tH*.65
+   if(gl&&p.canvas&&!canScroll&&tW*tH>=1024*1024){
+    let dst=p.altCanvas||canvasOf(tW,tH)
+    if(dst.width!==tW)dst.width=tW
+    if(dst.height!==tH)dst.height=tH
+    sheetBake={p,x:tx,z:tz,w:tw,h:th,c:tc,s:ts,W:tW,H:tH,density:pixelScale,y:0,bandH:min(512,max(256,ceil(tH/6))),canvas:dst,g:dst.getContext('2d',{alpha:false})}
+    stepSheetBake()
+   }else{
+    paintSheet(p,tx,tz,tw,th,tc,ts,tW,tH)
+    p.density=pixelScale
+   }
   }
   Object.assign(p,{vw:width,vh:heightPx,x0:centerX,z0:centerZ,yaw,pitch,k:pixelScale,sx,sy})
   return
@@ -188,7 +275,7 @@ function pavement(){
   painted=true
  }
 }
-function drawStreetMap(g,x,z,size,overview,density=.84){
+function drawStreetMap(g,x,z,size,overview,density=.84,clipBox=null){
  // [OPT-06] 저밀도 구간 districtGround 직접 블릿으로 2D 도로 재드로우 생략(docs/ENGINE_OPTIMIZATION.md)
  if(!overview&&density<=.92&&districtGround){
   g.drawImage(districtGround,westEdge,-D.h,D.w-westEdge,southEdge+D.h)
@@ -199,7 +286,11 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
  g.drawImage(groundImg,-D.w,-D.h,2*D.w,2*D.h)
  g.lineCap='round';g.lineJoin='round'
  const half=size*.5
- const near=b=>b.u>=x-half-25&&b.v>=z-half-25&&b.x<=x+half+25&&b.z<=z+half+25
+ const _cb=typeof clipBox!=='undefined'&&clipBox
+ const bx0=_cb?_cb.x0:x-half,bx1=_cb?_cb.x1:x+half
+ const bz0=_cb?_cb.z0:z-half,bz1=_cb?_cb.z1:z+half
+ const bcx=(bx0+bx1)*.5,bcz=(bz0+bz1)*.5,bhx=(bx1-bx0)*.5,bhz=(bz1-bz0)*.5
+ const near=b=>b.u>=bx0-25&&b.v>=bz0-25&&b.x<=bx1+25&&b.z<=bz1+25
  // School and landmark painters also call line() after translate/rotate.
  // Only opt in to world bounds for untransformed street coordinates.
  function line(a,w,col,fill=false,world=false){
@@ -213,7 +304,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
    for(let j=2;j<a.length;j+=2)g.lineTo(a[j],a[j+1])
    g.lineWidth=w;g.strokeStyle=col;g.stroke();return
   }
-  const pad=half+w+25,x0=x-pad,x1=x+pad,z0=z-pad,z1=z+pad
+  const pad=w+25,x0=bx0-pad,x1=bx1+pad,z0=bz0-pad,z1=bz1+pad
   let has=false,lx=NaN,lz=NaN
   g.beginPath()
   for(let j=2;j<a.length;j+=2){
@@ -227,7 +318,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   if(has){g.lineWidth=w;g.strokeStyle=col;g.stroke()}
  }
  function dashedLine(a,w,col,dash){
-  const pad=half+w+25,x0=x-pad,x1=x+pad,z0=z-pad,z1=z+pad
+  const pad=w+25,x0=bx0-pad,x1=bx1+pad,z0=bz0-pad,z1=bz1+pad
   g.setLineDash(dash);g.lineWidth=w;g.strokeStyle=col
   let s=0
   for(let j=2;j<a.length;j+=2){
@@ -290,8 +381,8 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   if(hasLot){g.fillStyle='#8a928e';g.fill()}
  }
  if(!overview&&density>1.05){
-  const spr=getTreeShadowSprite(),lim=size*.54
-  for(let [u,v,r] of gridAround(TREES,x,z,lim,lim))if(abs(x-u)<lim&&abs(z-v)<lim){
+  const spr=getTreeShadowSprite(),lx=bhx+18,lz=bhz+18
+  for(let [u,v,r] of gridAround(TREES,bcx,bcz,lx,lz))if(abs(bcx-u)<lx&&abs(bcz-v)<lz){
    g.drawImage(spr,u-r*2,v-r*2,r*4,r*4)
   }
  }
@@ -313,9 +404,9 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
  churchPaving(g,x,z,size)
  landmarkGround(g,near,line,density)
  {
-  const bays=gridAround(F.bays,x,z,size*.52,size*.52),lim=size*.51
+  const lx=bhx+8,lz=bhz+8,bays=gridAround(F.bays,bcx,bcz,lx,lz)
   let vis=[]
-  for(let b of bays)if(abs(x-b[0])<=lim&&abs(z-b[1])<=lim)vis.push(b)
+  for(let b of bays)if(abs(bcx-b[0])<=lx&&abs(bcz-b[1])<=lz)vis.push(b)
   if(vis.length){
    g.beginPath()
    for(let [u,v,a] of vis)addRotRect(g,u,v,cos(a),sin(a),-1.3,-2.52,1.3,2.52)
@@ -356,7 +447,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
   n=n||max(2,round(w/3.32))
   let s=0,nominal=w
   if(profile)a=profile.filter((v,j)=>j%3!==2)
-  const segPad=half+nominal+16,sx0=x-segPad,sx1=x+segPad,sz0=z-segPad,sz1=z+segPad
+  const segPad=nominal+16,sx0=bx0-segPad,sx1=bx1+segPad,sz0=bz0-segPad,sz1=bz1+segPad
   for(let j=2;j<a.length;j+=2){
    let u=a[j-2],v=a[j-1],X=a[j],Z=a[j+1],dx=X-u,dz=Z-v,l=hypot(dx,dz)
    if(l<.01)continue
@@ -425,8 +516,8 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
  }
  if(!overview&&density>1.05){
   let hasBld=false;g.beginPath()
-  for(let b of gridAround(D.buildings,x,z,half+80,half+80)){
-   if(abs(b[2]-x)>half+78||abs(b[3]-z)>half+78)continue
+  for(let b of gridAround(D.buildings,bcx,bcz,bhx+80,bhz+80)){
+   if(abs(b[2]-bcx)>bhx+78||abs(b[3]-bcz)>bhz+78)continue
    if(oldFootprints.has(b))continue
    let a=b[8],n=2*b[13]
    g.moveTo(a[0],a[1]);for(let j=2;j<n;j+=2)g.lineTo(a[j],a[j+1]);g.closePath();hasBld=true
@@ -440,7 +531,8 @@ function drawStreetMap(g,x,z,size,overview,density=.84){
  }
  {
   let hasPark=false;g.beginPath()
-  for(let [u,v,a] of gridAround(F.parking,x,z,size*.54,size*.54))if(abs(x-u)<size*.53&&abs(z-v)<size*.53){
+  const lx=bhx+12,lz=bhz+12
+  for(let [u,v,a] of gridAround(F.parking,bcx,bcz,lx,lz))if(abs(bcx-u)<lx&&abs(bcz-v)<lz){
    addRotRect(g,u+.13,v-.11,cos(a),sin(a),-2.45,-1.05,2.50,1.21);hasPark=true
   }
   if(hasPark){g.fillStyle='#1821286a';g.fill()}
