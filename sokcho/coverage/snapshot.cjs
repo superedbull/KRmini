@@ -35,7 +35,9 @@ const innerWidth=1366,innerHeight=896,devicePixelRatio=1,requestAnimationFrame=(
 const emit=code.slice(start+header.length,end).trimEnd().slice(0,-1)
 const probe=String.raw`
 if(REGION.id!=='sokcho'||sourceWidths)throw Error('Expected a Sokcho build in default display-width mode')
-const windows={joyang:[-1160,395,-515,944],dongmyeong:[370,-2145,920,-1560]}
+const windows={joyang:[-1160,395,-515,944],dongmyeong:[370,-2145,920,-1560],
+ daegwang:[-60,1030,425,1235],soya:[-960,145,-703,320],cheonghak:[-332,-1170,172,-638],
+ abai:[674,-1160,920,-740],quay:[712,279,992,559]}
 function near(b,pad=0){
  return Object.values(windows).some(([x,z,u,v])=>b.u>=x-pad&&b.v>=z-pad&&b.x<=u+pad&&b.z<=v+pad)
 }
@@ -73,7 +75,7 @@ for(const b of groundRoads)if(removedRoads.has(b.id))throw Error('Retired road s
 let coords=[]
 const paths=[],areas=[],saved=[]
 const recorder={
- lineJoin:'round',lineCap:'butt',beginPath(){coords=[]},closePath(){},
+ fillRect(){},lineJoin:'round',lineCap:'butt',beginPath(){coords=[]},closePath(){},
  save(){saved.push([this.lineJoin,this.lineCap,this.strokeStyle,this.lineWidth,this.fillStyle])},
  restore(){[this.lineJoin,this.lineCap,this.strokeStyle,this.lineWidth,this.fillStyle]=saved.pop()},
  moveTo(x,z){if(coords.length)throw Error('Multiple subpaths in roadPaint');coords.push(x,z)},
@@ -85,9 +87,9 @@ const recorder={
  },
  fill(){if(this.fillStyle===roadAsphalt&&coords.length>=6)areas.push(coords.slice())}
 }
-// The 160 m collar also captures roads just outside the windows. The tiny
-// viewport at (0,0) skips the independent football pitch, outside both.
-roadPaint(recorder,b=>near(b,160),0,0,1,true,.55)
+// Collect all asphalt for the citywide review queue. A tiny viewport at
+// (0,0) skips the independent football pitch outside the review areas.
+roadPaint(recorder,b=>true,0,0,1,true,.55)
 const ids=new Map(groundRoads.map(b=>[b.a.join(','),b.id]))
 for(const p of paths){
  p.road=ids.get(p.coords.join(','))??null
@@ -96,8 +98,17 @@ for(const p of paths){
  p.useInMask=near(extents(p.coords),40)
 }
 if(!paths.length||!cases.length||saved.length)throw Error('Empty or incomplete geometry probe')
-const links=[[843,804],[2209,2343],[2209,2130],[908,909]].map(([a,b])=>[a,b,D.roads[a][2],D.roads[b][2]])
-saveCoverage({windows,cases,paths,areas,links})
+const links=[[843,804],[2209,2343],[2209,2130],[908,909],
+ [974,1846],[331,924],[1151,1152],[934,935],[1324,1538],[1538,1225],[935,936],[1152,1153],
+ [1500,245],[815,1968]].map(([a,b])=>[a,b,D.roads[a][2],D.roads[b][2]])
+const network=fineRoads.filter(r=>!r.trail).map(({id,k,name,a,n,w})=>({id,k,name,a,n,w}))
+const linkPaths=ST.abai5?{port:D.roads[ST.abai5.portLink][2]}:{}
+// Follow the intermediate T on R245. A shortest chord to the nearest
+// point of R245 ends south of the photographed intersection.
+linkPaths.quay=ST.quay5?D.roads[ST.quay5.across][2]:[772.91,376.15,879.27,380.67]
+if(ST.central5)ST.central5.links.forEach(i=>linkPaths["central"+i]=D.roads[i][2])
+else linkPaths.cheonghakApproach=[...D.roads[1323][2].slice(-2),-215.9,-955,-224.3,-980.31]
+saveCoverage({windows,cases,paths,areas,links,network,linkPaths})
 `
 const run=new Function('saveCoverage',mock+'\n'+code.slice(0,close)+probe+'\n})();')
 run(data=>fs.writeFileSync(out,JSON.stringify(data)))

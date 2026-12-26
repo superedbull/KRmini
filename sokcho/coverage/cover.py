@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure street/building overlap in two fixed Sokcho windows.
+"""Measure street/building overlap in fixed Sokcho windows.
 
 Only pass trusted, locally built HTML. Its embedded JavaScript runs in Node.
 The raw audit CSV supplies lookup keys, never geometry or display widths.
@@ -133,6 +133,11 @@ def measure(html, folder, keys):
         covered = union([s for s in surfaces if chord.intersects(s)])
         gaps.append(dict(road_a=a, road_b=b, source_gap_m=chord.length,
                          unpainted_chord_m=chord.difference(covered).length))
+    for name, coords in data.get("linkPaths", {}).items():
+        line = LineString(points(coords))
+        covered = union([s for s in surfaces if line.intersects(s)])
+        gaps.append(dict(road_a=name, road_b="polyline", source_gap_m=line.length,
+                         unpainted_chord_m=line.difference(covered).length))
     csv_out(folder, "areas.csv", summaries)
     csv_out(folder, "area-by-building.csv", details)
     csv_out(folder, "gaps.csv", gaps)

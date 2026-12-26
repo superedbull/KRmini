@@ -139,6 +139,13 @@ const oceanLife=(()=>{
 // Presets follow the same simulation positions used by the renderer. Moving
 // the map or picking another destination releases tracking immediately.
 const coastViews={
+ daegwang:['청대로 · 대광로제비앙',485,-1.34,1.14,0,()=>[172,1144]],
+ soya:['온천로 · 소야교사거리',224,-1.25,1.14,0,()=>[-854,227]],
+ cheonghak:['청학로 · 대명맨션 일대',533,-1.16,1.24,0,()=>[-158,-846]],
+ rodeo:['청학가로사거리',196,-.38,.89,0,()=>[-125,-723]],
+ abai:['아바이마을 · 금강대교',475,-1.42,1.07,0,()=>[782,-974]],
+ quay:['청초호 부두 · 이마트 앞',388,-1.39,1.22,0,()=>[819,414]],
+ emart:['청초호반로 · 이마트 속초점',203,1.22,.84,6,()=>[893,445]],
  cheongdae:['청대로 · 설악빌리지 앞',325,3.12,1.04,0,()=>[-919,763]],
  court:['법원사거리',253,3.35,1.10,0,()=>[607,-1764]],
  ureong:['우렁4길 · 수복로 진입부',195,.24,1.09,0,()=>[495,-1660]],
@@ -177,7 +184,9 @@ function visitCoast(key){
  }
  if(key==='waves')timeSet([480,460,480,540][season])
  const preset=coastViews[key],[,span,a,e,lift,center]=preset,[x,z]=center(simTime)
- cam={x,z,a,e,k:calcScale(off()?span*.81:span),px:0,py:0,lift}
+ // Frame a long corridor along the longer edge of the viewport.
+ const angle=key==='daegwang'?(off()?-1.34:.19):key==='cheonghak'?(off()?-.34:-1.92):a
+ cam={x,z,a:angle,e,k:calcScale(off()?span*.81:span),px:0,py:0,lift}
  if(['dolphins','surf','cruise','guide'].includes(key))coastFocus=preset
  limit();prepareCamera();dirty=true
  return true

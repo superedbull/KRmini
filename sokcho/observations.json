@@ -2252,6 +2252,2392 @@
           "month": "2026-10"
         }
       ]
+    },
+    {
+      "task": "S-0e8b6a2e32db73e5+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "대광로제비앙 쪽 청대로는 중앙 녹지 양쪽 편도 3차로다. 가로수와 보도, 부도로 합류부를 대조해 지상으로 연결했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314239.11,4605545.97,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314239.11,4605545.97,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=Fc6cEXyaUa8tbxAQkhLLDg,-104.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=Fc6cEXyaUa8tbxAQkhLLDg,99,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=FXHCv2oX6zsYsEyLg529Kw,134.89,4.08,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=FXHCv2oX6zsYsEyLg529Kw,-104.79,4.91,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=5ZnTW5-2ylwlZ4oE1ZS5BQ,82,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=5ZnTW5-2ylwlZ4oE1ZS5BQ,-104.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=KBIDWdz-CQwNHkoKrCefDg,-127.71,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "S-3a59b9e3a2049701-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "대광로제비앙 쪽 청대로는 중앙 녹지 양쪽 편도 3차로다. 가로수와 보도, 부도로 합류부를 대조해 지상으로 연결했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314239.11,4605545.97,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314239.11,4605545.97,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=Fc6cEXyaUa8tbxAQkhLLDg,-104.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=Fc6cEXyaUa8tbxAQkhLLDg,99,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=FXHCv2oX6zsYsEyLg529Kw,134.89,4.08,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=FXHCv2oX6zsYsEyLg529Kw,-104.79,4.91,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=5ZnTW5-2ylwlZ4oE1ZS5BQ,82,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=5ZnTW5-2ylwlZ4oE1ZS5BQ,-104.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=KBIDWdz-CQwNHkoKrCefDg,-127.71,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "S-bfb47f4339b3329d-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "대광로제비앙 쪽 청대로는 중앙 녹지 양쪽 편도 3차로다. 가로수와 보도, 부도로 합류부를 대조해 지상으로 연결했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314239.11,4605545.97,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314239.11,4605545.97,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=Fc6cEXyaUa8tbxAQkhLLDg,-104.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=Fc6cEXyaUa8tbxAQkhLLDg,99,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=FXHCv2oX6zsYsEyLg529Kw,134.89,4.08,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=FXHCv2oX6zsYsEyLg529Kw,-104.79,4.91,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=5ZnTW5-2ylwlZ4oE1ZS5BQ,82,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=5ZnTW5-2ylwlZ4oE1ZS5BQ,-104.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=KBIDWdz-CQwNHkoKrCefDg,-127.71,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "B-53cfeeee24b9b0dc",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "대광로제비앙 쪽 청대로는 중앙 녹지 양쪽 편도 3차로다. 가로수와 보도, 부도로 합류부를 대조해 지상으로 연결했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314239.11,4605545.97,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314239.11,4605545.97,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=Fc6cEXyaUa8tbxAQkhLLDg,-104.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=Fc6cEXyaUa8tbxAQkhLLDg,99,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=FXHCv2oX6zsYsEyLg529Kw,134.89,4.08,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=FXHCv2oX6zsYsEyLg529Kw,-104.79,4.91,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=5ZnTW5-2ylwlZ4oE1ZS5BQ,82,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=5ZnTW5-2ylwlZ4oE1ZS5BQ,-104.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=KBIDWdz-CQwNHkoKrCefDg,-127.71,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "B-c43d47c0d97b3688",
+      "status": "재검토",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "서행 차도에 겹친 무명 외곽의 위치에는 통행 차로가 보인다. 표시와 충돌 판정에서 제외하고 철거 판정은 보류했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313587.72,4605674.81,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=uNbxFASIEuQowyGDKs7CXg,-80,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=uNbxFASIEuQowyGDKs7CXg,100,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "S-af9778ae3af82238+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "소야교사거리의 서쪽 접근 차로, 노면 화살표, 횡단보도와 모텔드림빌 외벽을 확인했다. 하천 쪽 보도와 도로를 구분했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,81.79,7.92,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,162,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=dcHb7lnhX_uIISyb19um4g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,-94,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "S-1651feb548a7f02b-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "소야교사거리의 서쪽 접근 차로, 노면 화살표, 횡단보도와 모텔드림빌 외벽을 확인했다. 하천 쪽 보도와 도로를 구분했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,81.79,7.92,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,162,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=dcHb7lnhX_uIISyb19um4g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,-94,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "S-f51b34721878c535+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "소야교사거리의 서쪽 접근 차로, 노면 화살표, 횡단보도와 모텔드림빌 외벽을 확인했다. 하천 쪽 보도와 도로를 구분했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,81.79,7.92,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,162,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=dcHb7lnhX_uIISyb19um4g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,-94,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "S-c8b73007a685a99c-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "소야교사거리의 서쪽 접근 차로, 노면 화살표, 횡단보도와 모텔드림빌 외벽을 확인했다. 하천 쪽 보도와 도로를 구분했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,81.79,7.92,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,162,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=dcHb7lnhX_uIISyb19um4g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,-94,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "B-bd5331e3680bfcc7",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "소야교사거리의 서쪽 접근 차로, 노면 화살표, 횡단보도와 모텔드림빌 외벽을 확인했다. 하천 쪽 보도와 도로를 구분했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,81.79,7.92,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,162,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=dcHb7lnhX_uIISyb19um4g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,-94,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "B-9357fdfa75035679",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "소야교사거리의 서쪽 접근 차로, 노면 화살표, 횡단보도와 모텔드림빌 외벽을 확인했다. 하천 쪽 보도와 도로를 구분했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,81.79,7.92,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,162,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=dcHb7lnhX_uIISyb19um4g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,-94,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "B-5875a3c20cc43359",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "소야교사거리의 서쪽 접근 차로, 노면 화살표, 횡단보도와 모텔드림빌 외벽을 확인했다. 하천 쪽 보도와 도로를 구분했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14312902.25,4606717.30,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,81.79,7.92,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=oIslNitad5nSDN-7p7oSmw,162,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=dcHb7lnhX_uIISyb19um4g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,-94,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=jy8AAtSX4CRNWJS2X-8_-g,81.79,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "B-5344c334dd2fa1b3",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "창고 쪽과 언덕 쪽의 볼록거울, 유도봉과 보도. B12854의 북쪽과 동쪽으로 도로가 지난다. 수풀에 가려진 창고 기초 형태는 미확인이다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314449.68,4605675.45,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314449.68,4605675.45,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=SX1hvyFZK1CzCp7t1HYm0A,-145,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=SX1hvyFZK1CzCp7t1HYm0A,-93,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "B-a31617da227d1b03",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "남쪽의 더블에이트와 북쪽의 노래방, 주차 공간, 황색 중앙선. B10701과 B11285 서편으로 골목이 이어진다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313052.81,4606781.7,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313052.81,4606781.7,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=97Kk26ndcM5MMh_scihYAQ,162,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=97Kk26ndcM5MMh_scihYAQ,12,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "B-3a6740cf3cac6ad0",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "남쪽의 더블에이트와 북쪽의 노래방, 주차 공간, 황색 중앙선. B10701과 B11285 서편으로 골목이 이어진다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313052.81,4606781.7,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313052.81,4606781.7,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=97Kk26ndcM5MMh_scihYAQ,162,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=97Kk26ndcM5MMh_scihYAQ,12,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "B-c3d45d52537e82cc",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "남쪽의 유승빌딩 외부 계단과 당구장 간판, 북쪽의 유리 상가와 편의점, 황색 중앙선. B11283과 B11320 서편이다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14312794.58,4606801.85,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14312794.58,4606801.85,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=xG1u5e7fXFJ3-MB35mheiA,161,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=xG1u5e7fXFJ3-MB35mheiA,14,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "B-48cfc95176407976",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "남쪽의 유승빌딩 외부 계단과 당구장 간판, 북쪽의 유리 상가와 편의점, 황색 중앙선. B11283과 B11320 서편이다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14312794.58,4606801.85,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14312794.58,4606801.85,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=xG1u5e7fXFJ3-MB35mheiA,161,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=xG1u5e7fXFJ3-MB35mheiA,14,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "B-c92d9598b0b71119",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "동쪽과 교량 쪽에서 창고 B15859와 하천 사이의 좁은 포장길을 확인했다. 실제 자동차 통행 허용 여부는 미확인이다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14312964.0,4606622.94,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14312964.0,4606622.94,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=iinHv5NW6PF8UCd_e3PRfQ,91,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=iinHv5NW6PF8UCd_e3PRfQ,56,10,80,Float",
+          "date": null,
+          "month": "2024-05"
+        }
+      ]
+    },
+    {
+      "task": "S-5ea02c0dba1dc778+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "세계주류 쪽 짙은 곡면 모서리, 금강아파트와 속초중앙교회 방면을 대조했다. 번영로 왕복 4차로에 청학로 왕복 2차로가 만나는 신호 삼거리로 연결했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313731.69,4608260.53,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313731.69,4608260.53,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=G6mB_kEwqBb10t8LqqGAxw,63,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=G6mB_kEwqBb10t8LqqGAxw,-136.57,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "S-751aece28641144b-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "세계주류 쪽 짙은 곡면 모서리, 금강아파트와 속초중앙교회 방면을 대조했다. 번영로 왕복 4차로에 청학로 왕복 2차로가 만나는 신호 삼거리로 연결했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313731.69,4608260.53,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313731.69,4608260.53,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=G6mB_kEwqBb10t8LqqGAxw,63,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=G6mB_kEwqBb10t8LqqGAxw,-136.57,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "S-376a787eb9f405f9+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "세계주류 쪽 짙은 곡면 모서리, 금강아파트와 속초중앙교회 방면을 대조했다. 번영로 왕복 4차로에 청학로 왕복 2차로가 만나는 신호 삼거리로 연결했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313731.69,4608260.53,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313731.69,4608260.53,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=G6mB_kEwqBb10t8LqqGAxw,63,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=G6mB_kEwqBb10t8LqqGAxw,-136.57,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "B-6570828e767ca64b",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "세계주류 쪽 짙은 곡면 모서리, 금강아파트와 속초중앙교회 방면을 대조했다. 번영로 왕복 4차로에 청학로 왕복 2차로가 만나는 신호 삼거리로 연결했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313731.69,4608260.53,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313731.69,4608260.53,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=G6mB_kEwqBb10t8LqqGAxw,63,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=G6mB_kEwqBb10t8LqqGAxw,-136.57,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "S-d6efbf440922f078+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "차도 양옆 주차, 할인점, 황색 중앙선과 횡단보도를 확인했다. R1152와 R1153 사이는 골목 쪽 기존 접점으로 통과시켰다. B7598과 B7512 건물 모서리를 피하도록 R1153 중심선을 부분 조정했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313890.48,4608421.30,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313890.48,4608421.30,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6gA4wCgD6shU9RQdI5p8Lw,44,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6gA4wCgD6shU9RQdI5p8Lw,-136,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "S-8431ab2206842276-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "차도 양옆 주차, 할인점, 황색 중앙선과 횡단보도를 확인했다. R1152와 R1153 사이는 골목 쪽 기존 접점으로 통과시켰다. B7598과 B7512 건물 모서리를 피하도록 R1153 중심선을 부분 조정했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313890.48,4608421.30,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313890.48,4608421.30,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6gA4wCgD6shU9RQdI5p8Lw,44,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6gA4wCgD6shU9RQdI5p8Lw,-136,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "B-72162d69b2e20b30",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "차도 양옆 주차, 할인점, 황색 중앙선과 횡단보도를 확인했다. R1152와 R1153 사이는 골목 쪽 기존 접점으로 통과시켰다. B7598과 B7512 건물 모서리를 피하도록 R1153 중심선을 부분 조정했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313890.48,4608421.30,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313890.48,4608421.30,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6gA4wCgD6shU9RQdI5p8Lw,44,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6gA4wCgD6shU9RQdI5p8Lw,-136,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "B-2c4fe17a03417d52",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "차도 양옆 주차, 할인점, 황색 중앙선과 횡단보도를 확인했다. R1152와 R1153 사이는 골목 쪽 기존 접점으로 통과시켰다. B7598과 B7512 건물 모서리를 피하도록 R1153 중심선을 부분 조정했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313890.48,4608421.30,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313890.48,4608421.30,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6gA4wCgD6shU9RQdI5p8Lw,44,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6gA4wCgD6shU9RQdI5p8Lw,-136,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "S-26e0ce4342c4cbf6+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "둥근 푸른 유리의 IBK 쪽과 한일약국·이병호내과 모서리에서 번갈아 보이는 횡단보도를 대조했다. 수복로 R934와 R935 사이에 청학로가 지상으로 교차한다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313837.21,4607968.56,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313837.21,4607968.56,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=cRGxcl2Q9gXpvL_AGkv3BQ,-20.57,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=cRGxcl2Q9gXpvL_AGkv3BQ,179,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "S-3cef2bec85f46993-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "둥근 푸른 유리의 IBK 쪽과 한일약국·이병호내과 모서리에서 번갈아 보이는 횡단보도를 대조했다. 수복로 R934와 R935 사이에 청학로가 지상으로 교차한다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313837.21,4607968.56,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313837.21,4607968.56,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=cRGxcl2Q9gXpvL_AGkv3BQ,-20.57,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=cRGxcl2Q9gXpvL_AGkv3BQ,179,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "S-7408f2e52c349bc0-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "둥근 푸른 유리의 IBK 쪽과 한일약국·이병호내과 모서리에서 번갈아 보이는 횡단보도를 대조했다. 수복로 R934와 R935 사이에 청학로가 지상으로 교차한다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313837.21,4607968.56,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313837.21,4607968.56,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=cRGxcl2Q9gXpvL_AGkv3BQ,-20.57,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=cRGxcl2Q9gXpvL_AGkv3BQ,179,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "S-6231a9c3fa32db17+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "KT 유리 건물, T 매장, 오렌즈, 네파를 기준으로 중앙로와 청학로 네 방향을 접속했다. 설악 로데오거리 진입 아치의 흰색 주 구조와 주황·보라 띠, 전광판, T·NEPA 입면을 축약해 표시했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313857.97,4607913.38,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313857.97,4607913.38,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=E5KtXwY4DN6e8O5E-divAA,59.64,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=p1WEH8Ronre7UF5JSQVcWg,-106.52,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=E5KtXwY4DN6e8O5E-divAA,179,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "S-5ba95b9e280db026-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "KT 유리 건물, T 매장, 오렌즈, 네파를 기준으로 중앙로와 청학로 네 방향을 접속했다. 설악 로데오거리 진입 아치의 흰색 주 구조와 주황·보라 띠, 전광판, T·NEPA 입면을 축약해 표시했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313857.97,4607913.38,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313857.97,4607913.38,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=E5KtXwY4DN6e8O5E-divAA,59.64,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=p1WEH8Ronre7UF5JSQVcWg,-106.52,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=E5KtXwY4DN6e8O5E-divAA,179,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "B-9e21a73649c42f1c",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "KT 유리 건물, T 매장, 오렌즈, 네파를 기준으로 중앙로와 청학로 네 방향을 접속했다. 설악 로데오거리 진입 아치의 흰색 주 구조와 주황·보라 띠, 전광판, T·NEPA 입면을 축약해 표시했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313857.97,4607913.38,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313857.97,4607913.38,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=E5KtXwY4DN6e8O5E-divAA,59.64,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=p1WEH8Ronre7UF5JSQVcWg,-106.52,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=E5KtXwY4DN6e8O5E-divAA,179,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "B-53cf4e775db8eb30",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "KT 유리 건물, T 매장, 오렌즈, 네파를 기준으로 중앙로와 청학로 네 방향을 접속했다. 설악 로데오거리 진입 아치의 흰색 주 구조와 주황·보라 띠, 전광판, T·NEPA 입면을 축약해 표시했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313857.97,4607913.38,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313857.97,4607913.38,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=E5KtXwY4DN6e8O5E-divAA,59.64,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=p1WEH8Ronre7UF5JSQVcWg,-106.52,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=E5KtXwY4DN6e8O5E-divAA,179,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "S-8abae8f1e0fd4d73+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "가로수·가장자리 주차 차량과 양쪽 횡단보도 사이의 왕복 4차로 굴곡을 따라 R935와 R2410을 연결했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314143.80,4608053.39,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314143.80,4608053.39,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=jePHWn1yHHQN8gMVz2IAtg,-116.79,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=jePHWn1yHHQN8gMVz2IAtg,65,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "S-e9a0e7170ee5bb45-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "가로수·가장자리 주차 차량과 양쪽 횡단보도 사이의 왕복 4차로 굴곡을 따라 R935와 R2410을 연결했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314143.80,4608053.39,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314143.80,4608053.39,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=jePHWn1yHHQN8gMVz2IAtg,-116.79,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=jePHWn1yHHQN8gMVz2IAtg,65,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "S-69257cbc9a59e9c4-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "학교 울타리와 노란 횡단보도, 붉은색 접근부, 중앙선 분리봉이 보인다. 통행 공간을 덮던 미연결 외곽 18건은 표시에서만 제외했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313677.43,4607924.96,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313677.43,4607924.96,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=dJNKszP8mFl-xyQnYL4myg,109,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=dJNKszP8mFl-xyQnYL4myg,-107,10,80,Float",
+          "date": null,
+          "month": "2026-10"
+        }
+      ]
+    },
+    {
+      "task": "S-777e7b2d7d60fd35+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "붉은 포장과 양보 삼각형이 있는 무신호 사거리다. 청학로 R1441 쪽에서 주차장 방향 골목으로 들어갈 수 있다. 황색 이중선을 따라 청초호반로 R1061과 R1062가 휘어지며 이어진다. B7484와 B6820 사이로 곡선을 냈다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313896.75,4607781.82,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313896.75,4607781.82,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,28.79,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,-51.43,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,-131.64,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=0reUiZnHI61g3SbnM9Y0vQ,109,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-cc4238cf5f0f997b-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "붉은 포장과 양보 삼각형이 있는 무신호 사거리다. 청학로 R1441 쪽에서 주차장 방향 골목으로 들어갈 수 있다. 황색 이중선을 따라 청초호반로 R1061과 R1062가 휘어지며 이어진다. B7484와 B6820 사이로 곡선을 냈다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313896.75,4607781.82,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313896.75,4607781.82,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,28.79,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,-51.43,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,-131.64,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=0reUiZnHI61g3SbnM9Y0vQ,109,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-7a7b09b8193c6d08+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "붉은 포장과 양보 삼각형이 있는 무신호 사거리다. 청학로 R1441 쪽에서 주차장 방향 골목으로 들어갈 수 있다. 황색 이중선을 따라 청초호반로 R1061과 R1062가 휘어지며 이어진다. B7484와 B6820 사이로 곡선을 냈다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313896.75,4607781.82,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313896.75,4607781.82,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,28.79,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,-51.43,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,-131.64,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=0reUiZnHI61g3SbnM9Y0vQ,109,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-014e911b702b2232",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "붉은 포장과 양보 삼각형이 있는 무신호 사거리다. 청학로 R1441 쪽에서 주차장 방향 골목으로 들어갈 수 있다. 황색 이중선을 따라 청초호반로 R1061과 R1062가 휘어지며 이어진다. B7484와 B6820 사이로 곡선을 냈다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313896.75,4607781.82,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313896.75,4607781.82,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,28.79,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,-51.43,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,-131.64,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=0reUiZnHI61g3SbnM9Y0vQ,109,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-9bbb5e77363e061e",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "붉은 포장과 양보 삼각형이 있는 무신호 사거리다. 청학로 R1441 쪽에서 주차장 방향 골목으로 들어갈 수 있다. 황색 이중선을 따라 청초호반로 R1061과 R1062가 휘어지며 이어진다. B7484와 B6820 사이로 곡선을 냈다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313896.75,4607781.82,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313896.75,4607781.82,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,28.79,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,-51.43,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=TPi5nSw6pQCRdrH6khoE8Q,-131.64,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=0reUiZnHI61g3SbnM9Y0vQ,109,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-64ab46d97f5cbf61-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "교량 하부와 창고 사이 지상 차도를 확인해 북쪽 항만 방향으로 이었다. 두 외곽과의 간격을 확보했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=WWZTTeuH7UbH3iIJZkDZVg,7,-1,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=jxIO77kkBNPtEdGyYui59Q,-45,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6GGxbBKt-wlHZisyrwxmRg,19.86,0.86,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6GGxbBKt-wlHZisyrwxmRg,-144.11,0.86,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "S-fc98801c756d137e-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "교량 하부와 창고 사이 지상 차도를 확인해 북쪽 항만 방향으로 이었다. 두 외곽과의 간격을 확보했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=WWZTTeuH7UbH3iIJZkDZVg,7,-1,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=jxIO77kkBNPtEdGyYui59Q,-45,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6GGxbBKt-wlHZisyrwxmRg,19.86,0.86,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6GGxbBKt-wlHZisyrwxmRg,-144.11,0.86,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "B-ccff1b49b5f86d9c",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "교량 하부와 창고 사이 지상 차도를 확인해 북쪽 항만 방향으로 이었다. 두 외곽과의 간격을 확보했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=WWZTTeuH7UbH3iIJZkDZVg,7,-1,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=jxIO77kkBNPtEdGyYui59Q,-45,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6GGxbBKt-wlHZisyrwxmRg,19.86,0.86,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6GGxbBKt-wlHZisyrwxmRg,-144.11,0.86,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "B-49016ef0db2357b4",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "교량 하부와 창고 사이 지상 차도를 확인해 북쪽 항만 방향으로 이었다. 두 외곽과의 간격을 확보했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=WWZTTeuH7UbH3iIJZkDZVg,7,-1,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=jxIO77kkBNPtEdGyYui59Q,-45,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6GGxbBKt-wlHZisyrwxmRg,19.86,0.86,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=6GGxbBKt-wlHZisyrwxmRg,-144.11,0.86,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "S-1f23373ecb18b6d6+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "교량과 지상 합류점은 높이가 다르다. 동측 하행과 서측 상행을 분리했다. 서측 굴곡과 상판 높이는 추정이다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=NrVwtTPbb-IbQX9OmfEXBA,28,-1,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=NrVwtTPbb-IbQX9OmfEXBA,172,-1,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=WWZTTeuH7UbH3iIJZkDZVg,7,-1,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=jxIO77kkBNPtEdGyYui59Q,-45,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "S-f8f9b5de3642d33b-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "교량과 지상 합류점은 높이가 다르다. 동측 하행과 서측 상행을 분리했다. 서측 굴곡과 상판 높이는 추정이다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=NrVwtTPbb-IbQX9OmfEXBA,28,-1,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=NrVwtTPbb-IbQX9OmfEXBA,172,-1,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=WWZTTeuH7UbH3iIJZkDZVg,7,-1,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=jxIO77kkBNPtEdGyYui59Q,-45,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "S-630b9d9b22566597-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "간이해수욕장과 터미널 사이의 녹지·광장과 도로가 이어진다. 수면으로 잘못 표시된 격자를 육지로 조정했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=fu_aU8FHYWo4Gr8o4xpl6A,-45,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-21bdb8e284a13094+",
+      "status": "재검토",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "양쪽 골목 입구와 위성사진으로 차선 없는 통로를 확인했다. 가운데 거리뷰가 끊겨 차도 폭과 굴절점을 추정했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315014.29,4608068.71,19.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=ZkXhaaES0A2tBbGZ_4iEKw,-76,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=sWN-IYe9LH94scLVCpnXkQ,-39.89,6.08,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-16cd4d282c4b1ac2-",
+      "status": "재검토",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "양쪽 골목 입구와 위성사진으로 차선 없는 통로를 확인했다. 가운데 거리뷰가 끊겨 차도 폭과 굴절점을 추정했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315071.47,4608158.04,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315014.29,4608068.71,19.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=ZkXhaaES0A2tBbGZ_4iEKw,-76,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=sWN-IYe9LH94scLVCpnXkQ,-39.89,6.08,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-86e7f3f0425e559a+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "북쪽과 물가 쪽에서 콘크리트 포장과 금속 외벽, 푸른 차양과 수조를 확인했다. 42.46m를 연결했다. 대박문어유통은 점포 형태를 참고해 별도 모형으로 추가했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=XnLQmBXh4fpF44vCQZLg0g,6,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=XnLQmBXh4fpF44vCQZLg0g,-66,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "S-05b3fceae5579ebd-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "북쪽과 물가 쪽에서 콘크리트 포장과 금속 외벽, 푸른 차양과 수조를 확인했다. 42.46m를 연결했다. 대박문어유통은 점포 형태를 참고해 별도 모형으로 추가했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=XnLQmBXh4fpF44vCQZLg0g,6,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=XnLQmBXh4fpF44vCQZLg0g,-66,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "S-7275b50f240922c6-",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "주차장 사이와 남쪽의 횡단보도, 유도봉, 굽은 차선, 이마트 방향을 확인했다. 중간 분기부터 동쪽 신호까지 106.46m를 이었다. 주차장, 높이 제한 시설과 난간을 추가했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=XnLQmBXh4fpF44vCQZLg0g,86.21,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=XnLQmBXh4fpF44vCQZLg0g,166.43,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "B-7797aea3d1e698c5",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "주차장 사이와 남쪽의 횡단보도, 유도봉, 굽은 차선, 이마트 방향을 확인했다. 중간 분기부터 동쪽 신호까지 106.46m를 이었다. 주차장, 높이 제한 시설과 난간을 추가했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=XnLQmBXh4fpF44vCQZLg0g,86.21,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=XnLQmBXh4fpF44vCQZLg0g,166.43,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "S-57f7cf9bc8252fb2+",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "서쪽 접근과 반대쪽, 교차로 동쪽과 서쪽에서 50 표시, 황색 이중선, 분리봉, 보도와 황토색 외벽을 확인했다. 청초호반로 72.33m를 연결하고 건너편 점포 진입로를 좁게 구분했다. R1968은 보도 공간을 고려해 화면 차도 폭을 17.6m로 잡았다. 이마트 건물 B17322의 기존 외곽을 유지했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=CcpLyes2Y8FTfTxSPe3G9A,85,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=CcpLyes2Y8FTfTxSPe3G9A,-136,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=BHLvBmAxX1njaD7DgyCj_A,85,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=BHLvBmAxX1njaD7DgyCj_A,-100,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "B-345b34bb80016b53",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "서쪽 접근과 반대쪽, 교차로 동쪽과 서쪽에서 50 표시, 황색 이중선, 분리봉, 보도와 황토색 외벽을 확인했다. 청초호반로 72.33m를 연결하고 건너편 점포 진입로를 좁게 구분했다. R1968은 보도 공간을 고려해 화면 차도 폭을 17.6m로 잡았다. 이마트 건물 B17322의 기존 외곽을 유지했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=CcpLyes2Y8FTfTxSPe3G9A,85,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=CcpLyes2Y8FTfTxSPe3G9A,-136,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=BHLvBmAxX1njaD7DgyCj_A,85,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=BHLvBmAxX1njaD7DgyCj_A,-100,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "B-4f730928f3c49c1d",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "서쪽 접근과 반대쪽, 교차로 동쪽과 서쪽에서 50 표시, 황색 이중선, 분리봉, 보도와 황토색 외벽을 확인했다. 청초호반로 72.33m를 연결하고 건너편 점포 진입로를 좁게 구분했다. R1968은 보도 공간을 고려해 화면 차도 폭을 17.6m로 잡았다. 이마트 건물 B17322의 기존 외곽을 유지했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314997.77,4606571.83,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=CcpLyes2Y8FTfTxSPe3G9A,85,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=CcpLyes2Y8FTfTxSPe3G9A,-136,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=BHLvBmAxX1njaD7DgyCj_A,85,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=BHLvBmAxX1njaD7DgyCj_A,-100,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "B-e3b3daa0021a1268",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "호텔아오이 B17415의 유리 출입구와 벽, 맞은편 B16797, 노란 중앙선과 과속방지턱. 동편 골목도 호텔 모서리를 따라간다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315221.77,4606614.34,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315221.77,4606614.34,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=Fn_N5lfyPAoPnuF7ujfiQA,175,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=Fn_N5lfyPAoPnuF7ujfiQA,88,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "B-28e48ba4d5a1fc90",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "호텔아오이 B17415의 유리 출입구와 벽, 맞은편 B16797, 노란 중앙선과 과속방지턱. 동편 골목도 호텔 모서리를 따라간다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315221.77,4606614.34,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315221.77,4606614.34,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=Fn_N5lfyPAoPnuF7ujfiQA,175,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=Fn_N5lfyPAoPnuF7ujfiQA,88,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "B-a96f63d286f78105",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "노브랜드버거 B17487 모퉁이와 이마트 사이 횡단부, 양쪽으로 주차한 차량과 중앙선.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315221.77,4606614.34,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315221.77,4606614.34,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=iXGHxYbAVgssj3zeOgMaag,-4,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=iXGHxYbAVgssj3zeOgMaag,88,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "B-8e92d7c30a430b23",
+      "status": "재검토",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "동측의 철제 펜스와 주차 열, 마트 쪽 진출부. 항공사진에 보이는 동측 시설과 거리뷰의 건물 배치가 달라 B16819의 존치 여부는 미확인이다. 주차 공간과 주행 공간만 구별했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315221.77,4606614.34,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315221.77,4606614.34,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,0,adh&p=6vizOHv1HZQTT6LrSXdRkg,166,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&p=6vizOHv1HZQTT6LrSXdRkg,88,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
+    },
+    {
+      "task": "B-4c11da343c1c92d1",
+      "status": "일부확인",
+      "checked": "2026-12-26",
+      "reviewer": "Codex",
+      "notes": "주행 방향 화살표와 노브랜드버거 앞 횡단보도, 마트 벽 앞 파란 지붕과 흰 난간. B16823 쪽으로 도로가 파고들지 않게 굴절점을 조정했다.",
+      "unknown": "접속부와 보이는 면을 판독했다. 전 구간 독립 왕복, 가려진 면과 실측 치수, 지도 갱신일과 정확한 촬영일은 미확인이다.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315221.77,4606614.34,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315221.77,4606614.34,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=zORu9eHGUIcoG9lV00vGNg,-98,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&p=zORu9eHGUIcoG9lV00vGNg,148,10,80,Float",
+          "date": null,
+          "month": "2026-09"
+        }
+      ]
     }
   ]
 }

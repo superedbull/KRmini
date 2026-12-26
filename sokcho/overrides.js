@@ -31,6 +31,8 @@ function whereWalking(){
  return streetName
 }
 function sourceInfo(i){
+ if(ST.quay5&&i===ST.quay5.shop)return '<p>청초호 부두 · 네이버 거리뷰 2026년 9월<br>상호와 정면을 대조했습니다. 외곽과 높이는 추정값입니다.</p>'
+ if(ST.quay5&&i===17322)return '<p>이마트 속초점 · 네이버 거리뷰 2026년 9월<br>등록 외곽에 주차장 쪽 출입구와 외벽을 반영했습니다. 후면은 미확인입니다.</p>'
  if(typeof harbourStreet!=='undefined'&&harbourStreet.owns(i))return harbourStreet.sourceInfo(i)
  if(D.harrington?.ids.includes(i))return harringtonStreet.sourceInfo(i)
  if(ST.ureong&&(i===2576||i===2628))return '<p>우렁4길 · '+esc(D.buildings[i][14])+'<br>도로 경계를 대조해 '+(i===2576?'건물 앞쪽 외곽을 조정했습니다.':'부속동 위치를 약 1.9m 옮겼습니다.')+' 위치와 외곽은 추정값입니다.</p>'
