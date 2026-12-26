@@ -1,6 +1,6 @@
 # 미니 속초 차도와 건물 겹침 검사
 
-속초의 16개 고정 구역 안에서 화면에 그린 차도와 건물 본체가 공유하는 수평 면적을 잰다. 행정동 전체 통계나 실제 지적 경계의 측량값으로 사용할 수 없다.
+속초의 20개 고정 구역 안에서 화면에 그린 차도와 건물 본체가 공유하는 수평 면적을 잰다. 행정동 전체 통계나 실제 지적 경계의 측량값으로 사용할 수 없다.
 
 ## 재현
 
@@ -21,6 +21,18 @@ python sokcho/coverage/network.py
 ```sh
 python sokcho/coverage/cover.py --before /path/to/v3.html --after sokcho/dist/index.html --out sokcho/dist/coverage
 ```
+
+## 8판의 주차장과 접속 도로
+
+7판의 키 없는 HTML과 당시 remaining.csv를 별도 경로에 보존한 뒤 8판의 도구를 쓴다. 7판 소스는 `25f82e2ac7126dab48d82d6fa9be005cd6ddda13`이다.
+
+```sh
+python -B sokcho/coverage/cover.py --before /path/to/v7.html
+python -B sokcho/coverage/reconcile.py --before /path/to/v7.html --queue /path/to/v7/remaining.csv
+python -B sokcho/coverage/network.py
+```
+
+시장·해변·온정로1길·싸리재길 4곳을 추가해 두 판을 20곳에서 비교한다. 창별 행은 겹칠 수 있어 건물 번호로 중복을 제거한다. 본체 유지와 표시 보류를 구분한다. 7판의 원래 16개 창에 남은 128동과 20개 창의 기준 수치 163동은 범위가 다르다. 일반 본체와 차도 평면만 비교하며 주차동 구조물·돌출 차양·차단기는 별도다. 경로별 확인과 차량 충돌 표본은 [검수 대장](../AUDIT.md)에 기록했다.
 
 ## 7판의 구역과 재검출
 

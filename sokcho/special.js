@@ -121,7 +121,7 @@ function regionModels(){
  shopModels()
  drawPortShops();drawNorthShops();drawBridgeFront();portStreet.fixtures();approachRoad.fixtures()
  cheongdaeStreet.fixtures();courtStreet.fixtures();harringtonStreet.fixtures()
- for(const area of [quay5Street,south5Street,central5Street,abai5Street,lake6Street,west6Street,north6Street,border6Street,blocks6Street,joy6Street,fact7Street,expo7Street,cheong7Street])area.build()
+ for(const area of [quay5Street,south5Street,central5Street,abai5Street,lake6Street,west6Street,north6Street,border6Street,blocks6Street,joy6Street,fact7Street,expo7Street,cheong7Street,market8Street,beach8Street,north8Street,south8Street])area.build()
  civicModels()
  drawExpoTower()
  drawSeorakLight()

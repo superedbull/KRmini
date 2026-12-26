@@ -40,7 +40,8 @@ const windows={joyang:[-1160,395,-515,944],dongmyeong:[370,-2145,920,-1560],
  abai:[674,-1160,920,-740],quay:[712,279,992,559],
  joyroad:[-147,752,122,947],border:[-515,-4107,-370,-3965],lake:[-79,-762,298,-581],west:[-605,-840,-320,-478],
  north:[90,-1795,380,-1425],yeongrang:[436,-2875,620,-2630],
- expo:[-480,-181,-226,286],fact:[790,2150,1100,2685],reservoir:[88,2567,880,3195]}
+ expo:[-480,-181,-226,286],fact:[790,2150,1100,2685],reservoir:[88,2567,880,3195],
+ market:[182,-1200,349,-1023],onjeong:[330,980,690,1160],ssari:[-2290,821,-2140,1090],beach:[1370,373,1610,633]}
 function near(b,pad=0){
  return Object.values(windows).some(([x,z,u,v])=>b.u>=x-pad&&b.v>=z-pad&&b.x<=u+pad&&b.z<=v+pad)
 }
@@ -114,7 +115,7 @@ const linkPaths=ST.abai5?{port:D.roads[ST.abai5.portLink][2]}:{}
 linkPaths.quay=ST.quay5?D.roads[ST.quay5.across][2]:[772.91,376.15,879.27,380.67]
 if(ST.central5)ST.central5.links.forEach(i=>linkPaths["central"+i]=D.roads[i][2])
 else linkPaths.cheonghakApproach=[...D.roads[1323][2].slice(-2),-215.9,-955,-224.3,-980.31]
-for(const area of ['lake6','west6','north6','border6','blocks6','joy6','fact7','expo7']){
+for(const area of ['lake6','west6','north6','border6','blocks6','joy6','fact7','expo7','market8','south8','north8','beach8']){
  for(const i of ST[area]?.links||[])linkPaths[area+'-'+i]=D.roads[i][2]
 }
 if(ST.east6)for(const i of [1063,2414,2425,2344,ST.east6.shore])linkPaths['east6-'+i]=D.roads[i][2]
@@ -126,6 +127,7 @@ if(ST.fact7){
  linkPaths.reservoirTurn=[...a,...b.slice(2)]
 }
 if(ST.terminal7)linkPaths.terminal7=D.roads[2228][2]
+for(const i of ST.south8?.local||[])linkPaths['south8-local-'+i]=D.roads[i][2]
 if(ST.exit7)linkPaths.exit7=D.roads[813][2]
 if(ST.seafood7)for(const i of [509,271,1994])linkPaths['seafood7-'+i]=D.roads[i][2]
 if(ST.lake6)linkPaths.lakeFront=D.roads[1062][2]

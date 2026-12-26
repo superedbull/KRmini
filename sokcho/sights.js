@@ -53,7 +53,21 @@ const sightTitle=o=>(o.n?o.n+'경 ':'')+o.name
 {
  const button=(kind,j,tag,name)=>'<button class="hop" data-'+kind+'="'+j+'"><span>'+tag+'</span>'+name+'</button>'
  $('hops').innerHTML='<div class="row"><h2>'+REGION.short+' 둘러보기</h2><span class="grow"></span><button id="hopClose" aria-label="장소 닫기">✕</button></div>'+
-  (REGION.id==='sokcho'?'<div id="coastChoices"><h3>움직이는 바다와 거리</h3>'+
+  (REGION.id==='sokcho'?'<div id="coastChoices"><h3>관광지 주차장</h3>'+
+   button('coast','marketpark','관광수산시장','대형주차장')+
+   button('coast','marketgate','수복로','시장 정문과 차단기')+
+   button('coast','marketbus','중앙시장로3길','버스 주차장')+
+   button('coast','beach1','속초해수욕장','제1공영주차장')+
+   button('coast','beach2','속초해수욕장','제2공영주차장')+
+   button('coast','parking','주차 따라가기','제2주차장 입·출차')+
+   '<h3>주차장 주변 도로</h3>'+
+   button('coast','onjeong','온정로1길','대광로제비앙 북쪽')+
+   button('coast','mart','온정로1길','상가와 주차열')+
+   button('coast','ssari','싸리재길','북쪽 진입부')+
+   button('coast','hutees','동명동','휴티스오션시티')+
+   button('coast','terminalrear','수복로259번길','터미널 뒤편')+
+   button('coast','alley105','번영로105번길','골목 교차로')+
+   '<h3>움직이는 바다와 거리</h3>'+
    button('coast','waves','해변','아침 윤슬과 파도')+
    ['dolphins','surf','cruise','guide'].map((k,i)=>button('coast',k,'따라가기',['돌고래 무리','파도 타기','유람선','깃발 관광단'][i])).join('')+
    '<h3>교량과 호텔, 골목길</h3>'+

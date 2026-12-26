@@ -139,6 +139,18 @@ const oceanLife=(()=>{
 // Presets follow the same simulation positions used by the renderer. Moving
 // the map or picking another destination releases tracking immediately.
 const coastViews={
+ marketpark:['관광수산시장 · 대형주차장',198,-.87,1.01,2,()=>[260,-1112]],
+ marketgate:['관광수산시장 · 정문',65,-1.16,.55,2,()=>[292,-1090]],
+ marketbus:['관광수산시장 · 버스 주차장',110,.92,.91,2,()=>[224,-1098]],
+ beach1:['속초해수욕장 · 제1공영주차장',198,-.16,1.12,0,()=>[1462,438]],
+ beach2:['속초해수욕장 · 제2공영주차장',173,-.38,1.19,0,()=>[1518,555]],
+ parking:['제2공영주차장 · 주차 따라가기',48,-.38,1.02,.5,t=>visitorParking.follow(t,1)],
+ onjeong:['온정로1길 · 대광로제비앙',395,-.17,1.25,0,()=>[480,1055]],
+ mart:['온정로1길 · 상가 주차열',169,-.18,1.08,0,()=>[595,1044]],
+ ssari:['싸리재길 · 북쪽 진입부',141,-.19,1.18,0,()=>[-2253,868]],
+ alley105:['번영로105번길 · 골목',146,-.27,1.09,0,()=>[173,-1768]],
+ hutees:['동명동 · 휴티스오션시티',172,-.45,.97,3,()=>[612,-1881]],
+ terminalrear:['동명동 · 수복로259번길',192,-.22,1.14,0,()=>[522,-1748]],
  terminalalley:['영랑로 · 터미널 뒤 골목',112,-.22,1.13,0,()=>[513,-2053]],
  expohotel:['엑스포로 · 체스터톤스',272,-.24,.81,7,()=>[-379,90]],
  expobridge:['엑스포1교 · 철새길',248,-.25,.94,0,()=>[-320,183]],
@@ -184,13 +196,19 @@ const coastViews={
  guide:['깃발 관광단',21,1.13,.50,1.25,tourCenter],
  ...Object.fromEntries(REGION.closeups.map(([key,,name,x,z,span,a,e,lift])=>[key,[name,span,a,e,lift,()=>[x,z]]]))
 }
+for(const coast of ['marketpark','beach1','beach2']){
+ const [name,,,,,where]=coastViews[coast],[x,z]=where()
+ landmarks.unshift({name,x,z,y:altitude(x,z),t:'landmark',coast})
+}
 for(const [coast,,name,x,z] of REGION.closeups){
  const existing=SIGHTS.find(s=>s.name===name)
  if(existing)existing.coast=coast
  else landmarks.unshift({name,x,z,y:altitude(x,z),t:'landmark',coast})
 }
 let coastFocus=null
+$('hops').insertAdjacentHTML('afterend','<div hidden role="status" id="parkingStatus" style="pointer-events:none;position:fixed;z-index:4;bottom:clamp(158px,25vh,214px);left:50%;transform:translateX(-50%);background:#083d38ed;color:white;font-weight:700;font-size:13px;border:1px solid #fff9;box-shadow:0 4px 16px #22373528;white-space:nowrap;padding:9px 16px;border-radius:20px"></div>')
 function followCoast(){
+ visitorParking.caption(simTime,coastFocus===coastViews.parking&&!move&&!eye&&!touring&&!rotating)
  if(!coastFocus)return
  if(move||eye||touring||rotating){coastFocus=null;return}
  ;[cam.x,cam.z]=coastFocus[5](simTime)
@@ -203,12 +221,15 @@ function visitCoast(key){
  if(activeTown||query.value||categoryEl.value){
   activeTown=query.value=categoryEl.value='';filter()
  }
+ coastFocus=null;visitorParking.caption(simTime,false)
+ if(key==='parking'||key==='beach2')visitorParking.focus(simTime,1)
+ if(key==='marketgate'||key==='marketpark')visitorParking.focus(simTime,0)
  if(key==='waves')timeSet([480,460,480,540][season])
  const preset=coastViews[key],[,span,a,e,lift,center]=preset,[x,z]=center(simTime)
  // Frame a long corridor along the longer edge of the viewport.
  const angle=key==='daegwang'?(off()?-1.34:.19):key==='cheonghak'?(off()?-.34:-1.92):a
  cam={x,z,a:angle,e,k:calcScale(off()?span*.81:span),px:0,py:0,lift}
- if(['dolphins','surf','cruise','guide'].includes(key))coastFocus=preset
+ if(['dolphins','surf','cruise','guide','parking'].includes(key))coastFocus=preset
  limit();prepareCamera();dirty=true
  return true
 }
