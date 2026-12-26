@@ -10,7 +10,7 @@ function indexTrafficLanes(D,ST){
   byName.get(name).push({line,id,one})
  })
  return ST.routes.map(([name,walk,w,one,coords],id)=>{
-  for(const area of [ST.west6,ST.north6,ST.border6,ST.joy6,ST.south5,ST.central5,ST.abai5])if(area?.refs?.[id])return area.refs[id]
+  for(const area of [ST.fact7,ST.expo7,ST.cheong7,ST.west6,ST.north6,ST.border6,ST.joy6,ST.south5,ST.central5,ST.abai5])if(area?.refs?.[id])return area.refs[id]
   if(ST.court?.route===id)return ST.court.refs
   if(ST.ureong?.route===id)return ST.ureong.refs
   const roads=byName.get(name)||[],refs=[]
@@ -82,7 +82,7 @@ module.exports=(s,patch,D,ST)=>{
   if(route.id===ST.court?.route&&!isFinite(a.bound))return courtStreet.pose(s,vehicle,lateral,a)
   if(D.cheongdaeRoad!=null&&route.id===66&&lo===0&&!isFinite(a.bound))return cheongdaeStreet.pose(s,lateral,a.w)
  }`],
- ['for(let path of routes){','for(let path of routes){\n  if(path.id===ST.court?.merged||ST.south5?.merged.includes(path.id)||ST.central5?.merged?.includes(path.id)||ST.west6?.merged?.includes(path.id)||ST.north6?.merged?.includes(path.id)||ST.border6?.merged?.includes(path.id)||ST.joy6?.merged?.includes(path.id))continue'],
+ ['for(let path of routes){','for(let path of routes){\n  if(path.id===ST.court?.merged||ST.south5?.merged.includes(path.id)||ST.central5?.merged?.includes(path.id)||ST.west6?.merged?.includes(path.id)||ST.north6?.merged?.includes(path.id)||ST.border6?.merged?.includes(path.id)||ST.joy6?.merged?.includes(path.id)||ST.fact7?.merged?.includes(path.id)||ST.expo7?.merged?.includes(path.id))continue'],
  ["t.y=altitude(x,z)+.018+(typeof overpassRise==='function'?overpassRise(x,z):0)",
   'const lift=deckLift(t.path,x,z);t.y=altitude(x,z)+lift+(lift>0?.10:.018)'],
  ["(typeof overpassRise==='function'?overpassRise(X,Z):0)",'deckLift(t.path,X,Z)',2]

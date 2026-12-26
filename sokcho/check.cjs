@@ -42,7 +42,10 @@ const check=String.raw`
  assert(!overlapsBuilding(b0[2],b0[3],1e5,.4,.4,.3))
  for(const [id,w] of Object.entries(ASPHALT)){
   const [,,line,n,,raw]=D.roads[id]
-  if(ST.lake6?.reserved?.[id]||ST.joy6?.reserved?.[id]||ST.east6?.reserved?.[id]||ST.west6?.reserved?.[id]||ST.blocks6?.reserved?.[id]){
+  if((ST.seafood7&&+id===271)||ST.cheong7?.passage?.[id]||ST.terminal7?.passage?.[id]){
+   assert(n===0&&w>=2.2&&w<raw,'passage '+id)
+  }else if((ST.fact7&&[ST.fact7.north,ST.fact7.south,1765].includes(+id))||
+    (ST.seafood7&&[509,1994].includes(+id))||ST.exit7?.reserved?.[id]||ST.expo7?.reserved?.[id]||ST.cheong7?.reserved?.[id]||ST.lake6?.reserved?.[id]||ST.joy6?.reserved?.[id]||ST.east6?.reserved?.[id]||ST.west6?.reserved?.[id]||ST.blocks6?.reserved?.[id]){
    assert(w>=n*3&&w<=raw&&n>=1,'width '+id+' '+[n,w,raw])
   }else if(ST.central5?.reserved[id]||ST.north6?.reserved?.[id]){
    assert(w<=raw&&w>=3.5*n&&n>=2)
@@ -52,7 +55,7 @@ const check=String.raw`
    assert(n>=1&&w>=3*n&&w<=raw)
   }else if([2171,2443,2449].includes(+id)&&ST.ureong){
    assert.equal(n,2);assert(w<raw&&w>=3*n)
-  }else assert(w<raw&&w>=3.5*n&&n>=2&&raw>5*n)
+  }else assert(w<raw&&w>=3.5*n&&n>=2&&raw>5*n,"Unexpected width "+[id,n,w,raw])
   assert.equal(roadWidths.get(line),sourceWidths?raw:w)
  }
  console.log('estimated road widths',Object.keys(ASPHALT).length)
@@ -113,9 +116,10 @@ const check=String.raw`
    assert.equal(crossings6.find(c=>c.x===x&&c.z===z)?.arms.length,4,"junction "+x)
   }
   for(const sign of ["대박문어유통","emart","뉴욕제과","부영2단지","bhc","원조춘천닭갈비","GOURMET PALACE","P₂","바다정원","CU"])assert(panels.some(p=>p.siteText===sign),sign)
-  const areas=[ST.south5,ST.central5,ST.abai5,ST.west6,ST.north6,ST.border6,ST.joy6].filter(o=>o?.refs)
+  const areas=[ST.south5,ST.central5,ST.abai5,ST.west6,ST.north6,ST.border6,ST.joy6,ST.fact7,ST.expo7,ST.cheong7].filter(o=>o?.refs)
   const targets=new Map([ST.south5.cheongdae,ST.south5.oncheon,ST.quay5.end,
-   ST.abai5.portLink,2454,ST.abai5.west,...ST.central5.links,1062,1063,2414,2425,2344,ST.east6.shore,...ST.west6.links,...ST.north6.links,...ST.border6.links,...ST.joy6.links].map(i=>[i,0]))
+   ST.abai5.portLink,2454,ST.abai5.west,...ST.central5.links,1062,1063,2414,2425,2344,ST.east6.shore,...ST.west6.links,...ST.north6.links,...ST.border6.links,...ST.joy6.links,
+   1717,1765,...ST.fact7.links,795,801,796,813].map(i=>[i,0]))
   for(const area of areas){
    for(const id of area.merged||[])assert(!traffic.some(t=>t.path.id===id))
    for(const [id,refs] of Object.entries(area.refs)){
@@ -215,6 +219,17 @@ const check=String.raw`
   query.value='';filter()
   assert(bridgeSections.length>0)
   for(const b of fineRoads){
+   if(ST.expo7&&b.id===796&&!sourceWidths){
+    const pieces=groundRoads.filter(t=>t.id===796)
+    assert.equal(pieces.length,2)
+    assert(pieces.every(t=>t.z>=237||t.v<=148))
+    continue
+   }
+   if(ST.fact7&&b.id===668){
+    const pieces=groundRoads.filter(t=>t.id===668)
+    assert.deepEqual(pieces.map(t=>t.a),[b.a.slice(0,20),b.a.slice(22)])
+    continue
+   }
    if(!bridgeIds.has(b.id)||b.n!==4)assert(groundRoads.includes(b))
    else for(const t of groundRoads.filter(t=>t.id===b.id))assert(t.v<=bridgeBounds.z||t.z>=bridgeBounds.v)
   }

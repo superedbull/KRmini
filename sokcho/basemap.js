@@ -110,7 +110,11 @@ function roadPaint(g,near,x,z,size,overview,density){
  // Keep thin paint visible from far away without widening it up close.
  const hair=clamp(.75/density,.13,.5)
  if(!overview&&density>.55)for(const b of segments){
-  if(b.w<6||uniformRoads&&b.k==='motorway')continue
+  if(uniformRoads&&b.k==='motorway'){
+   if(b.id===668&&ST.fact7)fact7Street.approach(b.a,stroke,hair)
+   continue
+  }
+  if(b.w<6)continue
   const n=b.n
   for(const side of [-1,1])stroke(b.a,side*(b.w*.5-.3),hair,b.w>=8?'#e9e6da':'#d8d5c8')
   // Exactly n-1 boundaries. A two-way road with an odd lane count has
@@ -127,7 +131,7 @@ function roadPaint(g,near,x,z,size,overview,density){
  if(uniformRoads&&near(approachRoad.bounds))approachRoad.draw(g,stroke,density)
  if(uniformRoads&&near(cheongdaeStreet.bounds))cheongdaeStreet.draw(g,stroke,density)
  if(uniformRoads&&near(courtStreet.bounds))courtStreet.draw(g,stroke,density)
- if(typeof quay5Street!=='undefined')for(const area of [quay5Street,south5Street,central5Street,abai5Street,lake6Street,west6Street,north6Street,border6Street,blocks6Street,joy6Street]){
+ if(typeof quay5Street!=='undefined')for(const area of [quay5Street,south5Street,central5Street,abai5Street,lake6Street,west6Street,north6Street,border6Street,blocks6Street,joy6Street,fact7Street,expo7Street,cheong7Street]){
   if(near(area.bounds))area.draw(g,stroke,density)
  }
  if(typeof harringtonStreet!=='undefined'&&near(harringtonStreet.bounds))harringtonStreet.draw(g,stroke,density)

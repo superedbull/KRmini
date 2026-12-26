@@ -70,7 +70,7 @@ resize();city();indexEstates();buildStreetMap();filter()
 assert(gl===stub)
 renderer=makeGL()
 buf=new Float32Array(27*62000);ptr=0
-for(const k of (typeof coastViews==='undefined'?['home']:['gyodong','border','yeongrang','lake','dolphins','surf','guide','waves'])){
+for(const k of (typeof coastViews==='undefined'?['home']:['gyodong','border','yeongrang','lake','dolphins','surf','guide','waves','expohotel','expobridge','expojunction','fact','factbridge','clinic','gongbang','terminalalley'])){
  if(k!=='home')assert(visitCoast(k))
  for(let i=0;i<6;i++){
   if(i===1)interactUntil=Infinity

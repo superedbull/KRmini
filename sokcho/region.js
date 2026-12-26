@@ -16,6 +16,7 @@ const campusViews=[]
 }
 function walkHeight(x,z){
  let y=altitude(x,z)
+ if(typeof expo7Street!=='undefined')y+=expo7Street.lift(x,z)
  if(typeof bridgeRoute!=='undefined'&&deckLevel(z)>y&&nearestAlong(bridgeRoute,x,z)[1]<bridgeRoute.w*.5+.7)y=deckLevel(z)+.06
  return typeof arrivalHeight==='function'?arrivalHeight(x,z,y):y
 }
