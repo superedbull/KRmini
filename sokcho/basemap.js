@@ -80,6 +80,7 @@ function roadPaint(g,near,x,z,size,overview,density){
  const segments=(typeof bridgeRoads==='function'?bridgeRoads(g,near):fineRoads).filter(b=>!b.trail&&(uniformRoads||b.k!=='motorway')&&
   !(uniformRoads&&typeof ST!=='undefined'&&ST.abai5&&(b.id===2454||b.id===ST.abai5.west))&&near(b))
  if(typeof abai5Street!=='undefined'&&near(abai5Street.bounds))abai5Street.ground(g)
+ if(typeof lake6Street!=='undefined'&&near(lake6Street.bounds))lake6Street.ground(g)
  if(typeof quay5Street!=='undefined'&&near(quay5Street.bounds))quay5Street.ground(g)
  const stroke=(a,offset,w,col,dash)=>{
   g.beginPath();g.setLineDash(dash||[])
@@ -126,7 +127,7 @@ function roadPaint(g,near,x,z,size,overview,density){
  if(uniformRoads&&near(approachRoad.bounds))approachRoad.draw(g,stroke,density)
  if(uniformRoads&&near(cheongdaeStreet.bounds))cheongdaeStreet.draw(g,stroke,density)
  if(uniformRoads&&near(courtStreet.bounds))courtStreet.draw(g,stroke,density)
- if(typeof quay5Street!=='undefined')for(const area of [quay5Street,south5Street,central5Street,abai5Street]){
+ if(typeof quay5Street!=='undefined')for(const area of [quay5Street,south5Street,central5Street,abai5Street,lake6Street,west6Street,north6Street,border6Street,blocks6Street,joy6Street]){
   if(near(area.bounds))area.draw(g,stroke,density)
  }
  if(typeof harringtonStreet!=='undefined'&&near(harringtonStreet.bounds))harringtonStreet.draw(g,stroke,density)
