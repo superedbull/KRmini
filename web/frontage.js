@@ -68,6 +68,8 @@ function businessFronts(face,b,i){
 }
 function drawBoard(p,c){
  const g=c.getContext('2d'),R=c.width
+ // [NG-07b] Always reset transform & clear reused slot canvas cleanly before drawing
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,R,R)
  g.setTransform(R,0,0,R,0,0)
  const fill=(x,y,w,h,v)=>{g.fillStyle=v;g.fillRect(x,y,w,h)}
  function textFit(s,x,y,w,h,color,face='sans-serif'){
@@ -205,7 +207,8 @@ function addBoards(){
  // [NG-02] O(1) persistent sign slot lookup + unchanged stillMesh skip (eliminates O(N^2) slice/some & redundant uploads)
  const keepBig=new Set(),keepSmall=new Set()
  for(let j=0;j<topN;j++){if(j<4)keepBig.add(candidates[j].p.id);else keepSmall.add(candidates[j].p.id)}
- let newPainted=0,deferred=false
+ let newBytes=0,deferred=false
+ const blockPaint=gl&&((typeof isInteracting==='function'&&isInteracting())||(typeof frameHeavyUsed!=='undefined'&&frameHeavyUsed)||patchMap.staging)
  const chosen=[]
  for(let j=0;j<topN;j++){
   const p=candidates[j].p,big=j<4,lo=big?0:4,hi=big?4:44
@@ -221,15 +224,19 @@ function addBoards(){
   if(slot<0)continue
   const R=big?1024:512,left=big?slot*1024:(slot-4)%8*512,top=big?0:1024+floor((slot-4)/8)*512
   if(artSlots[slot]?.id!==p.id){
-   // [OPT-06] + [NG-05] + [NG-07] Skip synchronous 2D sign rasterization during drag/rotate or when heavy frame budget is spent
-   if(gl&&(newPainted>=3||(typeof isInteracting==='function'&&isInteracting())||(typeof frameHeavyUsed!=='undefined'&&frameHeavyUsed))){deferred=true;continue}
+   // [NG-07b] Match paint budget to same-frame GPU upload budget (1 big 4MB OR <=2 small 2MB) and skip while staging/interacting so quads NEVER point to un-uploaded/stale atlas slots!
+   const szBytes=R*R*4
+   if(gl&&(blockPaint||(newBytes>0&&newBytes+szBytes>2*1024*1024))){deferred=true;continue}
    const old=artSlots[slot]
    if(old&&boardSlotMap.get(old.id)===slot)boardSlotMap.delete(old.id)
    let c=old?.canvas||canvasOf(R)
    drawBoard(p,c)
-   artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,R}
+   artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,R,justPainted:true}
    boardSlotMap.set(p.id,slot)
-   newPainted+=big?2:1
+   newBytes+=szBytes
+  }else if(gl&&artSlots[slot].dirty){
+   // Safety guard: never emit a quad for a slot whose previous upload is still pending
+   deferred=true;continue
   }
   chosen.push(p,slot,R,left,top)
   if(p.venue==='brand/martPoster'){
@@ -241,11 +248,11 @@ function addBoards(){
   }
  }
  boardsDeferred=deferred
- if(deferred)requestAnimationFrame(()=>{stillFrame='';dirty=true})
+ if(deferred&&!(typeof isInteracting==='function'&&isInteracting()))requestAnimationFrame(()=>{stillFrame='';dirty=true})
  if(gl){
   let sig=''
   for(let i=0;i<chosen.length;i+=5)sig+=chosen[i].id+':'+chosen[i+1]+','
-  if(sig===lastBoardsSig&&newPainted===0)return false
+  if(sig===lastBoardsSig&&newBytes===0)return false
   lastBoardsSig=sig
  }
  for(let i=0;i<chosen.length;i+=5){
@@ -402,19 +409,19 @@ function bindArtwork(g,u,artProg,gndProg){
     }else{eyeStripLayer=-1;eyeStripY=0}
    }
   }
-  // Upload sign artSlots within unified <=4 MB/frame budget (after ground strips so ground entry never starves).
+  // [NG-07b] Always upload any sign just painted this frame BEFORE drawCity() draws stillMesh (zero stale-slot flicker!)
   let moreArt=false
   const activeGest=typeof isInteracting==='function'&&isInteracting()
   g.activeTexture(g.TEXTURE3)
   for(let s of artSlots)if(s?.dirty&&s.id>=0){
-   if(activeGest){moreArt=true;break}
    const szBytes=s.R*s.R*4
-   if(uploadedBytes>0&&uploadedBytes+szBytes>2*1024*1024){moreArt=true;break}
-   g.texSubImage2D(g.TEXTURE_2D,0,s.left,s.top,g.RGBA,g.UNSIGNED_BYTE,s.canvas);s.dirty=false;artUploaded=true
+   if(!s.justPainted&&(activeGest||(uploadedBytes>0&&uploadedBytes+szBytes>4*1024*1024))){moreArt=true;continue}
+   g.texSubImage2D(g.TEXTURE_2D,0,s.left,s.top,g.RGBA,g.UNSIGNED_BYTE,s.canvas)
+   s.dirty=false;s.justPainted=false;artUploaded=true
    uploadedBytes+=szBytes
   }
-  if(artUploaded)stillRevision++
-  if(moreArt)requestAnimationFrame(()=>{dirty=true})
+  if(artUploaded){stillRevision++;if(boardsDeferred)stillFrame=''}
+  if(moreArt&&!activeGest)requestAnimationFrame(()=>{stillFrame='';dirty=true})
   let moreEye=false
   if(activeLevels===4)for(let i=0;i<4;i++)if(!layers[i]?.canvas||layers[i]?.dirty){moreEye=true;break}
   patchMap.staging=stageSlot>=0||eyeStripLayer>=0||moreEye||moreArt
