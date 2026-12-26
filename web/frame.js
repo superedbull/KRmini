@@ -35,9 +35,12 @@ function cameraRows(data,margin,eyeRange,high=55){
 }
 // A route is a conservative bounding box for every car moving along it.
 // Off-screen agents keep their clock, spacing, stops and queue positions.
+// [NG-06] Maintain visibleRoutes list so moving() iterates only on-screen routes instead of all 1,200+ vehicles
+const visibleRoutes=[]
 function routesInView(){
  if(routeFrame===stillFrame&&routeFrame!=='')return
  routeFrame=stillFrame
+ visibleRoutes.length=0
  for(let r of routes){
   if(!r.bounds){
    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
@@ -56,6 +59,7 @@ function routesInView(){
    const b=((abs(si)*h+abs(co)*v)*sp+90*cp)*scale+90
    r.onScreen=u>=-a&&u<=width+a&&w>=-b&&w<=heightPx+b
   }
+  if(r.onScreen)visibleRoutes.push(r)
  }
 }
 let routeFrame=''

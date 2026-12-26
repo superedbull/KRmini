@@ -54,6 +54,34 @@ function reservedUI(){
  }
  return hudBounds
 }
+// [NG-06] Offscreen bitmap sprite cache + width cache for 2D estate/road labels (eliminates per-frame roundRect/strokeText/measureText)
+const labelWidthCache=new Map(),labelSpriteCache=new Map()
+function getLabelSprite(name,apt,small,font){
+ const key=(apt?'A':'R')+'|'+(small?1:0)+'|'+dpr+'|'+name
+ let spr=labelSpriteCache.get(key)
+ if(spr)return spr
+ if(labelSpriteCache.size>512)labelSpriteCache.clear()
+ const tmp=canvasOf(1,1),tg=tmp.getContext('2d')
+ tg.font=font
+ const tw=tg.measureText(name).width
+ const hw=ceil(tw*.5+(apt?10:4))
+ const padX=apt?4:6,W=hw*2+padX*2,H=apt?32:26
+ const ox=hw+padX,oy=apt?14:13
+ const c=canvasOf(max(1,ceil(W*dpr)),max(1,ceil(H*dpr))),g=c.getContext('2d')
+ g.setTransform(dpr,0,0,dpr,0,0)
+ g.font=font;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round'
+ if(apt){
+  g.fillStyle='#163d452b';g.beginPath();g.roundRect(ox-hw,oy-10,hw*2,24,8);g.fill()
+  g.fillStyle='#fcfffcf5';g.beginPath();g.roundRect(ox-hw,oy-12,hw*2,24,8);g.fill()
+  g.fillStyle='#154b45';g.fillText(name,ox,oy+.5)
+ }else{
+  g.strokeStyle='#ffffffe8';g.lineWidth=4;g.strokeText(name,ox,oy)
+  g.fillStyle='#294748';g.fillText(name,ox,oy)
+ }
+ spr={c,w:W,h:H,ox,oy,hw}
+ labelSpriteCache.set(key,spr)
+ return spr
+}
 function drawEstateLabels(c,small){
  const reserved=posterBounds?[...reservedUI(),posterBounds]:reservedUI()
  let stamp=stillFrame+'|'+estateFocus+'|'+hudKey
@@ -86,7 +114,10 @@ function drawEstateLabels(c,small){
   }
   opts.sort((a,b)=>a.priority-b.priority)
   function add(o){
-   const y=o.y,w=c.measureText(o.name).width*.5+(o.apt?10:4)
+   const y=o.y,wk=(small?1:0)+'|'+o.name
+   let tw=labelWidthCache.get(wk)
+   if(tw===undefined){tw=c.measureText(o.name).width;labelWidthCache.set(wk,tw)}
+   const w=tw*.5+(o.apt?10:4)
    const x=o.apt?clamp(o.x,pad+w+1,width-w-(y<379?86:pad+1)):o.x
    if(o.apt&&abs(x-o.x)>w+36)return
    if(x-w<pad||x+w>width-pad||y<27||y>heightPx-(small?142:99))return
@@ -116,15 +147,14 @@ function drawEstateLabels(c,small){
     c.lineWidth=1.5;c.strokeStyle='#214b46be'
     c.beginPath();c.moveTo(x,y+10);c.lineTo(o.anchor,y+o.lift+16);c.stroke()
    }
-   c.fillStyle='#163d452b';c.beginPath();c.roundRect(x-w,y-10,w*2,24,8);c.fill()
-   c.fillStyle='#fcfffcf5';c.beginPath();c.roundRect(x-w,y-12,w*2,24,8);c.fill()
+   const spr=getLabelSprite(o.name,true,small,font)
+   c.drawImage(spr.c,x-spr.ox,y-spr.oy,spr.w,spr.h)
    let tip=clamp(o.anchor,x-w+10,x+w-10)
-   c.beginPath();c.moveTo(tip-4,y+11);c.lineTo(tip,y+16);c.lineTo(tip+4,y+11);c.fill()
-   c.fillStyle='#154b45';c.fillText(o.name,x,y+.5)
+   c.fillStyle='#fcfffcf5';c.beginPath();c.moveTo(tip-4,y+11);c.lineTo(tip,y+16);c.lineTo(tip+4,y+11);c.fill()
    hits.push([x-w,y-12,x+w,y+12,{b:o.p.i,x:o.p.x,z:o.p.z,y:o.p.y}])
   }else{
-   c.strokeStyle='#ffffffe8';c.lineWidth=4;c.strokeText(o.name,x,y)
-   c.fillStyle='#294748';c.fillText(o.name,x,y)
+   const spr=getLabelSprite(o.name,false,small,font)
+   c.drawImage(spr.c,x-spr.ox,y-spr.oy,spr.w,spr.h)
   }
  }
 }

@@ -170,14 +170,25 @@ function drawBoard(p,c){
  if(p.brand)brandFace(g,p.brand,t,fill,textFit)
  if(fl>1){fill(.81,.788,.16,.145,tone);textFit(fl+'F',.89,.865,.128,.089,ink)}
 }
-let posterBounds=null,lastBoardsSig=''
+let posterBounds=null,lastBoardsSig='',lastRankYaw=1e9,lastRankPitch=1e9,lastRankX=1e9,lastRankZ=1e9,lastRankScale=0,lastRankEye=-1,boardsDeferred=false
 const boardSlotMap=new Map()
 function addBoards(){
- posterBounds=null
  if(!eye&&scale<.67){
+  posterBounds=null
   if(gl&&lastBoardsSig==='')return false
-  lastBoardsSig='';return true
+  lastBoardsSig='';lastRankScale=0;return true
  }
+ // [NG-06] Angle/position hysteresis skips redundant sign re-ranking on micro-rotation frames (GPU already projects world-space quads!)
+ const eyeFlag=eye?1:0
+ if(gl&&!boardsDeferred&&lastBoardsSig!==''&&eyeFlag===lastRankEye){
+  const moveLim=eye?7:32/max(.25,scale)
+  const dYaw=abs(Math.atan2(sin(yaw-lastRankYaw),cos(yaw-lastRankYaw)))
+  if(dYaw<.075&&abs(pitch-lastRankPitch)<.055&&abs(scale-lastRankScale)<lastRankScale*.07&&hypot(centerX-lastRankX,centerZ-lastRankZ)<moveLim){
+   return false
+  }
+ }
+ lastRankYaw=yaw;lastRankPitch=pitch;lastRankX=centerX;lastRankZ=centerZ;lastRankScale=scale;lastRankEye=eyeFlag
+ posterBounds=null
  let candidates=[]
  for(let p of cameraRows(panels,80,540,175)){
   let u=p.x-centerX,v=p.z-centerZ
@@ -229,6 +240,7 @@ function addBoards(){
     posterBounds={left:min(...xs),right:max(...xs),top:min(...ys),bottom:max(...ys)}
   }
  }
+ boardsDeferred=deferred
  if(deferred)requestAnimationFrame(()=>{stillFrame='';dirty=true})
  if(gl){
   let sig=''

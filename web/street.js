@@ -52,6 +52,7 @@ let motion=true,simTime=0,rate=1,focusCar=null
 function trafficSetup(){
  for(let path of routes){
   const walk=path.walk
+  path.cars=[]
   let count=min(path===mainRoad?82:walk?4:18,max(1,floor(path.len/(walk?92:path===mainRoad?41:100))))
   for(let j=0;j<count;j++){
    let sign=path.one||j%2===1?1:-1,lane=path===mainRoad?(j>>1)%3:0
@@ -59,7 +60,8 @@ function trafficSetup(){
    let start=(j+.12+rand()*.48)*path.len/count
    if(bus)lane=2
    let shift=walk?.36:bus?7.9:path.one?0:path===mainRoad?1.62+lane*3.3:path.w>9?path.w*.26:1.35
-   traffic.push({path,bus,walk,sign,start,shift:sign*shift,speed:walk?1.08+rand()*.38:bus?9:path===mainRoad?13.7-lane*1.4:path.w>9?10.1:6.7,col:bus?busOrange:cars[floor(rand()*cars.length)],id:traffic.length})
+   const car={path,bus,walk,sign,start,shift:sign*shift,speed:walk?1.08+rand()*.38:bus?9:path===mainRoad?13.7-lane*1.4:path.w>9?10.1:6.7,col:bus?busOrange:cars[floor(rand()*cars.length)],id:traffic.length,gS:-1e9,gVal:0,bVal:0,clipS:-1e9,clipHit:false}
+   traffic.push(car);path.cars.push(car)
   }
  }
  const lead=traffic.find(t=>t.bus)
@@ -104,10 +106,16 @@ function carMesh(t,staticPass=false){
   const {x,y,z,a}=t
   let grade=0,bank=0
   if(eye||scale>=1.42){
-   const C=cos(a),S=sin(a),d=1.4
-   const deck=(u,v)=>{const X=x+C*u-S*v,Z=z+S*u+C*v;return altitude(X,Z)+(typeof overpassRise==='function'?overpassRise(X,Z):0)}
-   grade=clamp(t.slope??((deck(d,0)-deck(-d,0))/(2*d)),-.25,.25)
-   bank=t.slope!=null?0:clamp((deck(0,.9)-deck(0,-.9))/1.8,-.08,.08)
+   // [NG-06] Cache vehicle terrain grade/bank for 2m travel (at 200 FPS a car moves 0.06m/frame -> 96% fewer altitude() calls!)
+   if(t.slope!=null){grade=clamp(t.slope,-.25,.25);bank=0}
+   else if(abs(t.s-t.gS)<2.0){grade=t.gVal;bank=t.bVal}
+   else{
+    const C=cos(a),S=sin(a),d=1.4
+    const deck=(u,v)=>{const X=x+C*u-S*v,Z=z+S*u+C*v;return altitude(X,Z)+(typeof overpassRise==='function'?overpassRise(X,Z):0)}
+    grade=clamp((deck(d,0)-deck(-d,0))/(2*d),-.25,.25)
+    bank=clamp((deck(0,.9)-deck(0,-.9))/1.8,-.08,.08)
+    t.gS=t.s;t.gVal=grade;t.bVal=bank
+   }
   }
   if(abs(bank)<.015){
    const dst=far?movingCarFar:med?movingCarMed:(hashUnit(t.id??floor(x*831+z*17))<.37?movingCarNearSuv:movingCarNearSedan)
@@ -210,17 +218,26 @@ function carBody(t){
 function moving(){
  ptr=0;carHits.length=0;movingCarFar.length=0;movingCarMed.length=0;movingCarNearSedan.length=0;movingCarNearSuv.length=0
  routesInView()
- for(let t of traffic){
-  if(t!==focusCar&&(!t.path.onScreen||t.walk&&!eye&&scale<.59))continue
+ const skipWalk=!eye&&scale<.59,hasWest=typeof infillWest!=="undefined"&&infillWest
+ const processCar=t=>{
   placeCar(t,true)
-  if(t.blocked)continue
+  if(t.blocked)return
   let [x,y]=project(t.x,t.y+1,t.z)
-  if(x< -85||x>width+85||y< -85||y>heightPx+85||(!eye&&scale<.59&&t.walk))continue
-  if(eye&&hypot(eye.x-t.x,eye.z-t.z)>800)continue
-  if(typeof infillWest!=="undefined"&&infillWest&&(onRamp(t.x,t.z)||vehicleClips(t.x,t.z,t.a,t.bus,t.walk))){t.blocked=true;continue}
+  if(x< -85||x>width+85||y< -85||y>heightPx+85)return
+  if(eye&&hypot(eye.x-t.x,eye.z-t.z)>800)return
+  if(hasWest){
+   if(abs(t.s-t.clipS)>=1.2){t.clipS=t.s;t.clipHit=!!(onRamp(t.x,t.z)||vehicleClips(t.x,t.z,t.a,t.bus,t.walk))}
+   if(t.clipHit){t.blocked=true;return}
+  }
   carMesh(t)
   if(!eye&&!t.walk&&scale>.85)carHits.push([x,y,t])
  }
+ for(let r of visibleRoutes){
+  if(r.walk&&skipWalk)continue
+  const list=r.cars
+  for(let i=0;i<list.length;i++)processCar(list[i])
+ }
+ if(focusCar&&!focusCar.path.onScreen)processCar(focusCar)
  scenery()
  lampAnimation()
  if(railOn)ktxTraffic(simTime)

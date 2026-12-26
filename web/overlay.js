@@ -3,6 +3,8 @@ let hits=[],dots=[],skyCacheKey=''
 function inBox(x,y,a){return x>=a[0]&&y>=a[1]&&x<=a[2]&&y<=a[3]}
 // [OPT-06] #sky 2D 배경 그라데이션 캐싱으로 중복 fillRect 제거(docs/ENGINE_OPTIMIZATION.md)
 function baseMap(L){
+ // [NG-06] In WebGL2 (alpha:false), sky is rendered directly by GPU skyProg (eliminates #sky 2D layer compositing)
+ if(gl){if(!back.hidden)back.hidden=true;return}
  const s1=L.sky1.map(round).join(','),s2=L.sky2.map(round).join(',')
  if(eye){
   const line=round(sy-focal*Math.tan(eye.e))

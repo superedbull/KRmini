@@ -40,7 +40,8 @@ function spire(x,y,z,r,h,m,n=6,tw=0){
  let base=ring(x,y,z,r,r,n,tw);for(let i=0;i<n;i++)tri(base[i],base[(i+1)%n],[x,y+h,z],m)
 }
 const world=$('scene'),back=$('sky'),bg=back.getContext('2d')
-let gl=world.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:false,premultipliedAlpha:true})
+// [NG-06] alpha:false unlocks Windows DirectComposition zero-copy flip presentation (sky moved to GPU pass)
+let gl=world.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:false})
 let width,heightPx,dpr,cam,frameView,season=0,minutes=870,skyKey='',mapKey='',yaw,pitch,scale,centerX,centerZ,sx,sy,co,si,cp,sp,view
 const colorRGB=int=>[int>>16,(int>>8)&255,int&255],blend=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t))
 function daylight(){
@@ -526,8 +527,40 @@ function makeGL(){
   return p
  }
  const fsEmpty='#version 300 es\nprecision highp float;void main(){}'
- let staticProg=linkAsync(vs,fsStatic),dynProg=linkAsync(vs,fsDyn),groundProg=linkAsync(vs,fsGround),cutoutProg=linkAsync(vs,fsCutout),treeInstProg=linkAsync(vsTreeInst,fsStatic),treeShadowProg=linkAsync(vsTreeShadow,fsEmpty),carInstProg=linkAsync(vsCarInst,fsDyn),billboardProg=linkAsync(vsBillboard,fsBillboard),shadow=linkAsync('#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 pos;layout(location=3) in vec3 offsetRail;'+uboSnippet+'void main(){gl_Position=light*vec4(pos+offsetRail,1.);}',fsEmpty)
- const progs=[staticProg,dynProg,groundProg,cutoutProg,treeInstProg,treeShadowProg,carInstProg,billboardProg,shadow]
+ // [NG-06] Fullscreen GPU sky pass (z=1.0, Early-Z skips covered pixels, enables alpha:false swapchain)
+ const vsSky=`#version 300 es
+ precision highp float;
+ out vec2 uv;
+ void main(){
+  vec2 v=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+  uv=vec2(v.x*.5+.5,.5-v.y*.5);
+  gl_Position=vec4(v,1.,1.);
+ }`
+ const fsSky=`#version 300 es
+ precision highp float;
+ in vec2 uv;
+ uniform vec3 uSky1,uSky2;
+ uniform vec4 uSkyCfg; // x=horizonV, y=isEye, z=nightStars, w=aspect
+ out vec4 color;
+ void main(){
+  float v=clamp(uv.y,0.,1.);
+  vec3 c;
+  if(uSkyCfg.y>.5){
+   float h=uSkyCfg.x;
+   if(v<h){
+    c=mix(uSky1,uSky2,v/max(.001,h));
+    if(uSkyCfg.z>.5){
+     vec2 cell=floor(vec2(uv.x*180.,v*100.));
+     float r=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
+     if(r>.994)c=mix(c,vec3(1.),.6);
+    }
+   }else c=mix(uSky1,uSky2,v);
+  }else c=mix(uSky1,uSky2,v);
+  color=vec4(c,1.);
+ }`
+ let staticProg=linkAsync(vs,fsStatic),dynProg=linkAsync(vs,fsDyn),groundProg=linkAsync(vs,fsGround),cutoutProg=linkAsync(vs,fsCutout),treeInstProg=linkAsync(vsTreeInst,fsStatic),treeShadowProg=linkAsync(vsTreeShadow,fsEmpty),carInstProg=linkAsync(vsCarInst,fsDyn),billboardProg=linkAsync(vsBillboard,fsBillboard),shadow=linkAsync('#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 pos;layout(location=3) in vec3 offsetRail;'+uboSnippet+'void main(){gl_Position=light*vec4(pos+offsetRail,1.);}',fsEmpty),skyProg=linkAsync(vsSky,fsSky)
+ const progs=[staticProg,dynProg,groundProg,cutoutProg,treeInstProg,treeShadowProg,carInstProg,billboardProg,shadow,skyProg]
+ const skyVAO=G.createVertexArray()
  const frameUBO=new Float32Array(64),frameUBOBuf=G.createBuffer()
  G.bindBuffer(G.UNIFORM_BUFFER,frameUBOBuf)
  G.bufferData(G.UNIFORM_BUFFER,frameUBO.byteLength,G.DYNAMIC_DRAW)
@@ -594,6 +627,9 @@ function makeGL(){
  const detailVAOs=detailBufs.map(b=>makeVAO36(b)),stillVAOs=stillRing.map(b=>makeVAO36(b)),nearStaticVAOs=nearStaticRing.map(b=>makeVAO36(b)),movingVAOs=movingRing.map(b=>makeVAO36(b))
  const partition=partitionCity(buf,ptr)
  const multi=G.getExtension('WEBGL_multi_draw')
+ // [NG-06] Multi-draw instanced base-instance collapses 15-20 sector instanced draw calls into 1 single GPU call!
+ const multiInst=G.getExtension('WEBGL_multi_draw_instanced_base_vertex_base_instance')
+ const miFirsts=new Int32Array(512),miCounts=new Int32Array(512),miInstCounts=new Int32Array(512),miBaseInst=new Int32Array(512)
  const starts=new Int32Array(partition.list.length),sizes=new Int32Array(partition.list.length)
  {
   const src=partition.packed
@@ -785,16 +821,22 @@ function makeGL(){
   G.bindBuffer(G.ARRAY_BUFFER,movingNearSedanRing[i]);G.bufferData(G.ARRAY_BUFFER,movingCarBuf.byteLength,G.STREAM_DRAW)
   G.bindBuffer(G.ARRAY_BUFFER,movingNearSuvRing[i]);G.bufferData(G.ARRAY_BUFFER,movingCarBuf.byteLength,G.STREAM_DRAW)
  }
- // [NG-01] Static-VBO 2-level Sector BVH (640m macro-sectors over 160m cells) -> zero per-frame copy/upload!
+ // [NG-01] + [NG-06] Morton Z-order 2-level Sector BVH (640m macro-sectors over 160m cells) -> contiguous runs!
+ function morton2D(x,y){
+  x=(x|(x<<4))&0x0f0f;x=(x|(x<<2))&0x3333;x=(x|(x<<1))&0x5555
+  y=(y|(y<<4))&0x0f0f;y=(y|(y<<2))&0x3333;y=(y|(y<<1))&0x5555
+  return x|(y<<1)
+ }
  function buildInstCells(items,packItem,vbo,cellSize=160){
   const groups=new Map(),keys=new Int32Array(items.length)
   for(let i=0;i<items.length;i++){
    const it=items[i],cx=floor(it[0]/cellSize)+256,cz=floor(it[2]/cellSize)+256
    const sx=cx>>2,sz=cz>>2,lx=cx&3,lz=cz&3
-   const id=((sx*128+sz)*16)+lx*4+lz
+   const mSec=morton2D(sx&255,sz&255),mLoc=morton2D(lx,lz)
+   const id=(mSec<<4)|mLoc
    keys[i]=id
    let q=groups.get(id)
-   if(!q){q={id,secKey:sx*128+sz,count:0,l:Infinity,r:-Infinity,b:Infinity,t:-Infinity,f:Infinity,d:-Infinity};groups.set(id,q)}
+   if(!q){q={id,secKey:mSec,count:0,l:Infinity,r:-Infinity,b:Infinity,t:-Infinity,f:Infinity,d:-Infinity};groups.set(id,q)}
    q.count++
    const x=it[0],y=it[1],z=it[2],rad=it[3]*2.2
    if(x-rad<q.l)q.l=x-rad;if(x+rad>q.r)q.r=x+rad;if(y-rad<q.b)q.b=y-rad;if(y+rad*2>q.t)q.t=y+rad*2;if(z-rad<q.f)q.f=z-rad;if(z+rad>q.d)q.d=z+rad
@@ -868,9 +910,18 @@ function makeGL(){
   return runs
  }
  function drawInstRuns(vao,vbo,vertCount,runs,locA,locB){
-  if(!runs.length)return
-  G.bindVertexArray(vao);G.bindBuffer(G.ARRAY_BUFFER,vbo)
-  for(let i=0;i<runs.length;i++){
+  const n=runs.length
+  if(!n)return
+  G.bindVertexArray(vao)
+  if(multiInst&&n<=miFirsts.length){
+   for(let i=0;i<n;i++){
+    miFirsts[i]=0;miCounts[i]=vertCount;miInstCounts[i]=runs[i][1];miBaseInst[i]=runs[i][0]
+   }
+   multiInst.multiDrawArraysInstancedBaseInstanceWEBGL(G.TRIANGLES,miFirsts,0,miCounts,0,miInstCounts,0,miBaseInst,0,n)
+   return
+  }
+  G.bindBuffer(G.ARRAY_BUFFER,vbo)
+  for(let i=0;i<n;i++){
    const start=runs[i][0],count=runs[i][1]
    G.vertexAttribPointer(locA,4,G.FLOAT,false,24,start*24)
    G.vertexAttribPointer(locB,2,G.FLOAT,false,24,start*24+16)
@@ -1281,6 +1332,13 @@ function makeGL(){
     G.useProgram(billboardProg)
     drawInstRuns(billVAO,billInstBuf,6,billRuns,1,2)
    }
+   // [NG-06] 6) GPU fullscreen sky gradient at z=1.0 (Early-Z skips all covered pixels, enables alpha:false zero-copy flip!)
+   G.useProgram(skyProg)
+   G.uniform3f(u('uSky1',skyProg),L.sky1[0]/255,L.sky1[1]/255,L.sky1[2]/255)
+   G.uniform3f(u('uSky2',skyProg),L.sky2[0]/255,L.sky2[1]/255,L.sky2[2]/255)
+   const hNorm=eye?clamp((sy-focal*Math.tan(eye.e))/heightPx,0,1):1
+   G.uniform4f(u('uSkyCfg',skyProg),hNorm,eye?1:0,L.day<.4?1:0,width/max(1,heightPx))
+   G.depthMask(false);G.bindVertexArray(skyVAO);G.drawArrays(G.TRIANGLES,0,3);G.depthMask(true)
    G.bindVertexArray(null)
   }
   if(savedView)savedView(drawCity)
