@@ -1303,7 +1303,7 @@ function makeGL(){
   // [OPT-07] + [NG-05] Defer 4096^2 shadow rebuilds during active drag/rotate/zoom unless panned far outside cached shadow bounds
   const interacting=typeof isInteracting==='function'&&isInteracting()
   const shStillCovers=mapKey!==''&&sunKey===lastSunKey&&hypot(centerX-lastShCx,centerZ-lastShCz)<lastShSpan*.45
-  const deferShadow=(patchMap.paintedThisFrame&&mapKey!==''&&sunKey===lastSunKey)||(interacting&&shStillCovers)
+  const deferShadow=(patchMap.paintedThisFrame&&mapKey!==''&&sunKey===lastSunKey)||(interacting&&(shStillCovers||!!move))
   if(mapKey!==key&&!deferShadow){
    didShadow=true;frameHeavyUsed=true;lastSunKey=sunKey;lastShCx=cx;lastShCz=cz;lastShSpan=span
    let s=1/span,j=1/3600

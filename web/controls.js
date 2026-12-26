@@ -1,7 +1,7 @@
 let dirty=true,renderer,overview=false,rotating=false,move=null,started=false,wasMoved=false,toastTimer
 // [NG-05] + [NG-07] Interactive deferral + unified per-frame heavy work budget
 let interactUntil=0,settleTimer=0,frameHeavyUsed=false
-const isInteracting=()=>performance.now()<interactUntil||(pointers.size>0&&wasMoved)
+const isInteracting=()=>performance.now()<interactUntil||(pointers.size>0&&wasMoved)||!!move
 function markInteracting(ms=135){
  interactUntil=performance.now()+ms
  clearTimeout(settleTimer)
@@ -183,7 +183,7 @@ function loop(t){
  if(move){
   let k=smooth(clamp((t-move.start)/560,0,1))
   for(let key of ['x','z','k','e','a','lift'])cam[key]=mix(move.from[key],move.to[key],k)
-  if(k===1){move=null;layoutStamp=''}
+  if(k===1){move=null;stillFrame='';layoutStamp='';dirty=true}
   dirty=true
  }
  if(rotating){cam.a+=min(65,t-lastTime)*.000145;dirty=true}
