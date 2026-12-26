@@ -367,23 +367,36 @@ function prepareStill(stamp){
  stillPool=buf;stillMesh=buf.subarray(0,ptr);stillRevision++;buf=old;ptr=offset
  stillFrame=stamp
 }
-const frameStats={hits:0,start:0,count:0,since:0,ms:[],el:null,enabled:new URLSearchParams(location.search).has('fps')}
-function showPerformance(t){
+const frameStats={hits:0,last:0,shown:0,win:[],el:null,enabled:new URLSearchParams(location.search).has('fps')}
+function showPerformance(now,renderMs=0,hit=false){
  const f=frameStats
  if(!f.enabled)return
  if(!f.el){f.el=document.createElement('output');f.el.id='perfReadout';f.el.setAttribute('aria-label','렌더링 속도');document.body.append(f.el)}
- if(!f.start||t-f.since>1600){f.hits=0;f.start=f.since=t;f.count=0;f.ms.length=0;return}
- f.ms.push(t-f.since);f.since=t;f.count++
- if(t-f.start>=1100){
-  f.ms.sort((a,b)=>a-b)
-  f.el.textContent=round(1000*f.count/(t-f.start))+' fps  ·  P95 '+f.ms[floor((f.ms.length-1)*.95)].toFixed(1)+' ms  ·  '+(gl?'WebGL2':'CPU')+(f.hits?' · 캐시 '+round(100*min(f.count,f.hits)/f.count)+'%':'')
-  f.hits=0
-  f.start=t;f.count=0;f.ms.length=0
+ const dt=f.last?now-f.last:0
+ f.last=now
+ // Ignore idle/paused gaps (>250ms) so paused frames never poison FPS or P95.
+ if(dt>0&&dt<=250){
+  f.win.push({t:now,dt,r:renderMs,h:hit?1:0})
+  while(f.win.length>1&&now-f.win[0].t>500)f.win.shift()
+ }else{
+  f.win.length=0
+  f.el.textContent='대기  ·  렌더 '+renderMs.toFixed(1)+' ms  ·  '+(gl?'WebGL2':'CPU')
+  f.shown=now
+  return
+ }
+ if(now-f.shown>=200&&f.win.length>=2){
+  let sumDt=0,sumR=0,sumH=0
+  const dts=[]
+  for(const s of f.win){sumDt+=s.dt;sumR+=s.r;sumH+=s.h;dts.push(s.dt)}
+  dts.sort((a,b)=>a-b)
+  const n=dts.length,fps=round(1000*n/sumDt),p95=dts[floor((n-1)*.95)]
+  f.el.textContent=fps+' fps  ·  P95 '+p95.toFixed(1)+' ms  ·  렌더 '+(sumR/n).toFixed(1)+' ms  ·  '+(gl?'WebGL2':'CPU')+(sumH?' · 캐시 '+round(100*sumH/n)+'%':'')
+  f.shown=now
  }
 }
 window.addEventListener('keydown',e=>{
  if(e.code==='KeyF'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)){
-  frameStats.enabled=!frameStats.enabled;frameStats.start=0
+  frameStats.enabled=!frameStats.enabled;frameStats.last=frameStats.shown=0;frameStats.win.length=0
   if(frameStats.el)frameStats.el.hidden=!frameStats.enabled
   dirty=true
  }

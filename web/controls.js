@@ -187,7 +187,13 @@ function loop(t){
   dirty=true
  }
  if(rotating){cam.a+=min(65,t-lastTime)*.000145;dirty=true}
- if(!document.hidden&&(dirty||motion&&(gl||t-renderAt>=80)&&!$('guide').open)){render();showPerformance(t);renderAt=t}
+ if(!document.hidden&&(dirty||motion&&(gl||t-renderAt>=80)&&!$('guide').open)){
+  const h0=frameStats.hits,r0=performance.now()
+  render()
+  const r1=performance.now()
+  showPerformance(r1,r1-r0,frameStats.hits>h0)
+  renderAt=t
+ }
  lastTime=t
  requestAnimationFrame(loop)
 }

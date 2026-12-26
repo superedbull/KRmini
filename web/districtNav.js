@@ -50,7 +50,7 @@ function reservedUI(){
   // Read layout once per breakpoint or UI mode, never on every rotation.
   const selectors='header .head,header .towns,#side,#transport,#light,#dock'
   hudBounds=Array.from(document.querySelectorAll(selectors),el=>el.getBoundingClientRect()).filter(b=>b.width&&b.height)
-  if(frameStats.enabled)hudBounds.push({left:width-252,right:width,top:heightPx-127,bottom:heightPx-92})
+  if(frameStats.enabled)hudBounds.push({left:width-320,right:width,top:heightPx-68,bottom:heightPx-30})
  }
  return hudBounds
 }
