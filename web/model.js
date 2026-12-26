@@ -103,7 +103,7 @@ function city(){
  }
  cityTiers.bldEnd=ptr
  courtObjects();schoolObjects()
- if(typeof riverObjects!=="undefined"&&riverArea)riverObjects();setupRail();if(infillWest)makeUnderpass();if(western)buildTerraces();civicParking();parkFurniture()
+ if(typeof riverObjects!=="undefined"&&riverArea)riverObjects();setupRail();if(infillWest)makeUnderpass();if(western)buildTerraces();civicParking();parkFurniture();inHwaBlockObjects()
  seonhwaDetail();streets()
  cityParks();populateFronts()
  cityTiers.propEnd=ptr
