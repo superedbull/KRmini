@@ -210,8 +210,8 @@ function addBoards(){
   if(slot<0)continue
   const R=big?1024:512,left=big?slot*1024:(slot-4)%8*512,top=big?0:1024+floor((slot-4)/8)*512
   if(artSlots[slot]?.id!==p.id){
-   // [OPT-06] 간판 2D 래스터화를 프레임당 최대 3슬롯으로 분산(docs/ENGINE_OPTIMIZATION.md)
-   if(gl&&newPainted>=3){deferred=true;continue}
+   // [OPT-06] + [NG-05] Skip synchronous 2D sign rasterization during active mouse drag/rotate/zoom; cap to 3/frame when settled
+   if(gl&&(newPainted>=3||(typeof isInteracting==='function'&&isInteracting()))){deferred=true;continue}
    const old=artSlots[slot]
    if(old&&boardSlotMap.get(old.id)===slot)boardSlotMap.delete(old.id)
    let c=old?.canvas||canvasOf(R)
@@ -325,7 +325,7 @@ function bindArtwork(g,u,artProg,gndProg){
   if(activeLevels===4&&eyeStripLayer<0){
    for(let i=0;i<4;i++)if(layers[i]?.dirty&&layers[i]?.canvas){eyeStripLayer=i;eyeStripY=0;break}
   }
-  const mapDeferred=deferMap||uploadedBytes>1024*1024
+  const mapDeferred=deferMap||uploadedBytes>1024*1024||(typeof isInteracting==='function'&&isInteracting())
   // Advance staged ortho strip upload (skip on shadow or heavy art-upload frames).
   if(stageSlot>=0){
    if(mapDeferred){
@@ -392,8 +392,10 @@ function bindArtwork(g,u,artProg,gndProg){
   }
   // Upload sign artSlots within unified <=4 MB/frame budget (after ground strips so ground entry never starves).
   let moreArt=false
+  const activeGest=typeof isInteracting==='function'&&isInteracting()
   g.activeTexture(g.TEXTURE3)
   for(let s of artSlots)if(s?.dirty&&s.id>=0){
+   if(activeGest){moreArt=true;break}
    const szBytes=s.R*s.R*4
    if(uploadedBytes>0&&uploadedBytes+szBytes>2*1024*1024){moreArt=true;break}
    g.texSubImage2D(g.TEXTURE_2D,0,s.left,s.top,g.RGBA,g.UNSIGNED_BYTE,s.canvas);s.dirty=false;artUploaded=true

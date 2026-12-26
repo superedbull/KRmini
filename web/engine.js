@@ -569,6 +569,12 @@ function makeGL(){
  const nearStaticRing=Array.from({length:RING},()=>G.createBuffer()),nearStaticSizes=new Int32Array(RING)
  const movingRing=Array.from({length:RING},()=>G.createBuffer())
  const movingSizes=new Int32Array(RING)
+ // [NG-05] Pre-allocate dynamic VBO rings at startup to prevent first-drag D3D11 allocation stalls
+ for(let i=0;i<RING;i++){
+  stillSizes[i]=1024*1024;G.bindBuffer(G.ARRAY_BUFFER,stillRing[i]);G.bufferData(G.ARRAY_BUFFER,stillSizes[i],G.STREAM_DRAW)
+  nearStaticSizes[i]=2*1024*1024;G.bindBuffer(G.ARRAY_BUFFER,nearStaticRing[i]);G.bufferData(G.ARRAY_BUFFER,nearStaticSizes[i],G.DYNAMIC_DRAW)
+  movingSizes[i]=81000;G.bindBuffer(G.ARRAY_BUFFER,movingRing[i]);G.bufferData(G.ARRAY_BUFFER,movingSizes[i]*4,G.STREAM_DRAW)
+ }
  let stillSlot=0,nearStaticSlot=0,nearStaticRev=-1,movingSlot=0
  function makeVAO36(b){
   const v=G.createVertexArray();G.bindVertexArray(v);G.bindBuffer(G.ARRAY_BUFFER,b)
@@ -1116,7 +1122,7 @@ function makeGL(){
   frameUBO[60]=si*sp;frameUBO[61]=cp;frameUBO[62]=-co*sp;frameUBO[63]=0
   G.bindBuffer(G.UNIFORM_BUFFER,frameUBOBuf);G.bufferSubData(G.UNIFORM_BUFFER,0,frameUBO)
  }
- let last=-1,light,lastSunKey=''
+ let last=-1,light,lastSunKey='',lastShCx=0,lastShCz=0,lastShSpan=3420
  return L=>{
   frameCounter++
   if(last!==season){
@@ -1152,10 +1158,12 @@ function makeGL(){
   const sunKey=L.sun.join()
   let key=sunKey+[span,cx,cz].join()
   let didShadow=false
-  // [OPT-07] 그림자맵 갱신과 노면 재드로우 프레임 분리(1프레임 지연으로 스파이크 중첩 방지, docs/ENGINE_OPTIMIZATION.md)
-  const deferShadow=patchMap.paintedThisFrame&&mapKey!==''&&sunKey===lastSunKey
+  // [OPT-07] + [NG-05] Defer 4096^2 shadow rebuilds during active drag/rotate/zoom unless panned far outside cached shadow bounds
+  const interacting=typeof isInteracting==='function'&&isInteracting()
+  const shStillCovers=mapKey!==''&&sunKey===lastSunKey&&hypot(centerX-lastShCx,centerZ-lastShCz)<lastShSpan*.45
+  const deferShadow=(patchMap.paintedThisFrame&&mapKey!==''&&sunKey===lastSunKey)||(interacting&&shStillCovers)
   if(mapKey!==key&&!deferShadow){
-   didShadow=true;lastSunKey=sunKey
+   didShadow=true;lastSunKey=sunKey;lastShCx=cx;lastShCz=cz;lastShSpan=span
    let s=1/span,j=1/3600
    light=new Float32Array([z/r*s,-x*y/r*s,-x*j,0,0,r*s,-y*j,0,-x/r*s,-z*y/r*s,-z*j,0,(-z*cx+x*cz)*s/r,(x*cx+z*cz)*y/r*s,0,1])
    uploadFrameUBO(L,fog)
@@ -1182,7 +1190,7 @@ function makeGL(){
   const texBytes=updatePaper(didShadow)
   // Pace detail VBO chunk uploads so VBO + texture transfers never saturate Chromium's 16 MB GPU IPC ring buffer.
   if(stageDetailSrc){
-   if(frameCounter-detailDrawnFrame[stageDetailSlot]>1&&!didShadow&&texBytes<=1024*1024){
+   if(!interacting&&frameCounter-detailDrawnFrame[stageDetailSlot]>1&&!didShadow&&texBytes<=1024*1024){
     const n=min(DETAIL_CHUNK_FLOATS,stageDetailSrc.length-stageDetailOff)
     if(n>0){
      G.bindBuffer(G.ARRAY_BUFFER,detailBufs[stageDetailSlot])

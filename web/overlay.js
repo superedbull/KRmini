@@ -85,7 +85,7 @@ function pickAt(x,y){
  else closePanel()
 }
 const labelHeight=p=>p.y??altitude(p.x,p.z)
-let compassAngle=NaN,metricsKey=''
+let compassAngle=NaN,metricsKey='',lastHudAt=0
 // Keep the entrance and its sign clear of labels projected through the facade.
 function facingFacade(view){
  const f=view?.facadeView
@@ -103,8 +103,12 @@ function labels(){
   compassAngle=cam.a
   $('needle').style.transform='rotate('+(-cam.a)+'rad)'
  }
- const locationKey=[cam.x,cam.z,scale,small,cam.e>1.557].join()
+ const locationKey=[round(cam.x*2),round(cam.z*2),round(scale*20),small,cam.e>1.557].join()
  if(metricsKey===locationKey)return
+ // [NG-05] Throttle DOM HUD coordinate updates to 10Hz during active drag/zoom to prevent 120Hz layout thrashing
+ const nowHud=performance.now()
+ if(typeof isInteracting==='function'&&isInteracting()&&nowHud-lastHudAt<100)return
+ lastHudAt=nowHud
  metricsKey=locationKey
  let delta=[1,2,5,10,20,50,100,200,500,1000,2000].filter(i=>i*scale<(small?58:94)).pop()||1
  $('meters').textContent=delta>=1000?delta/1000+' km':delta+' m'

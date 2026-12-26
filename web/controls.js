@@ -1,4 +1,12 @@
 let dirty=true,renderer,overview=false,rotating=false,move=null,started=false,wasMoved=false,toastTimer
+// [NG-05] Zero-stutter interactive gesture tracking (defers heavy background bakes until ~130ms after drag/rotate/zoom settles)
+let interactUntil=0,settleTimer=0
+const isInteracting=()=>performance.now()<interactUntil
+function markInteracting(ms=135){
+ interactUntil=performance.now()+ms
+ clearTimeout(settleTimer)
+ settleTimer=setTimeout(()=>{stillFrame='';dirty=true},ms+15)
+}
 const off=()=>width<=750
 function calcScale(w){return max(.1,min(width,heightPx*1.72)/w)}
 function homeCam(){return {x:-816,z:352,e:.70,a:.34,k:calcScale(off()?545:956),px:0,py:0}}
@@ -66,13 +74,14 @@ function resetTowns(town=''){
 }
 function pan(dx,dy){
  cam.x-=(dx*co-dy*si/sp)/cam.k;cam.z-=(dx*si+dy*co/sp)/cam.k
- limit();prepareCamera();dirty=true
+ dirty=true
 }
 function zoom(factor,x=sx,y=heightPx/2+panelOffset()[1]){
  if(eye){eyeZoom(factor);return}
- userMove()
+ userMove();markInteracting()
+ limit();prepareCamera()
  let [a,b]=pointOnGround(x,y);cam.k*=factor;limit();prepareCamera()
- let [u,v]=pointOnGround(x,y);cam.x+=a-u;cam.z+=b-v;limit();prepareCamera()
+ let [u,v]=pointOnGround(x,y);cam.x+=a-u;cam.z+=b-v;dirty=true
 }
 function timeSet(t){
  minutes=Number(t);$('clock').textContent=String(floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')
@@ -118,7 +127,7 @@ overlay.onpointermove=e=>{
  if(!p){overlay.style.cursor=hits.some(h=>inBox(x,y,h))?'pointer':'grab';return}
  let prev=pointers.size===2?gesture():null
  if(!wasMoved&&hypot(x-pointerStart[0],y-pointerStart[1])<4)return
- wasMoved=true;userMove()
+ wasMoved=true;userMove();markInteracting()
  pointers.set(e.pointerId,[x,y])
  if(eye){
   if(prev){let next=gesture();eyeZoom(next[2]/max(5,prev[2]))}
@@ -131,7 +140,7 @@ overlay.onpointermove=e=>{
   cam.a+=prev[3]-next[3];cam.e+=.004*(next[1]-prev[1])
   pan(next[0]-prev[0],0)
  }else if(turning){
-  cam.a-=(x-p[0])*.006;cam.e+=(y-p[1])*.005
+  cam.a-=(x-p[0])*.006;cam.e+=(y-p[1])*.005;dirty=true
  }else pan(x-p[0],y-p[1])
 }
 overlay.onpointercancel=e=>{pointers.delete(e.pointerId);wasMoved=true}
@@ -155,8 +164,8 @@ window.addEventListener('keydown',e=>{
  if(['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return
  let keys={ArrowLeft:[55,0],ArrowRight:[-55,0],ArrowUp:[0,55],ArrowDown:[0,-55]}
  let a=keys[e.key]
- if(a){userMove();pan(...a);e.preventDefault()}
- if(/^[qe]$/i.test(e.key)){userMove();cam.a+=(e.key.toLowerCase()==='e'?1:-1)*.1}
+ if(a){userMove();markInteracting();pan(...a);e.preventDefault()}
+ if(/^[qe]$/i.test(e.key)){userMove();markInteracting();cam.a+=(e.key.toLowerCase()==='e'?1:-1)*.1;dirty=true}
  if(e.key==='+'||e.key==='=')zoom(1.24)
  if(e.key==='-')zoom(.805)
 })

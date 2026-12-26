@@ -212,6 +212,8 @@ function pavement(){
  if(!count)return // Even the full district texture is oversampled here.
  if(!eye){
   let p=P.layers[0]
+  // [NG-05] Defer heavy 2D road map re-baking during active mouse drag/rotate/zoom (seamless fallback to current localMap + districtGround)
+  if(gl&&p.canvas&&typeof isInteracting==='function'&&isInteracting())return
   if(sheetBake){
    stepSheetBake()
    if(sheetBake)return
@@ -240,11 +242,11 @@ function pavement(){
     tx=f.x;tz=f.z;tw=w;th=h;tc=co;ts=si
    }
    const canScroll=gl&&p.canvas&&tc===1&&ts===0&&p.co===1&&p.si===0&&tW===p.W&&tH===p.H&&abs(tw-p.w)<.01&&abs(th-p.h)<.01&&abs((p.x-tx)*(tW/tw))<tW*.65&&abs((p.z-tz)*(tH/th))<tH*.65
-   if(gl&&p.canvas&&!canScroll&&tW*tH>=2048*2048){
+   if(gl&&p.canvas&&!canScroll&&tW*tH>=1024*1024){
     let dst=p.altCanvas||canvasOf(tW,tH)
     if(dst.width!==tW)dst.width=tW
     if(dst.height!==tH)dst.height=tH
-    sheetBake={p,x:tx,z:tz,w:tw,h:th,c:tc,s:ts,W:tW,H:tH,density:pixelScale,y:0,bandH:max(512,ceil(tH/4)),canvas:dst,g:dst.getContext('2d',{alpha:false})}
+    sheetBake={p,x:tx,z:tz,w:tw,h:th,c:tc,s:ts,W:tW,H:tH,density:pixelScale,y:0,bandH:min(512,max(256,ceil(tH/6))),canvas:dst,g:dst.getContext('2d',{alpha:false})}
     stepSheetBake()
    }else{
     paintSheet(p,tx,tz,tw,th,tc,ts,tW,tH)
