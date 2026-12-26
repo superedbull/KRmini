@@ -42,10 +42,10 @@ const check=String.raw`
  assert(!overlapsBuilding(b0[2],b0[3],1e5,.4,.4,.3))
  for(const [id,w] of Object.entries(ASPHALT)){
   const [,,line,n,,raw]=D.roads[id]
-  if((ST.seafood7&&+id===271)||ST.cheong7?.passage?.[id]||ST.terminal7?.passage?.[id]||ST.north8?.passage?.[id]||ST.campus9?.passage?.[id]||ST.estate9?.passage?.[id]||ST.harbor9?.passage?.[id]||ST.daepo9?.passage?.[id]||ST.center9?.passage?.[id]||ST.south8?.passage?.[id]){
+  if((ST.seafood7&&+id===271)||ST.cheong7?.passage?.[id]||ST.terminal7?.passage?.[id]||ST.north8?.passage?.[id]||ST.campus9?.passage?.[id]||ST.estate9?.passage?.[id]||ST.harbor9?.passage?.[id]||ST.daepo9?.passage?.[id]||ST.center9?.passage?.[id]||ST.west10?.passage?.[id]||ST.east10?.passage?.[id]||ST.passes10?.passage?.[id]||ST.homes10?.passage?.[id]||ST.south8?.passage?.[id]){
    assert(n===0&&w>=2.2&&w<raw,'passage '+id)
   }else if((ST.fact7&&[ST.fact7.north,ST.fact7.south,1765].includes(+id))||
-    (ST.seafood7&&[509,1994].includes(+id))||ST.exit7?.reserved?.[id]||ST.campus9?.reserved?.[id]||ST.estate9?.reserved?.[id]||ST.harbor9?.reserved?.[id]||ST.daepo9?.reserved?.[id]||ST.center9?.reserved?.[id]||ST.south8?.reserved?.[id]||ST.market8?.reserved?.[id]||ST.north8?.reserved?.[id]||ST.beach8?.reserved?.[id]||ST.expo7?.reserved?.[id]||ST.cheong7?.reserved?.[id]||ST.lake6?.reserved?.[id]||ST.joy6?.reserved?.[id]||ST.east6?.reserved?.[id]||ST.west6?.reserved?.[id]||ST.blocks6?.reserved?.[id]){
+    (ST.seafood7&&[509,1994].includes(+id))||ST.exit7?.reserved?.[id]||ST.campus9?.reserved?.[id]||ST.estate9?.reserved?.[id]||ST.harbor9?.reserved?.[id]||ST.daepo9?.reserved?.[id]||ST.center9?.reserved?.[id]||ST.west10?.reserved?.[id]||ST.east10?.reserved?.[id]||ST.passes10?.reserved?.[id]||ST.homes10?.reserved?.[id]||ST.south8?.reserved?.[id]||ST.market8?.reserved?.[id]||ST.north8?.reserved?.[id]||ST.beach8?.reserved?.[id]||ST.expo7?.reserved?.[id]||ST.cheong7?.reserved?.[id]||ST.lake6?.reserved?.[id]||ST.joy6?.reserved?.[id]||ST.east6?.reserved?.[id]||ST.west6?.reserved?.[id]||ST.blocks6?.reserved?.[id]){
    assert(w>=n*3&&w<=raw&&n>=1,'width '+id+' '+[n,w,raw])
   }else if(ST.central5?.reserved[id]||ST.north6?.reserved?.[id]){
    assert(w<=raw&&w>=3.5*n&&n>=2)
@@ -126,6 +126,10 @@ const check=String.raw`
     const {x,z,a,raised}=trip.at(k),y=altitude(x,z)
     assert(!trafficOverlap({x,z,a,y}),'parking building '+[k,x,z])
     if(hypot(x-trip.model.gate[0],z-trip.model.gate[1])<2.55)assert(raised>.99,'barrier '+[k,x,z])
+    if(trip.model.island){
+     const [X,Z,hx,hz]=trip.model.island
+     assert([0,PI/2,a,a+PI/2].some(q=>abs((X-x)*cos(q)+(Z-z)*sin(q))>hx*abs(cos(q))+hz*abs(sin(q))+2.24*abs(cos(a-q))+.97*abs(sin(a-q))),'booth '+[k,x,z])
+    }
     for(const [X,Z,b] of F.parking){
      if(hypot(X-x,Z-z)>5)continue
      const extent=(a,q)=>abs(cos(a-q))*2.24+abs(sin(a-q))*.97
@@ -138,7 +142,7 @@ const check=String.raw`
   const areas=[ST.south5,ST.central5,ST.abai5,ST.west6,ST.north6,ST.border6,ST.joy6,ST.fact7,ST.expo7,ST.cheong7,ST.south8,ST.beach8,ST.campus9,ST.estate9,ST.harbor9,ST.daepo9,ST.center9].filter(o=>o?.refs)
   const targets=new Map([ST.south5.cheongdae,ST.south5.oncheon,ST.quay5.end,
    ST.abai5.portLink,2454,ST.abai5.west,...ST.central5.links,1062,1063,2414,2425,2344,ST.east6.shore,...ST.west6.links,...ST.north6.links,...ST.border6.links,...ST.joy6.links,
-   1717,1765,...ST.fact7.links,795,801,796,813,...(ST.south8?.links||[])].map(i=>[i,0]))
+   ...ST.passes10.links,1717,1765,...ST.fact7.links,795,801,796,813,...(ST.south8?.links||[])].map(i=>[i,0]))
   for(const area of areas){
    for(const id of area.merged||[])assert(!traffic.some(t=>t.path.id===id))
    for(const [id,refs] of Object.entries(area.refs)){
@@ -238,6 +242,13 @@ const check=String.raw`
   query.value='';filter()
   assert(bridgeSections.length>0)
   for(const b of fineRoads){
+   if(ST.passes10&&b.id===1846&&!sourceWidths){
+    const pieces=groundRoads.filter(t=>t.id===1846)
+    assert.equal(pieces.length,2);assert(pieces.every(t=>t.u<=547||t.x>=671))
+    assert(deckLift(routes[7],617,1203)>5&&deckLift(routes[13],617,1203)>5)
+    assert.equal(deckLift(undefined,617,1203),0)
+    continue
+   }
    if(ST.expo7&&b.id===796&&!sourceWidths){
     const pieces=groundRoads.filter(t=>t.id===796)
     assert.equal(pieces.length,2)
@@ -300,11 +311,11 @@ const check=String.raw`
    location.hash='#coast-'+key;openingView()
    const [x,z]=coastViews[key][5](simTime)
    assert(abs(cam.x-x)<.001&&abs(cam.z-z)<.001&&inside(x,z),key)
-   const anim=['dolphins','surf','guide','cruise','parking'].includes(key)
+   const anim=['dolphins','surf','guide','cruise'].includes(key)||trackedParking.has(key)
    assert.equal(!!coastFocus,anim)
    motion=true;tick(.05);limit();prepareCamera()
    assert(view.every(Number.isFinite))
-   if(["daegwang","soya","cheonghak","rodeo","abai","quay","emart",'joyroad','border','lake','lakeeast','carpark','gyodong','subok','cheonghak2','by53','by','dong','yeongrang','yrsea','marketpark','marketgate','marketbus','beach1','beach2','onjeong','mart','ssari','hutees','terminalrear','alley105','council','hallroof','yeongtower','yeongpark','searoof','rosetown','roseentry','rosegate','eastport','eastfish','daepobay','daepostay','daepogate','marketstreet'].includes(key)){
+   if(["daegwang","soya","cheonghak","rodeo","abai","quay","emart",'joyroad','border','lake','lakeeast','carpark','gyodong','subok','cheonghak2','by53','by','dong','yeongrang','yrsea','marketpark','marketgate','marketbus','beach1','beach2','onjeong','mart','ssari','hutees','terminalrear','alley105','council','hallroof','yeongtower','yeongpark','searoof','rosetown','roseentry','rosegate','eastport','eastfish','daepobay','daepostay','daepogate','marketstreet','sangdomun','jungdomun','canoe','underpass','alleyhill','gyotwo','gyoone','center40','yr6','mugung','iparkgate','iparknorth','kccgate'].includes(key)){
     pavement();exteriorDetail();prepareStill(viewStamp());moving();labels()
     assert(architecturalMesh.every(Number.isFinite)&&stillMesh.every(Number.isFinite)&&buf.subarray(0,ptr).every(Number.isFinite),key)
    }
@@ -312,7 +323,7 @@ const check=String.raw`
     assert(hypot(cam.x-x,cam.z-z)>.001,key)
     const paused=[cam.x,cam.z,simTime]
     motion=false;tick(.05);assert.deepEqual([cam.x,cam.z,simTime],paused)
-    motion=true;ptr=0;(key==='parking'?visitorParking:life).draw(simTime)
+    motion=true;ptr=0;(trackedParking.has(key)?visitorParking:life).draw(simTime)
     assert(ptr>0&&ptr<=buf.length&&buf.subarray(0,ptr).every(Number.isFinite),key)
    }
    userMove();assert.equal(coastFocus,null)

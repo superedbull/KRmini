@@ -56,9 +56,10 @@ function parkingTrip(model){
  return {at,period,park:t3+2,wait:t1+1,leave:t7,model}
 }
 const visitorParking=(()=>{
- const trips=[ST.market8,ST.beach8].map(parkingTrip)
- const colors=[paint('e35c25'),paint('ff8b26')]
- const start=[0,0]
+ const trips=[ST.market8,ST.beach8,...ST.visitors10].map(parkingTrip)
+ const colors=[paint('e35c25'),paint('ff8b26'),paint('ec692d'),paint('ea591f')]
+ const start=trips.map(()=>0)
+ const titles=['관광수산시장','제2주차장','동명항','대포항 제1주차장']
  function focus(t,i){start[i]=t}
  function follow(t,i){
   const trip=trips[i],p=trip.at(Math.min(trip.leave,t-start[i]))
@@ -87,14 +88,15 @@ const visitorParking=(()=>{
  }
  const names={approach:'입구로 이동',gate:'차단기 앞 정차',enter:'주차면으로 진입',park:'주차 완료',reverse:'후진',depart:'출구로 이동',away:'출차 완료'}
  let last=''
- function caption(t,active){
+ function caption(t,active,i=1){
   if(!active&&!last)return
-  const state=active?(t-start[1]>=trips[1].leave?'away':trips[1].at(t-start[1]).phase):''
-  if(state===last)return
+  const state=active?(t-start[i]>=trips[i].leave?'away':trips[i].at(t-start[i]).phase):''
+  const token=state?i+state:''
+  if(token===last)return
   const el=$('parkingStatus')
   el.hidden=!active
-  el.textContent=active?'제2주차장 · '+names[state]+'  |  모의 주행':''
-  last=state
+  el.textContent=active?titles[i]+' · '+names[state]+'  |  모의 주행':''
+  last=token
  }
  return {draw,follow,focus,trips,caption}
 })()

@@ -23225,6 +23225,1421 @@
           "date": null
         }
       ]
+    },
+    {
+      "task": "B-c88ea1aa0a88c118",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "교동로 36 GS25교동삼거리점. 교동로와 교동로2길 양쪽으로 꺾이는 짙은 청색 계열 간판과 유리창, 전면 보도가 보인다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 두 점포 기록의 동시 영업 여부와 뒷면, 지붕 시설은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313359.54,4608072.31,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313359.54,4608072.31,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=5PngCUHe3cNjVVst3tznMQ,68.75,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=oe10ybh5n-ceA5M4MwrykA,-131.79,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-47345aff9e8bfa8f",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "교동로2길 북측에 밝은 회색 가로 줄무늬 판재와 작은 창이 있는 저층 외벽이 보인다. 교동 654-61 창고 외곽을 회전·이동해 차도를 비웠다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 해당 판넬동과 원장 건물의 정확한 대응, 창고 실측 외곽은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313359.54,4608072.31,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313359.54,4608072.31,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=oe10ybh5n-ceA5M4MwrykA,-131.79,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=oe10ybh5n-ceA5M4MwrykA,-91.68,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=5PngCUHe3cNjVVst3tznMQ,68.75,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-3e0326768646fb6d",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "교동로2길 남측은 낮은 건물·마당 경계와 전봇대가 있다. 구 외곽을 모형에서만 남동쪽으로 회전·이동했다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 벽돌동과 구 건물의 일치 여부와 존치 위치 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313359.54,4608072.31,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313359.54,4608072.31,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=oe10ybh5n-ceA5M4MwrykA,-131.79,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=oe10ybh5n-ceA5M4MwrykA,148,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-e39a3c6a559624da",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "중앙로 40 블랙야크 속초점과 측면 주차장 안내를 확인했다. 중앙로40번길 출구에서 오른쪽은 검정 띠와 회색 외장, 붉은 창틀이 보인다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 중앙로 정면의 현재 입점 상태와 주차장 위치, 용도·동선은 별도 검수.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=gf5a5a70mz1VP49mGcLQaA,-57.75,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=gf5a5a70mz1VP49mGcLQaA,22.46,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=ufY3z7I1G7E1vjcq4Z0HDw,-137,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-f62c2dd216ccb8d8",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "중앙로40번길 출구 왼쪽 벽은 옅은 황색에 짙은 회색 수평 띠가 있고 실외기와 보안창이 보인다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 개별 점포 대응·옥상 설비와 출입구 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=gf5a5a70mz1VP49mGcLQaA,142.79,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=gf5a5a70mz1VP49mGcLQaA,-57.75,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-5992f224422fad59",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "교동로1길 서쪽 입구 우측에서 밝은 석재 외장과 띠 형태 창, 전면 보도와 정차 차량을 확인했다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 창 개수와 저층 상가·입점 상태, 옥상은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=W8t5MW1k6vHbBQSVnHHXPA,62.57,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=Lv7XSlA-JJCJY0w46SBZHQ,62.57,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-1afc2f59a3768430+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "교동로에서 교동로2길로 진입. 자전거점과 GS25 사이를 지나 회색 판재 외벽 앞으로 이어지며 중심 차선이 없다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 교동로3길 분기부의 공지와 구 654-142 외곽 대조 필요.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313359.54,4608072.31,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313359.54,4608072.31,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=5PngCUHe3cNjVVst3tznMQ,68.75,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=oe10ybh5n-ceA5M4MwrykA,-131.79,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-1afc2f59a3768430-",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "교동로 쪽을 보며 골목 남측 흰 차량 주차열, 북쪽 얇은 금속 외벽과 서쪽 교동로 반대편 저층 상가를 확인했다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 동쪽 분기부와 같은 지번의 중복 건물은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313359.54,4608072.31,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313359.54,4608072.31,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=oe10ybh5n-ceA5M4MwrykA,-131.79,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=oe10ybh5n-ceA5M4MwrykA,-91.68,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=5PngCUHe3cNjVVst3tznMQ,68.75,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-428ac3032559de22-",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "교동로에서 서쪽으로 만천4길이 붉은 벽돌 상가와 담장 사이로 연결된다. 차량과 이륜차가 보이고 차선은 보이지 않는다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 안쪽 굽이와 이면 점포 앞 차량 통행 범위는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313359.54,4608072.31,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313359.54,4608072.31,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=5PngCUHe3cNjVVst3tznMQ,-91.68,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-1ae28f6526ad427d+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "만천7길 동쪽 굽이 접근부에 좌측 저층 주택과 우측 옹벽 및 녹색 철망, 양쪽 주차 차량이 보인다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 반대쪽 끝과 북측 골목의 표지는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313297.81,4607873.28,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313297.81,4607873.28,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=E-kRhRXbu_eDxCEbzFj64g,99,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-c738dfd7fce8e6bc+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "교동로1길 초입의 횡단 표시와 왼쪽 녹색 펜스, 오른쪽 밝은 외벽 및 정차 차량을 대조했다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 통행 제한과 실제 정차 가능 범위·색상 변화는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=W8t5MW1k6vHbBQSVnHHXPA,62.57,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=Lv7XSlA-JJCJY0w46SBZHQ,62.57,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-d087d42e500a79d4+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "교동로1길 동쪽으로 필로티와 낮은 사선 도색이 왼쪽에, 연속 정차 차량과 녹색 프레임이 오른쪽에 보인다. 중앙의 황색 선은 희미하다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 다음 교차부의 양 끝과 보행선 연속성은 추가 확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=Lv7XSlA-JJCJY0w46SBZHQ,62.57,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-40727471cb81772f+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "중앙로40번길 안쪽을 보면 회색 건물 앞 흰색 직각주차열이 왼쪽, 낮은 집과 차량이 오른쪽에 있다. 차선을 나누는 중앙선은 보이지 않는다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 주차열 소유와 진입 권한, 안쪽 굽이는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=gf5a5a70mz1VP49mGcLQaA,142.79,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=gf5a5a70mz1VP49mGcLQaA,-57.75,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-40727471cb81772f-",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "중앙로 방향은 검은 상가 간판과 옅은 황색 건물 사이에 진입부 포장이 있으며 보도 경계에 도달한다.",
+      "unknown": "거리뷰 촬영월·위성 갱신일 미확인. 통행 허용 방향과 회전 제한, 폭 실측은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313585.65,4607674.93,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=gf5a5a70mz1VP49mGcLQaA,-57.75,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=gf5a5a70mz1VP49mGcLQaA,22.46,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-aa8d2b16c50e8b36",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "무궁화아파트. 동쪽 백색 계열 벽과 작은 차양, 서쪽 금속 난간과 차양, 남측 회차부와 주차선을 확인했다.",
+      "unknown": "개별 주차구획 수, 후면의 정확한 도색과 옥상 설비, 단지 통행 허용 여부는 미확인. 일반·위성지도 갱신일, 거리뷰 촬영월과 실측 치수는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314734.98,4609621.58,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314734.98,4609621.58,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=qvpTi_4Xip8HIf3mvSRupA,-41,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=UUrsIXIz0wzzzamM6GbQXg,-41,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=9u-QjN27GrOci13hsHpfNA,-0.89,12.85,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=9u-QjN27GrOci13hsHpfNA,39.21,7.86,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-35b4085e9ab9a65c",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "영랑빌라 동쪽 적벽돌 입면, 수직 유리창과 철제 난간, 인접 무궁화아파트의 서쪽 주차열과 높이차가 보인다.",
+      "unknown": "부지 경계와 반대편 현관은 미확인. 일반·위성지도 갱신일, 거리뷰 촬영월과 실측 치수는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314734.98,4609621.58,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314734.98,4609621.58,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=9u-QjN27GrOci13hsHpfNA,-41,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=UUrsIXIz0wzzzamM6GbQXg,-41,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-92a7892ac2109672+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "무궁화아파트 동측에서 남측으로 이어지는 건물 외곽 통로와 굽이를 확인했다.",
+      "unknown": "북단 접속과 일방통행 지정 여부 미확인. 일반·위성지도 갱신일, 거리뷰 촬영월과 실측 치수는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314734.98,4609621.58,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314734.98,4609621.58,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=qvpTi_4Xip8HIf3mvSRupA,-41,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=UUrsIXIz0wzzzamM6GbQXg,-41,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-1a1b9688821f25a0+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "주동 남측에서 서쪽을 거쳐 북쪽 입구로 돌아가는 통로. 서측 흰색 직각 주차선과 승용차, 동쪽 관목 띠가 보인다.",
+      "unknown": "정확한 구획 수, 진입 통제는 미확인. 일반·위성지도 갱신일, 거리뷰 촬영월과 실측 치수는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314734.98,4609621.58,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314734.98,4609621.58,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=UUrsIXIz0wzzzamM6GbQXg,-41,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=9u-QjN27GrOci13hsHpfNA,-41,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=9u-QjN27GrOci13hsHpfNA,-0.89,12.85,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=9u-QjN27GrOci13hsHpfNA,39.21,7.86,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-009ae0d10adbcc8c+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "영랑로1길을 오르는 구간에 양쪽 흰색 가장자리선과 경사, 좌측 차량, 우측 풀밭이 보인다.",
+      "unknown": "건물 남쪽 모서리와 차도 유효폭은 추정이다. 일반·위성지도 갱신일, 거리뷰 촬영월과 실측 치수는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314734.98,4609621.58,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314734.98,4609621.58,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=uk4mjrv5bmUplhwRUfTbMQ,39.21,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-ea66c5877ecd351a+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "법대로에서 동쪽으로 뻗는 영랑로6길에 중앙선이 없는 포장, 담과 주차 차량, 오른쪽 중층 건물이 보인다.",
+      "unknown": "도로와 중첩된 두 옛 외곽의 존치·철거 시점은 미확인. 일반·위성지도 갱신일, 거리뷰 촬영월과 실측 치수는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=z9Mj_72O-7V_8Ti3snlcLg,102.11,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=z9Mj_72O-7V_8Ti3snlcLg,-18.21,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-203d2cd8bab34cd2-",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "요양원 북쪽에서 법대로 방향으로 내려가는 구간에 우측 석축과 금속 울타리, 좌측 주차열과 양쪽 흰 가장자리선이 보인다.",
+      "unknown": "기존 287-1 소형 외곽과 석축 관계 및 철거 이력은 미확인. 일반·위성지도 갱신일, 거리뷰 촬영월과 실측 치수는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=L6dw7fzfo09kebnk5gdBPA,-18.21,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=y_etUaxzMjRflFmEnkivyA,-18.21,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=jt4VvzFQJj1MV3e_ryoehg,-18.21,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-9f583f4c6f7d7986+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "영랑로6길 북향. 좌측 동해면옥 표지와 붉은 벽돌, 우측 옅은 외벽에 짙은 가로띠, 골목 안쪽 정차 차량을 확인했다.",
+      "unknown": "차로 구분선, 현행 주차 허용 여부와 건물번호 대응은 미확인. 일반·위성지도 갱신일, 거리뷰 촬영월과 실측 치수는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=j-t8rizQh26H3_N55G7Cfw,21.89,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=j-t8rizQh26H3_N55G7Cfw,-18.21,13.56,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-0dbd1f2f836a7fbf-",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "수복탑 동쪽 도로의 흰색 진행 방향 화살표와 차선, 황색 가장자리선, 도로변 상가와 뒤쪽 아파트가 보인다. 반대편에 주차된 차량과 식재 구역을 대조했다.",
+      "unknown": "주차장 소속과 노면 표시 전체, 구간별 차로 수 변동은 미확인. 일반·위성지도 갱신일, 거리뷰 촬영월과 실측 치수는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315018.52,4609291.56,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315018.52,4609291.56,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=m8emb8mdcrb5VO_QqFYqiQ,-6,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=zrXAjNDuwfNpW-5LduJnLg,-6,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-df56505ec888b892",
+      "status": "재검토",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "영랑동 323-3 옛 외곽과 차도가 직접 중첩된다. 항공사진과 거리뷰에서 그 자리에 독립 주동을 식별할 수 없어 표시만 보류했다.",
+      "unknown": "자료 시점과 지번 변동은 미확인이고 철거로 확정하지 않았다. 일반·위성지도 갱신일, 거리뷰 촬영월과 실측 치수는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=z9Mj_72O-7V_8Ti3snlcLg,102.11,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=z9Mj_72O-7V_8Ti3snlcLg,-18.21,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-b3eb4ee6e497dcfb",
+      "status": "재검토",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "영랑동 322-1 옛 외곽과 차도가 직접 중첩된다. 항공사진과 거리뷰에서 그 자리에 독립 주동을 식별할 수 없어 표시만 보류했다.",
+      "unknown": "자료 시점과 지번 변동은 미확인이고 철거로 확정하지 않았다. 일반·위성지도 갱신일, 거리뷰 촬영월과 실측 치수는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=z9Mj_72O-7V_8Ti3snlcLg,102.11,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=z9Mj_72O-7V_8Ti3snlcLg,-18.21,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-f2e8079167aee529",
+      "status": "재검토",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "동명동 287-1 서쪽 옛 외곽과 차도가 직접 중첩된다. 항공사진과 거리뷰에서 그 자리에 독립 주동을 식별할 수 없어 표시만 보류했다.",
+      "unknown": "자료 시점과 지번 변동은 미확인이고 철거로 확정하지 않았다. 일반·위성지도 갱신일, 거리뷰 촬영월과 실측 치수는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=L6dw7fzfo09kebnk5gdBPA,-18.21,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=y_etUaxzMjRflFmEnkivyA,-18.21,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=jt4VvzFQJj1MV3e_ryoehg,-18.21,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-fcae7afb642a080d",
+      "status": "재검토",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "동명동 287-1 동쪽 옛 외곽과 차도가 직접 중첩된다. 항공사진과 거리뷰에서 그 자리에 독립 주동을 식별할 수 없어 표시만 보류했다.",
+      "unknown": "자료 시점과 지번 변동은 미확인이고 철거로 확정하지 않았다. 일반·위성지도 갱신일, 거리뷰 촬영월과 실측 치수는 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14315062.17,4609590.26,18.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=L6dw7fzfo09kebnk5gdBPA,-18.21,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=y_etUaxzMjRflFmEnkivyA,-18.21,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=18.00,0,0,1,adh&isMini=true&p=jt4VvzFQJj1MV3e_ryoehg,-18.21,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-725837171f3b130d+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "중도문길 접속 양옆의 설악산로가 이어진다. 양방향 각 한 차로, 황색 중앙선, 흰 횡단보도, 50 표지와 반사경. 나무에 가려진 수변 구조는 보류.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313460.87,4602610.53,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313460.87,4602610.53,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=5DrytJpFDJ0Ktzoy7PXG3A,92.79,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=5DrytJpFDJ0Ktzoy7PXG3A,-78.14,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=5DrytJpFDJ0Ktzoy7PXG3A,161.54,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-6aa97262c6c7b3d5-",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "중도문길 접속 양옆의 설악산로가 이어진다. 양방향 각 한 차로, 황색 중앙선, 흰 횡단보도, 50 표지와 반사경. 나무에 가려진 수변 구조는 보류.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14313460.87,4602610.53,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14313460.87,4602610.53,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=5DrytJpFDJ0Ktzoy7PXG3A,92.79,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=5DrytJpFDJ0Ktzoy7PXG3A,-78.14,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=5DrytJpFDJ0Ktzoy7PXG3A,161.54,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-7c9e2d32f1f21ccf+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "상도문 회관 앞 설악산로는 정류장과 횡단보도 사이로 연속된다. 남쪽 기와지붕 앞 유리 승강장과 반대쪽 낮은 대기소, 파란 버스 표식.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14310407.43,4602851.19,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14310407.43,4602851.19,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=H9wq_Rfvy-2LRm8GFoEKAw,-173,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=H9wq_Rfvy-2LRm8GFoEKAw,-132.89,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=H9wq_Rfvy-2LRm8GFoEKAw,-52.68,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=H9wq_Rfvy-2LRm8GFoEKAw,-12.57,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=H9wq_Rfvy-2LRm8GFoEKAw,67.64,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-599581509737bf46-",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "상도문 회관 앞 설악산로는 정류장과 횡단보도 사이로 연속된다. 남쪽 기와지붕 앞 유리 승강장과 반대쪽 낮은 대기소, 파란 버스 표식.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14310407.43,4602851.19,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14310407.43,4602851.19,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=H9wq_Rfvy-2LRm8GFoEKAw,-173,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=H9wq_Rfvy-2LRm8GFoEKAw,-132.89,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=H9wq_Rfvy-2LRm8GFoEKAw,-52.68,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=H9wq_Rfvy-2LRm8GFoEKAw,-12.57,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=H9wq_Rfvy-2LRm8GFoEKAw,67.64,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-130a3d4b955ab3f3-",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "영랑호 카누경기장 앞 황색 중앙선과 흰 가장자리, 호수 쪽 녹색 길과 선착장, 육지 쪽 밝은 외벽·갈색 셔터와 계단.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314122.41,4610808.10,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314122.41,4610808.10,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,107.89,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,-92.64,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,27.68,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,-12.43,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,148,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-9fbe1a73f0b4455c+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "영랑호 카누경기장 앞 황색 중앙선과 흰 가장자리, 호수 쪽 녹색 길과 선착장, 육지 쪽 밝은 외벽·갈색 셔터와 계단.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314122.41,4610808.10,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314122.41,4610808.10,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,107.89,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,-92.64,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,27.68,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,-12.43,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,148,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-45008afaa7a98808",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "영랑호 카누경기장 앞 황색 중앙선과 흰 가장자리, 호수 쪽 녹색 길과 선착장, 육지 쪽 밝은 외벽·갈색 셔터와 계단.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314122.41,4610808.10,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314122.41,4610808.10,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,107.89,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,-92.64,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,27.68,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,-12.43,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=0_IMTB2W9AxP5JcVng-bsw,148,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-67d6803ab3b3d37c+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "청대마을길 안쪽은 중앙선이 없는 좁은 골목이다. 담쟁이와 길게 이어지는 담, 반대편은 하얀 벽과 분홍빛 저층부.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14312556.11,4605876.25,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14312556.11,4605876.25,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=dUOwUGoaygdrH1zSKcdWnQ,-12,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=dUOwUGoaygdrH1zSKcdWnQ,68.21,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-54de2b9c336cd98c",
+      "status": "재검토",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "골목 안쪽 담과 마주한 밝은 주택 외벽, 저층부의 분홍빛 석재. 필지 내 개별 동의 대응은 재확인 필요.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14312556.11,4605876.25,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14312556.11,4605876.25,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=dUOwUGoaygdrH1zSKcdWnQ,-12,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=dUOwUGoaygdrH1zSKcdWnQ,68.21,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-c5a56dcab35a38fe+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "청대마을길 큰길 쪽 황색 중앙선과 횡단보도, 아파트 측 벽돌 포장.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14312556.11,4605876.25,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14312556.11,4605876.25,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=5WzGy4if_HHqoavFLSDbFQ,68.21,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-1bb97710088cc8a4+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "대포항길 교차부의 삼각 교통섬, 흰 횡단보도, 볼라드와 GS25·수산물 점포를 대조했다.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14316558.61,4604194.55,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14316558.61,4604194.55,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=m6zvYCCPxg7N7WBUM_0o9g,161,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=m6zvYCCPxg7N7WBUM_0o9g,80.79,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-b5074e5e8b5f18c2+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "대포항길 교차부의 삼각 교통섬, 흰 횡단보도, 볼라드와 GS25·수산물 점포를 대조했다.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14316558.61,4604194.55,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14316558.61,4604194.55,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=m6zvYCCPxg7N7WBUM_0o9g,161,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=m6zvYCCPxg7N7WBUM_0o9g,80.79,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-c8954cd0d586f37e",
+      "status": "재검토",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "대포동 778-3의 좁은 옛 외곽에 해당하는 차도·교통섬에서 건물은 식별되지 않는다. 원장 유지, 화면 표시 보류.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14316558.61,4604194.55,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14316558.61,4604194.55,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=m6zvYCCPxg7N7WBUM_0o9g,161,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=m6zvYCCPxg7N7WBUM_0o9g,80.79,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-a6e0d73a285e20fe-",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "청대로 아래 통로와 도로변 주차 차량, 동쪽 세차장의 회색 금속 패널과 높은 창, 녹색 울타리. 상하부 접속 없음.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314831.60,4605524.25,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314831.60,4605524.25,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=ZmyxSnYQlgSuxFKh_wcBEg,5,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=ZmyxSnYQlgSuxFKh_wcBEg,85.21,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=ZmyxSnYQlgSuxFKh_wcBEg,165.43,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "B-ef94ff4fb2dd5c65",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "청대로 아래 통로와 도로변 주차 차량, 동쪽 세차장의 회색 금속 패널과 높은 창, 녹색 울타리. 상하부 접속 없음.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14314831.60,4605524.25,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14314831.60,4605524.25,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=ZmyxSnYQlgSuxFKh_wcBEg,5,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=ZmyxSnYQlgSuxFKh_wcBEg,85.21,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=ZmyxSnYQlgSuxFKh_wcBEg,165.43,10,80,Float",
+          "date": null
+        }
+      ]
+    },
+    {
+      "task": "S-8c505a062073c4b0+",
+      "status": "일부확인",
+      "checked": "2026-12-27",
+      "reviewer": "Codex",
+      "notes": "소평로 횡단보도, 벽돌 포장과 식당·컨테이너 쪽, 맞은편 빈터를 대조했다.",
+      "unknown": "접속부와 사진에 보이는 부분에 한정. 촬영월·실측 폭·세부 치수 및 카카오 로드뷰 교차 검증은 미확인.",
+      "sources": [
+        {
+          "view": "일반",
+          "url": "https://map.naver.com/p?c=14311183.16,4605922.39,17.00,0,0,0,dh",
+          "date": null
+        },
+        {
+          "view": "위성",
+          "url": "https://map.naver.com/p?c=14311183.16,4605922.39,17.00,0,0,1,dh",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=AyCSfL4XBUNvkIoy0m68Gw,166,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=AyCSfL4XBUNvkIoy0m68Gw,-113.79,10,80,Float",
+          "date": null
+        },
+        {
+          "view": "거리뷰",
+          "url": "https://map.naver.com/p?c=17.00,0,0,1,adh&isMini=true&p=AyCSfL4XBUNvkIoy0m68Gw,-33.57,10,80,Float",
+          "date": null
+        }
+      ]
     }
   ]
 }

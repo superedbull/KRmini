@@ -14,6 +14,15 @@
 
 '지붕 추정'은 항공사진이 없어 지붕 색과 형태를 다른 건물에서 빌려 온 건물 수입니다.
 
+## 미니 속초 10판에서 바로 보기
+
+- [청호아이파크 남문](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-iparkgate) · [북문](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-iparknorth) · [KCC스위첸 서문](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-kccgate) · [무궁화아파트](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-mugung)
+- [청대로 상부와 통로](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-underpass) · [아래쪽 거리 산책](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-lowroad) · [상도문](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-sangdomun) · [중도문](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-jungdomun) · [영랑호 카누경기장](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-canoe)
+- [교동로2길](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-gyotwo) · [교동로1길](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-gyoone) · [중앙로40번길](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-center40) · [영랑로6길](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-yr6) · [청대마을길](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-alleyhill)
+- 주황색 차의 모의 주차를 따라가려면 [동명항](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-eastdrive), [대포항 제1주차장](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-daepodrive), [관광수산시장](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-marketdrive), [해수욕장 제2주차장](https://sokcho-seasons.nearbyclove128.chatgpt.site/?v=10#coast-parking)을 선택하세요. 지도를 움직이면 따라가기가 풀립니다. 실제 빈자리 정보는 제공하지 않습니다.
+
+[도로 및 항구](passes10.md) · [교동](west10.md) · [동명·영랑동](east10.md) · [아파트](homes10.md) · [검수 범위와 남은 작업](AUDIT.md)
+
 ## 미니 속초 9판에서 바로 보기
 
 [아파트 29곳의 지도와 배치도](apartments9.md) · [시설과 도로 검수 대장](AUDIT.md) · [측정 방법](coverage/README.md)

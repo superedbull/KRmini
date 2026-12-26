@@ -43,7 +43,9 @@ const windows={joyang:[-1160,395,-515,944],dongmyeong:[370,-2145,920,-1560],
  expo:[-480,-181,-226,286],fact:[790,2150,1100,2685],reservoir:[88,2567,880,3195],
  market:[182,-1200,349,-1023],onjeong:[330,980,690,1160],ssari:[-2290,821,-2140,1090],beach:[1370,373,1610,633],
  cityhall:[599,-1365,677,-1277],resort:[-714,-2103,-590,-2017],eastport:[1315,-1878,1466,-1695],
- daepobay:[2000,2088,2316,2276],rose:[325,1044,535,1178]}
+ daepobay:[2000,2088,2316,2276],rose:[325,1044,535,1178],
+ sangdomun:[-2988,3245,-2808,3276],jungdomun:[-491,3432,-390,3467],canoe:[49,-2994,151,-2952],
+ underpass:[572,1146,667,1226],iparkgate:[1200,174,1352,337],kccgate:[868,1025,904,1182]}
 function near(b,pad=0){
  return Object.values(windows).some(([x,z,u,v])=>b.u>=x-pad&&b.v>=z-pad&&b.x<=u+pad&&b.z<=v+pad)
 }
@@ -83,7 +85,7 @@ const paths=[],areas=[],saved=[]
 const recorder={
  // Courtyard paint can use a local canvas transform. Never mistake a
  // transformed decorative rectangle for a world-space asphalt polygon.
- translate(){},rotate(){},
+ translate(){},rotate(){},arc(){if(this.fillStyle===roadAsphalt)throw Error('Unmeasured asphalt disc')},
  fillRect(){if(this.fillStyle===roadAsphalt)throw Error('Unmeasured asphalt rectangle')},lineJoin:'round',lineCap:'butt',beginPath(){coords=[]},closePath(){},
  save(){saved.push([this.lineJoin,this.lineCap,this.strokeStyle,this.lineWidth,this.fillStyle])},
  restore(){[this.lineJoin,this.lineCap,this.strokeStyle,this.lineWidth,this.fillStyle]=saved.pop()},
@@ -100,6 +102,7 @@ const recorder={
 // (0,0) skips the independent football pitch outside the review areas.
 roadPaint(recorder,b=>true,0,0,1,true,.55)
 // Paint the vehicle strips of raised decks for this plan-only audit.
+if(ST.passes10)paths.push({width:24.92,cap:'butt',coords:passes10Street.deckLine,road:1846})
 if(ST.expo7)paths.push({width:7.2,cap:'butt',coords:expo7Street.deckLine,road:796})
 if(ST.fact7)paths.push({width:22,cap:'butt',coords:D.roads[668][2].slice(18,24),road:668})
 const ids=new Map(groundRoads.map(b=>[b.a.join(','),b.id]))
@@ -120,7 +123,7 @@ const linkPaths=ST.abai5?{port:D.roads[ST.abai5.portLink][2]}:{}
 linkPaths.quay=ST.quay5?D.roads[ST.quay5.across][2]:[772.91,376.15,879.27,380.67]
 if(ST.central5)ST.central5.links.forEach(i=>linkPaths["central"+i]=D.roads[i][2])
 else linkPaths.cheonghakApproach=[...D.roads[1323][2].slice(-2),-215.9,-955,-224.3,-980.31]
-for(const area of ['lake6','west6','north6','border6','blocks6','joy6','fact7','expo7','market8','south8','north8','beach8','campus9','estate9','harbor9','daepo9','center9']){
+for(const area of ['lake6','west6','north6','border6','blocks6','joy6','fact7','expo7','market8','south8','north8','beach8','campus9','estate9','harbor9','daepo9','center9','passes10']){
  for(const i of ST[area]?.links||[])linkPaths[area+'-'+i]=D.roads[i][2]
 }
 if(ST.east6)for(const i of [1063,2414,2425,2344,ST.east6.shore])linkPaths['east6-'+i]=D.roads[i][2]

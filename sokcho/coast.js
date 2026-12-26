@@ -138,7 +138,25 @@ const oceanLife=(()=>{
 
 // Presets follow the same simulation positions used by the renderer. Moving
 // the map or picking another destination releases tracking immediately.
+const trackedParking=new Map([['parking',1],['eastdrive',2],['daepodrive',3],['marketdrive',0]])
 const coastViews={
+ eastdrive:['동명항 · 주차 따라가기',48,-.3,1.07,.45,t=>visitorParking.follow(t,2)],
+ daepodrive:['대포항 제1주차장 · 주차 따라가기',51,.26,1.06,.45,t=>visitorParking.follow(t,3)],
+ marketdrive:['관광수산시장 · 주차 따라가기',50,-.54,1.12,.42,t=>visitorParking.follow(t,0)],
+ sangdomun:['설악산로 · 상도문 정류장',145,.16,1.07,.5,()=>[-2854,3260]],
+ jungdomun:['설악산로 · 중도문길 접속',135,-.27,1.15,.5,()=>[-437,3448]],
+ canoe:['영랑호반길 · 카누경기장',167,-.18,.92,1,()=>[98,-2976]],
+ lowroad:['온정마을 · 통로 안쪽 보기',65,-2.9,.6,2,()=>[624,1171]],
+ underpass:['청대로 · 온정마을 통로',84,-.32,.47,2.5,()=>[616,1204]],
+ alleyhill:['청대마을길 · 주택가',124,.25,1.02,1,()=>[-1148,914]],
+ gyotwo:['교동로2길 · 상가와 창고',110,-.71,.95,1,()=>[-517,-832]],
+ gyoone:['교동로1길 · 상가 진입부',121,.55,1.1,1,()=>[-399,-561]],
+ center40:['중앙로40번길 · 골목 입구',105,-.25,1.19,1,()=>[-347,-514]],
+ yr6:['영랑로6길 · 주택가',161,-.2,1.1,2,()=>[801,-2030]],
+ mugung:['무궁화아파트 · 순환로',126,.25,1,3,()=>[563,-2048]],
+ iparkgate:['청호아이파크 · 남쪽 문주',78,-.43,.59,6,()=>[1311,316]],
+ iparknorth:['청호아이파크 · 북쪽 지하 입구',65,-2.82,.53,5,()=>[1228,202]],
+ kccgate:['KCC스위첸 · 서쪽 문주',62,1.44,1.06,6,()=>[896,1089]],
  council:['속초시청 · 본관과 의회동',123,-1.34,0.65,8,()=>[625,-1318]],
  hallroof:['중앙로 · 시청 옥상과 주차장',139,-0.24,1.26,1,()=>[627,-1323]],
  yeongtower:['영랑호리조트 · 타워동과 현관',140,-1.22,0.5,29,()=>[-657,-2056]],
@@ -227,10 +245,11 @@ for(const p of apartmentTour.rows){
  const span=max(119,radius*2.7,height*1.8)
  coastViews['apt-'+p.key]=[p.name,span,-.37,.85,height*.4,()=>[p.x,p.z]]
 }
+const parkingFrames=new Map(Array.from(trackedParking,([k,i])=>[coastViews[k],i]))
 let coastFocus=null
 $('hops').insertAdjacentHTML('afterend','<div hidden role="status" id="parkingStatus" style="pointer-events:none;position:fixed;z-index:4;bottom:clamp(158px,25vh,214px);left:50%;transform:translateX(-50%);background:#083d38ed;color:white;font-weight:700;font-size:13px;border:1px solid #fff9;box-shadow:0 4px 16px #22373528;white-space:nowrap;padding:9px 16px;border-radius:20px"></div>')
 function followCoast(){
- visitorParking.caption(simTime,coastFocus===coastViews.parking&&!move&&!eye&&!touring&&!rotating)
+ visitorParking.caption(simTime,parkingFrames.has(coastFocus)&&!move&&!eye&&!touring&&!rotating,parkingFrames.get(coastFocus))
  if(!coastFocus)return
  if(move||eye||touring||rotating){coastFocus=null;return}
  ;[cam.x,cam.z]=coastFocus[5](simTime)
@@ -244,14 +263,20 @@ function visitCoast(key){
   activeTown=query.value=categoryEl.value='';filter()
  }
  coastFocus=null;visitorParking.caption(simTime,false)
- if(key==='parking'||key==='beach2')visitorParking.focus(simTime,1)
+ if(trackedParking.has(key))visitorParking.focus(simTime,trackedParking.get(key))
+ if(key==='beach2')visitorParking.focus(simTime,1)
  if(key==='marketgate'||key==='marketpark')visitorParking.focus(simTime,0)
  if(key==='waves')timeSet([480,460,480,540][season])
  const preset=coastViews[key],[,span,a,e,lift,center]=preset,[x,z]=center(simTime)
  // Frame a long corridor along the longer edge of the viewport.
  const angle=key==='daegwang'?(off()?-1.34:.19):key==='cheonghak'?(off()?-.34:-1.92):a
  cam={x,z,a:angle,e,k:calcScale(off()?span*.81:span),px:0,py:0,lift}
- if(['dolphins','surf','cruise','guide','parking'].includes(key))coastFocus=preset
+ if(['dolphins','surf','cruise','guide'].includes(key)||trackedParking.has(key))coastFocus=preset
+ if(key==='lowroad'){
+  enterMode('walk')
+  Object.assign(eye,{x:623.8,z:1171,a:-2.915,e:.027,agl:1.88,zoom:.84})
+  tick(0)
+ }
  if(key==='roseentry'){
   enterMode('walk')
   Object.assign(eye,{x:425.6,z:1122.54,a:-1.477,e:.033,agl:1.94,zoom:.86})

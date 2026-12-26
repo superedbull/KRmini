@@ -18,6 +18,7 @@ const apartmentTour=(()=>{
    'ebe9e4 737b82 bbc1c4 535b62 a5aaa9 3b4858':'e7e2db 90857b c5b7ac 6a605a a3a39d 524b46')
   estate(p.lot,p.name,'frame',scheme,p.name.replace(/^속초/,''))
  }
+ estate('영랑동 216-2','무궁화아파트','frame','edf1f4 bac5c9 c2d3d6 4a5254 f1f0ed 53736a','무궁화')
  const byId=new Map(rows.flatMap(p=>p.ids.map(i=>[i,p])))
  // Cull tree trunks inside added footprints only. Keep planting on both sides.
  if(!sourceWidths)TREES.push(...ST.apartments9.yards.trees)
