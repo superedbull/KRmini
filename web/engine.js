@@ -1096,8 +1096,13 @@ function makeGL(){
     }
    }
   }
-  let span=eye?max(395,(eye.agl||0)*3):min(3420,Math.ceil((max(width,heightPx)/scale*.94+176)/100)*100)
-  let cx=span>=3420?0:round(centerX/62)*62,cz=span>=3420?0:round(centerZ/62)*62
+// [NG-03] Octave-snapped cached shadow maps (1.41x geometric cascades + proportional center snap)
+  const rawSpan=eye?max(395,(eye.agl||0)*3):min(3420,max(width,heightPx)/scale*.94+176)
+  const SH_OCT=[400,560,790,1110,1570,2210,3120,3420]
+  let span=3420
+  for(let o of SH_OCT)if(o>=rawSpan){span=o;break}
+  const shSnap=span>=3420?1:max(64,round(span*.18))
+  let cx=span>=3420?0:round(centerX/shSnap)*shSnap,cz=span>=3420?0:round(centerZ/shSnap)*shSnap
   // Only the permanent massing casts a distant sun shadow. Small detail
   // changes during a pan do not invalidate the full depth texture.
   const sunKey=L.sun.join()

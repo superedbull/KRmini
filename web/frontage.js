@@ -265,7 +265,7 @@ function bindArtwork(g,u,artProg,gndProg){
  g.bindTexture(g.TEXTURE_2D,localTex[0])
  if(gndProg)g.useProgram(gndProg);g.uniform1i(u('localMap'),4)
  let activeSlot=0,activeLevels=0,revision=-1
- let stageSlot=-1,stageY=0,stageW=0,stageH=0,stageCanvas=null,stageRanges=new Float32Array(16),stageCo=1,stageSi=0
+ let stageSlot=-1,stageY=0,stageW=0,stageH=0,stageCanvas=null,stageRanges=new Float32Array(16),stageCo=1,stageSi=0,stageNeedMip=false
  let eyeStripLayer=-1,eyeStripY=0
  const ranges=new Float32Array(16)
  let stripCvs=null,stripCtx=null
@@ -286,11 +286,11 @@ function bindArtwork(g,u,artProg,gndProg){
   if(revision!==patchMap.revision){
    revision=patchMap.revision
    if(!n||!p){
-    stageSlot=-1;eyeStripLayer=-1;activeLevels=0
+    stageSlot=-1;stageNeedMip=false;eyeStripLayer=-1;activeLevels=0
     if(gndProg)g.useProgram(gndProg);g.uniform1i(u('mapLevels'),0)
    }else if(n===1&&activeLevels===1&&p.canvas){
     // Start chunked double-buffered 256px strip upload (4 MB/frame) into the inactive texture slot.
-    stageSlot=1-activeSlot;stageY=0;stageW=p.W;stageH=p.H;stageCanvas=p.canvas
+    stageSlot=1-activeSlot;stageY=0;stageW=p.W;stageH=p.H;stageCanvas=p.canvas;stageNeedMip=false
     stageCo=p.co;stageSi=p.si;stageRanges.set([p.x,p.z,1/p.w,p.h?1/p.h:1],0)
     p.dirty=false
    }else if(n===4&&activeLevels===4){
@@ -330,6 +330,17 @@ function bindArtwork(g,u,artProg,gndProg){
   if(stageSlot>=0){
    if(mapDeferred){
     patchMap.staging=true;requestAnimationFrame(()=>{dirty=true})
+   }else if(stageNeedMip){
+    // [NG-03] Separate 4096^2 generateMipmap onto its own frame so strip upload + mipmap never spike together
+    g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,localTex[stageSlot])
+    g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)
+    g.generateMipmap(g.TEXTURE_2D)
+    activeSlot=stageSlot;stageSlot=-1;stageNeedMip=false;stageCanvas=null
+    if(gndProg)g.useProgram(gndProg)
+    g.uniform1i(u('mapLevels'),1)
+    g.uniform2f(u('roadAxis'),stageCo,stageSi)
+    g.uniform4fv(u('roadArea[0]'),stageRanges)
+    stillRevision++
    }else{
     g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,localTex[stageSlot])
     const sz=localSize[stageSlot]
@@ -342,19 +353,9 @@ function bindArtwork(g,u,artProg,gndProg){
     g.texSubImage2D(g.TEXTURE_2D,0,0,stageY,stageW,h,g.RGBA,g.UNSIGNED_BYTE,stripCvs)
     uploadedBytes+=stageW*h*4
     stageY+=h
-    if(stageY>=stageH){
-     g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)
-     g.generateMipmap(g.TEXTURE_2D)
-     activeSlot=stageSlot;stageSlot=-1;stageCanvas=null
-     if(gndProg)g.useProgram(gndProg)
-     g.uniform1i(u('mapLevels'),1)
-     g.uniform2f(u('roadAxis'),stageCo,stageSi)
-     g.uniform4fv(u('roadArea[0]'),stageRanges)
-     stillRevision++
-    }else{
-     g.bindTexture(g.TEXTURE_2D,localTex[activeSlot])
-     requestAnimationFrame(()=>{dirty=true})
-    }
+    if(stageY>=stageH)stageNeedMip=true
+    g.bindTexture(g.TEXTURE_2D,localTex[activeSlot])
+    requestAnimationFrame(()=>{dirty=true})
    }
   }
   // Advance staged eye-mode quadrant strip upload (4 strips of 2048x512 = 4 MB/frame; 1 single mipmap once all 4 finish!).
