@@ -235,6 +235,7 @@ function moving(){
  for(let r of visibleRoutes){
   if(r.walk&&skipWalk)continue
   const list=r.cars
+  if(!list)continue
   for(let i=0;i<list.length;i++)processCar(list[i])
  }
  if(focusCar&&!focusCar.path.onScreen)processCar(focusCar)

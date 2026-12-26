@@ -50,10 +50,10 @@ exports.street=(s,patch)=>patch('street',s,[
  ['function trafficSetup(){','const overlapsBuilding=('+makeClearance+')()\n'+trafficOverlap+'\nfunction trafficSetup(){'],
  ['blocked||!defer&&!!(typeof infillWest!=="undefined"&&infillWest&&(onRamp(x,z)||vehicleClips(x,z,a,t.bus,t.walk)))','blocked'],
  ['t.y=altitude(x,z)+lift+(lift>0?.10:.018)','t.y=altitude(x,z)+lift+(lift>0?.10:.018)\n if(!defer&&!t.blocked)t.blocked=trafficOverlap(t)'],
- ['typeof infillWest!=="undefined"&&infillWest&&(onRamp(t.x,t.z)||vehicleClips(t.x,t.z,t.a,t.bus,t.walk))','trafficOverlap(t)']
+ ['if(hasWest){\n   if(abs(t.s-t.clipS)>=1.2){t.clipS=t.s;t.clipHit=!!(onRamp(t.x,t.z)||vehicleClips(t.x,t.z,t.a,t.bus,t.walk))}\n   if(t.clipHit){t.blocked=true;return}\n  }','if(abs(t.s-t.clipS)>=1.2){t.clipS=t.s;t.clipHit=trafficOverlap(t)}\n  if(t.clipHit){t.blocked=true;return}']
 ])
 exports.life=(s,patch)=>patch('life',s,[
- [' let lift=abs(beat)*(jog?.074:.032)',' if(overlapsBuilding(x,z,y,a,(jog?.84:.56)*size,.35*size))return false\n let lift=abs(beat)*(jog?.074:.032)'],
+ [' const y=altitude(x,z)+.044',' const y=altitude(x,z)+.044\n if(overlapsBuilding(x,z,y,a,(jog?.84:.56)*size,.35*size))return false'],
  [' person(x,z,a+pause*.31,beat,w.col,.91+w.seed*.015,jog,pause)',' if(person(x,z,a+pause*.31,beat,w.col,.91+w.seed*.015,jog,pause)===false)return'],
  [' const y=altitude(x,z)+.055',' const y=altitude(x,z)+.055\n if(overlapsBuilding(x,z,y,a,.66,.24))return']
 ])

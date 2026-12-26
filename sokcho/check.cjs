@@ -94,7 +94,7 @@ const check=String.raw`
  // Scene mesh.
  assert(buf.subarray(0,ptr).every(Number.isFinite))
  for(let j=0;j<ptr;j+=9)assert(abs(buf[j])<D.w+500&&abs(buf[j+2])<D.h+500,'geometry outside local map')
- const total=ptr/9,{list,packed}=partitionCity(buf,ptr);assert.equal(packed.length,ptr);assert.equal(list.reduce((n,g)=>n+g.count,0),total)
+ const total=ptr/9,part=partitionCity(buf,ptr),{list,packed}=part;assert.equal(packed.length,ptr);assert.equal(list.reduce((n,g)=>n+g.count,0),total)
  console.log({buildings:D.buildings.length,triangles:total/3,trees:TREES.length,routes:routes.length,cars:traffic.length,estates:residentialLabels.length,signs:panels.length,signals:crossings6.length})
  if(REGION.id==='sokcho')assert(residentialLabels.length>60)
  assert.equal(ROOFS.index.length,D.buildings.length);assert.equal(ROOFS.form.length,D.buildings.length)
@@ -244,7 +244,7 @@ const check=String.raw`
   for(let i=0;i<SIGHTS.length;i++){
    visitSight(i);limit();prepareCamera();pavement();exteriorDetail();prepareStill(viewStamp());moving();labels()
    assert(visibleBatches(list,view).length>0)
-   assert(visibleCityBatches(list,view).b3.length,'missing terrain')
+   assert(visibleCityBatches(part,view).b3.length,'missing terrain')
    assert(architecturalMesh.every(Number.isFinite))
    assert(stillMesh.every(Number.isFinite)&&buf.subarray(0,ptr).every(Number.isFinite))
    if(typeBoxes.some(o=>o.sight&&o.i===i))shown++;else console.log('label hidden',w,SIGHTS[i].name,project(SIGHTS[i].x,SIGHTS[i].y,SIGHTS[i].z).map(round))

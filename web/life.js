@@ -6,6 +6,7 @@ const _sCos4=[1,0,-1,0],_sSin4=[0,1,0,-1],_sCos3=[1,-.5,-.5],_sSin3=[0,.8660254,
 function stroke3(a,b,r,col,n=4){
  const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=hypot(dx,dz),m=hypot(l,dy)
  if(m<.0001)return
+ while(_sA.length<n){_sA.push([0,0,0]);_sB.push([0,0,0])}
  const u=l?dz/l:1,v=l?-dx/l:0,p=v*dy/m,q=l/m,s=-u*dy/m
  const ax=a[0],ay=a[1],az=a[2],bx=b[0],by=b[1],bz=b[2]
  for(let j=0;j<n;j++){
