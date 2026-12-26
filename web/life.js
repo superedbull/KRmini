@@ -13,9 +13,9 @@ function person(x,z,a,phase,col,size=1,jog=false,rest=0){
  function pt(u,h,v){return [x+size*(ca*u-sa*v),y+h*size,z+size*(sa*u+ca*v)]}
  function limb(u,h,v,t,l,d,r,m){stroke3(pt(u,h,v),pt(t,l,d),r*size,m)}
  let lean=jog?.12:.032
- // Below eleven physical pixels keep the gait and head detail, but omit
- // invisible back faces and subpixel elbows. No pedestrians are removed.
- if(gl&&!eye&&scale*dpr*size<6.2){
+ // [NG-04] Unified screen-size pedestrian LOD for both ortho AND eye mode (<11 physical px -> ribbon LOD)
+ const pxScale=eye?focal*dpr/max(1,hypot(x-centerX,z-centerZ)):scale*dpr
+ if(gl&&pxScale*size<6.2){
   function ribbon(a,b,w,m){
    let X=co*w*size,Z=si*w*size
    quad([a[0]-X,a[1],a[2]-Z],[a[0]+X,a[1],a[2]+Z],[b[0]+X,b[1],b[2]+Z],[b[0]-X,b[1],b[2]-Z],m)

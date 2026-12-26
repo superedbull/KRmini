@@ -138,11 +138,143 @@ function visibleBatches(list,m,walls=false){
  }
  return ranges
 }
-// [OPT-01] + [NG-01] 2-level Sector BVH culling + 4-band front-to-back Hi-Z ordering + shadow sub-texel prop culling
+// [NG-04] GTA 6 / RAGE-style Software Hierarchical Occlusion Culler (128x64 linear-W depth + 32x16 / 8x4 Hi-Z pyramid)
+const HIZ_W=128,HIZ_H=64,hiz0=new Float32Array(HIZ_W*HIZ_H),hiz1=new Float32Array(32*16),hiz2=new Float32Array(8*4)
+let eyeHiZReady=false,occluderList=null
+function buildOccluders(){
+ occluderList=[]
+ for(let i=0;i<D.buildings.length;i++){
+  if(retiredParts.has(i))continue
+  const b=D.buildings[i]
+  if(b[17]||b[13]!==4||b[4]<10||b[11]<6||b[0]==='roof'||b[0]==='greenhouse')continue
+  const a=b[8],cx=b[2],cz=b[3],top=roofs[i]-1.4,bot=roofs[i]-b[4]
+  if(top-bot<8)continue
+  // Shrink footprint 8% toward center for 100% conservative inner solid core (zero false occlusion)
+  const pts=new Float32Array(8)
+  for(let k=0;k<4;k++){pts[k*2]=cx+(a[k*2]-cx)*.92;pts[k*2+1]=cz+(a[k*2+1]-cz)*.92}
+  occluderList.push({x:cx,z:cz,bot,top,pts})
+ }
+}
+function buildEyeHiZ(m){
+ eyeHiZReady=false
+ if(!eye)return
+ if(!occluderList)buildOccluders()
+ hiz0.fill(1e9)
+ const m0=m[0],m1=m[1],m3=m[3],m4=m[4],m5=m[5],m7=m[7],m8=m[8],m9=m[9],m11=m[11],m12=m[12],m13=m[13],m15=m[15]
+ const rows=gridAround(occluderList,eye.x,eye.z,240,240)
+ let drawn=0
+ for(let r=0;r<rows.length;r++){
+  const o=rows[r],dx=o.x-eye.x,dz=o.z-eye.z
+  if(dx*dx+dz*dz>240*240)continue
+  const pts=o.pts,bot=o.bot,top=o.top
+  for(let e=0;e<4;e++){
+   const j=(e+1)&3
+   let x0=pts[e*2],z0=pts[e*2+1],x1=pts[j*2],z1=pts[j*2+1]
+   // Evaluate eye-space W at mid-height
+   let w0=m3*x0+m7*bot+m11*z0+m15,w1=m3*x1+m7*bot+m11*z1+m15
+   if(w0<2&&w1<2)continue
+   if(w0<2){const t=(2-w0)/(w1-w0);x0+=t*(x1-x0);z0+=t*(z1-z0);w0=2}
+   else if(w1<2){const t=(2-w1)/(w0-w1);x1+=t*(x0-x1);z1+=t*(z0-z1);w1=2}
+   const iw0=1/w0,iw1=1/w1
+   const wTop0=m3*x0+m7*top+m11*z0+m15,wTop1=m3*x1+m7*top+m11*z1+m15
+   if(wTop0<2||wTop1<2)continue
+   let sx0=((m0*x0+m8*z0+m12)*iw0*.5+.5)*HIZ_W
+   let sx1=((m0*x1+m8*z1+m12)*iw1*.5+.5)*HIZ_W
+   let yt0=((m1*x0+m5*top+m9*z0+m13)/wTop0*.5+.5)*HIZ_H
+   let yb0=((m1*x0+m5*bot+m9*z0+m13)*iw0*.5+.5)*HIZ_H
+   let yt1=((m1*x1+m5*top+m9*z1+m13)/wTop1*.5+.5)*HIZ_H
+   let yb1=((m1*x1+m5*bot+m9*z1+m13)*iw1*.5+.5)*HIZ_H
+   if(sx0>sx1){
+    let tmp=sx0;sx0=sx1;sx1=tmp
+    tmp=yt0;yt0=yt1;yt1=tmp
+    tmp=yb0;yb0=yb1;yb1=tmp
+   }
+   const ix0=max(0,ceil(sx0)),ix1=min(HIZ_W-1,floor(sx1))
+   if(ix1<ix0)continue
+   const invSpan=1/max(1e-4,sx1-sx0)
+   const zCons=max(w0,w1,wTop0,wTop1)+1.2
+   for(let ix=ix0;ix<=ix1;ix++){
+    const f=(ix-sx0)*invSpan
+    const yLo=max(0,ceil(yb0+(yb1-yb0)*f))
+    const yHi=min(HIZ_H-1,floor(yt0+(yt1-yt0)*f))
+    for(let iy=yLo;iy<=yHi;iy++){
+     const idx=iy*HIZ_W+ix
+     if(zCons<hiz0[idx])hiz0[idx]=zCons
+    }
+   }
+   drawn++
+  }
+ }
+ if(!drawn)return
+ // Downsample 128x64 -> 32x16 -> 8x4 (conservative MAX depth!)
+ for(let y=0;y<16;y++){
+  const y4=y<<2
+  for(let x=0;x<32;x++){
+   const x4=x<<2
+   let mx=0
+   for(let dy=0;dy<4;dy++){
+    const row=(y4+dy)*HIZ_W+x4
+    const a=hiz0[row],b=hiz0[row+1],c=hiz0[row+2],d=hiz0[row+3]
+    const m1=a>b?a:b,m2=c>d?c:d,m3=m1>m2?m1:m2
+    if(m3>mx)mx=m3
+   }
+   hiz1[y*32+x]=mx
+  }
+ }
+ for(let y=0;y<4;y++){
+  const y4=y<<2
+  for(let x=0;x<8;x++){
+   const x4=x<<2
+   let mx=0
+   for(let dy=0;dy<4;dy++){
+    const row=(y4+dy)*32+x4
+    const a=hiz1[row],b=hiz1[row+1],c=hiz1[row+2],d=hiz1[row+3]
+    const m1=a>b?a:b,m2=c>d?c:d,m3=m1>m2?m1:m2
+    if(m3>mx)mx=m3
+   }
+   hiz2[y*8+x]=mx
+  }
+ }
+ eyeHiZReady=true
+}
+function isOccludedHiZ(cx,cy,cz,hw,hh,hd,m){
+ if(!eyeHiZReady)return false
+ const m0=m[0],m1=m[1],m3=m[3],m4=m[4],m5=m[5],m7=m[7],m8=m[8],m9=m[9],m11=m[11],m12=m[12],m13=m[13],m15=m[15]
+ let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9,minW=1e9
+ for(let sx=-1;sx<=1;sx+=2)for(let sy=-1;sy<=1;sy+=2)for(let sz=-1;sz<=1;sz+=2){
+  const px=cx+sx*hw,py=cy+sy*hh,pz=cz+sz*hd
+  const w=m3*px+m7*py+m11*pz+m15
+  if(w<=1.0)return false
+  const iw=1/w
+  const x=((m0*px+m4*py+m8*pz+m12)*iw*.5+.5)*HIZ_W
+  const y=((m1*px+m5*py+m9*pz+m13)*iw*.5+.5)*HIZ_H
+  if(x<minX)minX=x;if(x>maxX)maxX=x
+  if(y<minY)minY=y;if(y>maxY)maxY=y
+  if(w<minW)minW=w
+ }
+ const x0=max(0,floor(minX)),x1=min(HIZ_W-1,ceil(maxX))
+ const y0=max(0,floor(minY)),y1=min(HIZ_H-1,ceil(maxY))
+ if(x1<x0||y1<y0)return false
+ const spanX=x1-x0,spanY=y1-y0
+ if(spanX<=4&&spanY<=4){
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(hiz0[y*HIZ_W+x]>=minW)return false
+  return true
+ }
+ if(spanX<=18&&spanY<=18){
+  const lx0=x0>>2,lx1=x1>>2,ly0=y0>>2,ly1=y1>>2
+  for(let y=ly0;y<=ly1;y++)for(let x=lx0;x<=lx1;x++)if(hiz1[y*32+x]>=minW)return false
+  return true
+ }
+ const lx0=x0>>4,lx1=x1>>4,ly0=y0>>4,ly1=y1>>4
+ for(let y=ly0;y<=ly1;y++)for(let x=lx0;x<=lx1;x++)if(hiz2[y*8+x]>=minW)return false
+ return true
+}
+// [OPT-01] + [NG-01] + [NG-04] 2-level Sector BVH + Software Hi-Z Occlusion Culling in eye mode
 function visibleCityBatches(part,m,shadowPass=false,shadowSpan=0){
  const fp=extractFrustumPlanes(m)
  const list=part.list,sectors=part.sectors
  const b0Bands=[[],[],[],[]],b1=[],b2=[],b3=[]
+ const useHiZ=!shadowPass&&eyeHiZReady
  const pushMerged=(out,start,count)=>{
   const last=out[out.length-1]
   if(last&&last[0]+last[1]===start)last[1]+=count
@@ -162,6 +294,7 @@ function visibleCityBatches(part,m,shadowPass=false,shadowSpan=0){
    if(d-r<0)inside=0
   }
   if(inside<0)continue
+  if(useHiZ&&tr!==3&&isOccludedHiZ(sx0,sy0,sz0,sw,sh,sd,m))continue
   if(inside>0){
    if(tr===0&&!shadowPass){
     const dist=hypot(sx0-centerX,sz0-centerZ)-s.rad

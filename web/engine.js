@@ -545,7 +545,22 @@ function makeGL(){
  const DETAIL_INIT_BYTES=48*1024*1024,DETAIL_CHUNK_FLOATS=393216 // 1.5 MB/frame avoids GPU IPC ring saturation
  const detailCaps=[DETAIL_INIT_BYTES,DETAIL_INIT_BYTES],detailDrawnFrame=[-9,-9]
  for(let i=0;i<2;i++){G.bindBuffer(G.ARRAY_BUFFER,detailBufs[i]);G.bufferData(G.ARRAY_BUFFER,DETAIL_INIT_BYTES,G.STATIC_DRAW)}
- let activeDetailSlot=0,activeDetailLen=0,activeDetailRanges=[]
+ let activeDetailSlot=0,activeDetailLen=0,activeDetailRanges=[],activeDetailGroups=[]
+ function buildDetailGroups(list){
+  const groups=[]
+  for(let i=0;i<list.length;i+=16){
+   const end=min(list.length,i+16)
+   let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity,f=Infinity,d=-Infinity
+   for(let k=i;k<end;k++){
+    const g=list[k]
+    if(g.x-g.w<l)l=g.x-g.w;if(g.x+g.w>r)r=g.x+g.w
+    if(g.y-g.h<b)b=g.y-g.h;if(g.y+g.h>t)t=g.y+g.h
+    if(g.z-g.depth<f)f=g.z-g.depth;if(g.z+g.depth>d)d=g.z+g.depth
+   }
+   groups.push({first:i,end,x:(l+r)*.5,y:(b+t)*.5,z:(f+d)*.5,w:(r-l)*.5,h:(t-b)*.5,depth:(d-f)*.5})
+  }
+  return groups
+ }
  let queuedDetailRev=-1,stageDetailSlot=-1,stageDetailSrc=null,stageDetailRanges=[],stageDetailOff=0,frameCounter=0
  // [OPT-04] 동적/인스턴스 VBO 삼중 버퍼링(RING=3)으로 GPU 파이프라인 대기 제거(docs/ENGINE_OPTIMIZATION.md)
  const RING=3
@@ -805,7 +820,7 @@ function makeGL(){
   G.bindBuffer(G.ARRAY_BUFFER,vbo);G.bufferData(G.ARRAY_BUFFER,packed,G.STATIC_DRAW)
   return {list,sectors,vbo,total:items.length}
  }
- function cullInstRuns(inst,m,maxDist){
+ function cullInstRuns(inst,m,maxDist,useHiZ=false){
   const fp=extractFrustumPlanes(m)
   const list=inst.list,sectors=inst.sectors,checkDist=maxDist<Infinity
   const runs=[]
@@ -830,6 +845,7 @@ function makeGL(){
     if(d-r<0)inside=0
    }
    if(inside<0)continue
+   if(useHiZ&&isOccludedHiZ(sx0,sy0,sz0,sw,sh,sd,m))continue
    if(inside>0&&(!checkDist||sDist+s.rad<=maxDist)){
     pushRun(s.start,s.count);continue
    }
@@ -1052,7 +1068,35 @@ function makeGL(){
   if(!activeDetailRanges.length){G.drawArrays(G.TRIANGLES,0,activeDetailLen/9);G.bindVertexArray(null);return}
   const front=activeDetailRanges[0].start
   if(front)G.drawArrays(G.TRIANGLES,0,front)
-  const ranges=visibleBatches(activeDetailRanges,view,true)
+  // [NG-04] 16-item Super-AABB BVH + Hi-Z occlusion culling for architectural facade walls
+  const fp=extractFrustumPlanes(view),list=activeDetailRanges,groups=activeDetailGroups,useHiZ=eyeHiZReady
+  const ranges=[]
+  for(let gi=0;gi<groups.length;gi++){
+   const gr=groups[gi]
+   let inside=1
+   const gx0=gr.x,gy0=gr.y,gz0=gr.z,gw0=gr.w,gh0=gr.h,gd0=gr.depth
+   for(let j=0;j<42;j+=7){
+    const d=gx0*fp[j]+gy0*fp[j+1]+gz0*fp[j+2]+fp[j+3]
+    const r=gw0*fp[j+4]+gh0*fp[j+5]+gd0*fp[j+6]
+    if(d+r<-.0001){inside=-1;break}
+    if(d-r<0)inside=0
+   }
+   if(inside<0)continue
+   if(useHiZ&&isOccludedHiZ(gx0,gy0,gz0,gw0,gh0,gd0,view))continue
+   itemLoop:for(let i=gr.first;i<gr.end;i++){
+    const g=list[i]
+    if(!eye&&-g.dz*si-g.dx*co<-.19)continue
+    if(inside===0){
+     const gx=g.x,gy=g.y,gz=g.z,gw=g.w,gh=g.h,gd=g.depth
+     for(let j=0;j<42;j+=7){
+      if(gx*fp[j]+gy*fp[j+1]+gz*fp[j+2]+fp[j+3]+gw*fp[j+4]+gh*fp[j+5]+gd*fp[j+6]<-.0001)continue itemLoop
+     }
+    }
+    const last=ranges[ranges.length-1]
+    if(last&&last[0]+last[1]===g.start)last[1]+=g.count
+    else ranges.push([g.start,g.count])
+   }
+  }
   if(multi&&ranges.length>2&&ranges.length<=nearStarts.length){
    for(let j=0;j<ranges.length;j++){nearStarts[j]=ranges[j][0];nearSizes[j]=ranges[j][1]}
    multi.multiDrawArraysWEBGL(G.TRIANGLES,nearStarts,0,nearSizes,0,ranges.length)
@@ -1085,7 +1129,7 @@ function makeGL(){
   if(queuedDetailRev!==meshRevision){
    queuedDetailRev=meshRevision
    if(!architecturalMesh.length){
-    activeDetailLen=0;activeDetailRanges=[];stageDetailSlot=-1;stageDetailSrc=null;stillRevision++
+    activeDetailLen=0;activeDetailRanges=[];activeDetailGroups=[];stageDetailSlot=-1;stageDetailSrc=null;stillRevision++
    }else{
     stageDetailSlot=1-activeDetailSlot
     stageDetailSrc=architecturalMesh;stageDetailRanges=facadeRanges;stageDetailOff=0
@@ -1146,7 +1190,7 @@ function makeGL(){
      stageDetailOff+=n
     }
     if(stageDetailOff>=stageDetailSrc.length){
-     activeDetailSlot=stageDetailSlot;activeDetailLen=stageDetailSrc.length;activeDetailRanges=stageDetailRanges
+     activeDetailSlot=stageDetailSlot;activeDetailLen=stageDetailSrc.length;activeDetailRanges=stageDetailRanges;activeDetailGroups=buildDetailGroups(stageDetailRanges)
      stageDetailSlot=-1;stageDetailSrc=null;stillRevision++
     }else requestAnimationFrame(()=>{dirty=true})
    }else requestAnimationFrame(()=>{dirty=true})
@@ -1154,14 +1198,15 @@ function makeGL(){
   patchMap.detailStaging=stageDetailSrc!==null
   G.clear(G.DEPTH_BUFFER_BIT|G.COLOR_BUFFER_BIT)
   function drawCity(){
+   if(lastCam!==stillFrame)buildEyeHiZ(view)
    const vr=getCityRanges(view,false,0)
    if(lastInstCam!==stillFrame){
     lastInstCam=stillFrame
-    treeRuns=treeInstances.length?cullInstRuns(treeInst,view,Infinity):[]
+    treeRuns=treeInstances.length?cullInstRuns(treeInst,view,Infinity,eyeHiZReady):[]
     const showBills=eye||scale>=.32
-    billRuns=showBills&&facadeTrees.length?cullInstRuns(billInst,view,eye?740:Infinity):[]
+    billRuns=showBills&&facadeTrees.length?cullInstRuns(billInst,view,eye?740:Infinity,eyeHiZReady):[]
     const showCars=eye||(scale>=.52&&scale<=6)
-    carRuns=showCars&&parkedItems.length?cullInstRuns(carInst,view,eye?max(210,(eye.agl||0)*1.86)+18:Infinity):[]
+    carRuns=showCars&&parkedItems.length?cullInstRuns(carInst,view,eye?max(210,(eye.agl||0)*1.86)+18:Infinity,eyeHiZReady):[]
    }
    // [OPT-04] + [NG-01] Bind program only (FrameGlobals UBO already bound!), zero-copy static instancing
    G.useProgram(staticProg)
