@@ -3,6 +3,7 @@
 function makeClearance(){
  const cells=new Map(),pad=6 // exceeds the bus's half diagonal
  for(let i=0;i<D.buildings.length;i++){
+  if(retiredParts.has(i))continue
   const b=D.buildings[i],lot=extents(b[8])
   lot.tri=b[9]
   lot.top=roofs[i]+(ROOFS.form[i]?2.5:0)

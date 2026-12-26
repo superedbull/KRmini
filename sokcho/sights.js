@@ -56,6 +56,12 @@ const sightTitle=o=>(o.n?o.n+'경 ':'')+o.name
   (REGION.id==='sokcho'?'<div id="coastChoices"><h3>움직이는 바다와 거리</h3>'+
    button('coast','waves','해변','아침 윤슬과 파도')+
    ['dolphins','surf','cruise','guide'].map((k,i)=>button('coast',k,'따라가기',['돌고래 무리','파도 타기','유람선','깃발 관광단'][i])).join('')+
+   '<h3>도심 산책</h3>'+
+   button('coast','cheongdae','청대로','설악빌리지 앞')+
+   button('coast','court','수복로·법대로','법원사거리')+
+   button('coast','harbour','법대로','인트레빌하버뷰')+
+   button('coast','ureong','우렁4길','수복로 진입부')+
+   button('coast','joyang','조양동','효성해링턴플레이스')+
    '<h3>항구에서 만나는 거리</h3>'+
    button('coast','port','대포항길','횡단보도와 회집')+
    button('coast','frontage','대포항길','진희회집과 할인마트')+

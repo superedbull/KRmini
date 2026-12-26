@@ -14,11 +14,12 @@ test('Sokcho paints narrow, medium, wide and motorway carriageways with the junc
   stroke(){last.set(this.x,[this.lineWidth,this.strokeStyle])}}
  const color=require('node:vm').runInNewContext(paint+'\nroadPaint(g,b=>b!==null,0,0,100,true,.55);roadAsphalt',{
   g,REGION:{id:'sokcho'},fineRoads,D:{},F:{bays:[]},lanesExtents:[],paths5Extents:[],
+  cheongdaeStreet:overlay('청대로'),courtStreet:overlay('법원사거리'),
   portStreet:overlay('대포항길'),approachRoad:overlay('설악금강대교로'),
   hypot:Math.hypot,clamp:(v,a,b)=>Math.min(b,Math.max(a,v))
  })
  assert.equal(color,'#565d62')
- assert.deepEqual(drawn.sort(),['대포항길','설악금강대교로'])
+ assert.deepEqual(drawn.sort(),['대포항길','법원사거리','설악금강대교로','청대로'])
  for(const [i,r] of fineRoads.entries())assert.deepEqual(last.get(i),[r.w,color])
  assert.match(source('build.cjs'),/region==='sokcho'&&f==='junctions'.*g\.fillStyle=roadAsphalt/)
 })

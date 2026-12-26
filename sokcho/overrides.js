@@ -31,12 +31,16 @@ function whereWalking(){
  return streetName
 }
 function sourceInfo(i){
+ if(typeof harbourStreet!=='undefined'&&harbourStreet.owns(i))return harbourStreet.sourceInfo(i)
+ if(D.harrington?.ids.includes(i))return harringtonStreet.sourceInfo(i)
+ if(ST.ureong&&(i===2576||i===2628))return '<p>우렁4길 · '+esc(D.buildings[i][14])+'<br>도로 경계를 대조해 '+(i===2576?'건물 앞쪽 외곽을 조정했습니다.':'부속동 위치를 약 1.9m 옮겼습니다.')+' 위치와 외곽은 추정값입니다.</p>'
+ if(D.retiredBuildings?.includes(i))return '<p>현행 사진과 달라 지도에 표시하지 않는 원자료 외곽입니다.</p>'
  if(i<0)return '<p class="warning">건물 외곽과 일치하지 않아 간판을 배치하지 않았습니다.</p>'
  if(typeof resortOverlap!=='undefined'&&resortOverlap.includes(i))return '<p>이 작은 등록 외곽은 대포동 641-4입니다. 대포동 995의 롯데리조트 본관은 항공사진을 바탕으로 배치하여 높이와 외곽이 추정값입니다.</p>'
  if(typeof memorialOutline!=='undefined'&&i===memorialOutline)return '<p>대포동 178-67 등록 외곽에 인접한 참전기념탑입니다. 시설의 사업 지번과 외곽 지번이 달라 위치와 배치를 사진에 맞춰 추정했습니다.</p>'
  const b=D.buildings[i],high=b[6]===6||b[6]===8,level=b[6]===6||b[6]===7
  return '<div class="facts"><b>'+esc(b[1]||b[15]||'건물 정보')+'</b><p>'+esc([b[14],b[15]].filter(Boolean).join(' · '))+'<br>'+
   (high?'등록 높이 ':'추정 높이 ')+b[4]+' m · '+(level?'등록 지상 ':'추정 ')+b[5]+'층'+(b[16]?'<br>사용승인 '+esc(b[16]):'')+
-  '<br>외곽 · V-World GIS건물통합정보<br>'+(high&&level?'높이와 층수는 등록값입니다.':level?'높이는 등록 층수로 추정했습니다.':b[6]===2?'층수는 상가 층 정보로 추정했습니다.':high?'층수는 등록 높이로 추정했습니다.':'높이와 층수는 용도와 면적으로 추정했습니다.')+
+  '<br>외곽 · V-World GIS건물통합정보'+(D.harrington&&i===1760?' (법대로 쪽 위치 약 0.4m 보정)':'')+'<br>'+(high&&level?'높이와 층수는 등록값입니다.':level?'높이는 등록 층수로 추정했습니다.':b[6]===2?'층수는 상가 층 정보로 추정했습니다.':high?'층수는 등록 높이로 추정했습니다.':'높이와 층수는 용도와 면적으로 추정했습니다.')+
   (b[0]==='apartments'?'<br>외벽 색과 글자는 추정입니다.':'')+'</p></div>'
 }

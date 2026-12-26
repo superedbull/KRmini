@@ -139,6 +139,11 @@ const oceanLife=(()=>{
 // Presets follow the same simulation positions used by the renderer. Moving
 // the map or picking another destination releases tracking immediately.
 const coastViews={
+ cheongdae:['청대로 · 설악빌리지 앞',325,3.12,1.04,0,()=>[-919,763]],
+ court:['법원사거리',253,3.35,1.10,0,()=>[607,-1764]],
+ ureong:['우렁4길 · 수복로 진입부',195,.24,1.09,0,()=>[495,-1660]],
+ harbour:['법대로 · 인트레빌하버뷰',160,1.08,.64,8,()=>[707,-1968]],
+ joyang:['조양동 효성해링턴플레이스',385,.14,1.02,22,()=>[-644,821]],
  waves:['아침 윤슬과 파도',224,2.13,.46,0,()=>[1770,550]],
  port:['횡단보도와 회집',76,2.93,1.365,.4,()=>[1895,2195]],
  frontage:['진희회집과 할인마트',55,2.93,.71,4.4,()=>[1895,2205]],

@@ -5,11 +5,13 @@
 function indexTrafficLanes(D,ST){
  const byName=new Map()
  D.roads.forEach(([kind,name,line,n,one,w],id)=>{
-  if(!name||w<6||kind==='motorway')return
+  if(!name||w<6||kind==='motorway'||D.retiredRoads?.includes(id))return
   if(!byName.has(name))byName.set(name,[])
   byName.get(name).push({line,id,one})
  })
- return ST.routes.map(([name,walk,w,one,coords])=>{
+ return ST.routes.map(([name,walk,w,one,coords],id)=>{
+  if(ST.court?.route===id)return ST.court.refs
+  if(ST.ureong?.route===id)return ST.ureong.refs
   const roads=byName.get(name)||[],refs=[]
   if(walk)return refs
   for(let i=2;i<coords.length;i+=2){
@@ -46,9 +48,8 @@ function laneOffset(a,t){
  const limit=w*.5-(bus?1.30:1.02)
  return clamp(offset,-limit,limit)
 }
-module.exports=(s,patch,home)=>{
- const read=f=>JSON.parse(require('node:fs').readFileSync(home+'data/'+f+'.json','utf8'))
- const refs=indexTrafficLanes(read('district'),read('streets'))
+module.exports=(s,patch,D,ST)=>{
+ const refs=indexTrafficLanes(D,ST)
  const street=patch('street',s,[
  ['const routes=ST.routes.map','const laneRefs='+JSON.stringify(refs)+'\nconst routes=ST.routes.map'],
  ['a.push({x,z,l,s,dx:dx/l,dz:dz/l,bound})',
@@ -74,7 +75,12 @@ module.exports=(s,patch,home)=>{
  [' const lead=traffic.find(t=>t.bus)\n lead.start=nearestAlong(mainRoad,-1139,394)[0]\n',''],
  ['along(t.path,s,t.shift,true)','along(t.path,s,t.shift,t)'],
  ['if(vehicle&&route.pilot)lateral=followPocket(route,s,lateral)',
-  'if(vehicle&&!vehicle.walk)lateral=laneOffset(a,vehicle)'],
+  `if(vehicle&&!vehicle.walk){
+  lateral=laneOffset(a,vehicle)
+  if(route.id===ST.court?.route&&!isFinite(a.bound))return courtStreet.pose(s,vehicle,lateral,a)
+  if(D.cheongdaeRoad!=null&&route.id===66&&lo===0&&!isFinite(a.bound))return cheongdaeStreet.pose(s,lateral,a.w)
+ }`],
+ ['for(let path of routes){','for(let path of routes){\n  if(path.id===ST.court?.merged)continue'],
  ["t.y=altitude(x,z)+.018+(typeof overpassRise==='function'?overpassRise(x,z):0)",
   'const lift=deckLift(t.path,x,z);t.y=altitude(x,z)+lift+(lift>0?.10:.018)'],
  ["(typeof overpassRise==='function'?overpassRise(X,Z):0)",'deckLift(t.path,X,Z)',2]

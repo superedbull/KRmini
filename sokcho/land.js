@@ -14,4 +14,4 @@ function clampIksan(x,z,p=0){return [clamp(x,-D.w+p,D.w-p),clamp(z,-D.h+p,D.h-p)
 // Iksan-only layers have no matching local IDs.
 const western=false,infillWest=false,railOn=false,MART_ART=''
 let railFollowing=false
-const retiredParts=new Set(),streetFronts=new Map(),observedStreet=new Map(),avenueNames=[],roofBuilt=new WeakMap()
+const retiredParts=new Set(D.retiredBuildings),retiredRoads=new Set(D.retiredRoads),streetFronts=new Map(),observedStreet=new Map(),avenueNames=[],roofBuilt=new WeakMap()
