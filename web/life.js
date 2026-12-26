@@ -175,7 +175,7 @@ function parkedLayer(allAround=false){
   if(gl&&!near)continue
   if(!allAround&&!showObject(x,z,3.3))continue
   let y=altitude(x,z)+.018,m=cars[c%cars.length]
-  if(near)carMesh({x,z,y,a,col:m})
+  if(near)carMesh({x,z,y,a,col:m},true)
   else{
    box(x,y+.06,z,4.37,.8,1.86,m,a)
    box(x,y+.86,z,2.95,.61,1.77,nightBlue,a,1.98,1.62,m)

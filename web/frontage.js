@@ -170,10 +170,14 @@ function drawBoard(p,c){
  if(p.brand)brandFace(g,p.brand,t,fill,textFit)
  if(fl>1){fill(.81,.788,.16,.145,tone);textFit(fl+'F',.89,.865,.128,.089,ink)}
 }
-let posterBounds=null
+let posterBounds=null,lastBoardsSig=''
+const boardSlotMap=new Map()
 function addBoards(){
  posterBounds=null
- if(!eye&&scale<.67)return
+ if(!eye&&scale<.67){
+  if(gl&&lastBoardsSig==='')return false
+  lastBoardsSig='';return true
+ }
  let candidates=[]
  for(let p of cameraRows(panels,80,540,175)){
   let u=p.x-centerX,v=p.z-centerZ
@@ -186,35 +190,58 @@ function addBoards(){
   candidates.push({p,score:(w*h*dir)*(p.venue?20:p.brand?4:p.apt?(p.style.role==="primary"?5:1.75):1)/(1+.65*abs(x-width/2)/width)})
  }
  candidates.sort((a,b)=>b.score-a.score)
- let keep=new Set(candidates.slice(0,44).map(q=>q.p.id))
+ const topN=min(candidates.length,44)
+ // [NG-02] O(1) persistent sign slot lookup + unchanged stillMesh skip (eliminates O(N^2) slice/some & redundant uploads)
+ const keepBig=new Set(),keepSmall=new Set()
+ for(let j=0;j<topN;j++){if(j<4)keepBig.add(candidates[j].p.id);else keepSmall.add(candidates[j].p.id)}
  let newPainted=0,deferred=false
- for(let j=0;j<min(candidates.length,44);j++){
-  let {p}=candidates[j]
-  let lo=j<4?0:4,hi=j<4?4:44,slot=-1
-  for(let s=lo;s<hi;s++){
-   if(artSlots[s]?.id===p.id){slot=s;break}
-   if(slot<0&&(!artSlots[s]||!keep.has(artSlots[s].id)||!candidates.slice(lo,hi).some(t=>t.p.id===artSlots[s].id)))slot=s
+ const chosen=[]
+ for(let j=0;j<topN;j++){
+  const p=candidates[j].p,big=j<4,lo=big?0:4,hi=big?4:44
+  let slot=boardSlotMap.get(p.id)
+  if(slot===undefined||slot<lo||slot>=hi||artSlots[slot]?.id!==p.id){
+   slot=-1
+   const keepBand=big?keepBig:keepSmall
+   for(let s=lo;s<hi;s++){
+    const cur=artSlots[s]
+    if(!cur||!keepBand.has(cur.id)){slot=s;break}
+   }
   }
   if(slot<0)continue
-  let big=slot<4,R=big?1024:512,left=big?slot*1024:(slot-4)%8*512,top=big?0:1024+floor((slot-4)/8)*512
+  const R=big?1024:512,left=big?slot*1024:(slot-4)%8*512,top=big?0:1024+floor((slot-4)/8)*512
   if(artSlots[slot]?.id!==p.id){
    // [OPT-06] 간판 2D 래스터화를 프레임당 최대 3슬롯으로 분산(docs/ENGINE_OPTIMIZATION.md)
    if(gl&&newPainted>=3){deferred=true;continue}
-   let c=artSlots[slot]?.canvas||canvasOf(R)
+   const old=artSlots[slot]
+   if(old&&boardSlotMap.get(old.id)===slot)boardSlotMap.delete(old.id)
+   let c=old?.canvas||canvasOf(R)
    drawBoard(p,c)
    artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,R}
+   boardSlotMap.set(p.id,slot)
    newPainted+=big?2:1
   }
-  let at=(r,t)=>[p.x+p.w*p.dx*(.5-r),p.y+p.h*(.5-t),p.z+p.w*p.dz*(.5-r),(left+1+(R-2)*r)/4096,(top+1+(R-2)*t)/4096]
+  chosen.push(p,slot,R,left,top)
   if(p.venue==='brand/martPoster'){
-   const corners=[at(0,0),at(0,1),at(1,1),at(1,0)].map(q=>project(...q.slice(0,3)))
+   let at=(r,t)=>[p.x+p.w*p.dx*(.5-r),p.y+p.h*(.5-t),p.z+p.w*p.dz*(.5-r)]
+   const corners=[at(0,0),at(0,1),at(1,1),at(1,0)].map(q=>project(q[0],q[1],q[2]))
    const xs=corners.map(a=>a[0]),ys=corners.map(a=>a[1])
    if(min(...xs)>-1e6&&max(...xs)-min(...xs)>55)
     posterBounds={left:min(...xs),right:max(...xs),top:min(...ys),bottom:max(...ys)}
   }
-  glow=(p.apt?-3200:-3000)-slot;quad(at(0,0),at(0,1),at(1,1),at(1,0),white);glow=0
  }
  if(deferred)requestAnimationFrame(()=>{stillFrame='';dirty=true})
+ if(gl){
+  let sig=''
+  for(let i=0;i<chosen.length;i+=5)sig+=chosen[i].id+':'+chosen[i+1]+','
+  if(sig===lastBoardsSig&&newPainted===0)return false
+  lastBoardsSig=sig
+ }
+ for(let i=0;i<chosen.length;i+=5){
+  const p=chosen[i],slot=chosen[i+1],R=chosen[i+2],left=chosen[i+3],top=chosen[i+4]
+  let at=(r,t)=>[p.x+p.w*p.dx*(.5-r),p.y+p.h*(.5-t),p.z+p.w*p.dz*(.5-r),(left+1+(R-2)*r)/4096,(top+1+(R-2)*t)/4096]
+  glow=(p.apt?-3200:-3000)-slot;quad(at(0,0),at(0,1),at(1,1),at(1,0),white);glow=0
+ }
+ return true
 }
 // [OPT-01] 분리된 셰이더 프로그램(cutoutProg/groundProg)에 텍스처 유닛 바인딩(docs/ENGINE_OPTIMIZATION.md)
 function bindArtwork(g,u,artProg,gndProg){

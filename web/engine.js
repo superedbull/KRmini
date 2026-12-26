@@ -447,10 +447,12 @@ function makeGL(){
  wp=instPos.xyz+vec3(lp.x*cs-lp.z*sn,lp.y,lp.x*sn+lp.z*cs);
  vec3 norm=vec3(ln.x*cs-ln.z*sn,ln.y,ln.x*sn+ln.z*cs);
  faceN=norm;
- float matIdx=lmeta.x<.5?instRotMat.y:lmeta.x<1.5?`+nightBlue+`.:lmeta.x<2.5?`+black+`.:lmeta.x<3.5?`+warm+`.:`+red+`.;
+ float matIdx=lmeta.x< -.5?instRotMat.y:lmeta.x;
+ float vShade=lmeta.y< -.01?-lmeta.y:1.;
+ float glowVal=lmeta.y>.01?lmeta.y:0.;
  attributeV=vec3(0.,0.,matIdx);
  gl_Position=view*vec4(wp,1.);
- vec3 base=texelFetch(palette,ivec2(int(matIdx),0),0).rgb;
+ vec3 base=texelFetch(palette,ivec2(int(matIdx),0),0).rgb*vShade;
  float day=uSunDay.w;
  float N=max(dot(norm,uSunDay.xyz),0.);
  spot=(light*vec4(wp+norm*.112,1.)).xyz*.5+.5;
@@ -459,8 +461,8 @@ function makeGL(){
  vec3 lit=warmCol*(.20+day*.32)*(.20+.8*N);
  shade=ambient*base;
  col=lit*base;
- if(lmeta.y>.01){
-  float power=lmeta.y*(1.-day)*(.68+.32*sin(floor(wp.z*.13)+floor(wp.x*.17)));
+ if(glowVal>.01){
+  float power=glowVal*(1.-day)*(.68+.32*sin(floor(wp.z*.13)+floor(wp.x*.17)));
   shade=mix(shade,vec3(1.25,.87,.37),power);
  }
  }`
@@ -650,27 +652,78 @@ function makeGL(){
   return new Float32Array(out)
  }
  const carUnitVerts=buildCarUnitMesh([
-  [0,0,.06,.86,4.37,1.86,4.37,1.86,0,0,0],
-  [0,0,.86,1.47,2.95,1.77,1.98,1.62,1,0,0]
+  [0,0,.06,.86,4.37,1.86,4.37,1.86,-1,-1,0],
+  [0,0,.86,1.47,2.95,1.77,1.98,1.62,nightBlue,-1,0]
  ])
  const movingFarVerts=buildCarUnitMesh([
-  [0,0,.15,.85,4.45,1.83,4.45,1.83,0,0,0],
-  [0,0,.85,1.52,3.1,1.77,2,1.64,1,0,0]
+  [0,0,.15,.85,4.45,1.83,4.45,1.83,-1,-1,0],
+  [0,0,.85,1.52,3.1,1.77,2,1.64,nightBlue,-1,0]
  ])
  const movingMedVerts=buildCarUnitMesh([
-  [0,0,.20,.86,4.45,1.83,4.45,1.83,0,0,0],
-  [-.23,0,.84,1.47,2.56,1.70,2.56,1.70,1,1,0],
-  [-.30,0,1.46,1.58,2.14,1.74,2.14,1.74,0,0,0],
-  [4.45*.31,-1.83*.43,.015,.495,.65,.25,.65,.25,2,2,0],
-  [-4.45*.31,-1.83*.43,.015,.495,.65,.25,.65,.25,2,2,0],
-  [4.45*.31,1.83*.43,.015,.495,.65,.25,.65,.25,2,2,0],
-  [-4.45*.31,1.83*.43,.015,.495,.65,.25,.65,.25,2,2,0],
-  [4.45*.5,-1.83*.34,.47,.68,.11,.4,.11,.4,3,3,1],
-  [4.45*.5,1.83*.34,.47,.68,.11,.4,.11,.4,3,3,1],
-  [-4.45*.5,-1.83*.34,.5,.72,.105,.35,.105,.35,4,4,.54],
-  [-4.45*.5,1.83*.34,.5,.72,.105,.35,.105,.35,4,4,.54]
+  [0,0,.20,.86,4.45,1.83,4.45,1.83,-1,-1,0],
+  [-.23,0,.84,1.47,2.56,1.70,2.56,1.70,nightBlue,nightBlue,0],
+  [-.30,0,1.46,1.58,2.14,1.74,2.14,1.74,-1,-1,0],
+  [4.45*.31,-1.83*.43,.015,.495,.65,.25,.65,.25,black,black,0],
+  [-4.45*.31,-1.83*.43,.015,.495,.65,.25,.65,.25,black,black,0],
+  [4.45*.31,1.83*.43,.015,.495,.65,.25,.65,.25,black,black,0],
+  [-4.45*.31,1.83*.43,.015,.495,.65,.25,.65,.25,black,black,0],
+  [4.45*.5,-1.83*.34,.47,.68,.11,.4,.11,.4,warm,warm,1],
+  [4.45*.5,1.83*.34,.47,.68,.11,.4,.11,.4,warm,warm,1],
+  [-4.45*.5,-1.83*.34,.5,.72,.105,.35,.105,.35,red,red,.54],
+  [-4.45*.5,1.83*.34,.5,.72,.105,.35,.105,.35,red,red,.54]
  ])
+ // [NG-02] Detailed close-up sedan & SUV unit meshes for GPU instancing (eliminates CPU carBody allocations)
+ function buildNearCarUnitMesh(suv){
+  const out=[]
+  const pushTri=(a,b,c,cx,cy,cz,mat,meta2)=>{
+   let ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2]
+   let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx
+   let mx=(a[0]+b[0]+c[0])/3-cx,my=(a[1]+b[1]+c[1])/3-cy,mz=(a[2]+b[2]+c[2])/3-cz
+   if(nx*mx+ny*my+nz*mz<0){const t=b;b=c;c=t;nx=-nx;ny=-ny;nz=-nz}
+   const l=hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l
+   for(let p of [a,b,c])out.push(p[0],p[1],p[2],nx,ny,nz,mat,meta2)
+  }
+  const joinRings=(A,B,cx,cy,cz,mat,meta2=0)=>{
+   for(let i=0;i<A.length;i++){const j=(i+1)%A.length;pushTri(A[i],B[i],B[j],cx,cy,cz,mat,meta2);pushTri(B[j],A[j],A[i],cx,cy,cz,mat,meta2)}
+  }
+  const capRing=(R,cx,cy,cz,mat,meta2=0)=>{for(let i=2;i<R.length;i++)pushTri(R[0],R[i-1],R[i],cx,cy,cz,mat,meta2)}
+  const addPart=(u,v,h0,L,H,W,mat)=>{
+   const B=[[u-L/2,h0,v-W/2],[u+L/2,h0,v-W/2],[u+L/2,h0,v+W/2],[u-L/2,h0,v+W/2]]
+   const T=[[u-L/2,h0+H,v-W/2],[u+L/2,h0+H,v-W/2],[u+L/2,h0+H,v+W/2],[u-L/2,h0+H,v+W/2]]
+   joinRings(B,T,u,h0+H*.5,v,mat,0);capRing(T,u,h0+H*.5,v,mat,0)
+  }
+  const h=suv?.99:.865,top=suv?1.65:1.432
+  const deck=(rear,front,width,rise)=>[[rear+.15,rise,-width],[front-.18,rise,-width],[front,rise,-width+.17],[front,rise,width-.17],[front-.18,rise,width],[rear+.15,rise,width],[rear,rise,width-.13],[rear,rise,-width+.13]]
+  const base=deck(-2.17,2.17,.86,.21),belt=deck(-2.205,2.2,.91,.62),hood=deck(-2.16,2.1,.88,h)
+  joinRings(base,belt,0,.41,0,-1,-.84);joinRings(belt,hood,0,.74,0,-1,0);capRing(hood,0,.5,0,-1,0)
+  const back=suv?-1.94:-1.69,front=1.38
+  const glass=deck(back,front,.841,h-.006),lid=deck(back+(suv?.205:.68),.57,.714,top)
+  joinRings(glass,lid,-.3,(h+top)*.5,0,autoGlass,0)
+  const cap=deck(back+(suv?.205:.68),.57,.714,top+.082)
+  joinRings(lid,cap,-.3,top+.04,0,-1,0);capRing(cap,-.3,top,0,-1,0)
+  if(suv)addPart(-.245,0,top+.082,1.11,.018,1.16,sunroof)
+  for(let b of [-1,1]){
+   const p0=[-.27,h,b*.849],p1=[-.27,top,b*.724],p2=[-.153,top,b*.724],p3=[-.153,h,b*.849]
+   pushTri(p0,p1,p2,-.21,(h+top)*.5,0,tire,0);pushTri(p2,p3,p0,-.21,(h+top)*.5,0,tire,0)
+   addPart(.86,b*.912,h+.081,.205,.136,.19,-1)
+   addPart(2.164,b*.524,h-.178,.102,.134,.384,headlamp)
+   addPart(-2.164,b*.556,h-.212,.09,.15,.47,tailLamp)
+   for(let side of [-1,1]){
+    const wx=side*1.382
+    const wheel=(r,d)=>Array.from({length:10},(_,j)=>[wx+r*cos(j*TAU/10),.326+r*sin(j*TAU/10),b*d])
+    const inner=wheel(.326,.725),rim=wheel(.326,.935),hub=wheel(.195,.939)
+    joinRings(inner,rim,wx,.326,b*.83,tire,0)
+    capRing(rim,wx,.326,b*.7,tire,0);capRing(hub,wx,.326,b*.7,alloy,0)
+   }
+   addPart(b*2.201,0,.397,.038,.132,.51,leafWhite)
+  }
+  addPart(2.194,0,.626,.024,.173,.74,tire)
+  return new Float32Array(out)
+ }
+ const movingNearSedanVerts=buildNearCarUnitMesh(false)
+ const movingNearSuvVerts=buildNearCarUnitMesh(true)
  const carVertCount=carUnitVerts.length/8,movingFarCount=movingFarVerts.length/8,movingMedCount=movingMedVerts.length/8
+ const movingNearSedanCount=movingNearSedanVerts.length/8,movingNearSuvCount=movingNearSuvVerts.length/8
  const makeCarInstVAOs=(unitVerts)=>{
   const ub=G.createBuffer(),ring=Array.from({length:RING},()=>G.createBuffer())
   G.bindBuffer(G.ARRAY_BUFFER,ub);G.bufferData(G.ARRAY_BUFFER,unitVerts,G.STATIC_DRAW)
@@ -702,10 +755,14 @@ function makeGL(){
  })()
  const {ring:movingFarRing,vaos:movingFarVAOs}=makeCarInstVAOs(movingFarVerts)
  const {ring:movingMedRing,vaos:movingMedVAOs}=makeCarInstVAOs(movingMedVerts)
+ const {ring:movingNearSedanRing,vaos:movingNearSedanVAOs}=makeCarInstVAOs(movingNearSedanVerts)
+ const {ring:movingNearSuvRing,vaos:movingNearSuvVAOs}=makeCarInstVAOs(movingNearSuvVerts)
  const movingCarBuf=new Float32Array(2400*6)
  for(let i=0;i<RING;i++){
   G.bindBuffer(G.ARRAY_BUFFER,movingFarRing[i]);G.bufferData(G.ARRAY_BUFFER,movingCarBuf.byteLength,G.STREAM_DRAW)
   G.bindBuffer(G.ARRAY_BUFFER,movingMedRing[i]);G.bufferData(G.ARRAY_BUFFER,movingCarBuf.byteLength,G.STREAM_DRAW)
+  G.bindBuffer(G.ARRAY_BUFFER,movingNearSedanRing[i]);G.bufferData(G.ARRAY_BUFFER,movingCarBuf.byteLength,G.STREAM_DRAW)
+  G.bindBuffer(G.ARRAY_BUFFER,movingNearSuvRing[i]);G.bufferData(G.ARRAY_BUFFER,movingCarBuf.byteLength,G.STREAM_DRAW)
  }
  // [NG-01] Static-VBO 2-level Sector BVH (640m macro-sectors over 160m cells) -> zero per-frame copy/upload!
  function buildInstCells(items,packItem,vbo,cellSize=160){
@@ -1148,7 +1205,7 @@ function makeGL(){
    // 4) Alpha-cutout signs in triple-buffered still ring
    if(stillMesh.length){
     G.useProgram(cutoutProg)
-    if(stationary!==stillRevision){
+    if(stationary!==boardsRevision){
      stillSlot=(stillSlot+1)%RING
      G.bindBuffer(G.ARRAY_BUFFER,stillRing[stillSlot])
      if(stillMesh.byteLength>stillSizes[stillSlot]){
@@ -1156,7 +1213,7 @@ function makeGL(){
       G.bufferData(G.ARRAY_BUFFER,stillSizes[stillSlot],G.STREAM_DRAW)
      }
      G.bufferSubData(G.ARRAY_BUFFER,0,stillMesh)
-     stationary=stillRevision
+     stationary=boardsRevision
     }
     G.bindVertexArray(stillVAOs[stillSlot])
     G.drawArrays(G.TRIANGLES,0,stillMesh.length/9)
@@ -1170,7 +1227,7 @@ function makeGL(){
   }
   if(savedView)savedView(drawCity)
   else drawCity()
-  const hasDynCars=movingCarFar.length||movingCarMed.length
+  const hasDynCars=movingCarFar.length||movingCarMed.length||movingCarNearSedan.length||movingCarNearSuv.length
   if(ptr||hasDynCars)movingSlot=(movingSlot+1)%RING
   if(ptr){
    G.useProgram(dynProg)
@@ -1182,18 +1239,17 @@ function makeGL(){
   if(hasDynCars){
    G.useProgram(carInstProg);G.uniform1f(u('uMinDist',carInstProg),0)
    G.enable(G.CULL_FACE);G.cullFace(G.BACK)
-   if(movingCarFar.length){
-    const n=min(movingCarFar.length,movingCarBuf.length)
-    movingCarBuf.set(movingCarFar.length===n?movingCarFar:movingCarFar.slice(0,n))
-    G.bindBuffer(G.ARRAY_BUFFER,movingFarRing[movingSlot]);G.bufferSubData(G.ARRAY_BUFFER,0,movingCarBuf.subarray(0,n))
-    G.bindVertexArray(movingFarVAOs[movingSlot]);G.drawArraysInstanced(G.TRIANGLES,0,movingFarCount,n/6)
+   const drawMovingTier=(arr,ring,vaos,vCount)=>{
+    if(!arr.length)return
+    const n=min(arr.length,movingCarBuf.length)
+    movingCarBuf.set(arr.length===n?arr:arr.slice(0,n))
+    G.bindBuffer(G.ARRAY_BUFFER,ring[movingSlot]);G.bufferSubData(G.ARRAY_BUFFER,0,movingCarBuf.subarray(0,n))
+    G.bindVertexArray(vaos[movingSlot]);G.drawArraysInstanced(G.TRIANGLES,0,vCount,n/6)
    }
-   if(movingCarMed.length){
-    const n=min(movingCarMed.length,movingCarBuf.length)
-    movingCarBuf.set(movingCarMed.length===n?movingCarMed:movingCarMed.slice(0,n))
-    G.bindBuffer(G.ARRAY_BUFFER,movingMedRing[movingSlot]);G.bufferSubData(G.ARRAY_BUFFER,0,movingCarBuf.subarray(0,n))
-    G.bindVertexArray(movingMedVAOs[movingSlot]);G.drawArraysInstanced(G.TRIANGLES,0,movingMedCount,n/6)
-   }
+   drawMovingTier(movingCarFar,movingFarRing,movingFarVAOs,movingFarCount)
+   drawMovingTier(movingCarMed,movingMedRing,movingMedVAOs,movingMedCount)
+   drawMovingTier(movingCarNearSedan,movingNearSedanRing,movingNearSedanVAOs,movingNearSedanCount)
+   drawMovingTier(movingCarNearSuv,movingNearSuvRing,movingNearSuvVAOs,movingNearSuvCount)
    G.disable(G.CULL_FACE);G.bindVertexArray(null)
   }
  }

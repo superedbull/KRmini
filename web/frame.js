@@ -200,7 +200,7 @@ function visibleCityBatches(part,m,shadowPass=false,shadowSpan=0){
  }
  return {b0,b1,b2,b3}
 }
-let stillFrame='',stillRevision=0,stillMesh=new Float32Array(),stillPool=null
+let stillFrame='',stillRevision=0,boardsRevision=0,stillMesh=new Float32Array(),stillPool=null
 let nearStaticRevision=0,nearStaticMesh=new Float32Array(),nearStaticPool=null,nearKey=''
 function viewStamp(){return [width,heightPx,dpr,centerX,centerZ,sx,sy,scale,yaw,pitch,eye?.y,focal,minutes,season,meshRevision,patchMap.revision].join('|')}
 function prepareStill(stamp){
@@ -219,8 +219,8 @@ function prepareStill(stamp){
   }else foliageAtlas()
   let old=buf,offset=ptr
   ptr=0;buf=stillPool||new Float32Array(27000)
-  addBoards()
-  stillPool=buf;stillMesh=buf.subarray(0,ptr);stillRevision++;buf=old;ptr=offset
+  if(addBoards()){stillPool=buf;stillMesh=buf.subarray(0,ptr);boardsRevision++}
+  stillRevision++;buf=old;ptr=offset
   stillFrame=stamp
   return
  }
