@@ -212,7 +212,8 @@ function addBoards(){
  const chosen=[]
  for(let j=0;j<topN;j++){
   const p=candidates[j].p,big=j<4,lo=big?0:4,hi=big?4:44
-  let slot=boardSlotMap.get(p.id)
+  const oldSlot=boardSlotMap.get(p.id)
+  let slot=oldSlot
   if(slot===undefined||slot<lo||slot>=hi||artSlots[slot]?.id!==p.id){
    slot=-1
    const keepBand=big?keepBig:keepSmall
@@ -221,19 +222,28 @@ function addBoards(){
     if(!cur||!keepBand.has(cur.id)){slot=s;break}
    }
   }
-  if(slot<0)continue
-  const R=big?1024:512,left=big?slot*1024:(slot-4)%8*512,top=big?0:1024+floor((slot-4)/8)*512
+  if(slot<0){
+   if(oldSlot!==undefined&&artSlots[oldSlot]?.id===p.id&&!artSlots[oldSlot].dirty)slot=oldSlot
+   else continue
+  }
+  let useBig=slot<4,R=useBig?1024:512,left=useBig?slot*1024:(slot-4)%8*512,top=useBig?0:1024+floor((slot-4)/8)*512
   if(artSlots[slot]?.id!==p.id){
    // [NG-07b] Match paint budget to same-frame GPU upload budget (1 big 4MB OR <=2 small 2MB) and skip while staging/interacting so quads NEVER point to un-uploaded/stale atlas slots!
    const szBytes=R*R*4
-   if(gl&&(blockPaint||(newBytes>0&&newBytes+szBytes>2*1024*1024))){deferred=true;continue}
-   const old=artSlots[slot]
-   if(old&&boardSlotMap.get(old.id)===slot)boardSlotMap.delete(old.id)
-   let c=old?.canvas||canvasOf(R)
-   drawBoard(p,c)
-   artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,R,justPainted:true}
-   boardSlotMap.set(p.id,slot)
-   newBytes+=szBytes
+   if(gl&&(blockPaint||(newBytes>0&&newBytes+szBytes>2*1024*1024))){
+    deferred=true
+    if(oldSlot!==undefined&&artSlots[oldSlot]?.id===p.id&&!artSlots[oldSlot].dirty){
+     slot=oldSlot;useBig=slot<4;R=useBig?1024:512;left=useBig?slot*1024:(slot-4)%8*512;top=useBig?0:1024+floor((slot-4)/8)*512
+    }else continue
+   }else{
+    const old=artSlots[slot]
+    if(old&&boardSlotMap.get(old.id)===slot)boardSlotMap.delete(old.id)
+    let c=old?.canvas||canvasOf(R)
+    drawBoard(p,c)
+    artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,R,justPainted:true}
+    boardSlotMap.set(p.id,slot)
+    newBytes+=szBytes
+   }
   }else if(gl&&artSlots[slot].dirty){
    // Safety guard: never emit a quad for a slot whose previous upload is still pending
    deferred=true;continue
