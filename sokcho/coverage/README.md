@@ -1,6 +1,6 @@
 # 미니 속초 차도와 건물 겹침 검사
 
-속초의 13개 고정 구역 안에서 화면에 그린 차도와 건물 본체가 공유하는 수평 면적을 잰다. 행정동 전체 통계나 실제 지적 경계의 측량값으로 사용할 수 없다.
+속초의 16개 고정 구역 안에서 화면에 그린 차도와 건물 본체가 공유하는 수평 면적을 잰다. 행정동 전체 통계나 실제 지적 경계의 측량값으로 사용할 수 없다.
 
 ## 재현
 
@@ -21,6 +21,21 @@ python sokcho/coverage/network.py
 ```sh
 python sokcho/coverage/cover.py --before /path/to/v3.html --after sokcho/dist/index.html --out sokcho/dist/coverage
 ```
+
+## 7판의 구역과 재검출
+
+6판 HTML과 6판 검수 묶음의 `remaining.csv`를 입력한다. 같은 이름의 새 출력으로 덮어쓰지 않도록 이전 목록은 출력 폴더 밖에 보관한다.
+
+```sh
+python sokcho/coverage/cover.py --before /tmp/Mini-Sokcho-v6.html
+python sokcho/coverage/reconcile.py --before /tmp/Mini-Sokcho-v6.html --queue /tmp/v6/remaining.csv
+python sokcho/coverage/network.py
+python sokcho/coverage/test_reconcile.py
+```
+
+- 기존 13개 창에 엑스포로, 농공단지, 저수지 서편을 추가했다. 각 범위는 `areas.csv`와 `snapshot.cjs`에 있다. 상판으로 대체한 R668과 R796의 차도 22m와 7.2m도 평면에 투영한다. 상하 통행 허용은 이 합집합으로 판정하지 않는다.
+- 기존 목록에서 재검출되지 않은 쌍을 유지한다. 같은 번호여도 끝점이 달라졌으면 기존 좌표를 보존한다. 이전에 확인한 굽이는 전후 경로를 다시 검사해 양쪽에서 연속일 때만 `rechecked.csv`로 분리한다. 미확인 쌍과 새 후보는 `remaining.csv`에 남긴다.
+- 6판의 미확인 159쌍 중 4쌍의 경로를 새로 확인했다. 미확인 155쌍에 새 후보 2쌍을 합쳐 157쌍이다. 현재 단순 검출 156쌍과는 집계 방식이 다르다. `reservoirTurn`은 지도에서 확인한 실제 굽이를 따로 측정한다. 옛 중간 수선점을 자동으로 옮기지 않는다.
 
 ## 6판 경로 대조와 화면 검사
 
