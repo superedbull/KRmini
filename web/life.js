@@ -88,7 +88,21 @@ function dogAt(x,z,a,phase,amount,hand){
  stroke3(hand,pt(.25,.61,0),.018,red)
 }
 function fieldPt(x,z){return [pitchX+x*cos(pitchA)-z*sin(pitchA),pitchZ+x*sin(pitchA)+z*cos(pitchA)]}
+// OPT-05 also covers paths registered by estateYardObjects before cityParks.
+function walkingPath80(n,l,pts){
+  let bx0=Infinity,bx1=-Infinity,bz0=Infinity,bz1=-Infinity
+  for(let k=0;k<pts.length;k+=2){
+   if(pts[k]<bx0)bx0=pts[k];if(pts[k]>bx1)bx1=pts[k]
+   if(pts[k+1]<bz0)bz0=pts[k+1];if(pts[k+1]>bz1)bz1=pts[k+1]
+  }
+  return {n,l,pts,bx0:bx0-6,bx1:bx1+6,bz0:bz0-6,bz1:bz1+6,cx:(bx0+bx1)*.5,cz:(bz0+bz1)*.5,hw:(bx1-bx0)*.5+8,hd:(bz1-bz0)*.5+8,walkers:[]}
+}
 function cityParks(){
+ // Estate paths keep their identity for camera following and dog walks.
+ for(const path of parkPaths)if(!path.walkers){
+  Object.assign(path,walkingPath80(path.n,path.l,path.pts))
+  for(const w of walkers)if(w.path===path)path.walkers.push(w)
+ }
  for(let [n,pts] of F.parks){
   // Keep a constant walking speed even when the path has extra bends.
   let arc=[0],N=pts.length,j=0
@@ -101,12 +115,7 @@ function cityParks(){
    for(let i=0;i<2;i++)walk.push(mix(pts[2*j+i],pts[(2*j+2+i)%N],f))
   }
   pts=walk
-  let bx0=Infinity,bx1=-Infinity,bz0=Infinity,bz1=-Infinity
-  for(let k=0;k<pts.length;k+=2){
-   if(pts[k]<bx0)bx0=pts[k];if(pts[k]>bx1)bx1=pts[k]
-   if(pts[k+1]<bz0)bz0=pts[k+1];if(pts[k+1]>bz1)bz1=pts[k+1]
-  }
-  let path={n,l,pts,bx0:bx0-6,bx1:bx1+6,bz0:bz0-6,bz1:bz1+6,cx:(bx0+bx1)*.5,cz:(bz0+bz1)*.5,hw:(bx1-bx0)*.5+8,hd:(bz1-bz0)*.5+8,walkers:[]};parkPaths.push(path)
+  const path=walkingPath80(n,l,pts);parkPaths.push(path)
   let count=clamp(floor(l/24),5,64)
   for(let j=0;j<count;j++){
    const w={path,j,seed:rand()*9,phase:j/count*l,kind:j%5===0?'dog':j%3===1?'run':'walk',col:peopleColors[j%peopleColors.length],sign:j%3===1?-1:1}

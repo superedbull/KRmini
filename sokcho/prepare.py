@@ -1,5 +1,8 @@
-"""Build the Sokcho scene data from raw/sokcho and gangwon/. Run fetch.py first."""
-import csv, json, math, random, re, sys
+"""Build the scene data of one region from raw/<region>. Run fetch.py first.
+
+    python sokcho/prepare.py [region]      region is a directory with region.json, default sokcho
+"""
+import csv, json, math, random, re, struct, sys, zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 import numpy as np, shapely as sh
@@ -9,12 +12,15 @@ from shapely.ops import linemerge, polygonize
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-RAW, DATA = ROOT / 'raw' / 'sokcho', HERE / 'data'
+NAME = sys.argv[1] if len(sys.argv) > 1 else 'sokcho'
+CFG = json.loads((ROOT / NAME / 'region.json').read_text(encoding='utf8'))
+RAW, DATA = ROOT / 'raw' / NAME, ROOT / NAME / 'data'
+DATA.mkdir(exist_ok=True)
 sys.path[:0] = [str(ROOT / 'tools'), str(HERE)]
 import region, terrain
 
-WEST, SOUTH, EAST, NORTH = 128.548, 38.158, 128.622, 38.232
-random.seed(51210)
+WEST, SOUTH, EAST, NORTH = CFG['bbox']
+random.seed(int(CFG['code']))
 lon0, lat0 = (WEST + EAST) / 2, (SOUTH + NORTH) / 2
 k = math.radians(lat0)
 D = dict(lon=lon0, lat=lat0, dx=111412.84 * math.cos(k) - 93.5 * math.cos(3 * k) + .118 * math.cos(5 * k),
@@ -78,70 +84,122 @@ def osm_areas(key, values):
                     yield g, e['tags']
 
 
-coast = [local(shape(f['geometry'])) for f in load('coast')]
-lines = [g for c in coast for g in sh.get_parts(c)]
-islands = sh.union_all([Polygon(g) for g in lines if g.is_closed])
 frame = clip.buffer(200, join_style='mitre')
-cells = list(polygonize(sh.union_all([sh.union_all([g for g in lines if not g.is_closed]).intersection(frame), frame.exterior])))
-sea_point = local(Point(128.6215, 38.215))
-sea = next(c for c in cells if c.contains(sea_point)).difference(islands)
-yeongnang = osm_area('relation', 7143200)  # V-World has no lake layer; outline from OpenStreetMap.
-ponds = sh.union_all([g for g, t in osm_areas('natural', ['water']) if g.distance(sea) > 1 and g.disjoint(yeongnang)])
-rivers = sh.union_all([local(shape(f['geometry'])).buffer(0) for f in load('streams')])
-# The V-World shoreline stops at the harbour. The lagoon and its channel come from OpenStreetMap.
-shore = sh.union_all([local(ring(i)) for i, e in osm['ways'].items() if e.get('tags', {}).get('natural') == 'coastline'])
-osm_sea = next(c for c in polygonize(sh.union_all([shore.intersection(frame), frame.exterior])) if c.contains(sea_point))
-channel = osm_sea.intersection(local(box(128.5885, 38.1975, 128.5985, 38.2075)))
-cheongcho = osm_area('way', 1476373296)
-harbour = sh.union_all([sea, channel, cheongcho]).buffer(1).buffer(-1)
-gap = sea.distance(cheongcho.union(channel)), channel.distance(cheongcho)
-sea = next(g for g in sh.get_parts(harbour) if g.contains(sea_point))
-print('sea', round(sea.area / 1e6, 2), 'km²; Cheongchoho', round(cheongcho.area / 1e6, 3), 'km², gaps', gap, '; Yeongnangho', round(yeongnang.area / 1e6, 3), 'km²')
-assert sea.contains(local(Point(128.5835, 38.1960)))
-water = sh.union_all([sea, yeongnang, ponds])
+def shoreline(lines):
+    """Sea polygon and islands from coast lines, or None when the lines do not separate land from sea."""
+    islands = sh.union_all([Polygon(g) for g in lines if g.is_closed])
+    open_lines = [g for g in lines if not g.is_closed]
+    if not open_lines:
+        return None
+    cells = list(polygonize(sh.union_all([sh.union_all(open_lines).intersection(frame), frame.exterior])))
+    cell = next((c for c in cells if c.contains(sea_point)), None)
+    return (cell.difference(islands), islands) if cell is not None and cell.area < frame.area * .93 else None
+
+
+sea, islands = Polygon(), Polygon()
+if 'sea' in CFG:
+    sea_point = local(Point(*CFG['sea']))
+    found = shoreline([g for f in load('coast') for g in sh.get_parts(local(shape(f['geometry']))) if g.intersects(frame)])
+    if not found:
+        # V-World has no complete shoreline north of about 38.35°N.
+        print('coast: V-World shoreline is missing or incomplete here, using OpenStreetMap')
+        found = shoreline([g for g in joined([local(ring(i)) for i, e in osm['ways'].items() if e.get('tags', {}).get('natural') == 'coastline']) if g.intersects(frame)])
+    sea, islands = found
+if 'lagoon' in CFG:
+    # The V-World shoreline stops at the harbour. A lagoon open to the sea and its channel come from OpenStreetMap.
+    shore = sh.union_all([local(ring(i)) for i, e in osm['ways'].items() if e.get('tags', {}).get('natural') == 'coastline'])
+    osm_sea = next(c for c in polygonize(sh.union_all([shore.intersection(frame), frame.exterior])) if c.contains(sea_point))
+    channel = osm_sea.intersection(local(box(*CFG['lagoon']['channel'])))
+    lagoon = osm_area('way', CFG['lagoon']['way'])
+    harbour = sh.union_all([sea, channel, lagoon]).buffer(1).buffer(-1)
+    sea = next(g for g in sh.get_parts(harbour) if g.contains(sea_point))
+    assert sea.contains(lagoon.representative_point())
+# V-World has no lake layer. Still water comes from OpenStreetMap; rivers keep the slope of the terrain.
+still, ponds = [], []
+for g, t in osm_areas('natural', ['water']):
+    g = g.intersection(frame)
+    if g.is_empty or t.get('water') in ('river', 'stream', 'canal', 'ditch') or g.intersection(sea).area > g.area * .5:
+        continue
+    (still if g.area > 4000 else ponds).append((g, t.get('name', '')))
+ponds = sh.union_all([g for g, _ in ponds])
+rivers = sh.union_all([local(shape(f['geometry'])).buffer(0) for f in load('streams')] + [g for g, t in osm_areas('natural', ['water']) if t.get('water') in ('river', 'stream', 'canal')])
+lakes = sh.union_all([g for g, _ in still])
+print('sea', round(sea.area / 1e6, 2), 'km²; still water', [(n, round(g.area / 1e6, 3)) for g, n in still if g.area > 30000])
+water = sh.union_all([sea, lakes, ponds])
 land = clip.difference(water)
 
 # --- Buildings: official outlines, floors and heights. ---
-entry = json.loads((ROOT / 'gangwon' / 'index.json').read_text(encoding='utf8'))['areas'][0]
-features = list(region.batches(region.records(ROOT / 'gangwon' / entry['file'], b'51210', set(), False)))
-details = {}
-import struct, zipfile
-with zipfile.ZipFile(ROOT / 'gangwon' / entry['file']) as z, z.open(entry['file'][:-3] + 'dbf') as db:
-    count, size, width = struct.unpack_from('<IHH', db.read(32), 4)
-    raw, at, start = db.read(size - 32), {}, 1
-    for j in range(0, len(raw) - 1, 32):
-        at[raw[j:j + 11].split(b'\0')[0].decode()] = slice(start, start + raw[j + 16]); start += raw[j + 16]
-    for i in range(count):
-        row = db.read(width)
-        details[f'{entry["file"][:-4]}/{i + 1}'] = [row[at[c]].split(b'\0')[0].strip().decode('cp949') for c in ('A5', 'A13')]
-shops_raw = [r for r in csv.DictReader(open(RAW / 'sokcho_stores.csv', encoding='utf8'))]
+def from_zip(name):
+    """Buildings from a verified shapefile bundle in the repository."""
+    details = {}
+    with zipfile.ZipFile(ROOT / name) as z, z.open(Path(name).stem + '.dbf') as db:
+        count, size, width = struct.unpack_from('<IHH', db.read(32), 4)
+        raw, at, start = db.read(size - 32), {}, 1
+        for j in range(0, len(raw) - 1, 32):
+            at[raw[j:j + 11].split(b'\0')[0].decode()] = slice(start, start + raw[j + 16]); start += raw[j + 16]
+        for i in range(count):
+            row = db.read(width)
+            details[f'{Path(name).stem}/{i + 1}'] = [row[at[c]].split(b'\0')[0].strip().decode('cp949') for c in ('A5', 'A13')]
+    for f in region.batches(region.records(ROOT / name, CFG['code'].encode(), set(), False)):
+        if f['geometry']:
+            yield shape(f['geometry']), f['properties'], *details[f['id']]
+
+
+def from_wfs():
+    """Buildings fetched for this map only (raw/<region>/buildings.json, EPSG:5186)."""
+    import fetch_vworld
+    from pyproj import Transformer
+    to_wgs = Transformer.from_crs(5186, 4326, always_xy=True).transform
+    usage = {k.decode(): v.decode('cp949') for k, v in fetch_vworld.template()[3]['A9'].items()}
+    places = {}
+    for r in csv.DictReader(open(ROOT / 'raw' / 'gangwon_stores.csv', encoding='utf8')):
+        places.setdefault(r['법정동코드'], r['지번주소'].split(r['시군구명'] + ' ')[-1].rsplit(' ', 1)[0])
+    missing = Counter()
+    for f in load('buildings'):
+        p = f['properties']
+        if not f['geometry']:
+            continue
+        geom = sh.transform(shape(f['geometry']), lambda a: np.column_stack(to_wgs(a[:, 0], a[:, 1])))
+        if not geom.is_valid:
+            geom = geom.buffer(0)
+        code = p['ld_cpsg_code']
+        if code not in places:
+            missing[code] += 1
+        jibun = ('산 ' if p['pnu'][10:11] == '2' else '') + str(int(p['mnnm'])) + (f"-{int(p['slno'])}" if int(p['slno'] or 0) else '')
+        positive = lambda v: float(v) if v and float(v) > 0 else None
+        yield geom, dict(region=places.get(code, ''), usage=usage.get(p['buld_prpos_code'] or '', ''), height_m=positive(p['hg']),
+                         floors=positive(p['ground_floor_co']), name=p['buld_nm'] or '', block=p['dong_nm'] or ''), jibun, re.sub(r'\D', '', p['use_confm_de'] or '')[:8]
+    if missing:
+        print('legal districts without a name:', dict(missing))
+
+
+features = list(from_zip(CFG['zip']) if 'zip' in CFG else from_wfs())
+shops_raw = [r for r in csv.DictReader(open(ROOT / 'raw' / 'gangwon_stores.csv', encoding='utf8')) if r['시군구명'] == CFG['sigungu']]
 stores = []
 for r in shops_raw:
     lon, lat = round(float(r['경도']), 7), round(float(r['위도']), 7)
     if not (WEST < lon < EAST and SOUTH < lat < NORTH):
         continue
-    tail = lambda s: s.split('속초시 ')[-1]
+    tail = lambda s: s.split(CFG['sigungu'] + ' ')[-1]
     stores.append([r['상호명'], r['지점명'], r['법정동명'], r['상권업종대분류명'], r['상권업종소분류명'], tail(r['도로명주소']), tail(r['지번주소']),
                    r['건물명'], r['층정보'], lon, lat, r['동정보'], r['호정보']])
 stores.sort(key=lambda r: (r[2], r[5], r[0]))
 polys, rows = [], []
-for f in features:
-    if not f['geometry']:
-        continue
-    for p in parts(local(shape(f['geometry']))):
+for geometry, *row in features:
+    for p in parts(local(geometry)):
         if p.area < 8 or not clip.buffer(-3).contains(p):
             continue
         for q in parts(sh.set_precision(p, .01)):
             if q.area >= 8:
-                polys.append(q); rows.append((f['properties'], *details[f['id']]))
+                polys.append(q); rows.append(tuple(row))
 tree = sh.STRtree(polys)
 links, match, address = [], defaultdict(list), defaultdict(list)
 for i, (p, jibun, _) in enumerate(rows):
-    address[f"{p['region'].split()[-1]} {jibun}"].append(i)
+    address[f"{p['region'].split()[-1] if p['region'] else ''} {jibun}"].append(i)
 for i, t in enumerate(stores):
     p = Point((t[9] - lon0) * D['dx'], (lat0 - t[10]) * D['dy'])
     near = tree.query(p, predicate='dwithin', distance=.15)
-    same = address.get(t[6], [])
+    same = address.get(' '.join(t[6].split()[-2:]), [])
     if len(near):
         best = int(min(near, key=lambda j: (j not in same, not polys[j].covers(p), polys[j].area)))
     else:  # The point is beside the building: accept only a building on the same parcel.
@@ -193,7 +251,8 @@ for i, (poly, (info, jibun, date)) in enumerate(zip(polys, rows)):
         a1, a2, angle = a2, a1, angle + math.pi / 2
     c = geom.representative_point()
     build.append([mark, name, round(c.x, 2), round(c.y, 2), round(h, 2), floors, source, seen, flat(verts), tri, round(a1, 1), round(a2, 1),
-                  round(angle, 4), len(geom.exterior.coords) - 1, f"{info['region'].split()[-1]} {jibun}".strip(), use, date])
+                  round(angle, 4), len(geom.exterior.coords) - 1, f"{info['region'].split()[-1] if info['region'] else ''} {jibun}".strip(), use,
+                  f'{date[:4]}-{date[4:6]}-{date[6:]}' if re.fullmatch(r'\d{8}', date or '') else date])
 print('buildings', len(build), 'height source', dict(origin), Counter(b[0] for b in build))
 print('stores', len(stores), 'linked', sum(i >= 0 for i in links))
 
@@ -202,30 +261,55 @@ print('stores', len(stores), 'linked', sum(i >= 0 for i in links))
 quays = sh.union_all([p.buffer(14) for p in polys if sea.contains(p.representative_point())])
 print('quay buildings', sum(sea.contains(p.representative_point()) for p in polys), 'area', round(quays.area))
 sea = sea.difference(quays)
-z, lon, lat = terrain.window(RAW / 'dem.tif', WEST - .004, SOUTH - .004, EAST + .004, NORTH + .004)
+z, lon, lat = terrain.window(ROOT / 'raw' / 'dem.tif', WEST - .004, SOUTH - .004, EAST + .004, NORTH + .004)
 tall = [lonlat(p) for p, b in zip(polys, build) if b[4] >= 14]
 ground, taken = terrain.bare(z, lon, lat, [lonlat(p) for p in polys], tall, [lonlat(water)])
-dem, D['start'], D['step'], D['n'], D['m'] = terrain.surface(ground, lon, lat, D, sea, yeongnang)
+dem, wet, levels, D['start'], D['step'], D['n'], D['m'] = terrain.surface(ground, lon, lat, D, sea, still)
+print('lake levels', levels)
+# Run lengths of dry and wet cells, starting with dry.
+runs, state = [], False
+for value in wet.ravel():
+    if value != state or not runs:
+        runs.append(0); state = value
+    runs[-1] += 1
+D['wet'] = runs if not wet.ravel()[0] else [0] + runs
 D['dem'] = np.round(dem * 10).astype(int).ravel().tolist()
 def height(grid, x, y):
     j, i = np.argmin(abs(lat - y)), np.argmin(abs(lon - x))
     return round(float(grid[j - 1:j + 2, i - 1:i + 2].max()), 1)
-for title, x, y, known in [('청대산', 128.5721956, 38.1783037, 233), ('대포산', 128.59331, 38.17981, 72), ('노적봉', 128.60216, 38.17534, 42), ('국사봉', 128.5613028, 38.2209528, 83.6)]:
+for title, x, y, known, _ in CFG.get('summits', []):
     print('peak', title, 'survey', known, 'surface', height(z, x, y), 'ground', height(ground, x, y))
 cut = (z - ground)[taken]
-print('cells corrected', int(taken.sum()), 'mean', round(cut.mean(), 2), 'max', round(cut.max(), 1), 'range', dem.min(), round(dem.max(), 1))
-save('skyline', terrain.skyline(RAW / 'dem.tif', D))
+print('cells corrected', int(taken.sum()), 'mean', round(cut.mean(), 2) if cut.size else 0, 'max', round(cut.max(), 1) if cut.size else 0, 'range', dem.min(), round(dem.max(), 1))
+save('skyline', terrain.skyline(ROOT / 'raw' / 'dem.tif', D))
 
 # --- Roads: V-World centrelines with their real widths. Names from the road-address layer. ---
 named = [(local(shape(f['geometry'])), f['properties']['rn']) for f in load('names')]
 name_tree = sh.STRtree([g for g, _ in named])
 groups = defaultdict(list)
-for f in load('roads'):
-    p = f['properties']
+def centrelines():
+    rows = load('roads')
+    for f in rows:
+        yield local(shape(f['geometry'])), f['properties']
+    if not rows:
+        # V-World has no centrelines north of about 38.4°N. Use OpenStreetMap there; widths are then estimates.
+        print('roads: no V-World centrelines here, using OpenStreetMap with estimated widths')
+        for i, e in osm['ways'].items():
+            t = e.get('tags', {})
+            base = dict(motorway=3.5, trunk=3.4, primary=3.3, secondary=3.2, tertiary=3.1, unclassified=2.9, residential=2.8, service=4.2, living_street=4.5)
+            kind = t.get('highway', '').replace('_link', '')
+            if kind not in base or t.get('area') == 'yes':
+                continue
+            lanes = int(number(t.get('lanes'))) or (1 if kind in ('service', 'living_street') else 2)
+            yield local(ring(i)), dict(rddv='RDD001' if kind == 'motorway' else '', rvwd=number(t.get('width')) or lanes * base[kind] + (1 if lanes > 1 else 0),
+                                        rdln=lanes, onsd='ITH001' if t.get('oneway') == 'yes' else '')
+
+
+for geometry, p in centrelines():
     w = float(p['rvwd'] or 0)
     if p['rddv'] == 'RDD009' or w < 4:
         continue
-    for g in parts(local(shape(f['geometry'])).intersection(clip), 'LineString'):
+    for g in parts(geometry.intersection(clip), 'LineString'):
         if g.length < 1:
             continue
         mid, label = g.interpolate(.5, normalized=True), ''
@@ -259,7 +343,8 @@ for (label, one), group in chains.items():
             routes.append([label, False, w, one, flat(g.simplify(.3).coords)])
 routes.sort(key=lambda r: -LineString(np.array(r[4]).reshape(-1, 2)).length * r[2])
 routes = routes[:210]
-main = max((r for r in routes if r[0] == '동해대로' and r[2] > 18), key=lambda r: LineString(np.array(r[4]).reshape(-1, 2)).length)
+# The first route carries the buses and the densest traffic.
+main = max((r for r in routes if r[2] >= 9 and r[0] == CFG.get('main', r[0])), key=lambda r: LineString(np.array(r[4]).reshape(-1, 2)).length * (1 if 'main' in CFG else r[2]))
 routes.remove(main); routes.insert(0, main)
 print('routes', len(routes), 'main', main[:3], round(LineString(np.array(main[4]).reshape(-1, 2)).length), [r[0] for r in routes[:14]])
 
@@ -352,13 +437,16 @@ def loop(name, geom):
     line = max(parts(geom), key=lambda g: g.area).exterior.simplify(1.2)
     n = max(12, int(line.length // 6))
     return [name, flat([line.interpolate(j / n, normalized=True).coords[0] for j in range(n)])]
-lake_ring = yeongnang.buffer(13).buffer(-3).simplify(1)
-parks = [loop('영랑호 산책로', lake_ring)]
-for id, name in ((168875206, '설악해맞이공원'), (205093228, '청초호 호수공원'), (178808338, '속초해수욕장'), (1204627271, '엑스포 잔디광장'), (178808353, '외옹치해변')):
-    if str(id) in osm['ways']:
-        g = osm_area('way', id).intersection(land).buffer(-3)
-        if not g.is_empty:
-            parks.append(loop(name, g))
+parks = []
+for g, name in sorted(still, key=lambda t: -t[0].area)[:2]:
+    if name and g.area > 60000 and clip.contains(g.buffer(14)):
+        parks.append(loop(f'{name} 산책로', g.buffer(13).buffer(-3).simplify(1)))
+named = [(g, t['name']) for g, t in list(osm_areas('leisure', ['park'])) + list(osm_areas('natural', ['beach'])) if t.get('name') and clip.contains(g)]
+for g, name in sorted(named, key=lambda t: -t[0].area)[:5]:
+    g = g.intersection(land).buffer(-3)
+    if not g.is_empty and max(parts(g), key=lambda q: q.area).area > 2500:
+        parks.append(loop(name, g))
+print('walking loops', [p[0] for p in parks])
 planned = [(local(shape(f['geometry'])).buffer(0), f['properties']['dgm_nm']) for f in load('parks')]
 woods = [g for g, _ in osm_areas('natural', ['wood', 'scrub'])] + [g for g, _ in osm_areas('landuse', ['forest'])]
 green = [g for g, n in planned if '공원' in n or '녹지' in n] + [g for g, _ in osm_areas('leisure', ['park', 'garden'])]
@@ -380,7 +468,8 @@ def plant(area, spacing, low, high):
             trees.append([round(x, 1), round(y, 1), round(random.uniform(low, high), 1)])
 plant(sh.union_all(green).difference(sh.union_all(woods)), 15, 1.9, 3.4)
 lawn = len(trees)
-plant(sh.union_all(woods), 23, 3.6, 5.6)
+forest = sh.union_all(woods).intersection(clip)
+plant(forest, max(23, math.sqrt(forest.area / 24000)), 3.6, 5.6)  # At most about 24,000 forest trees.
 for t in trees[lawn:]:
     t.append(1)  # Woodland
 print('trees', len(trees), 'in parks', lawn)
@@ -392,6 +481,13 @@ for b in build:
     m = re.search(r'\S*(초등학교|중학교|고등학교|대학교)', b[1])
     if b[0] == 'school' and m and m[0] not in used:
         used.add(m[0]); labels.append([m[0], b[2], b[3], 'school'])
+# The largest football pitch gets players. x, z and the direction of its short side.
+pitches = [g for g, t in osm_areas('leisure', ['pitch']) if t.get('sport') == 'soccer' and clip.contains(g) and g.area > 4000]
+if pitches:
+    g = max(pitches, key=lambda g: g.area)
+    c = list(g.minimum_rotated_rectangle.exterior.coords)
+    a, b = (c[0], c[1]) if math.dist(c[0], c[1]) > math.dist(c[1], c[2]) else (c[1], c[2])
+    D['pitch'] = [round(g.centroid.x, 2), round(g.centroid.y, 2), round(math.atan2(b[1] - a[1], b[0] - a[0]) - math.pi / 2, 4)]
 D.update(buildings=build, areas=[], roads=[r[:5] + [r[5]] for r in roads], labels=labels, links=links, paths5=[])
 save('district', D)
 
@@ -409,6 +505,6 @@ def fill(geoms, colour):
 fill([g for g, _ in osm_areas('landuse', ['farmland'])], '#c8cf95')
 fill(green, '#a9c884'); fill(woods, '#7fa36b')
 # Islands are holes in the sea, so draw them again over the water.
-fill([sea, yeongnang, ponds], '#63b1c8'); fill([rivers.intersection(land)], '#8fc4c9'); fill([islands], '#9db187'); fill(sand, '#ead9a8')
+fill([sea, lakes, ponds], '#63b1c8'); fill([rivers.intersection(land)], '#8fc4c9'); fill([islands], '#9db187'); fill(sand, '#ead9a8')
 im.save(DATA / 'ground.webp', quality=86, method=6)
 print('ground.webp', (DATA / 'ground.webp').stat().st_size)

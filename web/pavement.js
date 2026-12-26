@@ -286,17 +286,20 @@ function drawStreetMap(g,x,z,size,overview,density=.84,clipBox=null){
  g.drawImage(groundImg,-D.w,-D.h,2*D.w,2*D.h)
  g.lineCap='round';g.lineJoin='round'
  const half=size*.5
- const bx0=clipBox?clipBox.x0:x-half,bx1=clipBox?clipBox.x1:x+half
- const bz0=clipBox?clipBox.z0:z-half,bz1=clipBox?clipBox.z1:z+half
+ const _cb=typeof clipBox!=='undefined'&&clipBox
+ const bx0=_cb?_cb.x0:x-half,bx1=_cb?_cb.x1:x+half
+ const bz0=_cb?_cb.z0:z-half,bz1=_cb?_cb.z1:z+half
  const bcx=(bx0+bx1)*.5,bcz=(bz0+bz1)*.5,bhx=(bx1-bx0)*.5,bhz=(bz1-bz0)*.5
  const near=b=>b.u>=bx0-25&&b.v>=bz0-25&&b.x<=bx1+25&&b.z<=bz1+25
- function line(a,w,col,fill=false){
+ // School and landmark painters also call line() after translate/rotate.
+ // Only opt in to world bounds for untransformed street coordinates.
+ function line(a,w,col,fill=false,world=false){
   if(fill){
    g.beginPath();g.moveTo(a[0],a[1])
    for(let j=2;j<a.length;j+=2)g.lineTo(a[j],a[j+1])
    g.closePath();g.fillStyle=col;g.fill();return
   }
-  if(overview||a.length<=4){
+  if(!world||overview||a.length<=4){
    g.beginPath();g.moveTo(a[0],a[1])
    for(let j=2;j<a.length;j+=2)g.lineTo(a[j],a[j+1])
    g.lineWidth=w;g.strokeStyle=col;g.stroke();return
@@ -323,7 +326,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84,clipBox=null){
    if(max(u,X)>=x0&&min(u,X)<=x1&&max(v,Z)>=z0&&min(v,Z)<=z1){
     const cl=clipSeg(u,v,X,Z,x0,x1,z0,z1)
     if(cl){
-     g.lineDashOffset=-(s+cl[4]*l)
+     g.lineDashOffset=s+cl[4]*l // Advance by the omitted prefix of the path.
      g.beginPath();g.moveTo(cl[0],cl[1]);g.lineTo(cl[2],cl[3]);g.stroke()
     }
    }
@@ -334,7 +337,7 @@ function drawStreetMap(g,x,z,size,overview,density=.84,clipBox=null){
  // A variable-width street is the union of tapered spans and round joins.
  // All subpaths have the same winding, so a bend never cuts a triangular hole.
  function street(a,w,profile,extra,col){
-  if(!profile){line(a,w+extra,col);return}
+  if(!profile){line(a,w+extra,col,false,true);return}
   g.beginPath()
   for(let j=3;j<profile.length;j+=3){
    let u=profile[j-3],v=profile[j-2],X=profile[j],Z=profile[j+1]
@@ -461,7 +464,10 @@ function drawStreetMap(g,x,z,size,overview,density=.84,clipBox=null){
     u0=cl[0];v0=cl[1];lDraw=(cl[5]-cl[4])*l;sDraw=s+cl[4]*l
    }
    g.save();g.translate(u0,v0);g.rotate(Math.atan2(dz,dx))
-   if(name==='선화로53길'&&u< -2100&&v>=1800)line([0,0,min(lDraw,83),0],w,'#aa5a50')
+   if(name==='선화로53길'&&u< -2100&&v>=1800){
+    const red=min(lDraw,83-(sDraw-s)) // First 83 m from the original segment start.
+    if(red>0)line([0,0,red,0],w,'#aa5a50')
+   }
    if(name==='선화로53길'||(name==='무왕로20길'&&v>550&&w>5))line([0,0,lDraw,0],.14,'#f7bd43')
    for(let side of [-1,1]){
     let edge=(w0*.5-.27)*side,other=(w1*.5-.27)*side
