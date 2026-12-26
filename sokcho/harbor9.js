@@ -62,7 +62,8 @@ const harbor9Street=(()=>{
    const v=-side*2.98
    part(side*.66,v,.2,.46,1.15,.48,cream)
    part(side*.66,v,1.28,.52,.31,.54,iron)
-   // Show the arm raised. No inference of a live gate state.
+   // The entrance arm is animated with the demonstration car.
+   if(side<0)continue
    part(side*.78,v,1.5,.11,2.7,.11,cream)
    for(let k=0;k<3;k++)part(side*.78,v,1.65+k*.84,.12,.33,.12,red)
   }

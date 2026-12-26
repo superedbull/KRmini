@@ -48,8 +48,8 @@ test('All 13 statuses have matching totals and each exception has exactly one da
   const row=review.get(task)
   assert(items.includes(item)&&row&&row[header.indexOf(item)]===status)
   assert(['일부확인','재검토'].includes(status))
-  assert.equal(day,'2026-12-26')
-  assert(note&&doc===row.at(-1)&&/^sokcho\/(campus9|harbor9|daepo9|estate9|aptEast9|aptNorth9|aptSouth9)\.md$/.test(doc))
+  assert.equal(day,doc.endsWith('10.md')?'2026-12-27':'2026-12-26')
+  assert(note&&doc===row.at(-1)&&/^sokcho\/(campus9|harbor9|daepo9|estate9|aptEast9|aptNorth9|aptSouth9|east10|west10|passes10|homes10)\.md$/.test(doc))
   pairs.add(task+'/'+item)
  }
  assert.equal(pairs.size,summary.reviewedItems)
@@ -77,7 +77,9 @@ test('Component evidence never marks an adjacent building or an unseen component
  assert.equal(value(7601,'옥상'),'재검토')
  assert.equal(value(3506,'상가'),'일부확인')
  assert.equal(value(18776,'주차구획'),'대기')
- assert.equal(summary.items.운동시설.대기,rows.length)
+ assert.equal(summary.items.운동시설.대기,rows.length-2)
+ assert.deepEqual(evidence.filter(r=>r[1]==='운동시설').map(r=>[r[0],r[2]]).sort(),
+  [['M-apt-5397-7','재검토'],['M-apt-6887-3','일부확인']])
 })
 test('Changed and future cadastral records start pending even with reused indices',()=>{
  const changed={...lots[5062],task:'B-changed'}

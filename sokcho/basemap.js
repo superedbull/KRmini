@@ -86,7 +86,7 @@ function roadPaint(g,near,x,z,size,overview,density){
  if(typeof south8Street!=='undefined'&&near(south8Street.bounds))south8Street.ground(g)
  if(typeof south8Street!=='undefined'&&near(south8Street.ssari.bounds))south8Street.ssari.ground(g)
  if(typeof apartmentCourts!=='undefined'&&density>.55)apartmentCourts(g)
- if(typeof campus9Street!=='undefined')for(const area of [campus9Street.hall,campus9Street.resort,estate9Street,harbor9Street,daepo9Street]){
+ if(typeof campus9Street!=='undefined')for(const area of [campus9Street.hall,campus9Street.resort,estate9Street,harbor9Street,daepo9Street,homes10Street]){
   if(near(area.bounds))area.ground(g)
  }
  if(typeof quay5Street!=='undefined'&&near(quay5Street.bounds))quay5Street.ground(g)
@@ -139,8 +139,12 @@ function roadPaint(g,near,x,z,size,overview,density){
  if(uniformRoads&&near(approachRoad.bounds))approachRoad.draw(g,stroke,density)
  if(uniformRoads&&near(cheongdaeStreet.bounds))cheongdaeStreet.draw(g,stroke,density)
  if(uniformRoads&&near(courtStreet.bounds))courtStreet.draw(g,stroke,density)
- if(typeof quay5Street!=='undefined')for(const area of [quay5Street,south5Street,central5Street,abai5Street,lake6Street,west6Street,north6Street,border6Street,blocks6Street,joy6Street,fact7Street,expo7Street,cheong7Street,market8Street,beach8Street,north8Street,south8Street,south8Street.ssari,campus9Street.hall,campus9Street.resort,estate9Street,harbor9Street,daepo9Street]){
+ if(typeof quay5Street!=='undefined')for(const area of [quay5Street,south5Street,central5Street,abai5Street,lake6Street,west6Street,north6Street,border6Street,blocks6Street,joy6Street,fact7Street,expo7Street,cheong7Street,market8Street,beach8Street,north8Street,south8Street,south8Street.ssari,campus9Street.hall,campus9Street.resort,estate9Street,harbor9Street,daepo9Street,homes10Street]){
   if(near(area.bounds))area.draw?.(g,stroke,density)
+ }
+ if(typeof passes10Street!=='undefined'){
+  passes10Street.paint(g,near,stroke,density)
+  if(near(west10Street.bounds))west10Street.draw(g,stroke,density)
  }
  if(typeof harringtonStreet!=='undefined'&&near(harringtonStreet.bounds))harringtonStreet.draw(g,stroke,density)
  if(typeof ST!=='undefined'&&ST.ureong&&!sourceWidths&&density>.55&&near({x:457,z:-1680,u:563,v:-1640})){

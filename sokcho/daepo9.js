@@ -55,6 +55,7 @@ const daepo9Street=(()=>{
    for(const s of [-1,1]){
     const pivot=x===gate[0]?2.04:1.4
     block(s*pivot,0,.12,.49,.42,1.07,blue)
+    if(x===gate[0]&&s<0)continue
     block(s*pivot,0,1.19,.105,.12,1.66,pale)
     block(s*pivot,0,1.95,.12,.14,.37,red)
     block(s*2.5,0,.1,.1,.13,1.54,glass)

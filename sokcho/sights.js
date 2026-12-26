@@ -65,7 +65,25 @@ const sightTitle=o=>(o.n?o.n+'경 ':'')+o.name
 {
  const button=(kind,j,tag,name)=>'<button class="hop" data-'+kind+'="'+j+'"><span>'+tag+'</span>'+name+'</button>'
  $('hops').innerHTML='<div class="row"><h2>'+REGION.short+' 둘러보기</h2><span class="grow"></span><button id="hopClose" aria-label="장소 닫기">✕</button></div>'+
-  (REGION.id==='sokcho'?'<div id="coastChoices">'+apartmentList()+'<h3>건물과 단지 둘러보기</h3>'+
+  (REGION.id==='sokcho'?'<div id="coastChoices">'+apartmentList()+'<h3>주차 따라가기</h3>'+
+   button('coast','eastdrive','동명항','부두 주차장')+
+   button('coast','daepodrive','대포항','제1주차장')+
+   button('coast','marketdrive','관광수산시장','시장 주차장')+
+   '<h3>단지 출입구와 주변 도로</h3>'+
+   button('coast','iparkgate','청호아이파크','남쪽 문주')+
+   button('coast','iparknorth','청호아이파크','북쪽 지하 입구')+
+   button('coast','kccgate','KCC스위첸','서쪽 문주')+
+   button('coast','mugung','무궁화아파트','순환로')+
+   button('coast','underpass','청대로','온정마을 통로')+
+   button('coast','sangdomun','설악산로','상도문 정류장')+
+   button('coast','jungdomun','설악산로','중도문길 접속')+
+   button('coast','canoe','영랑호반길','카누경기장')+
+   button('coast','alleyhill','청대마을길','주택가')+
+   button('coast','gyotwo','교동로2길','상가와 창고')+
+   button('coast','gyoone','교동로1길','상가 진입부')+
+   button('coast','center40','중앙로40번길','골목 입구')+
+   button('coast','yr6','영랑로6길','주택가')+
+   '<h3>건물과 단지 둘러보기</h3>'+
    button('coast','council','속초시청','본관과 의회동')+
    button('coast','hallroof','중앙로','시청 옥상과 주차장')+
    button('coast','yeongtower','영랑호리조트','타워동과 현관')+

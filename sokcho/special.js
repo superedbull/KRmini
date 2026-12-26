@@ -11,6 +11,7 @@ const deckTop=13.5
 function deckLevel(z){return deckTop*smooth(clamp((z+1420)/190,0,1))*smooth(clamp((-330-z)/190,0,1))}
 function deckLift(path,x,z){
  if(!path)return 0 // parked cars have no driving route
+ if(ST.passes10&&path.name==='청대로')return passes10Street.lift(x,z)
  if(ST.expo7&&path.id===187)return expo7Street.lift(x,z)
  if(ST.abai5&&(path.id===136||path.id===ST.abai5.rampId))return abai5Street.lift(x,z)
  return path===bridgeRoute?max(0,deckLevel(z)-altitude(x,z)):0
@@ -32,6 +33,7 @@ const bridgeBounds=extents(bridgeSections.flatMap(p=>[p.x,p.z]))
 const bridgeIds=new Set(laneRefs[bridgeRoute.id].map(ref=>abs(ref)-1))
 const groundRoads=fineRoads.flatMap(b=>{
  if(b.id===668&&ST.fact7)return fact7Street.splitDeck(b)
+ if(b.id===1846&&ST.passes10&&!sourceWidths)return passes10Street.groundParts(b)
  if(b.id===796&&ST.expo7&&!sourceWidths)return expo7Street.groundParts(b)
  if(!bridgeIds.has(b.id)||b.n!==4||b.z>=bridgeBounds.v||b.v<=bridgeBounds.z)return [b]
  const parts=[]
@@ -121,7 +123,7 @@ function regionModels(){
  shopModels()
  drawPortShops();drawNorthShops();drawBridgeFront();portStreet.fixtures();approachRoad.fixtures()
  cheongdaeStreet.fixtures();courtStreet.fixtures();harringtonStreet.fixtures()
- for(const area of [quay5Street,south5Street,central5Street,abai5Street,lake6Street,west6Street,north6Street,border6Street,blocks6Street,joy6Street,fact7Street,expo7Street,cheong7Street,market8Street,beach8Street,north8Street,south8Street,campus9Street,estate9Street,harbor9Street,daepo9Street])area.build()
+ for(const area of [quay5Street,south5Street,central5Street,abai5Street,lake6Street,west6Street,north6Street,border6Street,blocks6Street,joy6Street,fact7Street,expo7Street,cheong7Street,market8Street,beach8Street,north8Street,south8Street,campus9Street,estate9Street,harbor9Street,daepo9Street,passes10Street,west10Street,homes10Street])area.build()
  civicModels()
  drawExpoTower()
  drawSeorakLight()

@@ -1,6 +1,6 @@
 # 미니 속초 차도와 건물 겹침 검사
 
-속초의 25개 고정 구역 안에서 화면에 그린 차도와 건물 본체가 공유하는 수평 면적을 잰다. 행정동 전체 통계나 실제 지적 경계의 측량값으로 사용할 수 없다.
+속초의 31개 고정 구역 안에서 화면에 그린 차도와 건물 본체가 공유하는 수평 면적을 잰다. 행정동 전체 통계나 실제 지적 경계의 측량값으로 사용할 수 없다.
 
 ## 재현
 
@@ -21,6 +21,20 @@ python sokcho/coverage/network.py
 ```sh
 python sokcho/coverage/cover.py --before /path/to/v3.html --after sokcho/dist/index.html --out sokcho/dist/coverage
 ```
+
+## 10판의 확장 검수
+
+9판 소스 `9cba607fbd7c325ded30c8fab3fa274c12d0774a`에서 만든 키 없는 HTML과 9판 검수 묶음의 remaining.csv(157쌍)를 입력한다. 25곳에 상도문·중도문·카누경기장·온정마을 통로·청호아이파크·KCC스위첸을 추가했다. 동일한 31곳에서 양쪽 버전을 비교한다.
+
+~~~sh
+python -B sokcho/coverage/cover.py --before /path/to/v9.html
+python -B sokcho/coverage/reconcile.py --before /path/to/v9.html --queue /path/to/v9/remaining.csv
+python -B sokcho/coverage/network.py
+python -B sokcho/coverage/screen.py --queue /path/to/v9/remaining.csv
+python -B sokcho/coverage/housing.py
+~~~
+
+변화 58행 중 B15581이 온정과 하부 통로에 한 번씩 나타난다. 건물 번호로 중복을 빼면 57동이다. 보류 12동을 본체 유지 45동과 구분한다. 상부 노면은 별도의 선형으로 수평 투영한다. 평면 검사로 수직 높이, 시내 전체 중첩, 실도로의 접속·허용 여부를 검증할 수 없다.
 
 ## 9판의 주동과 접속 후보
 
