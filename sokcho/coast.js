@@ -139,6 +139,12 @@ const oceanLife=(()=>{
 // Presets follow the same simulation positions used by the renderer. Moving
 // the map or picking another destination releases tracking immediately.
 const coastViews={
+ waves:['아침 윤슬과 파도',224,2.13,.46,0,()=>[1770,550]],
+ port:['횡단보도와 회집',76,2.93,1.365,.4,()=>[1895,2195]],
+ frontage:['진희회집과 할인마트',55,2.93,.71,4.4,()=>[1895,2205]],
+ north:['건어물 상가',40,-.20,.55,2.55,()=>[1869,2191]],
+ approach:['청호동 교차로',139,.34,.84,1,()=>[876,-76]],
+ seafood:['속초대게촌과 하롱베이',40,2.73,.4,5.3,()=>[891.65,-25.25]],
  dolphins:['돌고래 무리',18,.18,.5,1,t=>{const q=oceanLife.swim(t,1);return [q.x,q.z]}],
  surf:['파도 타기',12,-.12,.48,.96,t=>{const q=oceanLife.surf(t);return [q.x,q.z]}],
  cruise:['유람선',68,-.46,.52,2,boatCenter],
@@ -164,6 +170,7 @@ function visitCoast(key){
  if(activeTown||query.value||categoryEl.value){
   activeTown=query.value=categoryEl.value='';filter()
  }
+ if(key==='waves')timeSet([480,460,480,540][season])
  const preset=coastViews[key],[,span,a,e,lift,center]=preset,[x,z]=center(simTime)
  cam={x,z,a,e,k:calcScale(off()?span*.81:span),px:0,py:0,lift}
  if(['dolphins','surf','cruise','guide'].includes(key))coastFocus=preset

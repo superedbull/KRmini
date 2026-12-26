@@ -126,7 +126,9 @@ function shared(f){
   span(' courtObjects();schoolObjects()', ' cityParks();',' landmarkModels();streets()\n')
   s=patch(f,s,[['  for(let j=0;j<t.length;j+=3)tri(top[t[j]],top[t[j+1]],top[t[j+2]],cap)','  if(!pitchedRoof(i,top,n,y,cap,wall))for(let j=0;j<t.length;j+=3)tri(top[t[j]],top[t[j+1]],top[t[j+2]],cap)'],['if(dep>6&&len>10&&f>1)','if(dep>6&&len>10&&f>1&&!ROOFS.form[i])']])
  }
- return patches[f]?patch(f,s,patches[f]):s
+ s=patches[f]?patch(f,s,patches[f]):s
+ if(region==='sokcho'&&f==='junctions')s=patch(f,s,[["g.fillStyle=w>=8?'#626c72':'#858987'","g.fillStyle=roadAsphalt"]])
+ return region==='sokcho'&&(f==='engine'||f==='cpu')?require('./sunsea.cjs')(s,patch,f):s
 }
 const own=f=>read(f+'.js')
 const D=JSON.parse(read(home+'data/district.json')),F=JSON.parse(read(home+'data/fronts.json'))
@@ -141,8 +143,8 @@ if(region==='sokcho'){
 const widths=require('./audit.cjs').displayWidths(D)
 const details=home+'site-details.json'
 if(fs.existsSync(details))require('./details.cjs')(JSON.parse(read(details)),D,F)
-const js=['const ASPHALT='+JSON.stringify(widths),own('land'),shared('urban'),shared('engine'),own('relief'),between('river',web('river'),'function waterfrontAtlas(){','function bindWaterfront('),own('water'),...['cpu','street','identity','frontage','venues','madong','streetFinish','pavement','pilot','junctions','trees6','paint6','residences','life','sidewalk','architecture','medical','retail','model','search','overlay'].map(shared),
- own('houses'),own('basemap'),own('sights'),own('models'),...(region==='sokcho'?['stays','shops','civic','oeongchi'].map(own):[]),REGION.special?read(home+'special.js'):'',...(region==='sokcho'?['expo','seorak','memorial','daepo','boats','tourists','coast'].map(own):[]),own('region'),...['explore','neighborhood','avenues','districtNav','frame','benchmark'].map(shared),own('overrides'),shared('controls')].join('\n')
+const js=['const ASPHALT='+JSON.stringify(widths),own('land'),shared('urban'),shared('engine'),own('relief'),...(region==='sokcho'?[own('sea')]:[]),between('river',web('river'),'function waterfrontAtlas(){','function bindWaterfront('),own('water'),...['cpu','street','identity','frontage','venues','madong','streetFinish','pavement','pilot','junctions','trees6','paint6','residences','life','sidewalk','architecture','medical','retail','model','search','overlay'].map(shared),
+ own('houses'),own('basemap'),own('sights'),own('models'),...(region==='sokcho'?['stays','shops','portshops','portnorth','port','cheongho','bridgefront','civic','oeongchi'].map(own):[]),REGION.special?read(home+'special.js'):'',...(region==='sokcho'?['expo','seorak','memorial','daepo','boats','tourists','coast'].map(own):[]),own('region'),...['explore','neighborhood','avenues','districtNav','frame','benchmark'].map(shared),own('overrides'),shared('controls')].join('\n')
 const key=(process.env.VWORLD_API_KEY||'').trim()
 if(key&&!/^[\w-]+$/.test(key))throw Error('VWORLD_API_KEY has unexpected characters')
 if(key&&out&&!out.startsWith(path.resolve(home+'dist')+path.sep))console.warn('This single-file export contains the V-World key. Do not commit it.')

@@ -90,8 +90,27 @@ const check=String.raw`
   }
   assert.equal(REGION.closeups.length,9)
   assert.equal(new Set(REGION.closeups.map(a=>a[0])).size,REGION.closeups.length)
-  assert.equal(replacedByModel.size,12)
-  for(const b of [memorialOutline,expoTower,hakmu,4617,4234,5062,5048,7601,15548,15569,18042,18043])assert(replacedByModel.has(b))
+  assert.equal(replacedByModel.size,19)
+  // Panoramas, GIS records and rendering proxies are separate sources.
+  assert.deepEqual(portShopIds,[18614,18625]);assert.deepEqual(northShopIds,[17832,17911])
+  for(const i of portStreet.occluded)assert.equal(D.buildings[i][14],'대포동 421-1')
+  for(const id of [...portShopIds,...northShopIds])assert(!portStreet.blocked.has(D.buildings[id]))
+  for(const sign of ['속초대게촌','하롱베이','충청도','젓갈','진희회집','대흥 건어물 · 젓갈 총 직판장'])assert(panels.some(p=>p.siteText===sign),sign)
+  for(const u of [-36,0,14,26,40])assert(portStreet.at(u).slice(0,3).every(Number.isFinite))
+  assert(approachRoad.pos(-20,1)<882.93,'restaurant frontage')
+  for(const layer of [portStreet,approachRoad])for(const density of [.49,1,5]){
+   let strokes=0
+   layer.draw(ctx,(a,o,w,col)=>{assert(a.length>=4&&a.every(Number.isFinite)&&w>0&&col);strokes++},density)
+   assert(strokes>1)
+  }
+  let seaMask
+  const testGL=new Proxy({texImage2D(t,l,f,w,h,b,fmt,tp,data){if(w===D.n&&h===D.m)seaMask=data}},{get:(o,k)=>o[k]||(()=>0)})
+  seaField.bind(testGL,()=>0)
+  assert.equal(seaMask.length,D.n*D.m*4)
+  const seaAt=(x,z)=>seaMask[4*(round((x-D.start[0])/D.step[0])+round((z-D.start[1])/D.step[1])*D.n)]
+  for(const p of [[220,-256],[70,-2850],[2551,-395],[1200,-1300],[2111,2538]])assert.equal(seaAt(...p),0)
+  for(const p of [[1726,526],[2878,-1700]])assert.equal(seaAt(...p),255)
+  for(const b of [memorialOutline,expoTower,hakmu,4617,4234,5062,5048,7601,15548,15569,18042,18043,17832,17911,18614,18625,17906,17957,17378])assert(replacedByModel.has(b))
   assert.equal(D.links[4365],15569);assert.equal(D.links[5524],15548)
   assert(S.every((r,i)=>r[6]!=='대포동 995'||D.buildings[D.links[i]]?.[14]!=='대포동 641-4'))
   for(const sign of ['만석닭강정','STARBUCKS COFFEE','속초시청 중앙로183','씨크루즈']){
