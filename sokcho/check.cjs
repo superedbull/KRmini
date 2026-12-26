@@ -1,5 +1,5 @@
 // CPU-side checks for one region. Run after build.cjs. This does not measure GPU speed.
-//   node sokcho/check.cjs [region]
+//   node sokcho/check.cjs [region] [--compare-cpu]
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path')
 const region=process.argv[2]||'sokcho'
 const html=fs.readFileSync(path.join(__dirname,'..',region,'dist/index.html'),'utf8')
@@ -10,7 +10,8 @@ const ctx=new Proxy({measureText:t=>({width:String(t).length*12}),createLinearGr
 function element(){return {dataset:{},style:{},value:'',hidden:false,firstElementChild:{after(){}},classList:{toggle(){},add(){},remove(){}},setAttribute(n,v){this[n]=v},remove(){},after(){},getContext(k){return k==='2d'?ctx:null},append(){},blur(){},replaceChildren(){},addEventListener(){},insertAdjacentHTML(){},focus(){}}}
 const nodes={drawer:{...element(),hidden:true}},document={querySelectorAll:()=>[],createElement:element,getElementById:id=>nodes[id]??=element(),body:element()},window=element(),location={hash:'',search:''},history={replaceState(){}}
 const requested=[],Image=class{set src(v){requested.push(v)}}
-const Option=function(){},Path2D=function(){},innerWidth=1366,innerHeight=896,devicePixelRatio=1,requestAnimationFrame=()=>{}
+const compareCPU=process.argv.includes("--compare-cpu")
+const Option=function(){},Path2D=function(){},innerWidth=compareCPU?448:1366,innerHeight=compareCPU?312:896,devicePixelRatio=1,requestAnimationFrame=()=>{}
 const check=String.raw`
  let devicePixelRatioNow=1
  resize();city();indexEstates();buildStreetMap()
@@ -41,7 +42,9 @@ const check=String.raw`
  assert(!overlapsBuilding(b0[2],b0[3],1e5,.4,.4,.3))
  for(const [id,w] of Object.entries(ASPHALT)){
   const [,,line,n,,raw]=D.roads[id]
-  if(ST.central5?.reserved[id]){
+  if(ST.lake6?.reserved?.[id]||ST.joy6?.reserved?.[id]||ST.east6?.reserved?.[id]||ST.west6?.reserved?.[id]||ST.blocks6?.reserved?.[id]){
+   assert(w>=n*3&&w<=raw&&n>=1,'width '+id+' '+[n,w,raw])
+  }else if(ST.central5?.reserved[id]||ST.north6?.reserved?.[id]){
    assert(w<=raw&&w>=3.5*n&&n>=2)
   }else if(ST.abai5&&[2182,2184,2192].includes(+id)){
    assert(n<=1&&w>=2.9&&w<raw)
@@ -99,16 +102,20 @@ const check=String.raw`
  }
  if(ST.quay5){
   assert.equal(deckLift(undefined,788,390),0)
+  for(const [p,n] of [[ST.border6.cross,4],[ST.north6.cross,3],[ST.north6.stadium,5],[ST.north6.dongmyeong,4],[ST.west6.cross,4]]){
+   assert.equal(crossings6.find(c=>c.x===p[0]&&c.z===p[1])?.arms.length,n,'6판 신호 교차로 '+p)
+  }
+  for(const i of D.retiredBuildings)assert(!D.links.includes(i),'숨은 점포 '+i)
   for(const [p,count] of [[ST.central5.north,3],[ST.central5.bank,4],[ST.central5.rodeo,4]]){
    assert.equal(crossings6.find(c=>c.x===p[0]&&c.z===p[1])?.arms.length,count,"central junction "+p)
   }
   for(const [x,z] of [[879.27,380.67],[881.2,500.38],[-854.05,227.47]]){
    assert.equal(crossings6.find(c=>c.x===x&&c.z===z)?.arms.length,4,"junction "+x)
   }
-  for(const sign of ["대박문어유통","emart"])assert(panels.some(p=>p.siteText===sign),sign)
-  const areas=[ST.south5,ST.central5,ST.abai5]
+  for(const sign of ["대박문어유통","emart","뉴욕제과","부영2단지","bhc","원조춘천닭갈비","GOURMET PALACE","P₂","바다정원","CU"])assert(panels.some(p=>p.siteText===sign),sign)
+  const areas=[ST.south5,ST.central5,ST.abai5,ST.west6,ST.north6,ST.border6,ST.joy6].filter(o=>o?.refs)
   const targets=new Map([ST.south5.cheongdae,ST.south5.oncheon,ST.quay5.end,
-   ST.abai5.portLink,2454,ST.abai5.west,...ST.central5.links].map(i=>[i,0]))
+   ST.abai5.portLink,2454,ST.abai5.west,...ST.central5.links,1062,1063,2414,2425,2344,ST.east6.shore,...ST.west6.links,...ST.north6.links,...ST.border6.links,...ST.joy6.links].map(i=>[i,0]))
   for(const area of areas){
    for(const id of area.merged||[])assert(!traffic.some(t=>t.path.id===id))
    for(const [id,refs] of Object.entries(area.refs)){
@@ -263,7 +270,7 @@ const check=String.raw`
    assert.equal(!!coastFocus,anim)
    motion=true;tick(.05);limit();prepareCamera()
    assert(view.every(Number.isFinite))
-   if(["daegwang","soya","cheonghak","rodeo","abai","quay","emart"].includes(key)){
+   if(["daegwang","soya","cheonghak","rodeo","abai","quay","emart",'joyroad','border','lake','lakeeast','carpark','gyodong','subok','cheonghak2','by53','by','dong','yeongrang','yrsea'].includes(key)){
     pavement();exteriorDetail();prepareStill(viewStamp());moving();labels()
     assert(architecturalMesh.every(Number.isFinite)&&stillMesh.every(Number.isFinite)&&buf.subarray(0,ptr).every(Number.isFinite),key)
    }
@@ -334,4 +341,5 @@ const check=String.raw`
  else assert.equal(requested.length,0,'offline build must not request map tiles')
  console.log('sight labels',shown,'/',2*SIGHTS.length)}
 `
-try{eval(code.slice(0,code.lastIndexOf('})();'))+check+'\n})();')}catch(e){console.error(e.stack.slice(0,900));process.exitCode=1}
+const scenario=compareCPU?require('./coverage/compare-cpu.cjs'):check
+try{eval(code.slice(0,code.lastIndexOf('})();'))+scenario+'\n})();')}catch(e){console.error(e.stack.slice(0,900));process.exitCode=1}

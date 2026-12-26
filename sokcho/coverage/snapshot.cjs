@@ -37,7 +37,9 @@ const probe=String.raw`
 if(REGION.id!=='sokcho'||sourceWidths)throw Error('Expected a Sokcho build in default display-width mode')
 const windows={joyang:[-1160,395,-515,944],dongmyeong:[370,-2145,920,-1560],
  daegwang:[-60,1030,425,1235],soya:[-960,145,-703,320],cheonghak:[-332,-1170,172,-638],
- abai:[674,-1160,920,-740],quay:[712,279,992,559]}
+ abai:[674,-1160,920,-740],quay:[712,279,992,559],
+ joyroad:[-147,752,122,947],border:[-515,-4107,-370,-3965],lake:[-79,-762,298,-581],west:[-605,-840,-320,-478],
+ north:[90,-1795,380,-1425],yeongrang:[436,-2875,620,-2630]}
 function near(b,pad=0){
  return Object.values(windows).some(([x,z,u,v])=>b.u>=x-pad&&b.v>=z-pad&&b.x<=u+pad&&b.z<=v+pad)
 }
@@ -108,6 +110,11 @@ const linkPaths=ST.abai5?{port:D.roads[ST.abai5.portLink][2]}:{}
 linkPaths.quay=ST.quay5?D.roads[ST.quay5.across][2]:[772.91,376.15,879.27,380.67]
 if(ST.central5)ST.central5.links.forEach(i=>linkPaths["central"+i]=D.roads[i][2])
 else linkPaths.cheonghakApproach=[...D.roads[1323][2].slice(-2),-215.9,-955,-224.3,-980.31]
+for(const area of ['lake6','west6','north6','border6','blocks6','joy6']){
+ for(const i of ST[area]?.links||[])linkPaths[area+'-'+i]=D.roads[i][2]
+}
+if(ST.east6)for(const i of [1063,2414,2425,2344,ST.east6.shore])linkPaths['east6-'+i]=D.roads[i][2]
+if(ST.lake6)linkPaths.lakeFront=D.roads[1062][2]
 saveCoverage({windows,cases,paths,areas,links,network,linkPaths})
 `
 const run=new Function('saveCoverage',mock+'\n'+code.slice(0,close)+probe+'\n})();')

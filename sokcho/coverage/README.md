@@ -1,6 +1,6 @@
 # 미니 속초 차도와 건물 겹침 검사
 
-속초의 일곱 고정 구역 안에서 화면에 그린 차도와 건물 본체가 공유하는 수평 면적을 잰다. 행정동 전체 통계나 실제 지적 경계의 측량값으로 사용할 수 없다.
+속초의 13개 고정 구역 안에서 화면에 그린 차도와 건물 본체가 공유하는 수평 면적을 잰다. 행정동 전체 통계나 실제 지적 경계의 측량값으로 사용할 수 없다.
 
 ## 재현
 
@@ -21,6 +21,22 @@ python sokcho/coverage/network.py
 ```sh
 python sokcho/coverage/cover.py --before /path/to/v3.html --after sokcho/dist/index.html --out sokcho/dist/coverage
 ```
+
+## 6판 경로 대조와 화면 검사
+
+`joyroad`, `border`, `lake`, `west`, `north`, `yeongrang` 창을 추가했다. 경계는 `snapshot.cjs`의 `windows`와 산출물 `areas.csv`에 있다. 인접 창이 겹칠 수 있다.
+
+```sh
+python sokcho/coverage/cover.py --before /path/to/v5.html
+python sokcho/coverage/reconcile.py --before /path/to/v5.html
+python sokcho/coverage/network.py
+python sokcho/coverage/test_reconcile.py
+node sokcho/check.cjs sokcho --compare-cpu
+```
+
+- `network.csv`는 이번 빌드의 검출 결과다. `reconciled.csv`는 종전 후보 전부에 대해 같은 원선의 끝점과 실제 도색 경로를 다시 확인한다. 원래 끝에서 20m를 넘게 옮긴 위치는 자동 확정하지 않는다. 정확히 일치하는 꼭짓점으로만 이어진 경로가 기존 직선 간격의 1.3배 이내이고, 그 경로에서 도색이 없는 길이가 0.01m 이하일 때 연결로 분류한다. 평면 분석이라 지하차도·교량·회전 허용 여부는 별도 판독이 필요하다.
+- `remaining.csv`는 재검출되지 않아도 경로가 확인되지 않은 이전 후보를 보존하고 새 후보를 더한다. 이전 후보의 지도 링크와 간격은 5판에서 의심한 위치를 가리킨다. 이번에 바뀐 경유 원선과 길이는 `reconciled.csv`의 현재 경로 열에 있다.
+- `--compare-cpu`는 속초 빌드에서 같은 삼각형, 고정 지표 텍스처와 448×312 크기로 CPU 최적화 전후 RGBA 배열을 대조한다. 같은 시점의 캐시 재사용, 지도 끝, 물과 건물이 있는 장면을 포함한다. 키 없는 빌드로 단독 실행한다. 실제 브라우저 프레임 시간과는 다르다.
 
 ## 5판 추가 검사
 

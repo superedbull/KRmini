@@ -56,6 +56,20 @@ const sightTitle=o=>(o.n?o.n+'경 ':'')+o.name
   (REGION.id==='sokcho'?'<div id="coastChoices"><h3>움직이는 바다와 거리</h3>'+
    button('coast','waves','해변','아침 윤슬과 파도')+
    ['dolphins','surf','cruise','guide'].map((k,i)=>button('coast',k,'따라가기',['돌고래 무리','파도 타기','유람선','깃발 관광단'][i])).join('')+
+   '<h3>조양동에서 영랑동까지</h3>'+
+   button('coast','joyroad','조양로','부영2단지 앞')+
+   button('coast','border','중앙로','버리깨길 입구')+
+   button('coast','lake','청초호반로','씨크루즈호텔 앞')+
+   button('coast','lakeeast','중앙로108번길','호반로 교차로')+
+   button('coast','carpark','청초호반로','상가와 공영주차장')+
+   button('coast','gyodong','교동로','교동사거리')+
+   button('coast','subok','수복로','교동로 합류부')+
+   button('coast','cheonghak2','청학로2길','굽은 길과 옹벽')+
+   button('coast','by53','번영로53번길','계단과 주차장')+
+   button('coast','by','번영로','공설운동장오거리')+
+   button('coast','dong','번영로','동명동사거리')+
+   button('coast','yeongrang','영랑동 중앙로','영랑교삼거리')+
+   button('coast','yrsea','영랑동 중앙로','번영로226번길')+
    '<h3>청대로에서 청초호까지</h3>'+
    button('coast','daegwang','청대로','대광로제비앙 앞')+
    button('coast','soya','온천로','소야교사거리')+
