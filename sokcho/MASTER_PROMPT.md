@@ -33,7 +33,9 @@ node sokcho/build.cjs
 node sokcho/check.cjs
 node sokcho/audit.cjs --all
 node sokcho/corridors.cjs
-node --test sokcho/test.cjs sokcho/corridors.test.cjs tests/engine-pavement.cjs
+node --test sokcho/test.cjs sokcho/*.test.cjs tests/engine-pavement.cjs
 ```
+
+도로와 건물을 보정할 때는 [평면 검사](coverage/README.md)에 따라 동일 범위의 전후 결과를 비교한다. 표시를 보류한 외곽, 좌표나 폭을 고친 항목, 추가 모델을 구분한다. 끊겨 보이는 도로는 일반지도·위성지도와 양방향 거리뷰에서 높이 및 접속을 확인한 뒤 차도, 차선, 차량 경로와 양쪽 건물을 함께 점검한다.
 
 [판독 상태 규칙](AUDIT.md)을 유지한다. 자동 탐지, 일부확인, 재검토, 가림, 직접완료와 시뮬레이션을 구분한다. 원문 11절 항목별 누적 진행률과 기간 내 수정, 미측정·잔여 오류와 다음 시작 지점을 적는다. 기록이 원본 키와 연결되는지 검사한다. GitHub의 검증한 소스와 기록을 함께 병합하고 같은 버전으로 미니 속초 사이트를 갱신한다. 기존 접근 범위를 유지한다. 키, 원본 항공·거리 사진과 임시 산출물은 올리지 않는다.

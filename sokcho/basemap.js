@@ -121,6 +121,22 @@ function roadPaint(g,near,x,z,size,overview,density){
  if(density>.55)paintJunctions(g,x,z,size,density)
  if(uniformRoads&&near(portStreet.bounds))portStreet.draw(g,stroke,density)
  if(uniformRoads&&near(approachRoad.bounds))approachRoad.draw(g,stroke,density)
+ if(uniformRoads&&near(cheongdaeStreet.bounds))cheongdaeStreet.draw(g,stroke,density)
+ if(uniformRoads&&near(courtStreet.bounds))courtStreet.draw(g,stroke,density)
+ if(typeof harringtonStreet!=='undefined'&&near(harringtonStreet.bounds))harringtonStreet.draw(g,stroke,density)
+ if(typeof ST!=='undefined'&&ST.ureong&&!sourceWidths&&density>.55&&near({x:457,z:-1680,u:563,v:-1640})){
+  const p=D.roads[2443][2],a=Math.atan2(p[11]-p[9],p[10]-p[8])
+  g.save()
+  // Red traffic calming pavement up to the crosswalk, not the main road.
+  stroke(p,0,6.05,'#975047')
+  for(const sign of [-1,1])stroke(p,sign*2.78,.15,'#f5ebd9')
+  g.translate(p[10],p[11]);g.rotate(a)
+  g.fillStyle='#fffcef'
+  for(let i=-3;i<=3;i++)g.fillRect(5.2,i*.83-.21,3.6,.42)
+  g.fillRect(4.35,-2.8,.3,5.6)
+  g.restore()
+  for(const z of [-1.35,1.35])stroke([512,-1662.2+z,514,-1663.5+z,515.8,-1663.2+z,514,-1662+z,512,-1662.2+z],0,.16,'#fffaec')
+ }
  if(typeof entranceRoad!=='undefined'&&near(entranceRoad.bounds))entranceRoad.paintRoad(g,stroke,density)
 }
 function drawStreetMap(g,x,z,size,overview,density=.55){

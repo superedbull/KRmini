@@ -97,7 +97,7 @@ function shared(f){
  }
  if(f==='life')s=require('./clearance.cjs').life(s,patch)
  if(f==='search')span('function sourceInfo(i){','function naverView(')
- if(f==='street')return require('./traffic.cjs')(s,patch,home)
+ if(f==='street')return require('./traffic.cjs')(s,patch,D,ST)
  if(f==='explore')span('const views=[','function viewAt(',"const views=(SIGHTS.filter(s=>s.n).length>=4?SIGHTS.filter(s=>s.n):SIGHTS.slice(0,8)).map(s=>[(s.n?s.n+'경 · ':'')+s.name,s.x,s.z,...s.view])\n")
  if(f==='neighborhood')span(s.slice(0,48),'const roadRules=')
  if(f==='architecture')span(" s.ss=/쌍용아파트/",' return out',` s.wall=[creamAsh,frostTrim,porcelain,facades[6]][v%4]
@@ -112,13 +112,16 @@ function shared(f){
   span(' const views=new Map([','\n}\nwindow.addEventListener(\'hashchange\'', ' openRegionView(key)')
   span(' if(western)document.querySelectorAll',' if(started)return;started=true')
  }
+ if(f==='pavement'&&region==='sokcho')s=patch(f,s,[
+  ["!['stream','construction','proposed'].includes(t.k)","!retiredRoads.has(t.id)&&!['stream','construction','proposed'].includes(t.k)"]
+ ])
  if(f==='avenues'){
   s=patch(f,s,[["'익산'",'REGION.short',2]])
   span('  if((i===11572','  for(const j of walls){',"  if(!walls.size||b[0]==='apartments'||replacedByModel.has(i)||(!b[1]&&!b[15]&&b[11]<1.5&&!shops))continue\n")
  }
  if(f==='model'){
   span(' mdGroundData();',' cityTiers.terrainEnd=ptr',' locateJunctions();groundMesh()\n')
-  span('  if(retiredParts.has(i))','  if(apt){apartment','  if(replacedByModel.has(i))continue\n')
+  span('  if(retiredParts.has(i))','  if(apt){apartment',"  if(retiredParts.has(i)||replacedByModel.has(i))continue\n  if(typeof harbourStreet!=='undefined'&&harbourStreet.shell(i))continue\n")
   span('  if(typeof civicIds','  let bottom=')
   span('  let medical=','  storeyPitch=0','  join(bottom,face,wall,.99)\n')
   span('  if(i===11572','  steeple(')
@@ -140,21 +143,31 @@ if(region==='sokcho'){
   if(D.buildings[b]?.[14]==='대포동 641-4'&&stores[i][6]==='대포동 995')D.links[i]=-1
  })
 }
+const registeredCount=D.buildings.length
 const widths=require('./audit.cjs').displayWidths(D)
+const ST=JSON.parse(read(home+'data/streets.json')),ROOFS=JSON.parse(read(home+'data/roofs.json'))
+if(region==='sokcho'){
+ require('./align.cjs')(D,ST,widths)
+ require('./ureong.cjs')(D,ST,widths)
+ require('./cheongdae.cjs')(D,ST,widths)
+ require('./court.cjs')(D,ST,widths)
+ require('./harrington.cjs')(D,ST,widths,F,ROOFS)
+ require('./harbour.cjs')(D,ST,widths,F,ROOFS)
+}
 const details=home+'site-details.json'
 if(fs.existsSync(details))require('./details.cjs')(JSON.parse(read(details)),D,F)
 const js=['const ASPHALT='+JSON.stringify(widths),own('land'),shared('urban'),shared('engine'),own('relief'),...(region==='sokcho'?[own('sea')]:[]),between('river',web('river'),'function waterfrontAtlas(){','function bindWaterfront('),own('water'),...['cpu','street','identity','frontage','venues','madong','streetFinish','pavement','pilot','junctions','trees6','paint6','residences','life','sidewalk','architecture','medical','retail','model','search','overlay'].map(shared),
- own('houses'),own('basemap'),own('sights'),own('models'),...(region==='sokcho'?['stays','shops','portshops','portnorth','port','cheongho','bridgefront','civic','oeongchi'].map(own):[]),REGION.special?read(home+'special.js'):'',...(region==='sokcho'?['expo','seorak','memorial','daepo','boats','tourists','coast'].map(own):[]),own('region'),...['explore','neighborhood','avenues','districtNav','frame','benchmark'].map(shared),own('overrides'),shared('controls')].join('\n')
+ own('houses'),own('basemap'),own('sights'),own('models'),...(region==='sokcho'?['stays','shops','portshops','portnorth','port','cheongho','bridgefront','cheongdae','court','harrington','harbour','civic','oeongchi'].map(own):[]),REGION.special?read(home+'special.js'):'',...(region==='sokcho'?['expo','seorak','memorial','daepo','boats','tourists','coast'].map(own):[]),own('region'),...['explore','neighborhood','avenues','districtNav','frame','benchmark'].map(shared),own('overrides'),shared('controls')].join('\n')
 const key=(process.env.VWORLD_API_KEY||'').trim()
 if(key&&!/^[\w-]+$/.test(key))throw Error('VWORLD_API_KEY has unexpected characters')
 if(key&&out&&!out.startsWith(path.resolve(home+'dist')+path.sep))console.warn('This single-file export contains the V-World key. Do not commit it.')
 const data=f=>read(home+'data/'+f+'.json').replace(/</g,'\\u003c')
 const clear={roads:{},widths:{},lanes:[{},{}],foot:[{},{}],parks:[{},{}],traffic:{},points:{},cars:[],bays:[],trees:{}}
 const encode=obj=>JSON.stringify(obj).replace(/</g,'\\u003c')
-const code="(function(){'use strict';\nconst VWORLD_KEY="+JSON.stringify(key)+',REGION='+JSON.stringify(REGION).replace(/</g,'\\u003c')+',D='+encode(D)+',S='+data('stores')+',TREES='+data('trees')+',ST='+data('streets')+',F='+encode(F)+',RIDGE='+data('skyline')+',ROOFS='+data('roofs')+',CLEAR='+JSON.stringify(clear)+';\n'+js+'\n})();'
+const code="(function(){'use strict';\nconst VWORLD_KEY="+JSON.stringify(key)+',REGION='+JSON.stringify(REGION).replace(/</g,'\\u003c')+',D='+encode(D)+',S='+data('stores')+',TREES='+data('trees')+',ST='+encode(ST)+',F='+encode(F)+',RIDGE='+data('skyline')+',ROOFS='+encode(ROOFS)+',CLEAR='+JSON.stringify(clear)+';\n'+js+'\n})();'
 new Function(code)
 if(code.includes('</script>'))throw Error('escape')
-const count=f=>D.buildings.filter(f).length.toLocaleString('ko-KR')
+const count=f=>D.buildings.slice(0,registeredCount).filter(f).length.toLocaleString('ko-KR')
 const template=read('../web/template.html'),oldSources=between('template',template,'<div id="mapSources" hidden>','</dialog>')
 const sources=patch('sources',read('sources.html'),[...require('./sources.cjs')(REGION,JSON.parse(data('roofs'))),['{{buildings}}',count(()=>true)],['{{heights}}',count(b=>b[6]===6||b[6]===8)],['{{floors}}',count(b=>b[6]===6||b[6]===7)],['{{guessed}}',count(b=>b[6]===0||b[6]===2)],['{{stores}}',JSON.parse(data('stores')).length.toLocaleString('ko-KR')],['{{sigungu}}',REGION.sigungu],
  ['{{notes}}',[REGION.eight?'<p>'+REGION.eight+'의 이름과 순서는 <a href="'+REGION.eightSource+'" target="_blank" rel="noopener">'+REGION.eightSourceName+'</a>을 따랐습니다.</p>':'',...(REGION.notes||[]).map(t=>'<p>'+t+'</p>')].join('\n')]])

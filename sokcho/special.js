@@ -113,6 +113,7 @@ function regionModels(){
  stayModels()
  shopModels()
  drawPortShops();drawNorthShops();drawBridgeFront();portStreet.fixtures();approachRoad.fixtures()
+ cheongdaeStreet.fixtures();courtStreet.fixtures();harringtonStreet.fixtures()
  civicModels()
  drawExpoTower()
  drawSeorakLight()

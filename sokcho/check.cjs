@@ -41,7 +41,9 @@ const check=String.raw`
  assert(!overlapsBuilding(b0[2],b0[3],1e5,.4,.4,.3))
  for(const [id,w] of Object.entries(ASPHALT)){
   const [,,line,n,,raw]=D.roads[id]
-  assert(w<raw&&w>=3.5*n&&n>=2&&raw>5*n)
+  if([2171,2443,2449].includes(+id)&&ST.ureong){
+   assert.equal(n,2);assert(w<raw&&w>=3*n)
+  }else assert(w<raw&&w>=3.5*n&&n>=2&&raw>5*n)
   assert.equal(roadWidths.get(line),sourceWidths?raw:w)
  }
  console.log('estimated road widths',Object.keys(ASPHALT).length)
@@ -53,6 +55,42 @@ const check=String.raw`
   checked++
  }
  assert(checked>0)
+ if(ST.ureong){
+  // Check active lane/vehicle combinations inside both review windows.
+  const targets=new Map([D.cheongdaeRoad,...ST.court.links,2209,966,2171,2443,2449].map(id=>[id,0]))
+  const tested=new Set()
+  for(const t of traffic)if(!t.walk){
+   const path=t.path,key=[path.id,t.sign,t.lane,+t.bus].join(',')
+   if(tested.has(key))continue
+   tested.add(key)
+   path.a.forEach((a,j)=>{
+    const road=abs(laneRefs[path.id][j])-1
+    if(!targets.has(road))return
+    const n=ceil(a.l/.5)
+    for(let k=0;k<n;k++){
+     const [x,z,angle,blocked]=along(path,a.s+a.l*(k+.5)/n,t.shift,t)
+     if(!(x>=-1160&&x<=-515&&z>=395&&z<=944||x>=370&&x<=920&&z>=-2145&&z<=-1560))continue
+     const lift=deckLift(path,x,z),y=altitude(x,z)+lift+(lift>0?.1:.018)
+     assert(!blocked&&!trafficOverlap({...t,x,z,a:angle,y}),[road,key,x,z].join(' '))
+     targets.set(road,targets.get(road)+1)
+    }
+   })
+  }
+  for(const [id,n] of targets)assert(n>0,'no traffic sampled on road '+id)
+  console.log('street clearance samples',Array.from(targets.values()).reduce((a,b)=>a+b,0))
+  for(const id of [ST.court.route,ST.ureong.route,66,194]){
+   assert.equal(routes[id].a.length,laneRefs[id].length)
+   for(const [k,a] of routes[id].a.entries()){
+    const r=abs(laneRefs[id][k])-1
+    assert(!retiredRoads.has(r)&&r>=0)
+    const xy=D.roads[r][2]
+    assert(xy.some((x,j)=>j%2===0&&hypot(x-a.x,xy[j+1]-a.z)<.61))
+   }
+  }
+  assert(!traffic.some(t=>t.path.id===ST.court.merged))
+  assert(!fineRoads.some(r=>retiredRoads.has(r.id)))
+  assert(D.retiredBuildings.every(i=>!registry.some(row=>row.b===i)))
+ }
  // Scene mesh.
  assert(buf.subarray(0,ptr).every(Number.isFinite))
  for(let j=0;j<ptr;j+=9)assert(abs(buf[j])<D.w+500&&abs(buf[j+2])<D.h+500,'geometry outside local map')
@@ -134,7 +172,7 @@ const check=String.raw`
  }
  ptr=0;buf=new Float32Array(27*60000)
  // Include the regional street, school, building and rooftop navigation paths.
- assert(roadByBuilding.filter(Boolean).length===D.buildings.length)
+ assert(roadByBuilding.filter(Boolean).length===D.buildings.length-retiredParts.size)
  assert(roadSurvey.size>=fineRoads.filter(r=>!['construction','proposed'].includes(r.k)).length)
  assert(!avenueNames.some(n=>n.includes('익산')))
  assert(facadeRows.length&&frontageRuns.length===avenueNames.length)
