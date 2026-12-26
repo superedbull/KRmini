@@ -61,7 +61,21 @@ function dogAt(x,z,a,phase,amount,hand){
  stroke3(hand,pt(.25,.61,0),.018,red)
 }
 function fieldPt(x,z){return [pitchX+x*cos(pitchA)-z*sin(pitchA),pitchZ+x*sin(pitchA)+z*cos(pitchA)]}
+// OPT-05 also covers paths registered by estateYardObjects before cityParks.
+function walkingPath80(n,l,pts){
+  let bx0=Infinity,bx1=-Infinity,bz0=Infinity,bz1=-Infinity
+  for(let k=0;k<pts.length;k+=2){
+   if(pts[k]<bx0)bx0=pts[k];if(pts[k]>bx1)bx1=pts[k]
+   if(pts[k+1]<bz0)bz0=pts[k+1];if(pts[k+1]>bz1)bz1=pts[k+1]
+  }
+  return {n,l,pts,bx0:bx0-6,bx1:bx1+6,bz0:bz0-6,bz1:bz1+6,cx:(bx0+bx1)*.5,cz:(bz0+bz1)*.5,hw:(bx1-bx0)*.5+8,hd:(bz1-bz0)*.5+8,walkers:[]}
+}
 function cityParks(){
+ // Estate paths keep their identity for camera following and dog walks.
+ for(const path of parkPaths)if(!path.walkers){
+  Object.assign(path,walkingPath80(path.n,path.l,path.pts))
+  for(const w of walkers)if(w.path===path)path.walkers.push(w)
+ }
  for(let [n,pts] of F.parks){
   // Keep a constant walking speed even when the path has extra bends.
   let arc=[0],N=pts.length,j=0
@@ -74,9 +88,12 @@ function cityParks(){
    for(let i=0;i<2;i++)walk.push(mix(pts[2*j+i],pts[(2*j+2+i)%N],f))
   }
   pts=walk
-  let path={n,l,pts};parkPaths.push(path)
+  const path=walkingPath80(n,l,pts);parkPaths.push(path)
   let count=clamp(floor(l/24),5,64)
-  for(let j=0;j<count;j++)walkers.push({path,j,seed:rand()*9,phase:j/count*l,kind:j%5===0?'dog':j%3===1?'run':'walk',col:peopleColors[j%peopleColors.length],sign:j%3===1?-1:1})
+  for(let j=0;j<count;j++){
+   const w={path,j,seed:rand()*9,phase:j/count*l,kind:j%5===0?'dog':j%3===1?'run':'walk',col:peopleColors[j%peopleColors.length],sign:j%3===1?-1:1}
+   walkers.push(w);path.walkers.push(w)
+  }
  }
  for(let side of [-1,1]){
   let top=[]
@@ -155,12 +172,18 @@ function football(field,small=false){
  let l=ring(x,y-.09,z,.106,.106,8,t),h=ring(x,y+.077,z,.123,.123,8,t)
  join(l,h,ballWhite);hull(h,black)
 }
-function parkedLayer(){
+// [OPT-08] allAround=true로 회전 무관 360° 근접 주차차량 1회 수집(docs/ENGINE_OPTIMIZATION.md)
+function parkedLayer(allAround=false){
  if(!eye&&scale<.52)return
- for(let [x,z,a,c] of cameraRows(F.parking,14,max(235,(eye?.agl||0)*1.86+18))){
-  if(!showObject(x,z,3.3))continue
-  let y=altitude(x,z)+.018,m=cars[c%cars.length],near=eye?hypot(x-eye.x,z-eye.z)<102:scale>6
-  if(!eye&&scale<.52)continue
+ // [OPT-02] 원·중거리 주차 차량은 GPU 인스턴싱(carInstProg)에 위임(docs/ENGINE_OPTIMIZATION.md)
+ if(gl&&!eye&&scale<=6)return
+ const span=allAround?(eye?106:hypot(width,heightPx)/scale*.75+24):(gl&&eye?115:max(235,(eye?.agl||0)*1.86+18))
+ const rows=allAround?gridAround(F.parking,centerX,centerZ,span,span):cameraRows(F.parking,14,span)
+ for(let [x,z,a,c] of rows){
+  const near=eye?hypot(x-eye.x,z-eye.z)<102:scale>6
+  if(gl&&!near)continue
+  if(!allAround&&!showObject(x,z,3.3))continue
+  let y=altitude(x,z)+.018,m=cars[c%cars.length]
   if(near)carMesh({x,z,y,a,col:m})
   else{
    box(x,y+.06,z,4.37,.8,1.86,m,a)
@@ -171,7 +194,21 @@ function parkedLayer(){
 function scenery(){
  if(!eye&&scale<1.1)return
  errands()
- for(let w of walkers)stroll(w)
+ // [OPT-05] 공원 산책로 경계상자(bbox) 컬링으로 화면 밖 보행자 연산 생략(docs/ENGINE_OPTIMIZATION.md)
+ const eyeLim=eye?max(210,eye.agl*1.86)+14:0
+ for(let path of parkPaths){
+  if(eye){
+   const dx=max(0,path.bx0-centerX,centerX-path.bx1),dz=max(0,path.bz0-centerZ,centerZ-path.bz1)
+   if(dx*dx+dz*dz>eyeLim*eyeLim)continue
+  }else{
+   const X=path.cx-centerX,Z=path.cz-centerZ
+   const u=sx+(X*co+Z*si)*scale,w=sy+(Z*co-X*si)*sp*scale
+   const a=(abs(co)*path.hw+abs(si)*path.hd)*scale+30
+   const b=((abs(si)*path.hw+abs(co)*path.hd)*sp+45*cp)*scale+30
+   if(u<-a||u>width+a||w<-b||w>heightPx+b)continue
+  }
+  for(let w of path.walkers)stroll(w)
+ }
  if(minutes>=490&&minutes<1090)for(const {field,source} of campusViews){
   if(source==='youngman'){
    if(hypot(centerX-field[0],centerZ-field[1])<min(230,eye?160:width/scale+45))football(field,true)

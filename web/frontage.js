@@ -7,7 +7,8 @@ function sectionOf(face,j){
 }
 function surface(e,u,y,w,h,m,out=.04){
  let at=(du,v)=>[e.x+(u+du)*e.dx+out*e.dz,v,e.z+(u+du)*e.dz-out*e.dx]
- quad(at(w/2,y),at(w/2,y+h),at(-w/2,y+h),at(-w/2,y),m)
+ // [OPT-04] CULL_FACE 호환을 위해 외벽 상점면 와인딩을 일관되게 외향 고정(docs/ENGINE_OPTIMIZATION.md)
+ quad(at(w/2,y),at(w/2,y+h),at(-w/2,y+h),at(-w/2,y),m,1,-1)
 }
 function board(e,u,y,w,h,out,meta){
  panels.push({...meta,x:e.x+e.dx*u+out*e.dz,z:e.z+e.dz*u-out*e.dx,y:y+h/2,dx:e.dx,dz:e.dz,w,h,id:panels.length})
@@ -186,6 +187,7 @@ function addBoards(){
  }
  candidates.sort((a,b)=>b.score-a.score)
  let keep=new Set(candidates.slice(0,44).map(q=>q.p.id))
+ let newPainted=0,deferred=false
  for(let j=0;j<min(candidates.length,44);j++){
   let {p}=candidates[j]
   let lo=j<4?0:4,hi=j<4?4:44,slot=-1
@@ -196,10 +198,15 @@ function addBoards(){
   if(slot<0)continue
   let big=slot<4,R=big?1024:512,left=big?slot*1024:(slot-4)%8*512,top=big?0:1024+floor((slot-4)/8)*512
   if(artSlots[slot]?.id!==p.id){
+   // [OPT-06] 간판 2D 래스터화를 프레임당 최대 3슬롯으로 분산(docs/ENGINE_OPTIMIZATION.md)
+   if(gl&&newPainted>=3){deferred=true;continue}
    let c=artSlots[slot]?.canvas||canvasOf(R)
    drawBoard(p,c)
    artSlots[slot]={canvas:c,id:p.id,left,top,dirty:true,R}
+   newPainted+=big?2:1
   }
+  // A reused slot still contains its previous sign until the GPU upload runs.
+  if(gl&&artSlots[slot].dirty){deferred=true;continue}
   let at=(r,t)=>[p.x+p.w*p.dx*(.5-r),p.y+p.h*(.5-t),p.z+p.w*p.dz*(.5-r),(left+1+(R-2)*r)/4096,(top+1+(R-2)*t)/4096]
   if(p.venue==='brand/martPoster'){
    const corners=[at(0,0),at(0,1),at(1,1),at(1,0)].map(q=>project(...q.slice(0,3)))
@@ -209,52 +216,183 @@ function addBoards(){
   }
   glow=(p.apt?-3200:-3000)-slot;quad(at(0,0),at(0,1),at(1,1),at(1,0),white);glow=0
  }
+ if(deferred)requestAnimationFrame(()=>{stillFrame='';dirty=true})
 }
-function bindArtwork(g,u){
- function add(unit,name,n){
-  g.activeTexture(g.TEXTURE0+unit)
-  g.bindTexture(g.TEXTURE_2D,g.createTexture())
+// [OPT-01] 분리된 셰이더 프로그램(cutoutProg/groundProg)에 텍스처 유닛 바인딩(docs/ENGINE_OPTIMIZATION.md)
+function bindArtwork(g,u,artProg,gndProg){
+ const an=g.getExtension('EXT_texture_filter_anisotropic')
+ const maxAniso=an?min(8,g.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):0
+ function makeTex(n,aniso=false){
+  const t=g.createTexture()
+  g.bindTexture(g.TEXTURE_2D,t)
   g.texImage2D(g.TEXTURE_2D,0,g.RGBA,n,n,0,g.RGBA,g.UNSIGNED_BYTE,null)
   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR)
   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE)
-  g.uniform1i(u(name),unit)
+  if(aniso&&an)g.texParameterf(g.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,maxAniso)
+  return t
  }
- add(3,'artwork',4096);add(4,'localMap',1)
- let sizeX=1,sizeY=1,revision=-1
+ g.activeTexture(g.TEXTURE3);makeTex(4096,false)
+ if(artProg)g.useProgram(artProg);g.uniform1i(u('artwork'),3)
+ g.activeTexture(g.TEXTURE4)
+ // [OPT-07] localMap 이중 버퍼 + 256/512px(4MB/프레임) 스트립 분할 업로드 및 지상 점진 스트리밍(docs/ENGINE_OPTIMIZATION.md)
+ const localTex=[makeTex(1,true),makeTex(1,true)]
+ const localSize=[[1,1],[1,1]]
+ g.bindTexture(g.TEXTURE_2D,localTex[0])
+ if(gndProg)g.useProgram(gndProg);g.uniform1i(u('localMap'),4)
+ let activeSlot=0,activeLevels=0,revision=-1
+ let stageSlot=-1,stageY=0,stageW=0,stageH=0,stageCanvas=null,stageRanges=new Float32Array(16),stageCo=1,stageSi=0
+ let eyeStripLayer=-1,eyeStripY=0,eyeStripKey
+ const sheetKey=q=>[q.x,q.z,q.w,q.h,q.W,q.H].join()
  const ranges=new Float32Array(16)
- const an=g.getExtension('EXT_texture_filter_anisotropic')
- if(an)g.texParameterf(g.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,min(8,g.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+ let stripCvs=null,stripCtx=null
+ const STRIP_H=256,EYE_STRIP_H=512 // <= 4 MB/frame keeps Chromium GPU IPC ring buffer unsaturated
+ function ensureStrip(w,h){
+  if(!stripCvs){stripCvs=canvasOf(max(w,1024),max(h,EYE_STRIP_H));stripCtx=stripCvs.getContext('2d',{alpha:false})}
+  else if(stripCvs.width<w||stripCvs.height<h){stripCvs.width=max(stripCvs.width,w);stripCvs.height=max(stripCvs.height,h)}
+ }
  g.activeTexture(g.TEXTURE1)
- return ()=>{
+ return (deferMap=false)=>{
+  let uploadedBytes=0,artUploaded=false
   g.activeTexture(g.TEXTURE3)
-  for(let s of artSlots)if(s?.dirty){
-   g.texSubImage2D(g.TEXTURE_2D,0,s.left,s.top,g.RGBA,g.UNSIGNED_BYTE,s.canvas);s.dirty=false
+  // [OPT-08] 잎 아틀라스(id<0) 첫 프레임 즉시 업로드·지면 스트립 우선·간판 4MB 통합 예산·stillRevision 무효화(docs/ENGINE_OPTIMIZATION.md)
+  for(let s of artSlots)if(s?.dirty&&s.id<0){
+   g.texSubImage2D(g.TEXTURE_2D,0,s.left,s.top,g.RGBA,g.UNSIGNED_BYTE,s.canvas);s.dirty=false;artUploaded=true
   }
+  const layers=patchMap.layers,n=patchMap.count,p=layers[0]
   if(revision!==patchMap.revision){
    revision=patchMap.revision
-   const layers=patchMap.layers,n=patchMap.count,p=layers[0]
-   g.uniform1i(u('mapLevels'),n)
-   if(p){
-    g.activeTexture(g.TEXTURE4)
-    let span=n===1?1:2,X=p.W*span,Y=p.H*span
-    let resize=X!==sizeX||Y!==sizeY
-    if(resize){
-     g.texImage2D(g.TEXTURE_2D,0,g.RGBA,X,Y,0,g.RGBA,g.UNSIGNED_BYTE,null)
-     sizeX=X;sizeY=Y
+   if(!n||!p){
+    stageSlot=-1;eyeStripLayer=-1;activeLevels=0
+    if(gndProg)g.useProgram(gndProg);g.uniform1i(u('mapLevels'),0)
+   }else if(n===1&&activeLevels===1&&p.canvas){
+    // Start chunked double-buffered 256px strip upload (4 MB/frame) into the inactive texture slot.
+    stageSlot=1-activeSlot;stageY=0;stageW=p.W;stageH=p.H;stageCanvas=p.canvas
+    stageCo=p.co;stageSi=p.si;stageRanges.set([p.x,p.z,1/p.w,p.h?1/p.h:1],0)
+    p.dirty=false
+   }else if(n===4&&activeLevels===4){
+    // Eye mode: queue all dirty 2048^2 quadrants; each uploads in 512px strips (4 MB/frame).
+    // Painting a different quadrant must not restart a partly transferred layer.
+    if(eyeStripLayer>=0&&layers[eyeStripLayer]?.dirty){
+     const next=sheetKey(layers[eyeStripLayer])
+     if(next!==eyeStripKey){eyeStripKey=next;eyeStripY=0}
     }
-    for(let i=0;i<n;i++){
-     let q=layers[i]
-     ranges.set([q.x,q.z,1/q.w,1/q.h],i*4)
-     if(!q.dirty&&!resize)continue
-     g.texSubImage2D(g.TEXTURE_2D,0,(i%2)*q.W,(i>>1)*q.H,g.RGBA,g.UNSIGNED_BYTE,q.canvas)
-     q.dirty=false
-    }
+   }else if(n===4){
+    // First entry into eye/ground mode: allocate 4096^2 texture (null, 0ms) and stream painted quadrants via 512px strips!
+    stageSlot=-1;eyeStripLayer=-1;eyeStripY=0;activeLevels=4
+    if(gndProg)g.useProgram(gndProg);g.uniform1i(u('mapLevels'),4)
+    g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,localTex[activeSlot])
+    const side=p.W||2048,X=side*2,Y=(p.H||2048)*2
+    const sz=localSize[activeSlot]
+    if(X!==sz[0]||Y!==sz[1]){g.texImage2D(g.TEXTURE_2D,0,g.RGBA,X,Y,0,g.RGBA,g.UNSIGNED_BYTE,null);sz[0]=X;sz[1]=Y}
+    g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR)
+    for(let i=0;i<4;i++)ranges.set([1e9,1e9,1,1],i*4)
+    g.uniform2f(u('roadAxis'),1,0);g.uniform4fv(u('roadArea[0]'),ranges)
+   }else{
+    // First activation of ortho mode (0/4 -> 1): upload synchronously so active slot is immediately valid.
+    stageSlot=-1;eyeStripLayer=-1;activeLevels=n
+    if(gndProg)g.useProgram(gndProg);g.uniform1i(u('mapLevels'),n)
+    g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,localTex[activeSlot])
+    const X=p.W,Y=p.H,sz=localSize[activeSlot],resize=X!==sz[0]||Y!==sz[1]
+    if(resize){g.texImage2D(g.TEXTURE_2D,0,g.RGBA,X,Y,0,g.RGBA,g.UNSIGNED_BYTE,null);sz[0]=X;sz[1]=Y}
+    ranges.set([p.x,p.z,1/p.w,p.h?1/p.h:1],0)
+    if(p.dirty||resize){g.texSubImage2D(g.TEXTURE_2D,0,0,0,g.RGBA,g.UNSIGNED_BYTE,p.canvas);p.dirty=false;uploadedBytes+=X*Y*4}
     g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)
     g.generateMipmap(g.TEXTURE_2D)
-    g.uniform2f(u('roadAxis'),p.co,p.si)
-    g.uniform4fv(u('roadArea[0]'),ranges)
+    g.uniform2f(u('roadAxis'),p.co,p.si);g.uniform4fv(u('roadArea[0]'),ranges)
    }
   }
+  // Check if ground eye-mode strip needs to upload this frame (prioritize ground over background shop signs).
+  if(activeLevels===4&&eyeStripLayer<0){
+   for(let i=0;i<4;i++)if(layers[i]?.dirty&&layers[i]?.canvas){eyeStripLayer=i;eyeStripY=0;eyeStripKey=sheetKey(layers[i]);break}
+  }
+  const mapDeferred=deferMap||uploadedBytes>1024*1024
+  // Advance staged ortho strip upload (skip on shadow or heavy art-upload frames).
+  if(stageSlot>=0){
+   if(mapDeferred){
+    patchMap.staging=true;requestAnimationFrame(()=>{dirty=true})
+   }else{
+    g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,localTex[stageSlot])
+    const sz=localSize[stageSlot]
+    if(stageY===0&&(sz[0]!==stageW||sz[1]!==stageH)){
+     g.texImage2D(g.TEXTURE_2D,0,g.RGBA,stageW,stageH,0,g.RGBA,g.UNSIGNED_BYTE,null);sz[0]=stageW;sz[1]=stageH
+    }
+    const h=min(STRIP_H,stageH-stageY)
+    ensureStrip(stageW,h)
+    stripCtx.drawImage(stageCanvas,0,stageY,stageW,h,0,0,stageW,h)
+    g.texSubImage2D(g.TEXTURE_2D,0,0,stageY,stageW,h,g.RGBA,g.UNSIGNED_BYTE,stripCvs)
+    uploadedBytes+=stageW*h*4
+    stageY+=h
+    if(stageY>=stageH){
+     g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)
+     g.generateMipmap(g.TEXTURE_2D)
+     activeSlot=stageSlot;stageSlot=-1;stageCanvas=null
+     if(gndProg)g.useProgram(gndProg)
+     g.uniform1i(u('mapLevels'),1)
+     g.uniform2f(u('roadAxis'),stageCo,stageSi)
+     g.uniform4fv(u('roadArea[0]'),stageRanges)
+     stillRevision++
+    }else{
+     g.bindTexture(g.TEXTURE_2D,localTex[activeSlot])
+     requestAnimationFrame(()=>{dirty=true})
+    }
+   }
+  }
+  // Advance staged eye-mode quadrant strip upload (4 strips of 2048x512 = 4 MB/frame; 1 single mipmap once all 4 finish!).
+  if(activeLevels===4&&eyeStripLayer>=0){
+   if(mapDeferred){
+    requestAnimationFrame(()=>{dirty=true})
+   }else{
+    const q=layers[eyeStripLayer]
+    if(q?.canvas){
+     g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,localTex[activeSlot])
+     // Do not project a partially replaced quadrant at its old coordinates.
+     // Fall through to the coarser road map until all of its strips are ready.
+     if(!eyeStripY&&ranges[eyeStripLayer*4]!==1e9){
+      ranges.set([1e9,1e9,1,1],eyeStripLayer*4)
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR)
+      if(gndProg)g.useProgram(gndProg)
+      g.uniform4fv(u('roadArea[0]'),ranges)
+      stillRevision++
+     }
+     const h=min(EYE_STRIP_H,q.H-eyeStripY)
+     ensureStrip(q.W,h)
+     stripCtx.drawImage(q.canvas,0,eyeStripY,q.W,h,0,0,q.W,h)
+     g.texSubImage2D(g.TEXTURE_2D,0,(eyeStripLayer%2)*q.W,(eyeStripLayer>>1)*q.H+eyeStripY,q.W,h,g.RGBA,g.UNSIGNED_BYTE,stripCvs)
+     uploadedBytes+=q.W*h*4
+     eyeStripY+=h
+     if(eyeStripY>=q.H){
+      q.dirty=false
+      ranges.set([q.x,q.z,1/q.w,q.h?1/q.h:1],eyeStripLayer*4)
+      eyeStripLayer=-1;eyeStripY=0
+      let remaining=false
+      for(let i=0;i<4;i++)if(!layers[i]?.canvas||layers[i]?.dirty){remaining=true;break}
+      // [OPT-08] 지상 4개 레이어 완료 시 1회성 밉맵 생성(레이어별 반복 generateMipmap 제거, docs/ENGINE_OPTIMIZATION.md)
+      if(!remaining){
+       g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)
+       g.generateMipmap(g.TEXTURE_2D)
+      }
+      if(gndProg)g.useProgram(gndProg);g.uniform4fv(u('roadArea[0]'),ranges)
+      stillRevision++
+      if(remaining)requestAnimationFrame(()=>{dirty=true})
+     }else requestAnimationFrame(()=>{dirty=true})
+    }else{eyeStripLayer=-1;eyeStripY=0}
+   }
+  }
+  // Upload sign artSlots within unified <=4 MB/frame budget (after ground strips so ground entry never starves).
+  let moreArt=false
+  g.activeTexture(g.TEXTURE3)
+  for(let s of artSlots)if(s?.dirty&&s.id>=0){
+   const szBytes=s.R*s.R*4
+   if(uploadedBytes>0&&uploadedBytes+szBytes>2*1024*1024){moreArt=true;break}
+   g.texSubImage2D(g.TEXTURE_2D,0,s.left,s.top,g.RGBA,g.UNSIGNED_BYTE,s.canvas);s.dirty=false;artUploaded=true
+   uploadedBytes+=szBytes
+  }
+  if(artUploaded)stillRevision++
+  if(moreArt)requestAnimationFrame(()=>{dirty=true})
+  let moreEye=false
+  if(activeLevels===4)for(let i=0;i<4;i++)if(!layers[i]?.canvas||layers[i]?.dirty){moreEye=true;break}
+  patchMap.staging=stageSlot>=0||eyeStripLayer>=0||moreEye||moreArt
   g.activeTexture(g.TEXTURE1)
+  return uploadedBytes
  }
 }

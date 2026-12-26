@@ -1,25 +1,49 @@
 const overlay=$('pins'),lc=overlay.getContext('2d')
-let hits=[],dots=[]
+let hits=[],dots=[],skyCacheKey=''
 function inBox(x,y,a){return x>=a[0]&&y>=a[1]&&x<=a[2]&&y<=a[3]}
+// [OPT-06] #sky 2D 배경 그라데이션 캐싱으로 중복 fillRect 제거(docs/ENGINE_OPTIMIZATION.md)
 function baseMap(L){
- bg.setTransform(dpr,0,0,dpr,0,0)
- let g=bg.createLinearGradient(0,0,0,heightPx)
- g.addColorStop(0,'rgb('+L.sky1.map(round).join(',')+')');g.addColorStop(1,'rgb('+L.sky2.map(round).join(',')+')')
- bg.fillStyle=g;bg.fillRect(0,0,width,heightPx)
+ const s1=L.sky1.map(round).join(','),s2=L.sky2.map(round).join(',')
  if(eye){
-  let line=sy-focal*Math.tan(eye.e)
+  const line=round(sy-focal*Math.tan(eye.e))
+  const key='e|'+width+'|'+heightPx+'|'+dpr+'|'+line+'|'+s1+'|'+s2+'|'+(L.day<.4?1:0)
+  if(skyCacheKey===key)return
+  skyCacheKey=key
+  bg.setTransform(dpr,0,0,dpr,0,0)
+  let g=bg.createLinearGradient(0,0,0,heightPx)
+  g.addColorStop(0,'rgb('+s1+')');g.addColorStop(1,'rgb('+s2+')')
+  bg.fillStyle=g;bg.fillRect(0,max(0,line),width,heightPx-max(0,line))
   if(line>0){
-   let sky=bg.createLinearGradient(0,0,0,line);sky.addColorStop(0,'rgb('+L.sky1.map(round).join(',')+')');sky.addColorStop(1,'rgb('+L.sky2.map(round).join(',')+')');bg.fillStyle=sky;bg.fillRect(0,0,width,line)
+   let sky=bg.createLinearGradient(0,0,0,line);sky.addColorStop(0,'rgb('+s1+')');sky.addColorStop(1,'rgb('+s2+')');bg.fillStyle=sky;bg.fillRect(0,0,width,line)
    if(L.day<.4){bg.fillStyle='#fff9';for(let j=1;j<97;j++)bg.fillRect(j*317.13%width,j*j*47.26%line,1.3,1.3)}
   }
   return
  }
  // A fully internal ground view completely hides the model rim and sky.
  const reach=(hypot(max(sx,width-sx),max(sy,heightPx-sy))/scale+94)/sp
- if(centerX-reach>westEdge&&centerX+reach<D.w&&centerZ-reach>-D.h&&centerZ+reach<southEdge&&
-    (centerX-reach>-D.w||centerZ-reach>westTop)&&(centerX+reach<southRight||centerZ+reach<D.h))return
+ const skyOnly=centerX-reach>westEdge&&centerX+reach<D.w&&centerZ-reach>-D.h&&centerZ+reach<southEdge&&
+    (centerX-reach>-D.w||centerZ-reach>westTop)&&(centerX+reach<southRight||centerZ+reach<D.h)
+ if(skyOnly){
+  const key='s|'+width+'|'+heightPx+'|'+dpr+'|'+s1+'|'+s2
+  if(skyCacheKey===key)return
+  skyCacheKey=key
+  bg.setTransform(dpr,0,0,dpr,0,0)
+  let g=bg.createLinearGradient(0,0,0,heightPx)
+  g.addColorStop(0,'rgb('+s1+')');g.addColorStop(1,'rgb('+s2+')')
+  bg.fillStyle=g;bg.fillRect(0,0,width,heightPx)
+  return
+ }
+ skyCacheKey=''
+ bg.setTransform(dpr,0,0,dpr,0,0)
+ let g=bg.createLinearGradient(0,0,0,heightPx)
+ g.addColorStop(0,'rgb('+s1+')');g.addColorStop(1,'rgb('+s2+')')
+ bg.fillStyle=g;bg.fillRect(0,0,width,heightPx)
  bg.beginPath();for(let [u,v] of perimeter)bg.lineTo(...project(u,-45,v))
- bg.closePath();bg.shadowColor='#183f4480';bg.shadowBlur=26*dpr;bg.fillStyle='#23496342';bg.fill();bg.shadowBlur=0
+ bg.closePath()
+ bg.lineJoin='round'
+ bg.strokeStyle='#183f4426';bg.lineWidth=24;bg.stroke()
+ bg.strokeStyle='#183f4438';bg.lineWidth=11;bg.stroke()
+ bg.fillStyle='#23496342';bg.fill()
 }
 function buildingAt(px,py){
  let best=-Infinity,index=-1

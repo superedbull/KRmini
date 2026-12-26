@@ -1,0 +1,321 @@
+{
+  "schema_version": "1.0",
+  "base_commit": "7cb96b9c38d6e0e2926ed4670f260fc7ab8a34b7",
+  "branch": "perf/engine-opt-staged",
+  "doc_path": "docs/ENGINE_OPTIMIZATION.md",
+  "recommended_order": [
+    "OPT-01",
+    "OPT-02",
+    "OPT-03",
+    "OPT-04",
+    "OPT-05",
+    "OPT-06",
+    "OPT-07",
+    "OPT-08"
+  ],
+  "top_three_standalone_or_high_roi": [
+    {
+      "id": "OPT-06",
+      "reason": "100% standalone 2D pavement/sky/weather/sign CPU optimization; works for both WebGL2 and CPU fallback with zero shader or VBO changes."
+    },
+    {
+      "id": "OPT-01",
+      "reason": "100% standalone WebGL2 foundation; removes discard from opaque/ground passes for hardware Early-Z and cuts first load by ~450-500 ms via async shader linking."
+    },
+    {
+      "id": "OPT-07",
+      "reason": "Highest perceived smoothness gain; eliminates 137-572 ms GPU IPC stalls during pan, zoom, commercial, and ground entry (up to 11x higher 1% low FPS)."
+    }
+  ],
+  "benchmark_conditions": {
+    "gpu": "ANGLE (AMD Radeon 780M Graphics Direct3D11 vs_5_0 ps_5_0)",
+    "resolution": "1920x1080 (dpr=1)",
+    "mode": "?benchmark=fhd (10 actions x 180 frames, uncapped frame rate)",
+    "protocol": "Interleaved A-B-A-B-A-B (3 runs each, 20s cooldowns) comparing 7cb96b9 vs staged opt, plus single-run re-verification after OPT-08 frame-0 foliage fix",
+    "first_load_ms": {
+      "baseline_median": 3937,
+      "baseline_range": [3770, 4400],
+      "optimized_median": 3481,
+      "optimized_range": [3325, 3643],
+      "after_frame0_foliage_fix": 3526
+    },
+    "actions": {
+      "360°": { "baseline_fps": 80.22, "opt_fps": 91.82, "baseline_1pct_low": 21.14, "opt_1pct_low": 28.57, "baseline_max_ms": 52.1, "opt_max_ms": 35.6, "baseline_ge50": 1, "opt_ge50": 0 },
+      "연속 4회": { "baseline_fps": 72.50, "opt_fps": 110.00, "baseline_1pct_low": 29.11, "opt_1pct_low": 35.65, "baseline_max_ms": 35.3, "opt_max_ms": 28.4, "baseline_ge50": 0, "opt_ge50": 0 },
+      "좌우": { "baseline_fps": 77.65, "opt_fps": 125.23, "baseline_1pct_low": 28.33, "opt_1pct_low": 47.62, "baseline_max_ms": 35.3, "opt_max_ms": 24.5, "baseline_ge50": 0, "opt_ge50": 0 },
+      "확대": { "baseline_fps": 45.89, "opt_fps": 67.36, "baseline_1pct_low": 5.10, "opt_1pct_low": 14.44, "baseline_max_ms": 230.4, "opt_max_ms": 83.1, "baseline_ge50": 11, "opt_ge50": 3 },
+      "축소": { "baseline_fps": 50.14, "opt_fps": 76.83, "baseline_1pct_low": 4.80, "opt_1pct_low": 21.32, "baseline_max_ms": 211.9, "opt_max_ms": 48.9, "baseline_ge50": 7, "opt_ge50": 0 },
+      "이동": { "baseline_fps": 46.25, "opt_fps": 82.31, "baseline_1pct_low": 2.68, "opt_1pct_low": 29.54, "baseline_max_ms": 572.3, "opt_max_ms": 34.7, "baseline_ge50": 9, "opt_ge50": 0 },
+      "풍경채": { "baseline_fps": 322.18, "opt_fps": 329.61, "baseline_1pct_low": 13.07, "opt_1pct_low": 107.53, "baseline_max_ms": 141.2, "opt_max_ms": 9.5, "baseline_ge50": 1, "opt_ge50": 0 },
+      "상업지": { "baseline_fps": 91.82, "opt_fps": 120.83, "baseline_1pct_low": 5.81, "opt_1pct_low": 34.36, "baseline_max_ms": 309.8, "opt_max_ms": 34.0, "baseline_ge50": 1, "opt_ge50": 0 },
+      "유천습지": { "baseline_fps": 283.38, "opt_fps": 346.49, "baseline_1pct_low": 120.48, "opt_1pct_low": 150.38, "baseline_max_ms": 9.5, "opt_max_ms": 7.1, "baseline_ge50": 0, "opt_ge50": 0 },
+      "지상": { "baseline_fps": 46.85, "opt_fps": 83.00, "baseline_1pct_low": 10.58, "opt_1pct_low": 29.15, "baseline_max_ms": 137.3, "opt_max_ms": 34.6, "baseline_ge50": 1, "opt_ge50": 0 }
+    },
+    "soak_and_recovery": {
+      "cycles": 5,
+      "frames_per_cycle": 90,
+      "js_heap_mb_start": 32.18,
+      "js_heap_mb_end": 33.92,
+      "per_frame_createBuffer": 0,
+      "per_frame_createTexture": 0,
+      "webgl_lose_context_exceptions": 0,
+      "webgl_lose_context_recovery_ms": 3286
+    },
+    "ground_entry_streaming": {
+      "total_frames_to_all4_and_mipmap": 19,
+      "layer0_ready_frame": 7,
+      "uncapped_gpu_ms": 372.1,
+      "display_60hz_estimated_ms": 317,
+      "headless_30hz_measured_ms": 892.3
+    }
+  },
+  "optimizations": [
+    {
+      "id": "OPT-01",
+      "name": "셰이더 4분할(Early-Z), 4티어 전방→후방 Hi-Z, 비동기 병렬 링크, 컨텍스트 손실 가드",
+      "commit": "f791b7e",
+      "problem": {
+        "symptom": "불투명 건물·지면 필레이트 저하, 건물 뒤 지면 오버드로우, 초기 셰이더 컴파일 지연(~500 ms), 컨텍스트 손실 중 드로우 시도 위험",
+        "cause": "단일 프래그먼트 셰이더에 discard와 모든 분기가 공존해 하드웨어 Early-Z가 비활성화되고 VGPR 점유가 증가했으며, 동기 컴파일·링크를 순차 수행함"
+      },
+      "solution": "fsStatic/fsDyn/fsGround/fsCutout 4분할로 불투명·지면에서 discard 제거, cityTiers 4티어 분류 및 건물(b0) 4대역 전방→후방 정렬 후 지면(b3) 후순위 드로우, compileShaderCached/linkAsync 비동기 병렬 링크, render()에 gl.isContextLost() 가드 추가",
+      "files": [
+        { "path": "web/engine.js", "functions": ["makeGL", "compileShaderCached", "linkAsync", "getCityRanges", "drawCity"] },
+        { "path": "web/frame.js", "functions": ["partitionCity", "visibleCityBatches"] },
+        { "path": "web/model.js", "functions": ["city"] },
+        { "path": "web/frontage.js", "functions": ["bindArtwork"] },
+        { "path": "web/controls.js", "functions": ["render"] }
+      ],
+      "depends_on": [],
+      "standalone": true,
+      "measured_effect": {
+        "conditions": "1920x1080 WebGL2 ?benchmark=fhd (Radeon 780M ANGLE D3D11)",
+        "summary": "첫 화면 제출 시간 약 450-500 ms 단축, 전 구역 불투명/지면 Early-Z 및 Hi-Z 활성화로 필레이트 향상"
+      },
+      "risks_and_visual_diff": "시각 차이 없음(MAE < 0.05). 병원 유리(glow=-800) 및 수변 반사(shoreAtlas) 경로 보존.",
+      "verification": {
+        "commands": ["cd web && node build.cjs", "cd web && node check-render.cjs"],
+        "expected": "cityTriangles: 1730601, Target estate labels shown 20 /20, 콘솔 오류 0건, 수변 반사·병원 유리 정상"
+      },
+      "revert": "git revert f791b7e (후속 OPT-02~08 적용 상태에서는 역순 revert)"
+    },
+    {
+      "id": "OPT-02",
+      "name": "정적 3D 나무·계절 나뭇잎 빌보드·주차 차량 GPU 인스턴싱",
+      "commit": "e749459",
+      "problem": {
+        "symptom": "정적 도시 VBO 크기 비대화, 그림자 패스 정점 과다, 카메라 이동 시 나뭇잎·주차차량 CPU 재생성 및 VBO 업로드 부하",
+        "cause": "수천 개 3D 나무가 정적 VBO에 개별 정점으로 복제되었고, 나뭇잎 빌보드와 중·원거리 주차 차량이 매 프레임 CPU에서 조립됨"
+      },
+      "solution": "treeInstProg/treeShadowProg, billboardProg, carInstProg 3종 GPU 인스턴싱 파이프라인과 160 m 공간 셀 프러스텀 컬링(buildInstCells/cullInstCells) 추가. 근접 3D 가지·상세 차량만 CPU 유지(CPU 폴백 경로 보존)",
+      "files": [
+        { "path": "web/engine.js", "functions": ["makeGL", "buildInstCells", "cullInstCells"] },
+        { "path": "web/architecture.js", "functions": ["grove"] },
+        { "path": "web/life.js", "functions": ["parkedLayer"] },
+        { "path": "web/trees6.js", "functions": ["foliageLayer"] },
+        { "path": "web/controls.js", "functions": ["start"] }
+      ],
+      "depends_on": ["OPT-01"],
+      "standalone": false,
+      "measured_effect": {
+        "conditions": "1920x1080 WebGL2 ?benchmark=fhd (Radeon 780M ANGLE D3D11)",
+        "summary": "수천 개 나무·빌보드·주차차량을 각 1회 drawArraysInstanced로 통합, 회전·상업지·지상 구간의 JS 시간 및 드로우콜 감소"
+      },
+      "risks_and_visual_diff": "근접 지상 2장면(08_ground_downtown MAE 0.8446, 10_ground_street MAE 0.8837)에서 3D 나무 단일 수관 메시 공유로 인해 바로 앞 햇빛 벽면 나무 그림자 경계가 수 cm 이동. 물체 누락·바닥 지연 없음.",
+      "verification": {
+        "commands": ["cd web && node build.cjs", "cd web && node check-render.cjs"],
+        "expected": "cityTriangles: 1730601(CPU 경로 동일), 봄/여름/가을/겨울 4계절 잎 빌보드·주차차량 정상 표시"
+      },
+      "revert": "git revert e749459 (후속 OPT-03~08 적용 상태에서는 역순 revert)"
+    },
+    {
+      "id": "OPT-03",
+      "name": "12바이트 그림자 전용 위치 VBO 및 전체 버퍼 VAO",
+      "commit": "9b0295e",
+      "problem": {
+        "symptom": "그림자 패스 정점 대역폭 낭비 및 드로우별 vertexAttribPointer 반복 호출",
+        "cause": "그림자 패스가 36 B 인터리브 정점 전체를 읽고 매 드로우마다 정점 속성을 재설정함"
+      },
+      "solution": "extractPos()로 정적 도시(posBuf)와 철도 기둥(postsPos)의 12 B 위치 전용 VBO를 분리하고, 전체 버퍼를 WebGL2 VAO(makeVAO36 등)로 캡슐화",
+      "files": [
+        { "path": "web/engine.js", "functions": ["makeGL", "makeVAO36", "extractPos"] }
+      ],
+      "depends_on": ["OPT-01", "OPT-02"],
+      "standalone": false,
+      "measured_effect": {
+        "conditions": "1920x1080 WebGL2 ?benchmark=fhd (Radeon 780M ANGLE D3D11)",
+        "summary": "그림자 패스 정점 대역폭 1/3(36 B -> 12 B) 절감 및 드로우 상태 전환 CPU 오버헤드 축소"
+      },
+      "risks_and_visual_diff": "화면 차이 없음(float32 좌표 무손실 복사). 초기 GPU 메모리 약 15-20 MB 증가.",
+      "verification": {
+        "commands": ["cd web && node build.cjs"],
+        "expected": "빌드 성공, 건물·철도 기둥 그림자 기존과 동일"
+      },
+      "revert": "git revert 9b0295e (후속 OPT-04, OPT-07, OPT-08 적용 상태에서는 역순 revert)"
+    },
+    {
+      "id": "OPT-04",
+      "name": "삼중 버퍼링 동적/인스턴스 VBO 링(RING=3) 및 안전한 하드웨어 GL_CULL_FACE",
+      "commit": "f5c4acf",
+      "problem": {
+        "symptom": "동적/인스턴스 VBO 덮어쓰기 시 GPU 파이프라인 대기 및 닫힌 메시 뒷면 불필요 래스터화",
+        "cause": "단일 VBO에 매 프레임 bufferSubData를 호출해 이전 프레임 GPU 읽기와 경합하고, 모든 패스에서 CULL_FACE가 꺼져 있음"
+      },
+      "solution": "RING=3 삼중 버퍼링 링(movingRing, treeInstRing, billInstRing, carInstRing) 도입. 닫힌 메시(treeInst, carInst, detail 외벽, vr.b3 지면)에만 GL_CULL_FACE(BACK) 활성화, frontage.js surface() 와인딩 외향 고정, 양면 랜드마크(vr.b0/sr.b0)는 CULL_FACE 제외",
+      "files": [
+        { "path": "web/engine.js", "functions": ["makeGL", "drawCity"] },
+        { "path": "web/frontage.js", "functions": ["surface"] }
+      ],
+      "depends_on": ["OPT-02", "OPT-03"],
+      "standalone": false,
+      "measured_effect": {
+        "conditions": "1920x1080 WebGL2 ?benchmark=fhd (Radeon 780M ANGLE D3D11)",
+        "summary": "동적 버퍼 GPU-CPU 동기 대기 제거 및 닫힌 메시 뒷면 래스터화 절반 절감"
+      },
+      "risks_and_visual_diff": "양면 랜드마크(vr.b0/sr.b0) 미컬링으로 시각 차이 없음. 신규 닫힌 외벽 추가 시 외향 와인딩 준수 필요.",
+      "verification": {
+        "commands": ["cd web && node build.cjs"],
+        "expected": "마동교회 박공벽·무왕로 랜드마크·상점 외벽이 모든 각도에서 누락 없이 표시"
+      },
+      "revert": "git revert f5c4acf"
+    },
+    {
+      "id": "OPT-05",
+      "name": "주행 차량 GPU 인스턴싱, 가로변 외벽 범위 컬링, exteriorDetail 타임슬라이싱, 공원 보행자 경계상자 컬링",
+      "commit": "f86ee05",
+      "problem": {
+        "symptom": "교통 밀집 구간 CPU 메시 조립 부하, 가로변 외벽 과다 드로우, 외벽 최초 생성 시 프레임 스파이크, 화면 밖 공원 보행자 연산 낭비",
+        "cause": "주행 차량 전체를 CPU에서 삼각형 조립하고, frontageDetail에 프러스텀 범위가 없었으며, exteriorDetail 첫 생성 시 타임슬라이싱 예외가 있었고, 모든 공원 보행자를 매 프레임 순회함"
+      },
+      "solution": "평지 원·중거리 승용차를 movingCarFar/Med 인스턴스 배열+삼중 버퍼링으로 GPU 인스턴싱, frontageDetail에 건물별 프러스텀 범위 기록(dx:0,dz:0으로 코니스 보존), exteriorDetail 항상 3.0 ms 타임슬라이싱, cityParks() 산책로 bbox 사전 계산으로 scenery() 화면 밖 공원 스킵",
+      "files": [
+        { "path": "web/engine.js", "functions": ["makeGL", "buildCarUnitMesh"] },
+        { "path": "web/street.js", "functions": ["carMesh", "moving"] },
+        { "path": "web/avenues.js", "functions": ["frontageDetail"] },
+        { "path": "web/architecture.js", "functions": ["exteriorDetail", "buildFacingWalls"] },
+        { "path": "web/life.js", "functions": ["cityParks", "scenery"] }
+      ],
+      "depends_on": ["OPT-02", "OPT-04"],
+      "standalone": false,
+      "measured_effect": {
+        "conditions": "1920x1080 WebGL2 ?benchmark=fhd (Radeon 780M ANGLE D3D11)",
+        "summary": "주행 차량 CPU 조립·업로드 절감, 외벽 재구축 스파이크 완화, 상업지·주거지 평균 FPS 향상"
+      },
+      "risks_and_visual_diff": "dx:0,dz:0 및 횡경사 차량(abs(bank)>=0.015) CPU 폴백으로 시각 차이 없음.",
+      "verification": {
+        "commands": ["cd web && node build.cjs", "cd web && node check-streets.cjs"],
+        "expected": "Verified 210914 low facade vertices and 11660 ground footprints."
+      },
+      "revert": "git revert f86ee05"
+    },
+    {
+      "id": "OPT-06",
+      "name": "노면 2D 클리핑·배칭·경계 사전 계산, #sky 캐시, 날씨 배칭, 간판 래스터화 분산",
+      "commit": "8888795",
+      "problem": {
+        "symptom": "확대·축소·이동 시 2D 노면 캔버스 재드로우 CPU 급증, #sky 배경 중복 채우기, 날씨 입자 개별 드로우, 신규 간판 동시 래스터화 스파이크",
+        "cause": "노면 2D 경로가 화면 밖까지 미클리핑·개별 드로우되고 extents()를 매번 재계산했으며, 배경/날씨/간판 2D 작업이 캐싱·배칭·분산되지 않음"
+      },
+      "solution": "pavement.js에 나무 그림자 스프라이트, Liang-Barsky 선분 클리핑(clipSeg), 회전 사각형 경로 배칭(addRotRect), erased/paths5/lanes 경계 사전 계산, 저밀도 districtGround 블릿, 512px 해상도 스텝, 지상 레이어 분산 적용. overlay.js skyCacheKey 캐시, trees6.js 날씨 2~3경로 배칭, frontage.js 간판 프레임당 최대 3슬롯 분산",
+      "files": [
+        { "path": "web/pavement.js", "functions": ["getTreeShadowSprite", "clipSeg", "addRotRect", "pavement", "drawStreetMap"] },
+        { "path": "web/overlay.js", "functions": ["baseMap"] },
+        { "path": "web/controls.js", "functions": ["resize"] },
+        { "path": "web/trees6.js", "functions": ["seasonalWeather"] },
+        { "path": "web/frontage.js", "functions": ["addBoards"] }
+      ],
+      "depends_on": [],
+      "standalone": true,
+      "measured_effect": {
+        "conditions": "1920x1080 WebGL2 ?benchmark=fhd (Radeon 780M ANGLE D3D11)",
+        "summary": "확대/축소/이동 노면 재드로우 CPU 비용 대폭 절감, 좌우·연속 4회 JS 프레임 시간 단축, CPU 폴백에도 동일 혜택"
+      },
+      "risks_and_visual_diff": "전체 10장면 MAE < 0.17 수준 유지. 신규 간판 다량 진입 시 1~2프레임 순차 채워짐.",
+      "verification": {
+        "commands": ["cd web && node build.cjs", "cd web && node check-render.cjs", "cd web && node check-streets.cjs"],
+        "expected": "전 회귀 테스트 통과, 차선·횡단보도·주차선·하늘·벚꽃/눈 정상"
+      },
+      "revert": "git revert 8888795 (OPT-07 적용 상태에서는 OPT-07 먼저 revert)"
+    },
+    {
+      "id": "OPT-07",
+      "name": "GPU IPC 분할 스트리밍(detail VBO 1.5 MB/프레임, localMap 4 MB/프레임 스트립, 지상 점진 진입) 및 그림자/노면 프레임 분리",
+      "commit": "f593b0c",
+      "problem": {
+        "symptom": "이동(572 ms)·상업지(310 ms)·확대(230 ms)·축소(212 ms)·지상(137 ms)에서 긴 프레임 정지 발생",
+        "cause": "64 MB localMap 텍스처와 수십 MB detail VBO를 한 프레임에 동기 업로드해 Chromium ~16 MB GPU IPC 전송 링 버퍼가 포화되고, 그림자맵과 노면 재드로우가 같은 프레임에 중첩됨"
+      },
+      "solution": "detailBufs 이중 버퍼(초기 48 MB 사전 할당)에 1.5 MB/프레임 분할 업로드, localTex 이중 버퍼에 256/512px(4 MB/프레임) 스트립 분할 업로드, 지상 최초 진입 시 프레임당 1레이어만 그려 점진 스트리밍([1e9,1e9] districtGround 폴백), 노면 재드로우 프레임에서 그림자맵 갱신 1프레임 지연(deferShadow)",
+      "files": [
+        { "path": "web/engine.js", "functions": ["makeGL"] },
+        { "path": "web/frontage.js", "functions": ["bindArtwork"] },
+        { "path": "web/pavement.js", "functions": ["paintSheet", "pavement"] }
+      ],
+      "depends_on": ["OPT-01", "OPT-03"],
+      "standalone": false,
+      "measured_effect": {
+        "conditions": "1920x1080 WebGL2 ?benchmark=fhd 교차 A-B-A-B-A-B (Radeon 780M ANGLE D3D11)",
+        "summary": "이동 최대 572.3 -> 34.7 ms(하위1% 11.02배), 축소 211.9 -> 48.9 ms(4.44배), 상업지 309.8 -> 34.0 ms(5.91배), 지상 137.3 -> 34.6 ms(2.76배), 확대 230.4 -> 83.1 ms(2.83배)"
+      },
+      "risks_and_visual_diff": "지상 최초 진입 시 districtGround가 즉시 보인 뒤 4개 고해상도 노면 레이어가 19프레임(GPU 무제한 372 ms / 60 Hz 환산 ~0.32초)에 걸쳐 순차 선명화. 완료 후 화질 100% 동일.",
+      "verification": {
+        "commands": ["cd web && node build.cjs"],
+        "expected": "?benchmark=fhd에서 이동/지상/상업지 >=50ms 0회, 전 동작 최대 <100 ms"
+      },
+      "revert": "git revert f593b0c (OPT-08 적용 상태에서는 OPT-08 먼저 revert)"
+    },
+    {
+      "id": "OPT-08",
+      "name": "위치 캐시 nearStaticRing, 삼중 버퍼링 stillRing, 통합 4 MB 텍스처 예산(첫 프레임 잎 즉시 업로드 + 지면 스트립 우선 + stillRevision 무효화 + 지상 1회성 밉맵)",
+      "commit": "30d2f77",
+      "problem": {
+        "symptom": "지상·고배율 회전 시 1.46 MB stillMesh 매 프레임 재업로드, 지상 레이어별 4회 밉맵 생성, 간판 업로드가 지상 노면을 24프레임 지연시키거나 잎 아틀라스(artSlots[44..51])가 첫 프레임에서 지연되어 1~2초간 나무 잎이 비어 보이는 문제",
+        "cause": "위치 고정 근접 3D 주차차량/나뭇가지가 시선각 의존 간판과 한 버퍼에 섞여 있었고, artSlots 일괄 제한이 잎 아틀라스까지 분할하면서 stillRevision을 갱신하지 않음"
+      },
+      "solution": "근접 3D 주차차량/나뭇가지(allAround=true)를 위치 캐시 nearStaticRing(삼중 버퍼링, dynProg)으로 분리해 회전 시 stillMesh(4-8 KB 간판만, stillRing 삼중 버퍼링)만 갱신. 잎 아틀라스(s.id<0)는 첫 프레임/계절 전환 시 즉시 전량 업로드, 지상 eyeStripLayer를 상점 간판보다 우선 업로드, 지상 4레이어 완료 시 1회성 generateMipmap, artSlots 업로드 시 stillRevision++ 무효화",
+      "files": [
+        { "path": "web/engine.js", "functions": ["makeGL", "drawCity"] },
+        { "path": "web/frame.js", "functions": ["prepareStill"] },
+        { "path": "web/frontage.js", "functions": ["bindArtwork"] },
+        { "path": "web/life.js", "functions": ["parkedLayer"] },
+        { "path": "web/trees6.js", "functions": ["foliageLayer"] }
+      ],
+      "depends_on": ["OPT-04", "OPT-07"],
+      "standalone": false,
+      "measured_effect": {
+        "conditions": "1920x1080 WebGL2 ?benchmark=fhd 및 첫 프레임·지상 진입 계측 (Radeon 780M ANGLE D3D11)",
+        "summary": "회전 중 stillMesh 1462 KB -> 4-8 KB, 첫 프레임 dirtyFoliage = 0/8(첫 제출 3526 ms), 지상 최초 진입 39프레임 -> 19프레임(372 ms uncapped / ~0.32s @ 60Hz), 360°·지상·풍경채·유천습지 >=50ms 0회"
+      },
+      "risks_and_visual_diff": "시각 차이 없음. 첫 프레임(Frame 0)부터 벚나무·녹색 나무 잎 100% 표시 확인 및 savedView 캐시 무효화 보장.",
+      "verification": {
+        "commands": ["cd web && node build.cjs", "cd web && node check-render.cjs", "cd web && node check-streets.cjs"],
+        "expected": "전 회귀 테스트 통과, 첫 로드 즉시 나무 잎 완전 표시, ?benchmark=fhd 360°/이동/지상/풍경채/상업지/유천습지 >=50ms 0회"
+      },
+      "revert": "git revert 30d2f77"
+    }
+  ],
+  "upstream_compatibility": {
+    "upstream_main_head": "7cb96b9c38d6e0e2926ed4670f260fc7ab8a34b7",
+    "merge_conflicts_against_main": 0,
+    "untouched_areas": ["web/data/*", "web/benchmark.js", "web/build.cjs", "web/check-*.cjs", "regional data modules"],
+    "highest_future_conflict_files": ["web/engine.js", "web/pavement.js", "web/frontage.js"]
+  },
+  "reverted_experiments": [
+    {
+      "name": "Int8/Int16 vertex normal quantization",
+      "reason": "Int8 shifted procedural window coordinates by 2-6 m (MAE 2.5-3.1); Int16 SNORM regressed FPS on ANGLE D3D11."
+    },
+    {
+      "name": "Uint32 indexed quads with multiDrawElementsWEBGL",
+      "reason": "ANGLE D3D11 CPU index-range validation overhead reduced FPS on dense/clean scenes vs multiDrawArraysWEBGL."
+    },
+    {
+      "name": "Shadow-map camera hysteresis",
+      "reason": "Introduced MAE 0.85 shadow offset with no meaningful pan/zoom speed gain."
+    },
+    {
+      "name": "Re-orphaning 48 MB detailBufs with bufferData(null) on chunk 0",
+      "reason": "Triggered 100-120 ms D3D11 zero-fill driver stalls; solved by pre-allocating once and using bufferSubData only."
+    }
+  ]
+}
