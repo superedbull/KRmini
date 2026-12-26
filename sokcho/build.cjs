@@ -1,7 +1,14 @@
-// Build the Sokcho page from the shared modules in ../web without changing them.
-// Set VWORLD_API_KEY to use the V-World base map. The key goes only into dist/, which Git ignores.
+// Build the page of one region from the shared modules in ../web without changing them.
+//   node sokcho/build.cjs [region] [output.html]     region is a directory with region.json, default sokcho
+// Set VWORLD_API_KEY to use the V-World base map. The key goes only into <region>/dist/, which Git ignores.
 const fs=require('node:fs'),path=require('node:path')
+const out=process.argv[3]&&path.resolve(process.argv[3])
 process.chdir(__dirname)
+const region=process.argv[2]||'sokcho'
+if(!/^[a-z][a-z0-9_-]*$/.test(region))throw Error('Invalid region id')
+const home='../'+region+'/'
+const REGION=JSON.parse(fs.readFileSync(home+'region.json','utf8'))
+if(REGION.id!==region)throw Error('Mismatched region directory')
 const read=p=>fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n')
 // Every replacement must match exactly the expected number of times, so a change in web/ cannot go unnoticed.
 function patch(name,text,rules){
@@ -17,63 +24,134 @@ const web=f=>read('../web/'+f+'.js')
 const patches={
  // Deeper view range, shadow bias that follows the zoom, and no brightness step where the shadow map ends:
  // wide level water shows all three.
- engine:[['/7200','/9600',3],['max(.000023,stepSize*.65)','max(.000023,stepSize*.65*clamp(1.5/zoom,1.,4.))'],['>.492)s=3.;','>.492)s=4.;']],
- street:[["r.name==='무왕로'&&r.w>18","r.name==='동해대로'&&r.w>18"],['t.y=altitude(x,z)+.10','t.y=altitude(x,z)+.10+deckLift(t.path,x,z)']],
- identity:[['CU익산|CU영등|CU어양|CU부송','CU속초|CU교동|CU조양|CU대포'],['세븐익산','세븐속초'],['id===1519','id===-1']],
- // Estates without an entry in the Iksan table have no secondary colour.
- residences:[["profile:'plain',mark:s.title||'digits',seen:[]}","profile:'plain',mark:s.title||'digits',seen:[],detail:s.band}"]],
+ urban:[[between('urban',web('urban'),'for(let i=0;i<grid.length;i++){','function sourceAltitude('),'']],
+ engine:[['/7200','/9600',3],['>.492)return 3.;','>.492)return 4.;'],
+  ['max(.000023,stepSize*.65)','max(.000023,stepSize*.65*shadowBias)'],
+  ['float shadowFactor(vec3 spot','uniform float shadowBias;\n float shadowFactor(vec3 spot'],
+  ["G.uniform1f(u('stepSize',p),.63/res)","G.uniform1f(u('stepSize',p),.63/res);G.uniform1f(u('shadowBias',p),clamp(1.5/scale,1,4))"],
+  ["G.uniform1f(u('stepSize',billboardProg),.63/res)","G.uniform1f(u('stepSize',billboardProg),.63/res);G.uniform1f(u('shadowBias',billboardProg),clamp(1.5/scale,1,4))"],
+  ['ground,localMap,shoreAtlas;', 'ground,localMap,shoreAtlas,wetMask;\n uniform vec4 wetGrid;'],
+  ['if(sampleColor.r<.289 && sampleColor.b-sampleColor.r>.153 && sampleColor.g-sampleColor.r>.121 && sampleColor.b>=sampleColor.g){',
+   'vec2 water=texture(wetMask,(wp.xz-wetGrid.xy)*wetGrid.zw).rg;\n  if(water.r>.25 && sampleColor.b-sampleColor.r>.09 && sampleColor.g-sampleColor.r>.045 && sampleColor.b>=sampleColor.g){\n   sampleColor=mix(sampleColor,mix(vec3(.105,.39,.56),vec3(.15,.43,.47),water.g),.55);'],
+  ['float shallow=smoothstep(.196,.272,sampleColor.r);','float shallow=1.-smoothstep(.25,1.,water.r);']],
+ identity:[['CU익산|CU영등|CU어양|CU부송','CU'+REGION.short],['세븐익산','세븐'+REGION.short],['id===1519','id===-1']],
+ architecture:[['for(let [x,z,r] of TREES){\n  let y=altitude(x,z),s=hashUnit(floor(x*3753+z*92)),m=leaves[floor(s*leaves.length)]',
+  'for(let [x,z,r,wood] of TREES){\n  const y=altitude(x,z),h=hashUnit(floor(x*3753+z*92)),s=wood?.38+.619*h:h,m=leaves[floor(s*leaves.length)]'],
+  ['const studied=roofStudy(b,style)','const studied=F.roofs[i]>=0?{top:roofColors[F.roofs[i]],groups:null}:null']],
+ sidewalk:[['||hypot(p.x+1361,p.z-611)<55','']],
+ junctions:[['b.survey=pilotArm(r,b)','b.survey=null']],
  venues:[['6575','-1',3]],
- pavement:[['pitchX=98.04,pitchZ=1444.63,pitchA=-.0598','pitchX=65.4,pitchZ=-1569.3,pitchA=-.744']],
- search:[["'익산시'","'속초시'"],["<br>익산시 '","<br>속초시 '"],['전북(?:특별자치도)?','강원(?:특별자치도|도)?'],["(b===681?'35.945007,126.962133':lat+','+lon)","lat+','+lon"],
+ pavement:[['Object.assign(p,{canvas,x,z,w,h','Object.assign(p,{stale:false,canvas,x,z,w,h'],
+  ['if(p.x!==undefined&&p.vw','if(!p.stale&&p.x!==undefined&&p.vw'],
+  ['if(!p.canvas||!containsFrame','if(p.stale||!p.canvas||!containsFrame'],
+  ['if(p.canvas&&abs(x-p.x)','if(!p.stale&&p.canvas&&abs(x-p.x)'],
+  ['pitchX=98.04,pitchZ=1444.63,pitchA=-.0598','[pitchX,pitchZ,pitchA]=D.pitch||[0,0,0]']],
+ search:[['...landmarks.filter(p=>!activeTown&&ok(norm(p.name)))','...SIGHTS.filter(p=>!activeTown&&ok(norm(p.name))),...landmarks.filter(p=>!activeTown&&ok(norm(p.name))&&!SIGHTS.some(s=>s.name===p.name))'],
+  ["||activeTown==='모현동'&&S[i][2].startsWith('모현동')||activeTown==='인화동'&&S[i][2].startsWith('인화동')",''],
+  ["'익산시'",JSON.stringify(REGION.sigungu)],["<br>익산시 '","<br>"+REGION.sigungu+" '"],['전북(?:특별자치도)?','강원(?:특별자치도|도)?'],["(b===681?'35.945007,126.962133':lat+','+lon)","lat+','+lon"],
   ["else title=p.name||'선택한 지점'","else{title=p.name||'선택한 지점';subtitle=esc(p.note||'')}"]],
- overlay:[['  return\n }\n bg.beginPath()',"  bg.fillStyle='rgb('+blend([150*L.day+20,190*L.day+30,205*L.day+45],L.sky2,.45).map(round).join(',')+')';bg.fillRect(0,max(0,line),width,heightPx)\n  drawRidges(L)\n  return\n }\n bg.beginPath()"]],
+ overlay:[["const key='e|'+width","const key=[eye.x,eye.y,eye.z,eye.a,eye.e,focal,season].join('|')+'|e|'+width"],['  return\n }\n // A fully internal',"  bg.fillStyle='rgb('+blend([150*L.day+20,190*L.day+30,205*L.day+45],L.sky2,.45).map(round).join(',')+')';bg.fillRect(0,max(0,line),width,heightPx)\n  drawRidges(L)\n  return\n }\n // A fully internal"]],
  explore:[[" $('needle').style.transform='rotate('+(-eye.a)+'rad)'"," if(showLand)drawPeakNames(c)\n $('needle').style.transform='rotate('+(-eye.a)+'rad)'"],
-  ['미니 익산  ·  국토교통부 GIS건물통합정보 2026.12','미니 속초  ·  지도·건물 V-World(국토교통부) 2026.12'],['Iksan-view.png','Sokcho-view.png']],
- districtNav:[["skip:s.profile==='plain'",'skip:!s.title||/주건축물|^제?\\d/.test(s.title)'],[/blockLinks=\{[^}]*\}/.exec(web('districtNav'))[0],'blockLinks={}'],
+  ['미니 익산  ·  국토교통부 GIS건물통합정보 2026.12',REGION.title+'  ·  지도·건물 V-World(국토교통부) 2026.12'],['Iksan-view.png',REGION.id+'-view.png']],
+ districtNav:[["activeTown=b[14].split(' ')[0];cam=","const estateTown=b[14].split(' ')[0];activeTown='';cam="],
+  ["$('estatePicker').value=activeTown+","$('estatePicker').value=estateTown+"],
+  [" choose.onchange=()=>{"," choose.hidden=!blocksByEstate.size;choose.onchange=()=>{"],
+  ["skip:s.profile==='plain'&&!s.urbanity&&!b[1].startsWith('수도산코아루이지움')",'skip:!s.title||/주건축물|^제?\\d/.test(s.title)'],
+  ['photo:apartmentEvidence(b).kind===\'individual\'','photo:false'],
+  ['const search=$(\'roadQuery\')',"school.hidden=!campusViews.length;const search=$('roadQuery')"],["학교와 운동장 둘러보기","학교 건물 둘러보기"],[/blockLinks=\{[^}]*\}/.exec(web('districtNav'))[0],'blockLinks={}'],
   [" if(i===11435)return {x:351,z:217,a:-.839,e:.363,k:calcScale(off()?117:226),px:0,py:0,lift:61}\n",''],
   ['  for(let o of opts)if(typeBoxes.length','  placeSights(c,small,add);c.font=font\n  for(let o of opts)if(typeBoxes.length'],
   ['c.measureText(o.name).width*.5+(o.apt?10:4)','c.measureText(o.sight?sightTitle(o):o.name).width*.5+(o.apt||o.sight?10:4)'],
-  ['  if(o.apt){\n   c.fillStyle',"  if(o.sight){drawSight(c,o,small);c.font=font}else if(o.apt){\n   c.fillStyle"]],
- controls:[['미니 익산 사용 안내','미니 속초 사용 안내']]
+  ['  if(o.apt){\n   if(o.lift){',"  if(o.sight){drawSight(c,o,small);c.font=font}else if(o.apt){\n   if(o.lift){"]],
+ // Mountain roads and paths can be hundreds of metres above the map origin.
+ frame:[['r.bounds=[','const [low,high]=relief.range(left,top,right,bottom)\n   r.bounds=['],
+  ['(bottom-top)/2+25]','(bottom-top)/2+25,(low+high)/2,(high-low)/2+20]'],
+  ['[x,z,h,v]=r.bounds','[x,z,h,v,y,margin]=r.bounds'],
+  ['w=sy+(Z*co-X*si)*sp*scale','w=sy+((Z*co-X*si)*sp-y*cp)*scale'],
+  ['*sp+90*cp','*sp+margin*cp']],
+ life:[[' for(let side of [-1,1]){\n  let top=[]',' if(D.pitch)for(let side of [-1,1]){\n  let top=[]'],
+  ['if(hypot(centerX-pitchX','if(D.pitch&&hypot(centerX-pitchX'],
+  ['return {n,l,pts,bx0:', 'const [low,high]=relief.range(bx0,bz0,bx1,bz1)\n  return {n,l,pts,cy:(low+high)/2,hy:(high-low)/2+10,bx0:'],
+  ['w=sy+(Z*co-X*si)*sp*scale','w=sy+((Z*co-X*si)*sp-path.cy*cp)*scale'],
+  ['*sp+45*cp','*sp+path.hy*cp']],
+ cpu:[['const groundPixels=rasterCtx.getImageData(0,0,4096,4096).data',
+  'let groundPixels=rasterCtx.getImageData(0,0,4096,4096).data,seenOverview=overviewRevision'],
+  ['function drawCPU(L){','function drawCPU(L){\n  if(seenOverview!==overviewRevision){groundPixels=districtGround.getContext("2d").getImageData(0,0,4096,4096).data;seenOverview=overviewRevision}']],
+ controls:[['미니 익산 사용 안내',REGION.title+' 사용 안내']],
+ benchmark:[["'풍경채','상업지','유천습지'","'단지·건물','상가','명소'"],
+  ['const [x,z,k]=n===6?[-1301,2872,5.2]:n===7?[-756,325,5]:n===8?[-957,3773,3.45]:[-612,170,4.5]','const [x,z,k]=regionalBenchmarks[n]||regionalBenchmarks.home']]
 }
 function shared(f){
  let s=web(f)
- if(f==='explore')s=s.replace(between(f,s,'const views=[','\n]\n')+'\n]\n',()=>"const views=SIGHTS.filter(s=>s.n).map(s=>[s.n+'경 · '+s.name,s.x,s.z,...s.view])\n")
- if(f==='neighborhood')s=s.slice(s.indexOf('const roadRules='))
+ // Keep each end marker so a missing upstream boundary fails the build.
+ const span=(a,b,to='')=>{s=patch(f,s,[[between(f,s,a,b),to]])}
+ if(f==='life')s=require('./clearance.cjs').life(s,patch)
+ if(f==='search')span('function sourceInfo(i){','function naverView(')
+ if(f==='street')return require('./traffic.cjs')(s,patch,home)
+ if(f==='explore')span('const views=[','function viewAt(',"const views=(SIGHTS.filter(s=>s.n).length>=4?SIGHTS.filter(s=>s.n):SIGHTS.slice(0,8)).map(s=>[(s.n?s.n+'경 · ':'')+s.name,s.x,s.z,...s.view])\n")
+ if(f==='neighborhood')span(s.slice(0,48),'const roadRules=')
+ if(f==='architecture')span(" s.ss=/쌍용아파트/",' return out',` s.wall=[creamAsh,frostTrim,porcelain,facades[6]][v%4]
+ s.band=accents[v%accents.length]
+ const out=elevation(b,s)
+`)
+ if(f==='residences')span('const jeilArchive=', 'function elevation(')
+ if(f==='controls'){
+  span("function homeCam(","function fullCam(")
+  span("function resetTowns(","function pan(")
+  span(' const estate=estateVisits.get(key)',' if(/^building-')
+  span(' const views=new Map([','\n}\nwindow.addEventListener(\'hashchange\'', ' openRegionView(key)')
+  span(' if(western)document.querySelectorAll',' if(started)return;started=true')
+ }
+ if(f==='avenues'){
+  s=patch(f,s,[["'익산'",'REGION.short',2]])
+  span('  if((i===11572','  for(const j of walls){',"  if(!walls.size||b[0]==='apartments'||replacedByModel.has(i)||(!b[1]&&!b[15]&&b[11]<1.5&&!shops))continue\n")
+ }
  if(f==='model'){
-  s=s.replace(between(f,s,' mdGroundData();',' for(let i=0;i<D.buildings.length;i++){'),()=>' clearParking();locateJunctions();groundMesh()\n')
-  s=patch(f,s,[['  if(i===2466){coveredWalk(i);continue}\n  if(i===681){madong(i,D.buildings[i]);continue}\n','  if(replacedByModel.has(i))continue\n'],
-   ['  if(i===6158||i===6142){mallModel(i,face,y,h);continue}\n',''],['special=medical||i===3553||i===dtShop','special=medical'],
-   ['groceryBlock=i===11487||i===11504||i===11505,coffee=i===sbBusong||i===11492||i===11518','groceryBlock=false,coffee=false'],['  if(i===6342||i===7188||i===7306||i===7334)pilotFacade(i,face,y,h,f)\n',''],[' seonhwaDetail();streets()',' landmarkModels();streets()']])
+  span(' mdGroundData();',' cityTiers.terrainEnd=ptr',' locateJunctions();groundMesh()\n')
+  span('  if(retiredParts.has(i))','  if(apt){apartment','  if(replacedByModel.has(i))continue\n')
+  span('  if(typeof civicIds','  let bottom=')
+  span('  let medical=','  storeyPitch=0','  join(bottom,face,wall,.99)\n')
+  span('  if(i===11572','  steeple(')
+  span('  if(i===6342','  if(F.shops[i])businessFronts')
+  span(' courtObjects();schoolObjects()', ' cityParks();',' landmarkModels();streets()\n')
+  s=patch(f,s,[['  for(let j=0;j<t.length;j+=3)tri(top[t[j]],top[t[j+1]],top[t[j+2]],cap)','  if(!pitchedRoof(i,top,n,y,cap,wall))for(let j=0;j<t.length;j+=3)tri(top[t[j]],top[t[j+1]],top[t[j+2]],cap)'],['if(dep>6&&len>10&&f>1)','if(dep>6&&len>10&&f>1&&!ROOFS.form[i])']])
  }
  return patches[f]?patch(f,s,patches[f]):s
 }
 const own=f=>read(f+'.js')
-const js=[own('land'),shared('urban'),shared('engine'),own('relief'),...['cpu','street','identity','frontage','venues','madong','streetFinish','pavement','pilot','junctions','trees6','paint6','residences','life','sidewalk','architecture','medical','retail','model','search','overlay'].map(shared),
- own('basemap'),own('sights'),...['explore','neighborhood','districtNav','frame'].map(shared),own('models'),shared('controls'),own('overrides')].join('\n')
+const D=JSON.parse(read(home+'data/district.json')),F=JSON.parse(read(home+'data/fronts.json'))
+const widths=require('./audit.cjs').displayWidths(D)
+const details=home+'site-details.json'
+if(fs.existsSync(details))require('./details.cjs')(JSON.parse(read(details)),D,F)
+const js=['const ASPHALT='+JSON.stringify(widths),own('land'),shared('urban'),shared('engine'),own('relief'),between('river',web('river'),'function waterfrontAtlas(){','function bindWaterfront('),own('water'),...['cpu','street','identity','frontage','venues','madong','streetFinish','pavement','pilot','junctions','trees6','paint6','residences','life','sidewalk','architecture','medical','retail','model','search','overlay'].map(shared),
+ own('houses'),own('basemap'),own('sights'),own('models'),REGION.special?read(home+'special.js'):'',own('region'),...['explore','neighborhood','avenues','districtNav','frame','benchmark'].map(shared),own('overrides'),shared('controls')].join('\n')
 const key=(process.env.VWORLD_API_KEY||'').trim()
 if(key&&!/^[\w-]+$/.test(key))throw Error('VWORLD_API_KEY has unexpected characters')
-const data=f=>read('data/'+f+'.json')
+if(key&&out&&!out.startsWith(path.resolve(home+'dist')+path.sep))console.warn('This single-file export contains the V-World key. Do not commit it.')
+const data=f=>read(home+'data/'+f+'.json').replace(/</g,'\\u003c')
 const clear={roads:{},widths:{},lanes:[{},{}],foot:[{},{}],parks:[{},{}],traffic:{},points:{},cars:[],bays:[],trees:{}}
-const code="(function(){'use strict';\nconst VWORLD_KEY="+JSON.stringify(key)+',D='+data('district')+',S='+data('stores')+',TREES='+data('trees')+',ST='+data('streets')+',F='+data('fronts')+',RIDGE='+data('skyline')+',CLEAR='+JSON.stringify(clear)+';\n'+js+'\n})();'
+const encode=obj=>JSON.stringify(obj).replace(/</g,'\\u003c')
+const code="(function(){'use strict';\nconst VWORLD_KEY="+JSON.stringify(key)+',REGION='+JSON.stringify(REGION).replace(/</g,'\\u003c')+',D='+encode(D)+',S='+data('stores')+',TREES='+data('trees')+',ST='+data('streets')+',F='+encode(F)+',RIDGE='+data('skyline')+',ROOFS='+data('roofs')+',CLEAR='+JSON.stringify(clear)+';\n'+js+'\n})();'
 new Function(code)
 if(code.includes('</script>'))throw Error('escape')
-const D=JSON.parse(data('district')),count=f=>D.buildings.filter(f).length.toLocaleString('ko-KR')
+const count=f=>D.buildings.filter(f).length.toLocaleString('ko-KR')
 const template=read('../web/template.html'),oldSources=between('template',template,'<div id="mapSources" hidden>','</dialog>')
-const sources=patch('sources',read('sources.html'),[['{{buildings}}',count(()=>true)],['{{heights}}',count(b=>b[6]===6||b[6]===8)],['{{floors}}',count(b=>b[6]===6||b[6]===7)],['{{guessed}}',count(b=>b[6]===0||b[6]===2)],['{{stores}}',JSON.parse(data('stores')).length.toLocaleString('ko-KR')]])
+const sources=patch('sources',read('sources.html'),[...require('./sources.cjs')(REGION,JSON.parse(data('roofs'))),['{{buildings}}',count(()=>true)],['{{heights}}',count(b=>b[6]===6||b[6]===8)],['{{floors}}',count(b=>b[6]===6||b[6]===7)],['{{guessed}}',count(b=>b[6]===0||b[6]===2)],['{{stores}}',JSON.parse(data('stores')).length.toLocaleString('ko-KR')],['{{sigungu}}',REGION.sigungu],
+ ['{{notes}}',[REGION.eight?'<p>'+REGION.eight+'의 이름과 순서는 <a href="'+REGION.eightSource+'" target="_blank" rel="noopener">'+REGION.eightSourceName+'</a>을 따랐습니다.</p>':'',...(REGION.notes||[]).map(t=>'<p>'+t+'</p>')].join('\n')]])
 // Tab icon: a hill over the sea. Inline, so the page stays one file.
 const icon='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#09685d"/><path fill="#fff" d="M4 21 12 9l5 7 3-4 8 9z"/><path fill="#7fd0e6" d="M4 23h24v5H4z"/></svg>')
-const towns=['동명동','중앙동','조양동','교동','대포동'].map(t=>'<button data-town="'+t+'">'+t+'</button>').join('')
+const numbered=(REGION.sights||[]).filter(s=>s.n).length,tour=numbered>=4?numbered:Math.min(8,(REGION.sights||[]).length)
+const towns=(REGION.towns||[]).map(([t])=>'<button data-town="'+t+'">'+t+'</button>').join('')
 const page=patch('template',template,[
- [oldSources,sources],['<title>미니 익산 · 동네 산책</title>','<title>미니 속초 · 동네 산책</title>'],['익산 동부 3D 지도','속초 3D 지도'],['</svg>미니 익산</h1>','</svg>미니 속초</h1>'],['IKSAN&nbsp;','SOKCHO&nbsp;'],
- ['<button data-town="영등동">영등동</button><button data-town="어양동">어양동</button><button data-town="부송동">부송동</button>',towns],
+ [oldSources,sources],['<title>미니 익산 · 동네 산책</title>','<title>'+REGION.title+' · 동네 산책</title>'],['미니 익산 3D 지도',REGION.title+' 3D 지도'],['</svg>미니 익산</h1>','</svg>'+REGION.title+'</h1>'],
+ [between('towns',template,'<button data-town="영등동">','</div>'),towns],
  ['국토교통부 GIS건물통합정보 2026.12 · 상가 2026.09</span>','건물 2026.12 · 상가 2026.09</span><a href="https://www.vworld.kr/" target="_blank" rel="noopener">© V-World</a>'],
- ['미니 익산 사용 안내','미니 속초 사용 안내'],['<b>미니 익산</b>','<b>미니 속초</b>'],
- ['동네 둘러보기에서 아파트 단지와 동을 골라 외벽을 볼 수 있습니다.','둘러보기에서 속초 8경과 명소로 이동하거나 아파트 단지와 동을 고를 수 있습니다.']
-]).replace('{{style}}',()=>read('../web/ui.css')).replace('{{tools}}',()=>patch('tools',read('../web/tools.html'),[['동네 둘러보기','속초 둘러보기'],['무왕로 따라가기','동해대로 따라가기'],['7개 장소 · 42초','속초 8경 · 48초']]))
+ ['미니 익산 사용 안내',REGION.title+' 사용 안내'],['<b>미니 익산</b>','<b>'+REGION.title+'</b>'],
+ ['동네 둘러보기에서 아파트 단지와 동을 골라 외벽을 볼 수 있습니다.','둘러보기에서 명소와 학교, 아파트 외벽과 옥상을 볼 수 있습니다. 도로명을 검색하면 길 양쪽의 건물을 순서대로 둘러볼 수 있습니다.']
+]).replace('{{style}}',()=>read('../web/ui.css')).replace('{{tools}}',()=>patch('tools',read('../web/tools.html'),[['동네 둘러보기',REGION.short+' 둘러보기'],['무왕로 따라가기',JSON.parse(data('streets')).routes[0][0]+' 따라가기'],['7개 장소 · 42초',tour+'개 장소 · '+tour*6+'초']]))
  .replace('{{png}}',icon).replace('{{touch}}',icon).replace('{{icon}}',icon)
- .replace('{{src}}',()=>'data:image/webp;base64,'+fs.readFileSync('data/ground.webp').toString('base64')).replace('{{code}}',()=>code)
-const out=path.resolve(process.argv[2]||'dist/index.html')
-fs.mkdirSync(path.dirname(out),{recursive:true})
-fs.writeFileSync(out,page)
-console.log('page',Buffer.byteLength(page),key?'V-World base map':'no V-World key: local ground only')
+ .replace('{{src}}',()=>'data:image/webp;base64,'+fs.readFileSync(home+'data/ground.webp').toString('base64')).replace('{{code}}',()=>code)
+const target=out||path.resolve(home+'dist/index.html')
+fs.mkdirSync(path.dirname(target),{recursive:true})
+fs.writeFileSync(target,page)
+console.log(region,'page',Buffer.byteLength(page),key?'V-World base map':'no V-World key: local ground only')

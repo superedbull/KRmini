@@ -1,33 +1,83 @@
 // Terrain. The shared grid is averaged over 5×5 cells, which lifts beaches and lowers hills.
-// The Sokcho grid is already cleaned, so use a light 3×3 filter and keep water flat.
+// This grid is already cleaned, so use a light 3×3 filter and keep water flat.
+const wetCells=new Uint8Array(D.dem.length)
 {
- const wet=v=>v===0||v===4
+ // Water cells keep their exact level. D.wet holds run lengths of dry and wet cells, starting with dry.
+ let at=0
+ for(let k=0;k<D.wet.length;k++){
+  const n=D.wet[k]
+  if(!Number.isInteger(n)||n<0)throw Error('Invalid wet cell run')
+  if(k&1)wetCells.fill(1,at,at+n)
+  at+=n
+ }
+ if(at!==D.n*D.m||grid.length!==at)throw Error('Wet cells and terrain grid disagree')
  for(let j=0;j<D.m;j++)for(let i=0;i<D.n;i++){
   const k=j*D.n+i,own=D.dem[k]
   let total=0,n=0
-  for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){
-   if(i+x<0||j+y<0||i+x>=D.n||j+y>=D.m)continue
-   const v=D.dem[k+y*D.n+x],w=(2-abs(x))*(2-abs(y))
-   if(wet(v))continue
-   total+=w*v;n+=w
+  if(!wetCells[k])for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){
+   if(i+x<0||j+y<0||i+x>=D.n||j+y>=D.m||wetCells[k+y*D.n+x])continue
+   const w=(2-abs(x))*(2-abs(y))
+   total+=w*D.dem[k+y*D.n+x];n+=w
   }
-  grid[k]=wet(own)||!n?own:total/n
+  grid[k]=n?total/n:own
  }
- for(let i=0;i<roofs.length;i++)roofs[i]=altitude(D.buildings[i][2],D.buildings[i][3])+D.buildings[i][4]
 }
+// terrain.py pads the source grid by one sample. Only the eastern and
+// southern cells may be narrower than a full step after clipping.
+const relief=(()=>{
+ function axis(half,step){
+  const count=ceil(2*half/step)
+  return Float64Array.from({length:count+1},(_,i)=>i===count?half:i*step-half)
+ }
+ const X=axis(D.w,D.step[0]),Z=axis(D.h,D.step[1]),n=X.length,m=Z.length
+ const Y=new Float64Array(n*m)
+ // Cache conservative extrema for 8×8 cells, including the shared edges.
+ // The rotating road texture can then cover the terrain without a full scan.
+ const cols=ceil((n-1)/8),rows=ceil((m-1)/8)
+ const lows=new Float64Array(cols*rows).fill(Infinity),highs=new Float64Array(cols*rows).fill(-Infinity)
+ let low=Infinity,high=-Infinity
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++){
+  const y=Y[j*n+i]=sourceAltitude(X[i],Z[j])
+  low=min(low,y);high=max(high,y)
+  for(let v=max(0,(j-1)>>3);v<=min(j>>3,rows-1);v++)
+   for(let u=max(0,(i-1)>>3);u<=min(i>>3,cols-1);u++){
+    const k=u+v*cols
+    lows[k]=min(lows[k],y);highs[k]=max(highs[k],y)
+   }
+ }
+ const ix=x=>clamp(floor((x+D.w)/D.step[0]),0,n-2)
+ const iz=z=>clamp(floor((z+D.h)/D.step[1]),0,m-2)
+ function range(x,z,u,v){
+  const l=ix(x)>>3,r=ix(u)>>3,t=iz(z)>>3,b=iz(v)>>3
+  let lo=Infinity,hi=-Infinity
+  for(let j=t;j<=b;j++)for(let i=l;i<=r;i++){
+   const k=i+j*cols
+   lo=min(lo,lows[k]);hi=max(hi,highs[k])
+  }
+  return [lo,hi]
+ }
+ // Sample the two triangles emitted by groundMesh, including clipped cells.
+ // This keeps the wheels and feet on the surface on hillside streets.
+ function height(x,z){
+  const i=ix(x),j=iz(z),k=j*n+i
+  const u=clamp((x-X[i])/(X[i+1]-X[i]),0,1),v=clamp((z-Z[j])/(Z[j+1]-Z[j]),0,1)
+  return u>v?Y[k]*(1-u)+Y[k+1]*(u-v)+Y[k+n+1]*v:
+             Y[k]*(1-v)+Y[k+n]*(v-u)+Y[k+n+1]*u
+ }
+ return {X,Z,Y,n,m,low,high,range,height}
+})()
+const altitude=relief.height
+const roofs=D.buildings.map(b=>altitude(b[2],b[3])+b[4])
 // Triangles for the ground. Level water is merged into long strips.
 function groundMesh(){
- let xs=[-D.w],zs=[-D.h]
- for(let i=0;i<D.n;i++){let x=D.start[0]+D.step[0]*i;if(abs(x)<D.w)xs.push(x)}
- for(let i=0;i<D.m;i++){let z=D.start[1]+D.step[1]*i;if(abs(z)<D.h)zs.push(z)}
- xs.push(D.w);zs.push(D.h)
+ const {X:xs,Z:zs,Y,n}=relief
  glow=-1000
  let prev=null
- for(let z of zs){
-  let row=xs.map(x=>[x,altitude(x,z),z])
+ for(let j=0;j<zs.length;j++){
+  let row=Array.from(xs,(x,i)=>[x,Y[j*n+i],zs[j]])
   if(prev)for(let i=1;i<row.length;){
-   let k=i
-   if(prev[i-1][1]===0&&row[i-1][1]===0)while(k<row.length&&k-i<12&&prev[k][1]===0&&row[k][1]===0)k++
+   let k=i,y=prev[i-1][1]
+   if(row[i-1][1]===y)while(k<row.length&&k-i<12&&prev[k][1]===y&&row[k][1]===y)k++
    if(k===i)k++
    quad(prev[i-1],prev[k-1],row[k-1],row[i-1],whiteMap,.91)
    i=k
@@ -35,14 +85,15 @@ function groundMesh(){
   prev=row
  }
  glow=0
- let boundary=[...xs.map(x=>[x,-D.h]),...zs.map(z=>[D.w,z]),...[...xs].reverse().map(x=>[x,D.h]),...[...zs].reverse().map(z=>[-D.w,z])]
+ let boundary=[...[...xs].slice(0,-1).map(x=>[x,-D.h]),...[...zs].slice(0,-1).map(z=>[D.w,z]),
+  ...[...xs].reverse().slice(0,-1).map(x=>[x,D.h]),...[...zs].reverse().slice(0,-1).map(z=>[-D.w,z])]
  let edge=boundary.map(([x,z])=>[x,altitude(x,z),z])
  join(edge.map(([x,y,z])=>[x,-22,z]),edge,stone)
  join(edge.map(([x,y,z])=>[x,-31,z]),edge.map(([x,y,z])=>[x,-22,z]),slate)
 }
 
-// Seoraksan stands outside the map. Draw its ridges on the sky in walking and drone views.
-const farPeaks=[['울산바위',128.4735,38.1957],['대청봉',128.4655,38.1191],['달마봉',128.5030,38.1790]]
+// Mountains outside the map. Draw their ridges on the sky in walking and drone views.
+const farPeaks=REGION.peaks||[]
 const ridgeBands=[[3300,5200],[5200,7600],[7600,10500],[10500,19000]]
 function ridgeHeight(x,z){
  const u=(x-RIDGE.x)/RIDGE.dx,v=(z-RIDGE.z)/RIDGE.dz
@@ -85,6 +136,7 @@ function drawPeakNames(c){
  c.font='700 13px "Malgun Gothic",sans-serif'
  for(const [name,lon,lat] of farPeaks){
   const [x,z]=loc(lon,lat),d=hypot(x-eye.x,z-eye.z),y=ridgeHeight(x,z)-dropAt(d)
+  if(inside(x,z)||!ridgeHeight(x,z))continue
   // Hide a name when nearer ground is higher.
   let hidden=false
   for(let t=150;t<d-900;t+=150){
