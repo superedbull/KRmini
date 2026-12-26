@@ -1082,9 +1082,10 @@ function makeGL(){
  }
  function getCityRanges(m,shadowPass=false,shadowSpan=0){
   if(shadowPass)return visibleCityBatches(partition,m,true,shadowSpan)
-  if(lastCam!==stillFrame){
+  const ck=stillFrame||viewStamp()
+  if(lastCam!==ck){
    ranges=visibleCityBatches(partition,m,false,0)
-   lastCam=stillFrame
+   lastCam=ck
   }
   return ranges
  }
@@ -1348,10 +1349,11 @@ function makeGL(){
   patchMap.detailStaging=stageDetailSrc!==null
   G.clear(G.DEPTH_BUFFER_BIT|G.COLOR_BUFFER_BIT)
   function drawCity(){
-   if(lastCam!==stillFrame)buildEyeHiZ(view)
+   const ck=stillFrame||viewStamp()
+   if(lastCam!==ck)buildEyeHiZ(view)
    const vr=getCityRanges(view,false,0)
-   if(lastInstCam!==stillFrame){
-    lastInstCam=stillFrame
+   if(lastInstCam!==ck){
+    lastInstCam=ck
     treeRuns=treeInstances.length?cullInstRuns(treeInst,view,Infinity,eyeHiZReady):[]
     const showBills=eye||scale>=.32
     billRuns=showBills&&facadeTrees.length?cullInstRuns(billInst,view,eye?740:Infinity,eyeHiZReady):[]
