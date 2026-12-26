@@ -5,7 +5,7 @@ const isInteracting=()=>performance.now()<interactUntil
 function markInteracting(ms=135){
  interactUntil=performance.now()+ms
  clearTimeout(settleTimer)
- settleTimer=setTimeout(()=>{stillFrame='';dirty=true},ms+15)
+ settleTimer=setTimeout(()=>{stillFrame='';layoutStamp='';dirty=true},ms+15)
 }
 const off=()=>width<=750
 function calcScale(w){return max(.1,min(width,heightPx*1.72)/w)}

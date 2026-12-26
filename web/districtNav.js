@@ -87,7 +87,17 @@ function drawEstateLabels(c,small){
  let stamp=stillFrame+'|'+estateFocus+'|'+hudKey
  const font='700 '+(small?12:13)+'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif'
  c.font=font
- if(stamp!==layoutStamp){
+ const interacting=typeof isInteracting==='function'&&isInteracting()
+ // [NG-07d] During active drag/rotate/zoom, keep existing speech bubbles glued to their 3D world anchors (no jumping between buildings!); re-layout once on settle!
+ if(interacting&&typeBoxes.length){
+  for(let o of typeBoxes){
+   const [px,py]=project(o.wx,o.wy,o.wz)
+   o.offScreen=px< -o.w-20||px>width+o.w+20||py<24||py>heightPx-72
+   o.anchor=px
+   o.x=px
+   o.y=o.apt?(py-16-(o.lift||0)):py
+  }
+ }else if(stamp!==layoutStamp){
   layoutStamp=stamp;typeBoxes=[]
   const opts=[],pad=small?14:23
   // Keep the endpoints readable when Baesan's eleven complexes compete
@@ -102,7 +112,7 @@ function drawEstateLabels(c,small){
     if(x<20||x>width-20||y<35||y>heightPx-90)continue
     let q=abs(x-width*.5)+abs(y-heightPx*.39)*.62+dist*.2+min(2,scale)*hypot(p.x-g.x,p.z-g.z)*.73
     if(p.i===estateFocus)q-=width*1.6
-    if(q<priority){priority=q;best={x,y:y-16,p,key:g.key,name:g.name,priority:q-min(11,g.list.length)*7,apt:true}}
+    if(q<priority){priority=q;best={x,y:y-16,p,wx:p.x,wy:p.y+1.6,wz:p.z,key:g.key,name:g.name,priority:q-min(11,g.list.length)*7,apt:true}}
    }
    if(best){
     if(corridor){
@@ -124,7 +134,7 @@ function drawEstateLabels(c,small){
    if(x-w<(small?width-50:379)&&y<(small?110:90)||x+w>width-76&&y<379)return
    if(reserved.some(b=>x+w+5>b.left&&x-w-5<b.right&&y+19>b.top&&y-15<b.bottom))return
    if(typeBoxes.some(v=>abs(x-v.x)<v.w+w+(o.apt?13:26)&&abs(y-v.y)<(o.apt?42:60)))return
-   typeBoxes.push({...o,w,x,anchor:o.x})
+   typeBoxes.push({...o,w,x,anchor:o.x,offScreen:false})
    return true
   }
   for(let o of opts)if(typeBoxes.length<(small?7:21)){
@@ -136,11 +146,12 @@ function drawEstateLabels(c,small){
    if(eye&&hypot(centerX-p.x,centerZ-p.z)>400)continue
    let [x,y]=project(p.x,p.y,p.z)
    if(x<20||x>width-20||y<40||y>heightPx-95)continue
-   add({x,y,name:p.name})
+   add({x,y,wx:p.x,wy:p.y,wz:p.z,name:p.name})
    if(typeBoxes.length>(small?12:35))break
   }
  }
  for(let o of typeBoxes){
+  if(o.offScreen)continue
   let x=round(o.x),y=round(o.y),w=ceil(o.w)
   if(o.apt){
    if(o.lift){
