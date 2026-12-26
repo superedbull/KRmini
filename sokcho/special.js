@@ -1,6 +1,9 @@
 // Sokcho only: bridges, lighthouses, the big wheel, Expo Tower and rock models.
 const expoTower=D.buildings.findIndex(b=>b[1].includes('EXPO상징탑')),hakmu=nearestBuilding(sight('학무정').x,sight('학무정').z,4)
-for(const i of [expoTower,hakmu])if(i>=0)replacedByModel.add(i)
+// Keep the GIS record for review. Its generic 15 × 1 m shell would overlap
+// the memorial seen here. Do not change the registered parcel or its name.
+const memorialOutline=nearestBuilding(1994.63,3733.46,2)
+for(const i of [expoTower,hakmu,memorialOutline,...stayIds,...shopIds,...civicIds,...resortOverlap])if(i>=0)replacedByModel.add(i)
 
 // Seorak and Geumgang bridges. The deck height is an estimate; the axis is the V-World centreline.
 const bridgeRoute=routes.filter(r=>r.name==='설악금강대교로'&&!r.one).sort((a,b)=>b.len-a.len)[0]
@@ -106,16 +109,14 @@ function regionModels(){
   const [x,z]=loc(lon,lat);lighthouse(x,z,h,m,max(altitude(x,z),1.6))
  }
  const eye1=sight('속초아이');ferrisWheel(eye1.x,eye1.z,2.652)
- if(expoTower>=0){
-  const b=D.buildings[expoTower],x=b[2],z=b[3],g=altitude(x,z),h=b[4]
-  join(ring(x,g-1,z,8.5,8.5,16),ring(x,g+5,z,8.5,8.5,16),glass);disk(x,g+5,z,8.8,8.8,lightWhite,16)
-  join(ring(x,g+4,z,3.6,3.6,14),ring(x,g+h*.74,z,2.7,2.7,14),lightWhite)
-  for(let j=0;j<8;j++){const t=j*TAU/8,u=(j+3)*TAU/8;stroke3([x+7.6*cos(t),g+5,z+7.6*sin(t)],[x+3.1*cos(u),g+h*.72,z+3.1*sin(u)],.3,silverPaint,4)}
-  join(ring(x,g+h*.72,z,3,3,18),ring(x,g+h*.78,z,8.2,8.2,18),lightWhite)
-  join(ring(x,g+h*.78,z,8.2,8.2,18),ring(x,g+h*.86,z,8.6,8.6,18),glass)
-  join(ring(x,g+h*.86,z,8.6,8.6,18),ring(x,g+h*.9,z,5.2,5.2,18),lightWhite);disk(x,g+h*.9,z,5.2,5.2,lightWhite,18)
-  spire(x,g+h*.9,z,1,h*.1,silverPaint,6)
- }
+ drawOeongchi()
+ stayModels()
+ shopModels()
+ civicModels()
+ drawExpoTower()
+ drawSeorakLight()
+ drawDaepoMemorial()
+ entranceRoad.fixtures()
  const p=sight('영금정 해돋이정자')
  for(let j=0;j<13;j++){const t=j*2.4,r=5+j*1.55;boulder(p.x+r*cos(t),-.4,p.z+r*sin(t),2.5+hashUnit(j)*2.4,1.6+hashUnit(j+40)*2,2.2+hashUnit(j+90)*2,darkRock,j*.37)}
  pavilion(p.x,p.z,4.6,8,max(0,3.4-altitude(p.x,p.z)))

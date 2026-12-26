@@ -155,7 +155,7 @@ function reviews(file){
  for(const r of fs.existsSync(file)?read(file).reviews:[]){
   assert(r.task&&!log.has(r.task)&&['일부확인','재검토','가림','직접완료'].includes(r.status),'invalid or duplicate review '+r.task)
   assert(dated(r.checked)&&r.notes?.trim()&&Array.isArray(r.sources)&&r.sources.length&&
-   r.sources.every(s=>s.view&&/^https?:\/\//.test(s.url)&&(!s.date||dated(s.date))),'missing evidence '+r.task)
+   r.sources.every(s=>s.view&&/^https?:\/\//.test(s.url)&&(!s.date||dated(s.date))&&(!s.month||(!s.date&&dated(s.month+'-01')))),'missing evidence '+r.task)
   if(r.status==='직접완료'){
    const views=new Set(r.sources.filter(s=>s.date).map(s=>s.view))
    assert(r.reviewer?.trim()&&!r.unknown&&['일반','위성','거리뷰'].every(v=>views.has(v)),'incomplete review '+r.task)
@@ -166,7 +166,7 @@ function reviews(file){
   get(k){
    assert(!used.has(k),'non-unique task '+k);used.add(k)
    const r=log.get(k)
-   return r?[r.status,r.checked,r.reviewer,r.notes,r.unknown,r.sources.map(s=>[s.view,s.date||'시점 미확인',s.url].join(' ')).join(' / ')]:['대기','','','','','']
+   return r?[r.status,r.checked,r.reviewer,r.notes,r.unknown,r.sources.map(s=>[s.view,s.date||s.month||'시점 미확인',s.url].join(' ')).join(' / ')]:['대기','','','','','']
   },
   unmatched:()=>[...log.keys()].filter(k=>!used.has(k))
  }

@@ -22,6 +22,18 @@ const wetCells=new Uint8Array(D.dem.length)
   grid[k]=n?total/n:own
  }
 }
+// No footprint was available for the Oeongchi resort when the DEM was
+// cleaned. Clip residual roof heights below the two modelled decks, using
+// the approach as a datum. The original DEM and water samples stay intact.
+const resortDeck=REGION.id==='sokcho'?sourceAltitude(2287,1568)+.65:0
+if(resortDeck){
+ for(let j=0;j<D.m;j++)for(let i=0;i<D.n;i++){
+  const x=D.start[0]+i*D.step[0],z=D.start[1]+j*D.step[1],k=j*D.n+i
+  if(x<2270||x>2510||z<1515||z>1657||wetCells[k])continue
+  const pool=x<2372&&z<1577
+  grid[k]=min(grid[k],10*(resortDeck-(pool?6:.75)))
+ }
+}
 // terrain.py pads the source grid by one sample. Only the eastern and
 // southern cells may be narrower than a full step after clipping.
 const relief=(()=>{

@@ -117,6 +117,7 @@ function roadPaint(g,near,x,z,size,overview,density){
  }
  g.setLineDash([])
  if(density>.55)paintJunctions(g,x,z,size,density)
+ if(typeof entranceRoad!=='undefined'&&near(entranceRoad.bounds))entranceRoad.paintRoad(g,stroke,density)
 }
 function drawStreetMap(g,x,z,size,overview,density=.55){
  const near=b=>b.u>=x-size*.5-25&&b.v>=z-size*.5-25&&b.x<=x+size*.5+25&&b.z<=z+size*.5+25
