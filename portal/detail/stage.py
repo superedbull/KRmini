@@ -14,6 +14,9 @@ views={
           ['gunik13','군익로13길',-4654,1844,-.24,1.22,202,254,4,820],
           ['iksan29','익산대로29길',-3263,-460,.38,1.23,174,320,4,834],
           ['seonhwa3','선화로3길',-4086,1103,.30,1.23,88,181,4,823],
+          ['seonhwa9','선화로9길',-3671,1330,.19,1.19,166,253,4,821],
+          ['gunik15','군익로15길',-4511,1681,.295,.98,177,270,5,835],
+          ['bukil','북일교회',-2871,128,.355,.553,97,130,7,830],
           ['wku-museum','원광대 박물관',-2637,-480,1.53,.49,105,157,8,895],
           ['koat-gate','농업기술진흥원 후문',-4781,2627,.28,1.27,157,250,3,785],
           ['koat','농업기술진흥원',-4887,2694,.27,.83,281,394,6,823]],
@@ -115,7 +118,7 @@ function openingView(){
  engine=engine.replace('dpr=min(devicePixelRatio||1,gl?3:1.65','dpr=min(max(devicePixelRatio||1,!gl&&width<=700&&heightPx<=940?1.36:1),gl?3:1.65')
  engine=engine.replace("showLand=!showLand;setSwitch","priorLand=undefined;showLand=!showLand;setSwitch")
  local=('mart_detail',) if name=='iksan' else ('beach_detail','shore_detail','cpu_sea','summer')
- features=('iksan_landmarks','greenway','iksan_roads','terminal','iksan_paint','koat_campus','koat_labs','koat_ground','wku_museum','mohyeon_paint') if name=='iksan' else ('ridge','coast_city','lake_gpu','lake_cpu','yeongnang')
+ features=('iksan_landmarks','greenway','iksan_roads','terminal','iksan_paint','koat_campus','koat_labs','koat_ground','wku_museum','mohyeon_paint','gunik_paint','sindong_ground','seonhwa_paint','bukil') if name=='iksan' else ('ridge','coast_city','lake_gpu','lake_cpu','yeongnang')
  for module in local+('materials','cpu','lens','district','handset')+features+('clearance','bench'):
   engine=import_module('detail.'+module).transform(engine)
  return src,engine

@@ -22,6 +22,11 @@ node tests/district.cjs
 node tests/lens.cjs
 node tests/iksan-holds.cjs
 node tests/mohyeon-paint.cjs
+node tests/seonhwa9.cjs
+node tests/gunik15.cjs
+node tests/gunik15.cjs --cpu
+python3 -B tests/sindong.py
+python3 -B tests/bukil.py
 python3 -B tests/wku.py
 python3 -B tests/iksan-progress.py
 sh audit/regenerate.sh

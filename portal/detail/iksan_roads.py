@@ -35,7 +35,8 @@ for(const [key,start,dx,dz,points] of alignment8.moves){
 _TURN = """
  // Blend the axis before applying the right/left offset. The tangent drives
  // both the heading and the normal, so the vehicle never jumps at a corner.
- if(vehicle&&(route.id===767||route.id===819||route.id===400||route.id===545)&&!route.pilot){
+ if(vehicle&&(route.id===767||route.id===819||route.id===400||route.id===545||
+    route.id===224||route.id===225||route.id===766||route.id===818)&&!route.pilot){
   const j=s-a.s<a.l*.5?lo:lo+1
   const p=route.a[j-1],q=route.a[j]
   if(p&&q){
@@ -54,6 +55,11 @@ def transform(engine):
     plan = json.loads(Path(__file__).with_name('iksan8.json').read_text())
     plan['paths'].update(json.loads(Path(__file__).with_name('iksan9.json').read_text()))
     moh = json.loads(Path(__file__).with_name('iksan10.json').read_text())
+    patch = json.loads(Path(__file__).with_name('iksan12.json').read_text())
+    for key in ('paths','routes','guides'):
+        if moh[key].keys() & patch[key].keys():
+            raise ValueError('Duplicate neighbourhood correction in '+key)
+        moh[key].update(patch[key])
     for key in ('paths','routes'):
         if plan[key].keys() & moh[key].keys():
             raise ValueError('Duplicate Iksan correction in '+key)
@@ -70,6 +76,21 @@ def transform(engine):
     # before the list is merged, with an exact position and crown guard.
     for x,z,r,u,v in plan.pop('yardTrees'):
         once(f'[{x},{z},{r}]',f'[{u},{v},{r}]')
+    # Align the lot before calculating roof heights, panels, paths and picking.
+    # See the July street view, aerial and address comparison in iksan12.md.
+    anchor='const civicIds=new Set()'
+    once(anchor, '''const gunikSource12=D.buildings[31303]
+if(new URLSearchParams(location.search).get('footprints')!=='1'){
+ const b=gunikSource12
+ if(b[2]!==-4538.75||b[3]!==1667.72||b[14]!=='모현동1가 636'||b[16]!=='2017-03-07'||
+    b[13]!==10||!F.shops[31303]?.every(([j])=>j===8))throw Error('Check Gunik 29 frontage')
+ // The principal facade follows the address point. Copy the survey footprint
+ // without changing the wall order, size, triangulation or shop links.
+ const lot=b.slice(),dx=-1.48,dz=-12.30
+ lot[2]+=dx;lot[3]+=dz;lot[8]=b[8].map((v,j)=>v+(j%2?dz:dx))
+ D.buildings[31303]=lot
+}
+'''+anchor)
     turn=' return [a.x+a.dx*(s-a.s)-a.dz*lateral'
     once(turn,_TURN+turn)
     routes='const routes=ST.routes.map(([name,walk,w,one,coords],id)=>{'

@@ -10,7 +10,8 @@ if (!process.argv[2]) {
 }
 const restoreLots = process.argv[2] === 'original'
 const heldIds = new Set(JSON.parse(fs.readFileSync(__dirname+'/../audit/iksan.holds')).map(row=>row[0]))
-assert.equal(heldIds.size, 37)
+assert.equal(heldIds.size, 55)
+const roads12 = require('../detail/iksan12.json')
 const reviewedRoads9 = require('../detail/iksan9.json')
 const moh10 = require('../detail/iksan10.json')
 const reviewed = require('../detail/iksan8.json')
@@ -47,11 +48,20 @@ const checks = String.raw`
 {
   resize()
   city()
+  assert.equal(hashText(JSON.stringify(gunikSource12)),2390896486)
+  const lot12=D.buildings[31303]
+  assert.equal(lot12===gunikSource12,restoreLots)
+  if(!restoreLots){
+    for(const [j,v] of gunikSource12[8].entries())
+      assert(Math.abs(v-lot12[8][j]-(j%2?12.30:1.48))<1e-6)
+    assert.deepEqual(lot12[9],gunikSource12[9])
+    assert(occupiedLots.get(Math.floor(lot12[2]/32)*1024+Math.floor(lot12[3]/32)).some(o=>o.v===lot12[8]))
+  }
   const stalls9=koatStalls9(Math.atan2(25,103))
   assert(stalls9.length>0 && stalls9.length<56,'parking clearance')
   console.log('east parking stalls',stalls9.length)
   const roads8=new Map(paintedRoads52.map(r=>[r.id,r]))
-  for(const [id,p] of Object.entries({...reviewed.paths,...reviewedRoads9,...moh10.paths})){
+  for(const [id,p] of Object.entries({...reviewed.paths,...reviewedRoads9,...moh10.paths,...roads12.paths})){
     const r=roads8.get(+id)
     assert.deepEqual(D.roads[id][2],p.before)
     assert.deepEqual(r.a,p.after)
@@ -156,8 +166,12 @@ const checks = String.raw`
   const visible = new Set(registry.map(p=>p.b))
   const stops = new Set(frontageRuns.flat().map(([i])=>i))
   const rows = facadeRows.filter(r=>heldIds.has(r.i))
-  assert.equal(rows.length,restoreLots ? heldIds.size : 0)
+  // Four lots have two facades and B34492 has none in the original map.
+  // A global count would miss one extra facade masking another that vanished.
+  const multiple=new Set([25565,26210,26239,26243,32103])
   for (const i of heldIds) {
+    const expected=!restoreLots||i===34492 ? 0 : multiple.has(i) ? 2 : 1
+    assert.equal(rows.filter(r=>r.i===i).length,expected,'facade B'+i)
     const b=D.buildings[i], x=b[2], z=b[3]
     assert(!oldFootprints.has(b), 'Audit must keep original B'+i)
     assert.equal(heldOutlines.has(b),!restoreLots,'outline B'+i)

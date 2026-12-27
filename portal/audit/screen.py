@@ -162,6 +162,16 @@ def run(city,src,target,*scope):
             26535 in protected or 26535 not in walls):
             raise ValueError('Recheck the Mohyeon-dong junction footprint')
         held.add(26535)
+        # The 2010 outlines at Seonhwa, Baesan and Bukil overlap open road
+        # or parking areas. Preserve every shape in the report and original view.
+        for key, (x,z,address) in json.loads(Path(__file__).with_name('iksan12-lots.json').read_text()).items():
+            i=int(key)
+            b=data['buildings'][i]
+            if (i not in walls or i in protected or
+                [b[j] for j in (0,1,2,3,5,7,14,15,16)] !=
+                ['yes','',x,z,1,0,address,'','2010-01-28']):
+                raise ValueError('Recheck road or parking footprint B'+key)
+            held.add(i)
         # Cross-checked against the current campus layout. Keep all the old
         # survey shapes in this report, including the former greenhouses.
         historic = json.loads(Path(__file__).with_name('iksan-koat.json').read_text())
