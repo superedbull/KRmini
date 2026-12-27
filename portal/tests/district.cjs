@@ -36,7 +36,7 @@ for(const preset of focusSpots){
  assert(preset.length===10&&inIksan(preset[2],preset[3]))
  assert(preset.slice(2).every(Number.isFinite))
 }
-assert.equal(focusSpots.length,process.argv[2]==='iksan'?12:8)
+assert.equal(focusSpots.length,process.argv[2]==='iksan'?13:8)
 assert.equal(roadReviewHolds.size,JSON.parse(fs.readFileSync(__dirname+'/../audit/'+process.argv[2]+'.holds')).length)
 assert.equal(registry.some(x=>roadReviewHolds.has(x.b)),false)
 `

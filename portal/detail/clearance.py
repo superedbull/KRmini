@@ -1,4 +1,4 @@
-"""Reversible default visibility for previously unclassified single-storey shells.
+"""Reversible default visibility for reviewed historical footprints.
 
 Use only exact-centroid matches listed by the checked-in 2D audit. Preserve
 original lots, RNG sequence and full geometry under ?footprints=1.
@@ -13,6 +13,16 @@ def _iksan_visibility(engine):
             raise ValueError('Iksan visibility anchor changed: ' + old[:60])
         engine = engine.replace(old, new)
 
+    signature=(Path(__file__).resolve().parents[1]/'audit'/'iksan-koat.json').read_text()
+    once('const roadReviewHolds=new Set()', 'const koatRegistry9='+signature+'const roadReviewHolds=new Set()')
+    once("  if(b&&b[2]===x&&b[3]===z&&b[0]==='yes'", """  if(koatRegistry9[i]){
+   const signature=[0,1,2,3,5,7,14,15,16].map(j=>b[j])
+   if(x!==b[2]||z!==b[3]||JSON.stringify(signature)!==JSON.stringify(koatRegistry9[i])||
+      F.shops[i]?.length||streetFronts.has(i))throw Error('Review KOAT building B'+i)
+   roadReviewHolds.add(i)
+   continue
+  }
+  if(b&&b[2]===x&&b[3]===z&&b[0]==='yes'""")
     # The audit uses oldFootprints to identify replacement models. Keep the
     # temporary display exclusions in a separate set, keyed by object identity.
     once('function city(){', '''const heldOutlines=new Set([...roadReviewHolds].map(i=>D.buildings[i]))

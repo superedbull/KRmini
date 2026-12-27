@@ -154,6 +154,16 @@ def run(city,src,target,*scope):
             b[16]!='2010-01-28' or 32103 in protected or 32103 not in walls):
             raise ValueError('Recheck the Songhak-dong garden footprint')
         held.add(32103)
+        # Cross-checked against the current campus layout. Keep all the old
+        # survey shapes in this report, including the former greenhouses.
+        historic = json.loads(Path(__file__).with_name('iksan-koat.json').read_text())
+        for key, signature in historic.items():
+            i=int(key)
+            b=data['buildings'][i]
+            if (i not in walls or i in data['custom'] or
+                [b[j] for j in [0,1,2,3,5,7,14,15,16]]!=signature):
+                raise ValueError('Recheck KOAT source B'+key)
+            held.add(i)
     for group in ['roads','extras','supplement']:
         for r in data[group]:
             road=('R' if isinstance(r['id'],int) else '')+str(r['id'])

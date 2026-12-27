@@ -51,6 +51,7 @@ _TURN = """
 
 def transform(engine):
     plan = json.loads(Path(__file__).with_name('iksan8.json').read_text())
+    plan['paths'].update(json.loads(Path(__file__).with_name('iksan9.json').read_text()))
     def once(key, val):
         nonlocal engine
         if engine.count(key)!=1:

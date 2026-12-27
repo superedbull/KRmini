@@ -10,7 +10,8 @@ if (!process.argv[2]) {
 }
 const restoreLots = process.argv[2] === 'original'
 const heldIds = new Set(JSON.parse(fs.readFileSync(__dirname+'/../audit/iksan.holds')).map(row=>row[0]))
-assert.equal(heldIds.size, 15)
+assert.equal(heldIds.size, 36)
+const reviewedRoads9 = require('../detail/iksan9.json')
 const reviewed = require('../detail/iksan8.json')
 const engine = fs.readFileSync(__dirname+'/../dist/maps/iksan.js','utf8')
 const end = engine.lastIndexOf('})();')
@@ -45,8 +46,11 @@ const checks = String.raw`
 {
   resize()
   city()
+  const stalls9=koatStalls9(Math.atan2(25,103))
+  assert(stalls9.length>0 && stalls9.length<56,'parking clearance')
+  console.log('east parking stalls',stalls9.length)
   const roads8=new Map(paintedRoads52.map(r=>[r.id,r]))
-  for(const [id,p] of Object.entries(reviewed.paths)){
+  for(const [id,p] of Object.entries({...reviewed.paths,...reviewedRoads9})){
     const r=roads8.get(+id)
     assert.deepEqual(D.roads[id][2],p.before)
     assert.deepEqual(r.a,p.after)
@@ -117,7 +121,7 @@ const checks = String.raw`
   const visible = new Set(registry.map(p=>p.b))
   const stops = new Set(frontageRuns.flat().map(([i])=>i))
   const rows = facadeRows.filter(r=>heldIds.has(r.i))
-  assert.equal(rows.length,restoreLots ? 15 : 0)
+  assert.equal(rows.length,restoreLots ? 36 : 0)
   for (const i of heldIds) {
     const b=D.buildings[i], x=b[2], z=b[3]
     assert(!oldFootprints.has(b), 'Audit must keep original B'+i)
@@ -125,11 +129,21 @@ const checks = String.raw`
     assert.equal(visible.has(i),restoreLots,'search B'+i)
     assert.equal(stops.has(i),restoreLots,'walk B'+i)
     assert.equal(!!roadByBuilding[i],restoreLots,'frontage B'+i)
-    assert.equal(hitsLot(x,z,.5),restoreLots,'collision B'+i)
+    // Replaced lots can share their old center with a new model or D.
+    const lotCells=occupiedLots.get(Math.floor(x/32)*1024+Math.floor(z/32))||[]
+    assert.equal(lotCells.some(lot=>lot.v===b[8]),restoreLots,'collision shape B'+i)
+    if(!koatRegistry9[i]||restoreLots)assert.equal(hitsLot(x,z,.5),restoreLots,'collision B'+i)
     cam={x,z,a:0,e:1.55,k:calcScale(64),px:0,py:0,lift:0}
     prepareCamera()
     const [px,py]=project(x,roofs[i],z)
-    assert.equal(buildingAt(px,py)===i,restoreLots,'pick B'+i)
+    if(i===32611){
+      // D's taller, current roof covers the old shed center in both views.
+      assert.equal(buildingAt(px,py),32588,'D roof over the historical outbuilding')
+    }else assert.equal(buildingAt(px,py)===i,restoreLots,'pick B'+i)
+  }
+  if(!restoreLots)for(const [key,v] of Object.entries(koatWalls9)){
+    if(key.startsWith('link'))continue
+    assert(hitsLot((v[0]+v[4])/2,(v[1]+v[5])/2,.4),'campus '+key)
   }
   // A filtered stop must not silently redirect an existing road URL to another lot.
   sourceRuns.forEach((run,arg)=>{
