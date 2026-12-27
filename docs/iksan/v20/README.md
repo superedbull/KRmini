@@ -6,6 +6,8 @@
 
 ![익산 행정동 경계와 20판 지도 안팎의 면적 비교](coverage.svg)
 
+[도로 450쌍](roads.md) · [남은 110쌍](followup.md) · [아파트와 자연환경](places.md)
+
 ## 동별 범위
 
 [행정동 경계](https://github.com/superedbull/KRmini/blob/92c9f6386ed2cb2f88c3816921d286a3ce0beadc/portal/audit/iksan-dongs.geojson)를 지도와 같은 평면 좌표로 바꿔 본체·서쪽·남쪽·팔봉 표시 구역과 잘랐다. 면적은 이 모형에서 계산한 근삿값이다. 격자는 해당 동 안에 있고 화면에 표시되는 지점만 센다. 전량은 새 고도 가중치 255, 혼합은 1~254, 기존은 0이다. 수면·도로·건물 접지 등 후속 조정 전 수치다.
