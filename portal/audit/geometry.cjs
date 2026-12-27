@@ -69,6 +69,12 @@ roadPaint(gx,()=>true,0,0,9000,false,2)
  const aux=(set,profiles,prefix,k,w,trail=false)=>set.map(({a},i)=>({a:prefix==='G'?a.concat(a.slice(0,2)):a,w,id:prefix+i,name:'',k,profile:profiles[1][i]||null,trail}))
  const extras=[...aux(lanesExtents,CLEAR.lanes,'L','parking_aisle',5.32),...aux(paths5Extents,CLEAR.foot,'P','path',3.48,true),...aux(gardenWalks,CLEAR.parks,'G','park',3.1,true)]
  const strip=(id,name,k,a,w,poly=null,trail=false,flat=true)=>supplement.push({id,name,k,a,w,poly,trail,flat})
+ // The outer R2956 ring and the R2957/58 track are already in actual.
+ if(typeof pyeongdong13!=='undefined'&&pyeongdong13){
+  const {circle,drive,w}=pyeongdong13.yard
+  strip('PD13D','평동로2길 원형 포장','drive',null,null,circle.slice(0,-2))
+  strip('PD13L','평동로2길 내부 통로','drive',drive,w,null,false,false)
+ }
  const linear=rows=>rows.flatMap(p=>[p.x,p.z])
  const edges=(rows,d)=>[-d,d].flatMap((offset,i)=>(i?rows.slice().reverse():rows).flatMap(r=>{const [x,,z]=r.pt(offset);return [x,z]}))
  for(const deck of railDeck78.decks)strip('D'+deck.id,D.roads[deck.id][1],'upper_deck',linear(deck.rows),deck.half*2,edges(deck.rows,deck.half))

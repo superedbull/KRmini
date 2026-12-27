@@ -19,6 +19,13 @@ python3 -B assemble.py "$tmp/iksan" "$tmp/gangwon"
 for js in dist/assets/*.js dist/maps/*.js; do node --check "$js"; done
 node tests/journey.cjs
 node tests/district.cjs
+node tests/terrain13.cjs
+node tests/bridge13.cjs
+node tests/bridge13.cjs --cpu
+node tests/baesan.cjs
+node tests/baesan.cjs --cpu
+node tests/pal13.cjs --graded
+node tests/pal13.cjs --graded --cpu
 node tests/lens.cjs
 node tests/iksan-holds.cjs
 node tests/mohyeon-paint.cjs
@@ -27,6 +34,15 @@ node tests/gunik15.cjs
 node tests/gunik15.cjs --cpu
 python3 -B tests/sindong.py
 python3 -B tests/bukil.py
+node tests/pyeongdong.cjs
+python3 -B tests/muwang4.py
+node tests/jungang.cjs
+node tests/jungang.cjs --cpu
+node tests/jungang.cjs --original
+node tests/jungang.cjs --cpu --original
+node tests/jungang_paint.cjs
+node tests/jungang_paint.cjs --cpu
+node tests/jungang_paint.cjs --original
 python3 -B tests/wku.py
 python3 -B tests/iksan-progress.py
 sh audit/regenerate.sh

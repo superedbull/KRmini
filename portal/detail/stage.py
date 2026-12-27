@@ -8,6 +8,8 @@ views={
           ['madong-church','마동교회',-2154,1870,.27,.426,55,79,13.2,933],
           ['yucheon-water','유천습지',-962,3776,.34,.73,270,446,6,864],
           ['sudo-park','수도산공원',-931,3290,-.44,.84,586,786,19,770],
+          ['sudo-ridge','수도산 능선',-1136,3243,-.42,.382,322,560,-22,990],
+          ['baesan-rise','배산 능선',-3714,205,1.68,.371,412,758,-50,560],
           ['seonhwa16','선화로16길',-2514,2000,.30,1.2,108,212,4,810],
           ['gohyeon8','고현로8길',-3797,2035,.30,1.2,130,225,3,800],
           ['gunik6','군익로6길',-4876,2050,.08,1.21,164,275,4,796],
@@ -17,6 +19,11 @@ views={
           ['seonhwa9','선화로9길',-3671,1330,.19,1.19,166,253,4,821],
           ['gunik15','군익로15길',-4511,1681,.295,.98,177,270,5,835],
           ['bukil','북일교회',-2871,128,.355,.553,97,130,7,830],
+          ['pyeongdong2','평동로2길',-5240,2938,.04,.94,214,385,5,812],
+          ['test-track','주행시험장',-5460,2950,.065,1.21,364,460,4,841],
+          ['jungang-alley','중앙동 골목',-3428,2430,.3,1.17,116,171,4,850],
+          ['muwang4','무왕로4길',-2565,-177,.27,1.17,122,180,4,818],
+          ['iksan64','익산대로64길',-2861,-75,.16,1.21,120,203,5,816],
           ['wku-museum','원광대 박물관',-2637,-480,1.53,.49,105,157,8,895],
           ['koat-gate','농업기술진흥원 후문',-4781,2627,.28,1.27,157,250,3,785],
           ['koat','농업기술진흥원',-4887,2694,.27,.83,281,394,6,823]],
@@ -118,7 +125,8 @@ function openingView(){
  engine=engine.replace('dpr=min(devicePixelRatio||1,gl?3:1.65','dpr=min(max(devicePixelRatio||1,!gl&&width<=700&&heightPx<=940?1.36:1),gl?3:1.65')
  engine=engine.replace("showLand=!showLand;setSwitch","priorLand=undefined;showLand=!showLand;setSwitch")
  local=('mart_detail',) if name=='iksan' else ('beach_detail','shore_detail','cpu_sea','summer')
- features=('iksan_landmarks','greenway','iksan_roads','terminal','iksan_paint','koat_campus','koat_labs','koat_ground','wku_museum','mohyeon_paint','gunik_paint','sindong_ground','seonhwa_paint','bukil') if name=='iksan' else ('ridge','coast_city','lake_gpu','lake_cpu','yeongnang')
+ features=('iksan_landmarks','greenway','iksan_roads','jungang','jungang_paint','terminal','iksan_paint','koat_campus','koat_labs','koat_ground','wku_museum','mohyeon_paint','gunik_paint','sindong_ground','seonhwa_paint','bukil','pyeongdong_paint','baesan_wood','contact13','terrain13','pal13','bridge13','landing13') if name=='iksan' else ('ridge','coast_city','lake_gpu','lake_cpu','yeongnang')
  for module in local+('materials','cpu','lens','district','handset')+features+('clearance','bench'):
   engine=import_module('detail.'+module).transform(engine)
+ if name=='iksan':src=import_module('detail.terrain13').attribution(src)
  return src,engine

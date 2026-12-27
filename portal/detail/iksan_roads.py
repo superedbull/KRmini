@@ -36,7 +36,7 @@ _TURN = """
  // Blend the axis before applying the right/left offset. The tangent drives
  // both the heading and the normal, so the vehicle never jumps at a corner.
  if(vehicle&&(route.id===767||route.id===819||route.id===400||route.id===545||
-    route.id===224||route.id===225||route.id===766||route.id===818)&&!route.pilot){
+    route.id===224||route.id===225||route.id===766||route.id===818||route.id===193)&&!route.pilot){
   const j=s-a.s<a.l*.5?lo:lo+1
   const p=route.a[j-1],q=route.a[j]
   if(p&&q){
@@ -56,6 +56,15 @@ def transform(engine):
     plan['paths'].update(json.loads(Path(__file__).with_name('iksan9.json').read_text()))
     moh = json.loads(Path(__file__).with_name('iksan10.json').read_text())
     patch = json.loads(Path(__file__).with_name('iksan12.json').read_text())
+    next_roads = json.loads(Path(__file__).with_name('iksan13.json').read_text())
+    for road, change in next_roads['extends'].items():
+        if patch['paths'][road]['after'] != change['before']:
+            raise ValueError('Check previous endpoint R' + road)
+        patch['paths'][road]['after'] = change['after']
+    for key in ('paths', 'routes', 'guides'):
+        if patch[key].keys() & next_roads[key].keys():
+            raise ValueError('Duplicate Iksan 13 correction in ' + key)
+        patch[key].update(next_roads[key])
     for key in ('paths','routes','guides'):
         if moh[key].keys() & patch[key].keys():
             raise ValueError('Duplicate neighbourhood correction in '+key)

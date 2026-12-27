@@ -735,6 +735,55 @@
           17.8845
         ]
       }
+    },
+    {
+      "version": 13,
+      "decision": "fixed",
+      "note": "중앙동1가 골목 R2241 건물 사이에 도로 축과 포장을 정렬. 원본 지번 보존. audit/iksan13.md",
+      "observed": {
+        "B12578:R2241": null,
+        "B12582:R2241": null
+      }
+    },
+    {
+      "version": 13,
+      "decision": "fixed",
+      "note": "신동 익산대로64길과 무왕로4길, 접속점과 차량 V193 보정. 건물 유지. audit/iksan13.md",
+      "observed": {
+        "B28553:R1388": null,
+        "B28801:R1388": null,
+        "B29381:R1388": null,
+        "B29382:R1388": null,
+        "B29383:R1388": null,
+        "B29409:R1388": null,
+        "B29446:R1390": null,
+        "B29566:R1869": null,
+        "B29570:R1390": null,
+        "B29573:R1390": null,
+        "B29576:R1390": null,
+        "B29590:R1869": null,
+        "B29596:R1869": null,
+        "B29601:R1869": null,
+        "B29604:R1869": null,
+        "B29890:R1390": null,
+        "B29896:R1390": null,
+        "B29898:R1390": null,
+        "B29899:R1390": null
+      }
+    },
+    {
+      "version": 13,
+      "decision": "fixed",
+      "note": "평화동 목천동 평동로2길 및 시험장 도로. 항공사진의 도로와 트랙 배치에 맞추고 건물 유지. audit/iksan13.md",
+      "observed": {
+        "B32676:R2932": null,
+        "B32704:R2932": null,
+        "B32952:R2931": null,
+        "B32954:R2931": null,
+        "B32955:R2934": null,
+        "B32965:R2938": null,
+        "B32966:R2938": null
+      }
     }
   ]
 }

@@ -36,7 +36,28 @@ for(const preset of focusSpots){
  assert(preset.length===10&&inIksan(preset[2],preset[3]))
  assert(preset.slice(2).every(Number.isFinite))
 }
-assert.equal(focusSpots.length,process.argv[2]==='iksan'?18:8)
+if(process.argv[2]==='iksan'){
+  // Compare the model surface, not a surveyed mountain height.
+  const sites=[['iksan-station',180],['sudo-park',350],['baesan-rise',350]]
+  for(const [name,r] of sites){
+    const [,,cx,cz]=focusSpots.find(row=>row[0]===name)
+    let low=Infinity,high=-Infinity
+    for(const x of relief.X)if(abs(x-cx)<=r)for(const z of relief.Z)if(abs(z-cz)<=r&&inIksan(x,z)){
+      const y=altitude(x,z)
+      low=min(low,y);high=max(high,y)
+    }
+    assert(Number.isFinite(low+high)&&high-low>(name==='iksan-station'?1:25))
+    console.log(name,r*2,'m square, model elevation range',low.toFixed(1),high.toFixed(1))
+  }
+  for(const key of ['sudo-ridge','baesan-rise']){
+    const p=focusSpots.find(row=>row[0]===key)
+    assert(p[5]>=.36&&p[5]<.5)
+  }
+  assert.equal(relief.topographicSites,1982182)
+  console.log('NGII interpolated sites (including margins)',relief.topographicSites,
+    'fallback GLO-30 spacing',D.step.map(v=>v.toFixed(2)),'independent DTM samples',relief.provided)
+}
+assert.equal(focusSpots.length,process.argv[2]==='iksan'?25:8)
 assert.equal(roadReviewHolds.size,JSON.parse(fs.readFileSync(__dirname+'/../audit/'+process.argv[2]+'.holds')).length)
 assert.equal(registry.some(x=>roadReviewHolds.has(x.b)),false)
 `

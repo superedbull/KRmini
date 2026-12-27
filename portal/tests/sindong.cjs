@@ -1,6 +1,8 @@
 // Probe only the Sindong portion of the combined Iksan 12 plan.
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
+const extensions=require('../detail/iksan13.json').extends
+assert.deepEqual(Object.keys(extensions).map(Number),[1878,2288])
 const plan=require(process.env.SD_PLAN||'../detail/iksan12.json')
 const restoreLots=process.argv[2]==='source'
 const engine=fs.readFileSync(process.env.SD_MAP||__dirname+'/../dist/maps/iksan.js','utf8')
@@ -79,7 +81,8 @@ const checks = String.raw`
   const p=plan.paths[r.id]
   assert(p,'missing Sindong correction R'+r.id)
   assert.deepEqual(D.roads[r.id][2],p.before)
-  assert.deepEqual(r.a,p.after)
+  if(extensions[r.id])assert.deepEqual(extensions[r.id].before,p.after)
+  assert.deepEqual(r.a,extensions[r.id]?.after??p.after)
   assert.equal(r.w,p.oldWidth)
   assert(!r.profile)
   for(let i=2;i<r.a.length;i+=2){

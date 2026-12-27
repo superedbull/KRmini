@@ -11,6 +11,7 @@ if (!process.argv[2]) {
 const restoreLots = process.argv[2] === 'original'
 const heldIds = new Set(JSON.parse(fs.readFileSync(__dirname+'/../audit/iksan.holds')).map(row=>row[0]))
 assert.equal(heldIds.size, 55)
+const roads13 = require('../detail/iksan13.json')
 const roads12 = require('../detail/iksan12.json')
 const reviewedRoads9 = require('../detail/iksan9.json')
 const moh10 = require('../detail/iksan10.json')
@@ -61,10 +62,11 @@ const checks = String.raw`
   assert(stalls9.length>0 && stalls9.length<56,'parking clearance')
   console.log('east parking stalls',stalls9.length)
   const roads8=new Map(paintedRoads52.map(r=>[r.id,r]))
-  for(const [id,p] of Object.entries({...reviewed.paths,...reviewedRoads9,...moh10.paths,...roads12.paths})){
+  for(const [id,p] of Object.entries({...reviewed.paths,...reviewedRoads9,...moh10.paths,...roads12.paths,...roads13.paths})){
     const r=roads8.get(+id)
     assert.deepEqual(D.roads[id][2],p.before)
-    assert.deepEqual(r.a,p.after)
+    if(roads13.extends[id])assert.deepEqual(roads13.extends[id].before,p.after)
+    assert.deepEqual(r.a,roads13.extends[id]?.after??p.after)
     assert.equal(r.w,p.w??p.oldWidth)
     assert.equal(r.name,p.name??p.oldName)
   }

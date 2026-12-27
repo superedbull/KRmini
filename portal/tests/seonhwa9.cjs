@@ -2,6 +2,8 @@
 const plan = require('../detail/iksan12.json')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
+const extensions=require('../detail/iksan13.json').extends
+assert.deepEqual(Object.keys(extensions).map(Number),[1878,2288])
 const engine=fs.readFileSync(__dirname+'/../dist/maps/iksan.js','utf8')
 const end=engine.lastIndexOf('})();')
 const noop = ()=>{}
@@ -48,7 +50,8 @@ for(const list of [plan.guides,plan.routes])assert.deepEqual(Object.keys(list).m
 for(const id of reviewedRoads){
   const p=plan.paths[id]
   assert.deepEqual(D.roads[id][2],p.before)
-  assert.deepEqual(roads.get(id).a,p.after)
+  if(extensions[id])assert.deepEqual(extensions[id].before,p.after)
+  assert.deepEqual(roads.get(id).a,extensions[id]?.after??p.after)
   assert.equal(roads.get(id).w,p.w??p.oldWidth)
 }
 for(const [id,source] of Object.entries(plan.routes)){
