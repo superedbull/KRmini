@@ -59,13 +59,17 @@ for(const i of [0,6,8]){
 }
 for(const [k,rid] of [[2,1391],[4,1799]]){
  const a=D.roads[1417][2],r=road(rid)
+ // The R1391 correction changes where the two continuous axes cross.
+ // Check that crossing directly instead of measuring from the old vertex.
+ const corrected=rid===1391&&namjung20
+ const [cx,cz,limit]=corrected?[-2701.519,766.068,.04]:[a[k],a[k+1],4.1]
  let hit=false
  for(let i=2;i<r.a.length;i+=2){
   const x=r.a[i-2],z=r.a[i-1],dx=r.a[i]-x,dz=r.a[i+1]-z
   const n=ceil(hypot(dx,dz)*20)
   for(let j=0;j<=n;j++){
    const u=x+dx*j/n,v=z+dz*j/n
-   if(hypot(a[k]-u,a[k+1]-v)<4.1&&gap(u,v,upper)<.03)hit=true
+   if(hypot(cx-u,cz-v)<limit&&gap(u,v,upper)<.03)hit=true
   }
  }
  assert(hit,'missing junction with R'+rid)

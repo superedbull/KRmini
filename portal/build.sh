@@ -65,6 +65,11 @@ node tests/mohyeon19.cjs
 node tests/mohyeon19.cjs --cpu
 python3 -B tests/mohyeon19.py
 python3 -B tests/rail18.py
+python3 -B tests/namjung20.py
+node tests/songhak20.cjs
+node tests/songhak20.cjs --cpu
+python3 -B tests/songhak20.py
+python3 -B tests/central20.py
 node tests/memory14.cjs
 node tests/dongsan.cjs
 node tests/dongsan.cjs --cpu

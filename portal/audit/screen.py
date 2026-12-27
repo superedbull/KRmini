@@ -225,6 +225,15 @@ def run(city,src,target,*scope):
                 [data['buildings'][i][j] for j in (0,1,2,3,5,7,8,13,14,15,16)]!=sig):
                 raise ValueError('Recheck Iksan rail-side lot B'+key)
             held.add(i)
+        # The 2010 outlines straddle today's track #350. Keep all three
+        # in the overlap report and in original registry mode.
+        if any(r['id']==1675 and r.get('profile') for r in data['roads']):
+            for key,sig in json.loads(Path(__file__).with_name('iksan20-pyeonghwa.json').read_text()).items():
+                i=int(key)
+                if (i not in walls or i in protected or
+                    [data['buildings'][i][j] for j in (0,1,2,3,5,7,8,13,14,15,16)]!=sig):
+                    raise ValueError('Recheck Pyeonghwa road B'+key)
+                held.add(i)
     for group in ['roads','extras','supplement']:
         for r in data[group]:
             road=('R' if isinstance(r['id'],int) else '')+str(r['id'])

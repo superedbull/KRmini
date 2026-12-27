@@ -158,3 +158,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [철도변·신동·모현동 검토](audit/iksan19.md) · [익산역 철도변](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=1381b302#changin-rail) · [익산대로31길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=1381b302#iksan31)
 
 도로 45개와 주변 건물 및 차량 동선을 조정했다. 8판의 중심선 관통 후보 450쌍 중 285쌍을 검토했다. 형상 수정 240쌍, 별도 판정 33쌍, 판단 보류 12쌍이며 165쌍이 남았다. 표시 보류 지물도 모두 포함한 평면 겹침은 184쌍 줄었다.
+
+## 2026-12-28 익산 20판
+
+[남중동·송학동·중앙동·평화동 검토](audit/iksan20.md) · [남중동 골목](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=c3a531e2#namjung-lane) · [고잔1길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=c3a531e2#gojan1)
+
+도로 41개와 차량·보행 동선을 조정했다. 표시 보류 지물까지 대조한 평면 겹침은 157쌍 감소했다. 8판 기준 450쌍 중 371쌍을 검토했다. 형상 수정 307쌍, 별도 판정 33쌍, 판단 보류 31쌍이며 79쌍이 남았다.
