@@ -10,7 +10,8 @@ for name in ('ground.webp','iksan-32.png','iksan.svg','iksan-touch.png','favicon
     shutil.copy2(iksan/name,out/name)
 for name in ('cityhall-front.html','cityhall-council.html'):
     (out/name).write_text((iksan/name).read_text().replace('href="./"','href="iksan.html"'))
-for name in ('iksan','sokcho','yangyang','hajodae','ganseong','geojin','inje','yongdae'):
+regions=('iksan',) if gangwon==Path('--iksan-only') else ('iksan','sokcho','yangyang','hajodae','ganseong','geojin','inje','yongdae')
+for name in regions:
     original=(iksan/'index.html' if name=='iksan' else gangwon/(name+'.html')).read_text()
     src,tail=original.split('<script>')
     engine,end=tail.split('</script>')

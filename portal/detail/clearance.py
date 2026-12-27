@@ -5,6 +5,46 @@ original lots, RNG sequence and full geometry under ?footprints=1.
 """
 from pathlib import Path
 
+def _iksan_visibility(engine):
+    """Use the same display decision for the other consumers of a shell."""
+    def once(old, new):
+        nonlocal engine
+        if engine.count(old) != 1:
+            raise ValueError('Iksan visibility anchor changed: ' + old[:60])
+        engine = engine.replace(old, new)
+
+    # The audit uses oldFootprints to identify replacement models. Keep the
+    # temporary display exclusions in a separate set, keyed by object identity.
+    once('function city(){', '''const heldOutlines=new Set([...roadReviewHolds].map(i=>D.buildings[i]))
+function city(){''')
+    once('if(oldFootprints.has(b))continue',
+         'if(oldFootprints.has(b)||heldOutlines.has(b))continue')
+    once('if(retiredParts.has(i))continue\n  const b=D.buildings[i],v=b[8],n=2*b[13]',
+         'if(retiredParts.has(i)||roadReviewHolds.has(i))continue\n  const b=D.buildings[i],v=b[8],n=2*b[13]')
+    once('if(retiredParts.has(i)||(i>=21826',
+         'if(roadReviewHolds.has(i)||retiredParts.has(i)||(i>=21826')
+    # Preserve the original sorted sequence for shared #road-* links. Skip
+    # hidden lots in interactive walks and never generate detached facades.
+    once('if(main)roadByBuilding[i]=record',
+         'if(main&&!roadReviewHolds.has(i))roadByBuilding[i]=record')
+    once('for(const k of shops||[])if(k[0]<b[13])walls.add(k[0])',
+         'if(roadReviewHolds.has(i))continue\n  for(const k of shops||[])if(k[0]<b[13])walls.add(k[0])')
+    once('const frontageRuns=collectFrontages()', '''const sourceRuns=collectFrontages()
+const frontageRuns=sourceRuns.map(run=>run.some(([i])=>roadReviewHolds.has(i))
+ ?run.filter(([i])=>!roadReviewHolds.has(i)):run)
+function mapRoadStep(key,from,to){
+ if(!/^road-[0-9]+-[0-9]+$/.test(key))return key
+ const [,arg,step]=key.split('-')
+ const src=from[arg],dst=to[arg]
+ if(!src||src===dst)return key
+ return 'road-'+arg+'-'+dst.indexOf(src[step])
+}''')
+    once("history.replaceState(null,'','#'+key)}catch{}\n}\nfunction tripPickers()",
+         "history.replaceState(null,'','#'+mapRoadStep(key,frontageRuns,sourceRuns))}catch{}\n}\nfunction tripPickers()")
+    once('if(changeTrip(key))return',
+         'if(changeTrip(mapRoadStep(key,sourceRuns,frontageRuns)))return')
+    return engine
+
 def transform(engine):
     name='sokcho' if 'REGION={"id":"sokcho"' in engine else 'iksan'
     holds=(Path(__file__).resolve().parents[1]/'audit'/(name+'.holds')).read_text()
@@ -27,4 +67,4 @@ if(new URLSearchParams(location.search).get('footprints')!=='1'){
     # Avoid ghost shadows/occluders in the contact and reflection passes.
     engine=engine.replace('if(!b||retiredParts.has(i)||!(b[4]>0))continue','if(!b||retiredParts.has(i)||roadReviewHolds.has(i)||!(b[4]>0))continue')
     engine=engine.replace('if(!b||!near(b[2],b[3],64)||retiredParts.has(i))continue','if(!b||!near(b[2],b[3],64)||retiredParts.has(i)||roadReviewHolds.has(i))continue')
-    return engine
+    return _iksan_visibility(engine) if name=='iksan' else engine

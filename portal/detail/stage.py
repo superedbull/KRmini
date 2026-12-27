@@ -7,7 +7,13 @@ views={
           ['iksan-station','익산역',-3561,2418,-.98,.51,152,200,11,660],
           ['madong-church','마동교회',-2154,1870,.27,.426,55,79,13.2,933],
           ['yucheon-water','유천습지',-962,3776,.34,.73,270,446,6,864],
-          ['sudo-park','수도산공원',-931,3290,-.44,.84,586,786,19,770]],
+          ['sudo-park','수도산공원',-931,3290,-.44,.84,586,786,19,770],
+          ['seonhwa16','선화로16길',-2514,2000,.30,1.2,108,212,4,810],
+          ['gohyeon8','고현로8길',-3797,2035,.30,1.2,130,225,3,800],
+          ['gunik6','군익로6길',-4876,2050,.08,1.21,164,275,4,796],
+          ['gunik13','군익로13길',-4654,1844,-.24,1.22,202,254,4,820],
+          ['iksan29','익산대로29길',-3263,-460,.38,1.23,174,320,4,834],
+          ['koat-gate','농업기술진흥원 후문',-4781,2627,.28,1.27,157,250,3,785]],
  'sokcho':[['sokcho-beach','속초해변',1633,475,2.782,.50,220,287,13,573],
            ['sokcho-eye','속초아이',1567,454,-.475,.473,95,147,30,543],
            ['sokcho-geumgang','금강대교',744,-1069,-1.05,.47,206,260,19,560],
@@ -106,7 +112,7 @@ function openingView(){
  engine=engine.replace('dpr=min(devicePixelRatio||1,gl?3:1.65','dpr=min(max(devicePixelRatio||1,!gl&&width<=700&&heightPx<=940?1.36:1),gl?3:1.65')
  engine=engine.replace("showLand=!showLand;setSwitch","priorLand=undefined;showLand=!showLand;setSwitch")
  local=('mart_detail',) if name=='iksan' else ('beach_detail','shore_detail','cpu_sea','summer')
- features=('iksan_landmarks','greenway') if name=='iksan' else ('ridge','coast_city','lake_gpu','lake_cpu','yeongnang')
+ features=('iksan_landmarks','greenway','iksan_roads','terminal','iksan_paint') if name=='iksan' else ('ridge','coast_city','lake_gpu','lake_cpu','yeongnang')
  for module in local+('materials','cpu','lens','district','handset')+features+('clearance','bench'):
   engine=import_module('detail.'+module).transform(engine)
  return src,engine

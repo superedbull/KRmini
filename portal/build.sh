@@ -19,5 +19,6 @@ python3 -B assemble.py "$tmp/iksan" "$tmp/gangwon"
 for js in dist/assets/*.js dist/maps/*.js; do node --check "$js"; done
 node tests/district.cjs
 node tests/lens.cjs
+node tests/iksan-holds.cjs
 sh audit/regenerate.sh
 node tests/roads.cjs

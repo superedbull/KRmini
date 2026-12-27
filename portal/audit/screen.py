@@ -146,6 +146,14 @@ def run(city,src,target,*scope):
         for cell in bucket(p):grid[cell].append(i)
     protected=set(data['protectedIds'])|set(data['custom'])
     hits=[];held=set();dup=Counter();checks=0
+    if ik:
+        # Map and aerial review of the rear gate and garden. Keep the
+        # historical lot in the audit and in the opt-in original view.
+        b=data['buildings'][32103]
+        if (b[2:4]!=[-4780.32,2623.38] or b[14]!='송학동 224-157' or
+            b[16]!='2010-01-28' or 32103 in protected or 32103 not in walls):
+            raise ValueError('Recheck the Songhak-dong garden footprint')
+        held.add(32103)
     for group in ['roads','extras','supplement']:
         for r in data[group]:
             road=('R' if isinstance(r['id'],int) else '')+str(r['id'])

@@ -47,6 +47,22 @@ setTimeout(async()=>{
    if(i<data.rows.length-1)nodes.next.onclick()
   }
   assert(nodes.next.disabled)
+  assert.equal(nodes.activeThrough.hidden,city!=='iksan')
+  if(city==='iksan'){
+   location.hash='#iksan-active'
+   await window.hashchange()
+   const active=data.rows.filter(r=>r[7]==='차도'&&r[12]>0&&r[15]==='확인 필요')
+   assert.equal(nodes.count.textContent,'검토 후보 '+active.length+'건')
+   active.sort((a,b)=>b[12]-a[12])
+   for(const row of active){
+    assert(nodes.held.hidden)
+    assert(nodes.open.href.endsWith('#building-'+row[1].slice(1)))
+    if(!nodes.next.disabled)nodes.next.onclick()
+   }
+   nodes.reset.onclick({})
+   assert.equal(nodes.kind.value,'')
+   assert.equal(nodes.order.value,'priority')
+  }
   console.log(city,data.rows.length,'all diagrams and links + paging and filters passed')
  }
 },0)

@@ -21,7 +21,7 @@
   hits=[]
   rows.forEach((r,i)=>{
    if(apt&&r[4]!=='apartments'||dong&&r[0]!==dong)return
-   if(kind&&!(kind==='through'?through(r):kind==='held'?held(r):kind===r[7]))return
+   if(kind&&!(kind==='active'?through(r)&&!held(r):kind==='through'?through(r):kind==='held'?held(r):kind===r[7]))return
    if(needle&&!keys[i].includes(needle))return
    hits.push(i)
   })
@@ -35,9 +35,10 @@
    $(city).textContent+' 검토 범위에서 아파트로 분류된 건물의 평면 겹침 후보는 0건입니다.':
    '일치하는 후보가 없습니다. 검색어나 필터를 바꿔 보세요.')
  }
- function clear(){
+ function clear(active=false){
   for(const id of ['kind','dong','query'])$(id).value=''
-  $('order').value='priority'
+  if(active===true)$('kind').value='active'
+  $('order').value=active===true?'12':'priority'
   $('apart').setAttribute('aria-pressed','false')
   search()
  }
@@ -156,7 +157,8 @@
    $('csv').href=url+'.csv'
    $('csv').download=city+'.csv'
    $('csv').hidden=$('workspace').hidden=false
-   clear()
+   $('activeThrough').hidden=city!=='iksan'
+   clear(location.hash==='#iksan-active')
   }catch(error){
    if(signal.aborted)return
    console.error(error)

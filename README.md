@@ -10,7 +10,7 @@
 [영랑호](https://mini-korea.nearbyclove128.chatgpt.site/maps/sokcho#yeongnang) · [범바위 벚꽃길](https://mini-korea.nearbyclove128.chatgpt.site/maps/sokcho#beombawi) · [청초호](https://mini-korea.nearbyclove128.chatgpt.site/maps/sokcho#cheongcho) · [속초항](https://mini-korea.nearbyclove128.chatgpt.site/maps/sokcho#sokcho-port) · [유천습지](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan#yucheon-water)
 
 도로와 건물 검토 〔[익산](https://mini-korea.nearbyclove128.chatgpt.site/roads#iksan) · [속초](https://mini-korea.nearbyclove128.chatgpt.site/roads#sokcho)〕  
-[통합 사이트 빌드 및 검토 자료](portal/README.md) · [7판 변경 기록](portal/STUDIES.md)
+[통합 사이트 빌드 및 검토 자료](portal/README.md) · [8판 익산 도로 검토](portal/audit/iksan8.md) · [선화로16길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan#seonhwa16) · [남은 관통 후보](https://mini-korea.nearbyclove128.chatgpt.site/roads#iksan-active) · [변경 기록](portal/STUDIES.md)
 
 ## 익산 정밀 지도 작업 기록
 
