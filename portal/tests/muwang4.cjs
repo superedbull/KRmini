@@ -49,7 +49,13 @@ const checks = String.raw`
   assert.equal(D.roads[id][1],old.oldName)
   assert.equal(r.w,old.oldWidth)
   assert(!r.profile)
-  assert.deepEqual(r.a,q.after)
+  if((id===1396||id===1869)&&typeof sindong19!=="undefined"&&sindong19){
+   const amended=sindong19.paths[id]
+   assert.deepEqual(amended.before,q.after)
+   if(id===1396)assert.deepEqual(amended.after.slice(-10),q.after.slice(-10))
+   if(id===1869)assert.deepEqual(amended.after.slice(0,2),q.after.slice(0,2))
+   assert.deepEqual(r.a,amended.after)
+  }else assert.deepEqual(r.a,q.after)
   const a=section(id,r.a)
   for(let j=2;j<a.length;j+=2){
    const x=a[j-2],z=a[j-1],dx=a[j]-x,dz=a[j+1]-z,n=ceil(hypot(dx,dz)*5)

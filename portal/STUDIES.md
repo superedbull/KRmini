@@ -152,3 +152,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [신동·모현동 도로 검토](audit/iksan18.md) · [하나로3길 노면](audit/hanaro_paint18.md) · [동서로7길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=a1e7eb19#dongseo7) · [선화로27길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=a1e7eb19#seonhwa27)
 
 도로 32개를 조정하고 하나로3길의 포장색을 이었다. 8판의 중심선 관통 450쌍 중 233쌍을 검토했다. 199쌍은 형상을 고쳤고 33쌍은 근거를 확인했다. 1쌍은 판단을 보류했고 217쌍이 남았다.
+
+## 2026-12-28 익산 19판
+
+[철도변·신동·모현동 검토](audit/iksan19.md) · [익산역 철도변](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=1381b302#changin-rail) · [익산대로31길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=1381b302#iksan31)
+
+도로 45개와 주변 건물 및 차량 동선을 조정했다. 8판의 중심선 관통 후보 450쌍 중 285쌍을 검토했다. 형상 수정 240쌍, 별도 판정 33쌍, 판단 보류 12쌍이며 165쌍이 남았다. 표시 보류 지물도 모두 포함한 평면 겹침은 184쌍 줄었다.

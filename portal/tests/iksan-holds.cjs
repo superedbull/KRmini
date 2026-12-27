@@ -10,7 +10,13 @@ if (!process.argv[2]) {
 }
 const restoreLots = process.argv[2] === 'original'
 const heldIds = new Set(JSON.parse(fs.readFileSync(__dirname+'/../audit/iksan.holds')).map(row=>row[0]))
-assert.equal(heldIds.size, 55)
+const railIds=Object.keys(require('../audit/iksan18-rail.json')).map(Number)
+const mohyeonIds=Object.keys(require('../audit/iksan19-mohyeon.json')).map(Number)
+assert.deepEqual(mohyeonIds,[25416,25432,25441,27099,27100])
+assert.deepEqual(railIds,[12524,13768])
+assert.equal(heldIds.size,55+railIds.length+mohyeonIds.length)
+for(const id of mohyeonIds)assert(heldIds.has(id))
+for(const id of railIds)assert(heldIds.has(id))
 for(const i of [34040,34492,34811])assert(!heldIds.has(i))
 assert.ok(!heldIds.has(25372))
 for(const i of [25383,25384,25388])assert(heldIds.has(i))
@@ -71,7 +77,12 @@ const checks = String.raw`
     const r=roads8.get(+id)
     assert.deepEqual(D.roads[id][2],p.before)
     if(roads13.extends[id])assert.deepEqual(roads13.extends[id].before,p.after)
-    assert.deepEqual(r.a,roads13.extends[id]?.after??p.after)
+    const prev=roads13.extends[id]?.after??p.after
+    if(!restoreLots&&(id==='1396'||id==='1869')){
+      const amended=sindong19.paths[id]
+      assert.deepEqual(amended.before,prev)
+      assert.deepEqual(r.a,amended.after)
+    }else assert.deepEqual(r.a,prev)
     assert.equal(r.w,p.w??p.oldWidth)
     assert.equal(r.name,p.name??p.oldName)
   }

@@ -208,6 +208,23 @@ def run(city,src,target,*scope):
                     [data['buildings'][i][j] for j in (0,1,2,3,5,7,8,13,14,15,16)]!=sig):
                     raise ValueError('Recheck Seonhwa 27-gil survey B'+key)
                 held.add(i)
+        # Check the exact registered outlines against the v19 survey.
+        # Keep them in the full contact report and in the original-lot view.
+        if any(r['id']==2295 and r.get('profile') for r in data['roads']):
+            for key,sig in json.loads(Path(__file__).with_name('iksan19-mohyeon.json').read_text()).items():
+                i=int(key)
+                if (i not in walls or i in protected or
+                    [data['buildings'][i][j] for j in (0,1,2,3,5,7,8,13,14,15,16)]!=sig):
+                    raise ValueError('Recheck Mohyeon v19 survey B'+key)
+                held.add(i)
+        # Former registry lots in the present railway-side road and parking
+        # corridor. They remain in the overlap report and original-lot view.
+        for key, sig in json.loads(Path(__file__).with_name('iksan18-rail.json').read_text()).items():
+            i=int(key)
+            if (i not in walls or i in data['custom'] or
+                [data['buildings'][i][j] for j in (0,1,2,3,5,7,8,13,14,15,16)]!=sig):
+                raise ValueError('Recheck Iksan rail-side lot B'+key)
+            held.add(i)
     for group in ['roads','extras','supplement']:
         for r in data[group]:
             road=('R' if isinstance(r['id'],int) else '')+str(r['id'])

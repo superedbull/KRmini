@@ -23,7 +23,11 @@ expected = {
 }
 def screen(tmp, enabled):
     runner=tmp/'audit.cjs'
-    runner.write_text(geometry if enabled else geometry.replace(location,"location={hash:'',search:'?mohyeon18=0'}"))
+    # Freeze the v18 comparison. B25441 was subsequently held for R2295,
+    # which otherwise hides one v18 correction on R2010 in both views.
+    # mohyeon19.py checks v18 -> v19 independently with R2010 enabled.
+    search='?mohyeon19=0'+('' if enabled else '&mohyeon18=0')
+    runner.write_text(geometry.replace(location, "location={hash:'',search:'"+search+"'}"))
     shapes=tmp/'geometry.json'
     subprocess.run(['node',runner,'iksan',shapes],check=True,stdout=subprocess.DEVNULL)
     subprocess.run([sys.executable,'-B',audit/'screen.py','iksan',shapes,tmp/'map.csv',audit/'iksan-dongs.geojson'],

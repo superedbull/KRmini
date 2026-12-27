@@ -59,6 +59,12 @@ python3 -B tests/mohyeon18.py
 node tests/hanaro_paint18.cjs
 node tests/hanaro_paint18.cjs --cpu
 node tests/hanaro_paint18.cjs --original
+python3 -B tests/sindong19.py
+python3 -B tests/wonroad19.py
+node tests/mohyeon19.cjs
+node tests/mohyeon19.cjs --cpu
+python3 -B tests/mohyeon19.py
+python3 -B tests/rail18.py
 node tests/memory14.cjs
 node tests/dongsan.cjs
 node tests/dongsan.cjs --cpu

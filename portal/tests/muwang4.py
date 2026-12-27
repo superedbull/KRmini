@@ -8,13 +8,13 @@ sys.dont_write_bytecode=True
 from sindong import lot,projected,simple,C,D,distance
 from screen import area,number,paint,poly,pairs,bucket,inter,touch,buffer,read,free
 
-# Compare against the *previous* road surfaces. R1389 and R1396 are only
-# corrected at their ends. Old contacts elsewhere must not change in area.
+# Compare against the previous surfaces. R1396 also clears its western
+# section in release 19. Old contacts elsewhere must not change in area.
 targets={
     1388:[28549,28550,28551,28552,28553,28554,28576,28800,28801,29380,29381,29382,29383,29409],
     1390:[28449,28451,29446,29450,29463,29570,29573,29576,29577,29666,29668,29697,29698,
           29708,29709,29883,29884,29889,29890,29896,29898,29899],
-    1389:[28552],1396:[28451,28898],
+    1389:[28552],1396:[28451,28532,28533,28810,28811,28898,29610,29611,29619,29661,29662,29674],
     1869:[29566,29568,29570,29590,29596,29598,29601,29604,29605],
 }
 

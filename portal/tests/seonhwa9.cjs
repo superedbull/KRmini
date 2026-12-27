@@ -1,5 +1,6 @@
 // Run with node tests/seonhwa9.cjs after assembling the Iksan map.
 const plan = require('../detail/iksan12.json')
+const version19=require('../detail/mohyeon19.json').paths
 const baesan20=require('../detail/mohyeon18.json').paths[2009]
 const seonhwa23=require('../detail/extra18.json').paths[1450]
 const assert = require('node:assert/strict')
@@ -131,6 +132,17 @@ for(const [id,neighbors] of [
       'gap between R'+id+' and R'+other)
     if(!edited.includes(other)){
       const r=roads.get(other),source=D.roads[other]
+      if([1644,2295,2296].includes(other)){
+        const v=version19[other]
+        assert.deepEqual(source[2],v.before,'original R'+other)
+        assert.equal(widthOf(...source),v.oldWidth)
+        assert.equal(source[1],v.oldName)
+        assert.deepEqual(r.a,v.after,'edition 19 R'+other)
+        assert.deepEqual(r.profile??null,v.profile??null)
+        assert.equal(r.w,v.w)
+        assert.equal(r.name,v.oldName)
+        continue
+      }
       if(other===2009){
         assert.deepEqual(source[2],baesan20.before,'original Baesan-ro 20-gil')
         assert.equal(widthOf(...source),baesan20.oldWidth)
@@ -155,7 +167,7 @@ for(const [id,neighbors] of [
 // Some unchanged roads share the actual source array. Compare with the last
 // release, too, so an accidental in-place edit cannot pass both comparisons.
 const nearby=[1450,1451,1452,1453,1455,1456,1623,1644,1704,2009,2019,2292,2295,2296]
-const snapshot=nearby.map(id=>{const {name,a,w}=roads.get(id);return [id,name,id===1450||id===2009?D.roads[id][2]:a,id===2009?widthOf(...D.roads[id]):w]})
+const snapshot=nearby.map(id=>{const {name,a,w}=roads.get(id);return [id,name,[1450,2009,1644,2295,2296].includes(id)?D.roads[id][2]:a,[2009,1644,2295,2296].includes(id)?widthOf(...D.roads[id]):w]})
 assert.equal(require('node:zlib').crc32(JSON.stringify(snapshot)),3789002480,'nearby roads changed')
 
 // Screen the whole road, including line crossings between widely spaced
