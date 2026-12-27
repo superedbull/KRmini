@@ -69,6 +69,18 @@ roadPaint(gx,()=>true,0,0,9000,false,2)
  const aux=(set,profiles,prefix,k,w,trail=false)=>set.map(({a},i)=>({a:prefix==='G'?a.concat(a.slice(0,2)):a,w,id:prefix+i,name:'',k,profile:profiles[1][i]||null,trail}))
  const extras=[...aux(lanesExtents,CLEAR.lanes,'L','parking_aisle',5.32),...aux(paths5Extents,CLEAR.foot,'P','path',3.48,true),...aux(gardenWalks,CLEAR.parks,'G','park',3.1,true)]
  const strip=(id,name,k,a,w,poly=null,trail=false,flat=true)=>supplement.push({id,name,k,a,w,poly,trail,flat})
+ // One surface is drawn for the library instead of three separate strokes.
+ // Retain the three aisle centrelines and check the full paved area too.
+ if(typeof library16!=='undefined'&&library16){
+  for(const key of Object.keys(library16.lines)){
+   const r=fineRoads.find(r=>r.id===+key)
+   if(!r || actual.some(s=>s.id===r.id))throw Error('Check library audit R'+key)
+   actual.push(base(r))
+  }
+  const {at,court}=library16,outline=[]
+  for(let i=0;i<court.length;i+=2)outline.push(...at(court[i],court[i+1]))
+  strip('LIB16','부송도서관 주차장','local_paint',null,null,outline)
+ }
  // The outer R2956 ring and the R2957/58 track are already in actual.
  if(typeof pyeongdong13!=='undefined'&&pyeongdong13){
   const {circle,drive,w}=pyeongdong13.yard

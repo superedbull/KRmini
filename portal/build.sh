@@ -27,6 +27,17 @@ node tests/pyeong15.cjs --cpu
 node tests/pavers15.cjs
 python3 -B tests/hakgon15.py
 node tests/shop15.cjs
+node tests/madong16.cjs
+node tests/madong16.cjs --cpu
+node tests/terrace16.cjs
+node tests/terrace16.cjs --cpu
+node tests/busong16.cjs
+node tests/busong16.cjs --cpu
+node tests/library16.cjs
+node tests/library16.cjs --cpu
+node tests/madong_grade16.cjs
+node tests/madong_grade16.cjs --cpu
+python3 -B tests/songman16.py
 node tests/memory14.cjs
 node tests/dongsan.cjs
 node tests/dongsan.cjs --cpu

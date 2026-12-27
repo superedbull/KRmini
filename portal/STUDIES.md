@@ -134,3 +134,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [도로와 상가 검토 기록](audit/iksan15.md) · [도로 경사 검토](audit/slope15.md) · [창인동 익산대로](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=15#changin-front) · [학곤로12길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=15#hakgon)
 
 7개 도로 주변 지면 경사를 다듬고 송학동·평화동·중앙동의 중심선 관통 17쌍을 해결했다. 8판 후보 450쌍 중 125쌍을 검토했고 325쌍이 남았다.
+
+## 2026-12-28 익산 16판
+
+[부송도서관과 도로](audit/iksan16.md) · [건물 기초 주변 지면](audit/terrace16.md) · [보석로 경사](audit/r186.md) · [부송도서관 정문](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=16#library-front)
+
+기초와 지표의 높이를 6곳에서 보완했다. 송학동·마동·인화동의 도로를 맞추고 두 건물을 다시 표시했다. 8판 중심선 관통 후보 450쌍 중 139쌍을 검토했고 311쌍이 남았다.
