@@ -35,7 +35,7 @@ for(const [key,start,dx,dz,points] of alignment8.moves){
 _TURN = """
  // Blend the axis before applying the right/left offset. The tangent drives
  // both the heading and the normal, so the vehicle never jumps at a corner.
- if(vehicle&&(route.id===767||route.id===819||route.id===400||route.id===545||
+ if(vehicle&&(route.id===176||route.id===564||route.id===565||route.id===767||route.id===819||route.id===400||route.id===545||
     route.id===224||route.id===225||route.id===766||route.id===818||route.id===193)&&!route.pilot){
   const j=s-a.s<a.l*.5?lo:lo+1
   const p=route.a[j-1],q=route.a[j]
@@ -76,6 +76,14 @@ def transform(engine):
     if moh['routes'].keys() != moh['guides'].keys():
         raise ValueError('Every Mohyeon vehicle guide needs an original route')
     plan['guides'] = moh['guides']
+    for district in ('sinyong14','dongsan14'):
+        district_plan = json.loads(Path(__file__).with_name(district+'.json').read_text())
+        if district_plan['guides'].keys()!=district_plan['routes'].keys():
+            raise ValueError('Check traffic guide '+district)
+        for key in ('paths','routes','guides'):
+            if plan[key].keys() & district_plan[key].keys():
+                raise ValueError('Duplicate '+district+' '+key)
+            plan[key].update(district_plan[key])
     def once(key, val):
         nonlocal engine
         if engine.count(key)!=1:

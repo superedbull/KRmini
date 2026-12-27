@@ -23,6 +23,16 @@ def _iksan_visibility(engine):
    continue
   }
   if(b&&b[2]===x&&b[3]===z&&b[0]==='yes'""")
+    yucheon=(Path(__file__).resolve().parents[1]/'audit'/'iksan14-yucheon.json').read_text()
+    once('const roadReviewHolds=new Set()', 'const yucheon14='+yucheon+'const roadReviewHolds=new Set()')
+    once('  if(koatRegistry9[i]){', """  if(yucheon14[i]){
+   const current=[0,1,2,3,5,7,8,13,14,15,16].map(j=>b[j])
+   if(x!==b[2]||z!==b[3]||JSON.stringify(current)!==JSON.stringify(yucheon14[i])||
+      F.shops[i]?.length||streetFronts.has(i)||retiredParts.has(i))throw Error('Recheck Yucheon road survey B'+i)
+   roadReviewHolds.add(i)
+   continue
+  }
+  if(koatRegistry9[i]){""")
     # The audit uses oldFootprints to identify replacement models. Keep the
     # temporary display exclusions in a separate set, keyed by object identity.
     once('function city(){', '''const heldOutlines=new Set([...roadReviewHolds].map(i=>D.buildings[i]))

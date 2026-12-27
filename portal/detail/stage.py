@@ -24,6 +24,9 @@ views={
           ['jungang-alley','중앙동 골목',-3428,2430,.3,1.17,116,171,4,850],
           ['muwang4','무왕로4길',-2565,-177,.27,1.17,122,180,4,818],
           ['iksan64','익산대로64길',-2861,-75,.16,1.21,120,203,5,816],
+          ['dongseo25','동서로25길',-2515,902,-.34,.516,65,91,3.2,934],
+          ['dongcheon-ro','동천로 수변',-1835,3811,.34,.71,93,132,2.8,815],
+          ['won-gate','원불교 익산성지 정문',-2960.31,-967.98,-.987,.37,28,37,4.3,645],
           ['wku-museum','원광대 박물관',-2637,-480,1.53,.49,105,157,8,895],
           ['koat-gate','농업기술진흥원 후문',-4781,2627,.28,1.27,157,250,3,785],
           ['koat','농업기술진흥원',-4887,2694,.27,.83,281,394,6,823]],
@@ -125,8 +128,9 @@ function openingView(){
  engine=engine.replace('dpr=min(devicePixelRatio||1,gl?3:1.65','dpr=min(max(devicePixelRatio||1,!gl&&width<=700&&heightPx<=940?1.36:1),gl?3:1.65')
  engine=engine.replace("showLand=!showLand;setSwitch","priorLand=undefined;showLand=!showLand;setSwitch")
  local=('mart_detail',) if name=='iksan' else ('beach_detail','shore_detail','cpu_sea','summer')
- features=('iksan_landmarks','greenway','iksan_roads','jungang','jungang_paint','terminal','iksan_paint','koat_campus','koat_labs','koat_ground','wku_museum','mohyeon_paint','gunik_paint','sindong_ground','seonhwa_paint','bukil','pyeongdong_paint','baesan_wood','contact13','terrain13','pal13','bridge13','landing13') if name=='iksan' else ('ridge','coast_city','lake_gpu','lake_cpu','yeongnang')
+ features=('iksan_landmarks','greenway','iksan_roads','namjung','jungang','jungang_paint','terminal','iksan_paint','koat_campus','koat_labs','koat_ground','wku_museum','mohyeon_paint','gunik_paint','sindong_ground','seonhwa_paint','bukil','pyeongdong_paint','baesan_wood','contact13','terrain13','pal13','bridge13','landing13','dongcheon_axis','gate14') if name=='iksan' else ('ridge','coast_city','lake_gpu','lake_cpu','yeongnang')
  for module in local+('materials','cpu','lens','district','handset')+features+('clearance','bench'):
   engine=import_module('detail.'+module).transform(engine)
  if name=='iksan':src=import_module('detail.terrain13').attribution(src)
+ if name=='iksan':engine=import_module('detail.memory14').transform(engine)
  return src,engine

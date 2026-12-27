@@ -16,13 +16,15 @@ const matchMedia=()=>({matches:true}),navigator={};document.addEventListener=()=
 window.matchMedia=matchMedia
 const check=String.raw`
 assert(!!gl===(process.argv[3]==="gpu"))
-const initial=buf?.length/27
+const stepQA=typeof buildCity14==='function'&&!gl?19:27
+const initial=buf?.length/stepQA
 resize()
 const start=performance.now()
-city()
-const n=ptr/27
-console.log(process.argv[2],process.argv[3],JSON.stringify({n,initial,capacity:buf.length/27,delta:initial-n,trees:treeInstances.length,full:D.buildings.length,ms:Math.round(performance.now()-start)}))
-assert.equal(initial,buf.length/27,'mesh grown during city()')
+if(typeof buildCity14==='function')buildCity14()
+else city()
+const n=ptr/stepQA
+console.log(process.argv[2],process.argv[3],JSON.stringify({n,initial,capacity:buf.length/stepQA,delta:initial-n,trees:treeInstances.length,full:D.buildings.length,ms:Math.round(performance.now()-start)}))
+assert.equal(initial,buf.length/stepQA,'mesh grown during city()')
 assert(n<initial&&n>0&&Number.isInteger(n))
 const map = districtField(gl?1536:1024)
 let roofsN=0,groveN=0
@@ -57,7 +59,7 @@ if(process.argv[2]==='iksan'){
   console.log('NGII interpolated sites (including margins)',relief.topographicSites,
     'fallback GLO-30 spacing',D.step.map(v=>v.toFixed(2)),'independent DTM samples',relief.provided)
 }
-assert.equal(focusSpots.length,process.argv[2]==='iksan'?25:8)
+assert.equal(focusSpots.length,process.argv[2]==='iksan'?28:8)
 assert.equal(roadReviewHolds.size,JSON.parse(fs.readFileSync(__dirname+'/../audit/'+process.argv[2]+'.holds')).length)
 assert.equal(registry.some(x=>roadReviewHolds.has(x.b)),false)
 `

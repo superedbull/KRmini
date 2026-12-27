@@ -140,6 +140,7 @@ def run(city,src,target,*scope):
         scoped[zones[i]]+=1
         parts=[]
         if ik and i==2466:parts=data['linkPiers']
+        elif ik and i==34908 and data.get('gateBases'):parts=data['gateBases']
         elif b[0]=='apartments' and len(b)>17 and b[17]:parts=[a[2] for a in b[17] if a[0]==0]
         if parts:free(p);p=merge([poly(pairs(a)) for a in parts])
         walls[i]=p
@@ -181,6 +182,14 @@ def run(city,src,target,*scope):
             if (i not in walls or i in data['custom'] or
                 [b[j] for j in [0,1,2,3,5,7,14,15,16]]!=signature):
                 raise ValueError('Recheck KOAT source B'+key)
+            held.add(i)
+        # Aerial review and intersections with the NGII road axes agree.
+        # Retain these registry lots in the report and in the original view.
+        for key, sig in json.loads(Path(__file__).with_name('iksan14-yucheon.json').read_text()).items():
+            i=int(key)
+            if (i not in walls or i in data['custom'] or
+                [data['buildings'][i][j] for j in (0,1,2,3,5,7,8,13,14,15,16)]!=sig):
+                raise ValueError('Recheck Yucheon road survey B'+key)
             held.add(i)
     for group in ['roads','extras','supplement']:
         for r in data[group]:

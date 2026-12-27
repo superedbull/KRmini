@@ -98,7 +98,19 @@ roadPaint(gx,()=>true,0,0,9000,false,2)
  if(seodong61)custom.push(20269)
  if(riverArea)custom.push(30715)
  const protectedIds=D.buildings.flatMap((b,i)=>F.shops[i]?.length||streetFronts.has(i)||b[0]!=='yes'||b[1]||b[5]!==1||(iksan?b[16]!=='2010-01-28':b[6]!==0)||b[7]?[i]:[])
- return {protectedIds,frame:[D.lon,D.lat,D.dx,D.dy],buildings:D.buildings,hidden,custom,linkPiers,roads:actual,extras,supplement}
+ // Preserve the registry roof while testing the posts and walls at grade.
+ const gateBases=[]
+ if(typeof gate14!=='undefined'&&gate14){
+  custom.push(34908)
+  for(const [u,v] of gate14.poles)gateBases.push(Array.from({length:14},(_,k)=>{
+   const t=2*Math.PI*k/14
+   return gate14.at(u+.475*Math.cos(t),v+.475*Math.sin(t))
+  }).flat())
+  for(const [u,v,w,d] of [...gate14.walls,...gate14.annex])
+   gateBases.push([[-1,-1],[1,-1],[1,1],[-1,1]].flatMap(([l,t])=>gate14.at(u+l*w*.5,v+t*d*.5)))
+  if(gateBases.length!==13)throw Error('Recheck sanctuary gate supports')
+ }
+ return {protectedIds,frame:[D.lon,D.lat,D.dx,D.dy],buildings:D.buildings,hidden,custom,linkPiers,gateBases,roads:actual,extras,supplement}
  }
 `
 const section=code.slice(0,code.lastIndexOf('})();'))

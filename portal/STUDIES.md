@@ -122,3 +122,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [지형·평면 대조 결과와 남은 후보](audit/iksan13.md) · [지형 재생성](terrain/README.md)
 
 익산 14개 행정동 경계로 자른 수치지형도에 도로·기단·수변을 맞췄다. 건축 산책에서 배산과 수도산 능선을 볼 수 있다. 중앙동 골목, 신동과 평화동을 보정해 8판 기준 450쌍 중 96쌍을 검토했다. 다른 도시의 지도와 도시별 로딩 화면은 유지했다.
+
+## 2026-12-28 익산 14판
+
+[정문과 도로 검토 기록](audit/iksan14.md) · [원불교 익산성지 정문](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=14#won-gate) · [동천로 수변](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=14#dongcheon-ro) · [동서로25길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=14#dongseo25)
+
+정문 아래 세 통로와 양옆 구조물을 만들고 수치지형도와 도로를 맞췄다. 8판 중심선 관통 후보 중 누적 108쌍을 검토했고 342쌍이 남았다. 업로드 시 정점 데이터 복사를 줄이고 소프트웨어 렌더러의 메모리 사용량을 낮췄다.

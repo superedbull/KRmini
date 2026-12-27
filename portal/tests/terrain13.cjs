@@ -123,7 +123,9 @@ function okQA(condition,message){if(!condition)throw Error(message)}
 okQA(!!gl===(backend==='gpu'),'backend mismatch')
 function fmtQA(n){okQA(Number.isFinite(n),'nonfinite value '+n);return Math.round(n*1e5)/1e5}
 function hQA(x,z){const y=altitude(x,z);okQA(Number.isFinite(y),'nonfinite altitude '+[x,z]);return y}
-const memoryQA=buf.length/27
+const strideQA=typeof buildCity14==='function'&&!gl?19:27
+const thirdQA=strideQA===19?14:18
+const memoryQA=buf.length/strideQA
 let loQA=0,hiQA=0
 const drawQA=relief.draw
 relief.draw=()=>{loQA=ptr;drawQA();hiQA=ptr}
@@ -133,18 +135,18 @@ palSurface84=()=>{wingLoQA=ptr;palDrawQA();wingHiQA=ptr}
 palStreets84=()=>{roadsLoQA=ptr;palRoadsQA();roadsHiQA=ptr}
 const nowQA=Date.now()
 resize()
-city()
-okQA(hiQA>loQA&&!(ptr%27)&&!((hiQA-loQA)%27),'invalid geometry range')
-qa.cost={drawMs:Date.now()-nowQA,sceneTriangles:ptr/27,initialCapacity:memoryQA,finalCapacity:buf.length/27,
- reallocated:memoryQA!==buf.length/27,usedMiB:fmtQA(ptr*4/1048576),allocatedMiB:fmtQA(buf.byteLength/1048576)}
+if(typeof buildCity14==='function')buildCity14();else city()
+okQA(hiQA>loQA&&!(ptr%strideQA)&&!((hiQA-loQA)%strideQA),'invalid geometry range')
+qa.cost={drawMs:Date.now()-nowQA,sceneTriangles:ptr/strideQA,initialCapacity:memoryQA,finalCapacity:buf.length/strideQA,
+ reallocated:memoryQA!==buf.length/strideQA,usedMiB:fmtQA(ptr*4/1048576),allocatedMiB:fmtQA(buf.byteLength/1048576)}
 // Cross-check the actual float32 positions at two independent points on every
 // emitted triangle, including triangles clipped around both portal ramps.
 function meshQA(loQA,hiQA,key){
- const count=(hiQA-loQA)/27,bytes=new Float32Array(9*count)
+ const count=(hiQA-loQA)/strideQA,bytes=new Float32Array(9*count)
  let area=0,steep=0,cliff=0,slivers=0,err=0,maxSlope=0,worst=null,peak=null,insideRamp=0
  let j=0
- for(let i=loQA;i<hiQA;i+=27){
-  let l=i+9,r=i+18
+ for(let i=loQA;i<hiQA;i+=strideQA){
+  let l=i+9,r=i+thirdQA
   if(buf[l]>buf[r]||buf[l]===buf[r]&&(buf[l+2]>buf[r+2]||buf[l+2]===buf[r+2]&&buf[l+1]>buf[r+1])){const q=l;l=r;r=q}
   const x=buf[i],y=buf[i+1],z=buf[i+2],u=buf[l],v=buf[l+1],w=buf[l+2],a=buf[r],b=buf[r+1],c=buf[r+2]
   bytes[j++]=x;bytes[j++]=y;bytes[j++]=z;bytes[j++]=u;bytes[j++]=v;bytes[j++]=w;bytes[j++]=a;bytes[j++]=b;bytes[j++]=c
@@ -169,9 +171,9 @@ meshQA(loQA,hiQA,'mesh')
 if(palWing84){
  meshQA(wingLoQA,wingHiQA,'wing')
  let peak=0,worst,count=0,innerErr=0
- for(let i=roadsLoQA;i<roadsHiQA;i+=27){
+ for(let i=roadsLoQA;i<roadsHiQA;i+=strideQA){
   if(Math.abs(buf[i+7]-.988)>.00001)continue
-  const x=(buf[i]+buf[i+9]+buf[i+18])/3,y=(buf[i+1]+buf[i+10]+buf[i+19])/3,z=(buf[i+2]+buf[i+11]+buf[i+20])/3
+  const x=(buf[i]+buf[i+9]+buf[i+thirdQA])/3,y=(buf[i+1]+buf[i+10]+buf[i+thirdQA+1])/3,z=(buf[i+2]+buf[i+11]+buf[i+thirdQA+2])/3
   const e=Math.abs(y-.047-hQA(x,z));count++
   if(x>D.w&&x<=palWing84.east&&z>=palWing84.north&&z<=palWing84.south)innerErr=Math.max(innerErr,e)
   if(e>peak){peak=e;worst=[x,y,z].map(fmtQA)}
@@ -207,7 +209,9 @@ function buildingsQA(){
    if(d>high)high=d
    if(Math.abs(d)>absmax){absmax=Math.abs(d);u=p[j];v=p[j+1]}
   }
-  qa.buildings.push([i,kind==='apartments'?1:0,...[x,z,y,low,high,absmax,high-low,u,v,roofs[i]-height-y].map(fmtQA)])
+  // The open sanctuary gate has a model ridge independent of its lot record.
+  const roofBase=i===34908&&typeof gate14!=='undefined'&&gate14?hQA(...gate14.at(0,0))+8.532:height+y
+  qa.buildings.push([i,kind==='apartments'?1:0,...[x,z,y,low,high,absmax,high-low,u,v,roofs[i]-roofBase].map(fmtQA)])
  }
 }
 buildingsQA()
