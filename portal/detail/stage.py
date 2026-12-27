@@ -24,6 +24,12 @@ views={
           ['jungang-alley','중앙동 골목',-3428,2430,.3,1.17,116,171,4,850],
           ['muwang4','무왕로4길',-2565,-177,.27,1.17,122,180,4,818],
           ['iksan64','익산대로64길',-2861,-75,.16,1.21,120,203,5,816],
+          ['dongseo7','동서로7길',-2810,478,.427,1.16,158,230,5,819],
+          ['sinyong430','신용동 마을길',-3659,-786,-.19,1.15,132,186,5,808],
+          ['manseok158','만석동 마을길',-4811,-332,.28,1.12,190,268,5,808],
+          ['dongseo2','동서로2길',-4349,330,.54,1.15,191,304,3,827],
+          ['baesan20','배산로20길',-3906,1267,.21,1.19,155,245,3,822],
+          ['seonhwa27','선화로27길',-3350,1415,.39,1.18,102,160,2.5,839],
           ['hanaro-rise','하나로3길',-1200,3438,-.78,.68,164,231,3.0,766],
           ['dongcheon-bridge','동천로 제방',-1212,3622,.52,.74,217,316,4.3,774],
           ['gyemun','계문길',-4390,-1254,.23,1.1,182,254,2.9,765],
@@ -147,6 +153,6 @@ function openingView(){
   engine=import_module('detail.'+module).transform(engine)
  if name=='iksan':src=import_module('detail.terrain13').attribution(src)
  if name=='iksan':
-  for module in ('gyemun17','hanaro17','east17','extra18','slope18','memory14'):
+  for module in ('gyemun17','hanaro17','east17','extra18','slope18','sindong18','mohyeon18','hanaro_paint18','memory14'):
    engine=import_module('detail.'+module).transform(engine)
  return src,engine

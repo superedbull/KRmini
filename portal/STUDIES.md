@@ -146,3 +146,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [도로와 지면 검토 기록](audit/iksan17.md) · [하나로3길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=17#hanaro-rise) · [동천로 제방](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=17#dongcheon-bridge) · [계문길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=17#gyemun) · [중앙로29길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=17#jungang29)
 
 하나로3길과 동천로 주변 지면을 보완했다. 일반 지상 차도에서 5m 최대 경사가 15%를 넘는 후보가 6개에서 1개로 줄었다. 8판 중심선 관통 후보 450쌍 중 164쌍을 검토했다. 130쌍은 형상을 수정했고 33쌍은 별도 근거를 확인했다. 금강동 한 쌍은 판단을 보류했고 286쌍은 미검토 상태다.
+
+## 2026-12-28 익산 18판
+
+[신동·모현동 도로 검토](audit/iksan18.md) · [하나로3길 노면](audit/hanaro_paint18.md) · [동서로7길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=a1e7eb19#dongseo7) · [선화로27길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=a1e7eb19#seonhwa27)
+
+도로 32개를 조정하고 하나로3길의 포장색을 이었다. 8판의 중심선 관통 450쌍 중 233쌍을 검토했다. 199쌍은 형상을 고쳤고 33쌍은 근거를 확인했다. 1쌍은 판단을 보류했고 217쌍이 남았다.

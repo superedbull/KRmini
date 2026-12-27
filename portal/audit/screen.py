@@ -199,6 +199,15 @@ def run(city,src,target,*scope):
                 [data['buildings'][i][j] for j in (0,1,2,3,5,7,8,13,14,15,16)]!=sig):
                 raise ValueError('Recheck Hanaro 3-gil survey B'+key)
             held.add(i)
+        # The mapped road and parking by the railway cross three older
+        # outlines. Retain their full contact areas in the original audit.
+        if any(r['id']==2010 and r.get('profile') for r in data['roads']):
+            for key,sig in json.loads(Path(__file__).with_name('iksan18-mohyeon.json').read_text()).items():
+                i=int(key)
+                if (i not in walls or i in protected or
+                    [data['buildings'][i][j] for j in (0,1,2,3,5,7,8,13,14,15,16)]!=sig):
+                    raise ValueError('Recheck Seonhwa 27-gil survey B'+key)
+                held.add(i)
     for group in ['roads','extras','supplement']:
         for r in data[group]:
             road=('R' if isinstance(r['id'],int) else '')+str(r['id'])

@@ -10,7 +10,10 @@ if (!process.argv[2]) {
 }
 const restoreLots = process.argv[2] === 'original'
 const heldIds = new Set(JSON.parse(fs.readFileSync(__dirname+'/../audit/iksan.holds')).map(row=>row[0]))
-assert.equal(heldIds.size, 56)
+assert.equal(heldIds.size, 55)
+for(const i of [34040,34492,34811])assert(!heldIds.has(i))
+assert.ok(!heldIds.has(25372))
+for(const i of [25383,25384,25388])assert(heldIds.has(i))
 assert.ok(!heldIds.has(20127) && !heldIds.has(27871) && !heldIds.has(34169))
 for(const i of [31160,31162,19014,30822,30832])assert(heldIds.has(i))
 const roads13 = require('../detail/iksan13.json')

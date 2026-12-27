@@ -59,7 +59,7 @@ if(process.argv[2]==='iksan'){
   console.log('NGII interpolated sites (including margins)',relief.topographicSites,
     'fallback GLO-30 spacing',D.step.map(v=>v.toFixed(2)),'independent DTM samples',relief.provided)
 }
-assert.equal(focusSpots.length,process.argv[2]==='iksan'?42:8)
+assert.equal(focusSpots.length,process.argv[2]==='iksan'?48:8)
 assert.equal(roadReviewHolds.size,JSON.parse(fs.readFileSync(__dirname+'/../audit/'+process.argv[2]+'.holds')).length)
 assert.equal(registry.some(x=>roadReviewHolds.has(x.b)),false)
 `

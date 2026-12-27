@@ -52,6 +52,13 @@ node tests/slope18.cjs
 node tests/slope18.cjs --cpu
 node tests/integration17.cjs
 node tests/integration17.cjs --cpu
+python3 -B tests/sindong18.py
+node tests/mohyeon18.cjs
+node tests/mohyeon18.cjs --cpu
+python3 -B tests/mohyeon18.py
+node tests/hanaro_paint18.cjs
+node tests/hanaro_paint18.cjs --cpu
+node tests/hanaro_paint18.cjs --original
 node tests/memory14.cjs
 node tests/dongsan.cjs
 node tests/dongsan.cjs --cpu
