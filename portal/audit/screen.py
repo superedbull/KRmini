@@ -1,0 +1,196 @@
+"""Screen exported visible outlines against actual widths using libgeos_c.
+python -B audit/screen.py iksan /tmp/iksan-map.json /tmp/iksan-contacts.csv /path/to/iksan-dongs.geojson
+For Sokcho omit the last argument. Positive areas are 2-D candidates, not surveyed violations.
+"""
+import ctypes as C, ctypes.util, sys, json, csv, math
+from collections import Counter,defaultdict
+from pathlib import Path
+g=C.CDLL(ctypes.util.find_library('geos_c'))
+P,D,I=C.c_void_p,C.c_double,C.c_int
+def fn(n,args,res=P):
+    a=getattr(g,n)
+    a.argtypes=args
+    a.restype=res
+    return a
+fn('initGEOS',[P,P],None)(None,None)
+wkt=fn('GEOSGeomFromWKT',[C.c_char_p])
+def read(s):
+    p=wkt(s.encode())
+    if not p: raise ValueError(s[:200])
+    return p
+free=fn('GEOSGeom_destroy',[P],None)
+valid=fn('GEOSisValid',[P],C.c_byte)
+touch=fn('GEOSIntersects',[P,P],C.c_byte)
+area=fn('GEOSArea',[P,P],I)
+length=fn('GEOSLength',[P,P],I)
+center=fn('GEOSGetCentroid',[P])
+boundary=fn('GEOSBoundary',[P])
+represent=fn('GEOSPointOnSurface',[P])
+getx=fn('GEOSGeomGetX',[P,P],I)
+gety=fn('GEOSGeomGetY',[P,P],I)
+bounds=[fn('GEOSGeom_get'+k,[P,P],I) for k in ['XMin','YMin','XMax','YMax']]
+inter=fn('GEOSIntersection',[P,P])
+diff=fn('GEOSDifference',[P,P])
+buffer=fn('GEOSBufferWithStyle',[P,D,I,I,I,D])
+union=fn('GEOSUnion',[P,P])
+cut=fn('GEOSClipByRect',[P,D,D,D,D])
+typeid=fn('GEOSGeomTypeId',[P],I)
+count=fn('GEOSGetNumGeometries',[P],I)
+child=fn('GEOSGetGeometryN',[P,I])
+outer=fn('GEOSGetExteriorRing',[P])
+holes=fn('GEOSGetNumInteriorRings',[P],I)
+inner=fn('GEOSGetInteriorRingN',[P,I])
+cs=fn('GEOSGeom_getCoordSeq',[P])
+csn=fn('GEOSCoordSeq_getSize',[P,P],I)
+csx=fn('GEOSCoordSeq_getX',[P,I,P],I)
+csy=fn('GEOSCoordSeq_getY',[P,I,P],I)
+empty=fn('GEOSisEmpty',[P],C.c_byte)
+def rings(p):
+    if not p or empty(p):return []
+    t=typeid(p)
+    if t==3:return rings(outer(p))+[ring for j in range(holes(p)) for ring in rings(inner(p,j))]
+    if t>3:return [ring for j in range(count(p)) for ring in rings(child(p,j))]
+    if not t:return []
+    seq=cs(p);n=I();v=D();a=[]
+    csn(seq,C.byref(n))
+    for j in range(n.value):
+        for getter in [csx,csy]:
+            assert getter(seq,j,C.byref(v))
+            a.append(round(v.value,2))
+    return [a]
+def diagram(b,road,line):
+    x,z,X,Z=[number(f,b) for f in bounds]
+    pad=max(12,min(35,max(X-x,Z-z)*.43))
+    layers=[rings(b)]
+    for shape in [road,line]:
+        if not shape:layers.append([]);continue
+        clipped=cut(shape,x-pad,z-pad,X+pad,Z+pad)
+        layers.append(rings(clipped))
+        free(clipped)
+    return layers
+def number(f,p):
+    a=D()
+    if not p or not f(p,C.byref(a)): raise ValueError('GEOS result')
+    return a.value
+def xy(p):return number(getx,p),number(gety,p)
+def pairs(a):
+    return list(zip(a[::2],a[1::2]))
+def coords(pts):return ','.join(f'{x} {y}' for x,y in pts)
+def ring(pts):return '('+coords(pts+pts[:1])+')'
+def poly(pts):
+    p=read('POLYGON ('+ring(pts)+')')
+    if not valid(p):
+        q=buffer(p,0,8,1,1,5);free(p);p=q
+    return p
+def merge(parts):
+    shape=parts[0]
+    for p in parts[1:]:
+        q=union(shape,p)
+        assert q
+        free(p);free(shape);shape=q
+    return shape
+def bucket(p):
+    a,b,c,d=[math.floor(number(f,p)/45) for f in bounds]
+    return ((x,y) for x in range(a,c+1) for y in range(b,d+1))
+def paint(r):
+    if r.get('profile'):
+        a=r['profile'];pts=list(zip(a[::3],a[1::3],a[2::3]));parts=[];lines=[]
+        for j,((x,y,w),(u,v,h)) in enumerate(zip(pts,pts[1:])):
+            d=math.hypot(u-x,v-y)
+            if d<.001 or min(w,h)<.02:continue
+            dx,dy=(y-v)/(2*d),(u-x)/(2*d)
+            parts.append(poly([(x-dx*w,y-dy*w),(u-dx*h,v-dy*h),(u+dx*h,v+dy*h),(x+dx*w,y+dy*w)]))
+            lines.append('('+coords([(x,y),(u,v)])+')')
+            for X,Y,W in ([(x,y,w)] if not j or pts[j-1][2]<.02 else [])+[(u,v,h)]:
+                pt=read(f'POINT({X} {Y})')
+                parts.append(buffer(pt,W/2,48,1,1,5));free(pt)
+        if not parts:return None,None
+        return merge(parts),read('MULTILINESTRING('+','.join(lines)+')')
+    line=read('LINESTRING('+coords(pairs(r['a']))+')') if r.get('a') else None
+    pavement=poly(pairs(r['poly'])) if r.get('poly') else buffer(line,r['w']/2,48,2 if r.get('flat') else 1,1,5)
+    return pavement,line
+def layer(r,group):
+    if r['k'] in ['upper_deck','footbridge','underground','ramp_cut','under_rail'] or r.get('bridge'):return '입체·교량 확인'
+    if r.get('trail'):return '보행로'
+    if r['k'] in ('drive','parking_aisle') or group=='extras':return '내부통로'
+    return '차도'
+def run(city,src,target,*scope):
+    ik=city=='iksan'
+    data=json.loads(Path(src).read_text())
+    lon,lat,sx,sz=data['frame']
+    admin=[]
+    if ik:
+        for item in json.loads(Path(scope[0]).read_text())['features']:
+            shp=item['geometry'];coords=shp['coordinates']
+            polygons=coords if shp['type']=='MultiPolygon' else [coords]
+            q=merge([read('POLYGON('+','.join(ring([((x-lon)*sx,(lat-y)*sz) for x,y in line]) for line in face)+')') for face in polygons])
+            admin.append((item['properties']['adm_nm'].split()[-1],q))
+        assert len(admin)==14
+    skip=set(data['hidden']);grid=defaultdict(list);walls={};zones={};scoped=Counter()
+    for i,b in enumerate(data['buildings']):
+        if i in skip:continue
+        p=poly(pairs(b[8][:b[13]*2]))
+        if ik:
+            c=center(p); inside=[n for n,g in admin if touch(g,c)==1];free(c)
+            if len(inside)!=1:free(p);continue
+            zones[i]=inside[0]
+        else:
+            district=(b[14] or '').split(' ')[0] if len(b)>14 else ''
+            zones[i]=district if district.endswith('동') else ''
+        scoped[zones[i]]+=1
+        parts=[]
+        if ik and i==2466:parts=data['linkPiers']
+        elif b[0]=='apartments' and len(b)>17 and b[17]:parts=[a[2] for a in b[17] if a[0]==0]
+        if parts:free(p);p=merge([poly(pairs(a)) for a in parts])
+        walls[i]=p
+        for cell in bucket(p):grid[cell].append(i)
+    protected=set(data['protectedIds'])|set(data['custom'])
+    hits=[];held=set();dup=Counter();checks=0
+    for group in ['roads','extras','supplement']:
+        for r in data[group]:
+            road=('R' if isinstance(r['id'],int) else '')+str(r['id'])
+            dup[road]+=1
+            if dup[road]>1:road+='.'+str(dup[road])
+            body,line=paint(r)
+            if body is None:continue
+            checks+=1
+            for i in sorted({i for cell in bucket(body) for i in grid.get(cell,())}):
+                b=data['buildings'][i];p=walls[i]
+                if not touch(body,p):continue
+                part=inter(body,p)
+                size=number(area,part)
+                if size<=1.e-8:free(part);continue
+                marker=represent(part);x,z=xy(marker);free(marker);free(part)
+                cross=0
+                if line and touch(line,p):
+                    l=inter(line,p);e=boundary(p);a=diff(l,e)
+                    cross=number(length,a)
+                    free(a);free(l);free(e)
+                kind=layer(r,group)
+                entry=[zones[i],f'B{i}',b[1],b[14] if len(b)>14 else '',b[0],road,r.get('name',''),kind,r['k'],r['w'],round(size,6),round(size*100/number(area,p),3),round(cross,4),round(lon+x/sx,7),round(lat-z/sz,7)]
+                if (i not in protected and kind=='차도' and cross>.001 and
+                        abs(size-number(area,p))<1e-6 and r.get('k') not in ('local_paint','service','track')):
+                    held.add(i)
+                hits.append(entry+[diagram(p,body,line)])
+            free(body)
+            if line:free(line)
+    for p in walls.values():free(p)
+    hits.sort(key=lambda r:(r[7]!='차도',not r[12],-r[10],r[1]))
+    plots=[a.pop() for a in hits]
+    for row in hits:row.append('표시 보류' if int(row[1][1:]) in held else '확인 필요')
+    with open(target,'w',encoding='utf-8-sig',newline='') as f:
+        w=csv.writer(f,lineterminator='\n')
+        w.writerow('동,건물ID,이름,지번,건물유형,도로ID,도로명,분류,선형유형,기본폭m,겹침㎡,건물대비%,중심선관통m,경도,위도,처리'.split(','))
+        for line in hits:w.writerow(["'"+s if isinstance(s,str) and s.startswith(('=','+','-','@')) else s for s in line])
+    stats={'city':city,'buildings':len(walls),'surfaces':checks,'pairs':len(hits),'types':dict(Counter(a[7] for a in hits)),'through':dict(Counter(a[7] for a in hits if a[12]>0)),'apartment_road':sum(a[4]=='apartments' and a[7]=='차도' for a in hits)}
+    stats['scoped']=dict(scoped)
+    stats['held']=sorted(held)
+    stats['reviewedPairs']=sum(r[-1]=='표시 보류' for r in hits)
+    print(json.dumps(stats,ensure_ascii=False))
+    assert all(b and r for b,r,l in plots)
+    Path(target).with_suffix('.json').write_text(json.dumps({**stats,'rows':hits,'plots':plots},ensure_ascii=False,separators=(',',':')))
+    # Source geometry stays in the repository. A guard on the exact model
+    # centroid prevents applying an old index after a registry re-ordering.
+    limits=[[i,*data['buildings'][i][2:4]] for i in sorted(held)]
+    Path(target).with_suffix('.holds').write_text(json.dumps(limits,separators=(',',':')))
+if __name__=='__main__':run(*sys.argv[1:])

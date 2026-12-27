@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ee">
+<title>도로와 건물 검토 · 미니 코리아</title>
+<link rel="icon" href="./assets/mark.svg">
+<link rel="stylesheet" href="./assets/roads.css">
+<script src="./assets/roads.js" defer></script>
+</head>
+<body>
+<header>
+  <a id="back" class="icon" href="./index.html" aria-label="도시 선택으로 돌아가기" title="도시 선택"><svg viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a>
+  <h1>도로와 건물 검토</h1>
+  <nav aria-label="도시 선택"><a href="#iksan" id="iksan">익산</a><a href="#sokcho" id="sokcho">속초</a></nav>
+</header>
+<main>
+  <div class="summary">
+    <p id="scope" role="status">검토 자료를 불러오는 중…</p>
+    <a id="csv" hidden download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>전체 CSV</a>
+  </div>
+  <p id="problem" role="alert" hidden>자료를 불러오지 못했어요. <button id="retry">다시 시도</button></p>
+  <div id="workspace" hidden>
+    <section class="tools" aria-label="후보 찾기">
+      <label class="finder">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <input type="search" id="query" placeholder="건물명, 지번, 도로명 또는 ID" aria-label="건물명, 지번, 도로명 또는 ID 검색">
+      </label>
+      <select id="dong" aria-label="동 선택"><option value="">모든 동</option></select>
+      <div class="filters">
+        <select id="kind" aria-label="도로 분류">
+          <option value="">전체 유형</option>
+          <option value="through">차도 중심선 관통</option>
+          <option value="held">표시 보류</option>
+          <option>차도</option>
+          <option>내부통로</option>
+          <option>보행로</option>
+          <option>입체·교량 확인</option>
+        </select>
+        <button id="apart" title="아파트 분류에 포함된 부속 건물도 표시" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V5l9-2v18m0-13h5v13M9 8v1m0 3v1m0 3v1"/></svg>아파트</button>
+        <button id="reset" class="icon" aria-label="검색과 필터 초기화" title="초기화"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4.4 11a8 8 0 1 1 1.7 6"/></svg></button>
+      </div>
+    </section>
+    <div class="listbar">
+      <h2 id="count" aria-live="polite"></h2>
+      <select id="order" aria-label="정렬">
+        <option value="priority">차도 중심선 우선</option>
+        <option value="10">겹침 면적순</option>
+        <option value="11">건물 비율순</option>
+        <option value="12">관통 길이순</option>
+      </select>
+    </div>
+    <section id="inspect" aria-label="선택한 후보" hidden>
+      <div class="control">
+        <span id="badge"></span><span id="index"></span>
+        <button class="icon" id="prev" aria-label="이전 후보"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button class="icon" id="next" aria-label="다음 후보"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+      </div>
+      <h2 id="name" aria-live="polite"></h2>
+      <p id="address"></p>
+      <figure>
+        <div id="plan">
+          <svg id="plot" role="img" aria-label="건물 외곽과 도로가 겹치는 구역을 표시한 평면도"></svg>
+          <span id="north" aria-label="위쪽이 북쪽">N<svg viewBox="0 0 16 21"><path d="M8 1 15 20 8 16 1 20Z" fill="currentColor"/></svg></span>
+          <span id="scale"></span>
+        </div>
+        <figcaption><span>건물</span><span>도로</span><span>겹침</span><span id="axis">중심선</span></figcaption>
+      </figure>
+      <dl>
+        <div><dt>겹침 면적</dt><dd id="area"></dd></div>
+        <div><dt>건물 대비</dt><dd id="share"></dd></div>
+        <div><dt>중심선 관통</dt><dd id="length"></dd></div>
+      </dl>
+      <p id="street"></p>
+      <a id="open" target="_blank" rel="noopener">3D 지도에서 보기<svg viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L9 15m0-10H4v15h15v-5"/></svg></a>
+      <p class="note" id="held" hidden>표시 보류 · 기본 지도에서 숨긴 건물입니다. 위 링크로 원래 건물을 확인할 수 있습니다.</p>
+      <p class="note">건물 외곽과 도로가 평면에서 겹친 후보입니다. 표시 보류 건물과 아파트로 분류된 부속 건물도 포함합니다. 필로티, 고가도로, 지하 통로, 별도 제작한 건물은 실제 3D 화면과 다를 수 있습니다.</p>
+    </section>
+    <section id="results" aria-label="검토 목록">
+      <div id="list"></div>
+      <div id="pager">
+        <button class="icon" id="earlier" aria-label="이전 목록"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+        <span id="page"></span>
+        <button class="icon" id="later" aria-label="다음 목록"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+      </div>
+    </section>
+    <p id="empty" hidden>일치하는 후보가 없습니다. 검색어나 필터를 바꿔 보세요.</p>
+  </div>
+  <noscript>자바스크립트를 켜면 검토 지도를 볼 수 있습니다.</noscript>
+</main>
+</body>
+</html>

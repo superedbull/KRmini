@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>익산시의회 · 남측 입면</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f9f5;color:#173936;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}main{max-width:1260px;margin:auto;padding:clamp(14px,2.7vw,32px)}header,.bar,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header,.bar{justify-content:space-between}h1{font-size:clamp(22px,3vw,30px);line-height:1.25;letter-spacing:-.05em;margin:4px 0 0}strong{color:#147064;font-size:14px}.badge{display:inline-block;color:#8a4c17;background:#fff0d8;border:1px solid #eed4a8;border-radius:32px;padding:4px 11px;font-weight:700;font-size:13px}p{margin:8px 0 12px;color:#435d59}section{border:1px solid #cfddd9;border-radius:17px;background:#fff;overflow:hidden}canvas{display:block;width:100%;height:clamp(280px,58dvh,780px);touch-action:none;cursor:grab;background:linear-gradient(#dbe8ee,#f1f5f6 85%,#edf1f3);outline-offset:-4px}canvas:active{cursor:grabbing}.bar{border-top:1px solid #dae6e3;padding:10px 14px}button{border:1px solid #ccdcd8;border-radius:9px;padding:7px 13px;color:#174a43;font:inherit;font-weight:650;background:#fff;cursor:pointer;min-height:40px}button:hover{background:#f1f6f5}button[aria-pressed=true]{background:#155f57;color:white;border-color:#155f57}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #b45b14}output{font-size:13px;color:#30534e;font-variant-numeric:tabular-nums;text-align:center;min-width:47px}.zoom{font-size:20px;line-height:1;min-width:40px}aside{font-size:13px;margin:12px 0;color:#4c6563}details{font-size:14px;border-top:1px solid #dbe4df;padding:11px 0}summary{font-weight:700;cursor:pointer;color:#195750}details p{max-width:82ch}a{color:#005d58}footer{display:flex;gap:18px;flex-wrap:wrap}noscript{padding:12px;display:block}
+@media(max-width:580px){nav{gap:6px}.bar{padding:9px;justify-content:center}button{font-size:14px;padding:7px 11px}p{font-size:14px}canvas{height:clamp(250px,44dvh,460px)}header{gap:2px}aside{font-size:12px}}
+@media(max-height:500px)and (orientation:landscape){canvas{height:66dvh}main{padding-top:9px}}
+</style></head>
+<body><main>
+<header><div><strong>익산시청 신청사</strong><h1>의회동 남측 입면</h1></div><span class="badge">부분 3D 모델</span></header>
+<p>의회동 남쪽 상층부와 동쪽 외벽 일부를 재현했습니다. 출입구와 지면, 나머지 측면·후면, 본청과 연결 통로는 비어 있습니다.</p>
+<section aria-label="의회동 정면 3D 뷰어">
+<canvas id="view" tabindex="0" aria-label="금색 가로판을 두른 익산시의회 간판과 세로창이 보이는 의회동 남측 상층부. 방향키로 회전하고 더하기와 빼기 키로 확대하거나 축소합니다." aria-describedby="tips"></canvas>
+<noscript>입면을 보려면 자바스크립트를 사용하세요.</noscript>
+<div class="bar">
+<nav aria-label="시점"><button id="front">정면</button><button id="east">남동쪽</button><button id="side">동쪽 창열</button></nav>
+<nav aria-label="배율"><button class="zoom" id="minus" aria-label="축소">−</button><output id="zoom">100%</output><button class="zoom" id="plus" aria-label="확대">+</button><button id="reset">처음으로</button></nav>
+</div></section>
+<aside id="tips">끌거나 방향키로 회전 · 휠 또는 두 손가락으로 확대 · 확대 후 Shift를 누른 채 끌거나 두 손가락으로 이동</aside>
+<details><summary>관측 자료와 오차 범위</summary>
+<p>2026년 7월 촬영한 네이버 거리뷰 네 지점을 일반지도·항공사진과 비교했습니다. 익산시 공식 안내상 의회동은 지상 4층입니다.</p>
+<p>사진 속 모서리로 맞춘 상단 폭은 약 26.4~26.5m, 지붕선의 상대 높이는 약 22.4~22.9m입니다. 계산 조건에 따른 차이만 나타내며 실제 오차는 더 클 수 있습니다. 지상 높이와 정확한 외곽은 미확인입니다.</p>
+<p>간판은 한글·영문 표기와 금색 가로판을 바탕으로 표현했습니다. 가로판 수와 창틀 간격은 시각적으로 단순화했고, 임시 현수막 뒤의 창호는 생략했습니다. 비어 있는 구간에는 외벽이 떠 보일 수 있습니다.</p>
+<footer><a href="./">미니 익산 지도</a><a href="cityhall-front.html">본청 남측 입면</a><a href="https://www.iksan.go.kr/index.do?menuUid=ff8080819904153301990454a58402ec" target="_blank" rel="noopener noreferrer">익산시 의회청사 층별 안내</a></footer>
+</details></main>
+<script>
+'use strict'
+const triangles=[]
+function swatch(color){return parseInt(color,16)}
+function quad(a,b,c,d,m){triangles.push([a,b,c,m],[c,d,a,m])}
+// BEGIN COUNCIL64
+// South elevation and part of its east return only. Open review model only.
+// E,F,G,H photo observations and bounds are recorded in council64.md.
+function councilFragment64(ground){
+ const ux=.974691,uz=.22355,ox=-2553.9736,oz=1454.2524
+ const pt=(u,v,y)=>[ox+u*ux-v*uz,ground+y,oz+u*uz+v*ux]
+ const front=(u,U,v,y,Y,m)=>quad(pt(u,v,y),pt(u,v,Y),pt(U,v,Y),pt(U,v,y),m)
+ const side=(u,v,V,y,Y,m)=>quad(pt(u,v,y),pt(u,V,y),pt(u,V,Y),pt(u,v,Y),m)
+ const stone=swatch('c6c9cd'),joint=swatch('a6abb0'),glass=swatch('7290aa'),light=swatch('94b2c7')
+ const lower=swatch('384e63'),tint=swatch('58738c'),alum=swatch('c3cbd1'),charcoal=swatch('424b56')
+ const rib=swatch('ac905b'),bronze=swatch('61503b'),shade=swatch('4b4436'),border=swatch('85898d')
+ const W=69.5,E=95.95,F=43,H=22.65,V=20.95
+ front(W,E,F,6.7,H,stone)
+ side(E,V,F,6.7,H,stone)
+ // The south and east returns have a light grid of stone cladding.
+ for(const y of [11.95,16.55,20.8]){
+  front(W,E,F+.01,y,y+.044,joint)
+  side(E+.01,V,F,y,y+.044,joint)
+ }
+ function pane(centre,w,y,Y,east=false,base=false){
+  const lay=(l,r,b,t,d,paint)=>east?side(E+d,l,r,b,t,paint):front(l,r,F+d,b,t,paint)
+  const a=centre-w/2,b=centre+w/2,step=Y-y
+  lay(a-.08,b+.08,y-.07,Y+.07,.02,border)
+  lay(a,b,y,y+.32*step,.032,base?lower:tint)
+  lay(a,b,y+.32*step,y+.66*step,.032,base?lower:glass)
+  lay(a,b,y+.66*step,Y,.032,base?tint:light)
+  for(const frac of [.32,.66])lay(a,b,y+frac*step-.024,y+frac*step+.024,.04,alum)
+ }
+ // G: visible nine lower openings. The banner masks the upper left.
+ for(const c of [71.2,74,76.6,79.35,82.14,84.75,87.22,90.31,93.43])
+  pane(c,1.14,7.21,11.62)
+ for(const c of [89.3,92.6])pane(c,1.16,12.1,16.28)
+ for(const c of [90.5,93.1])pane(c,1.16,16.78,20.48)
+ // Visible lower ends below the louvred panel and next to the banner.
+ for(const c of [76.5,79.1,81.8,84.4,87.1])pane(c,1.13,12.13,14.5)
+ // F: east strip only, as far as the edge of the dark side screen.
+ for(const c of [22.05,24.53,27.46,30.1,32.9,35.54,38.7,41.5]){
+  pane(c,1.1,7.37,11.22,true)
+  pane(c-.38,1.13,11.97,16.24,true)
+  pane(c-.05,1.1,16.93,20.46,true)
+ }
+ const end=33.4
+ for(let i=0;i<10;i++){
+  const width=(end-V)/10
+  pane(V+(i+.5)*width,width-.065,2.68,6.5,true,true)
+ }
+ // Gold-toned trim under the raised face. Parking / doors are not extended.
+ front(W,E,F,5.54,6.7,bronze)
+ side(E,41.1,F,5.54,6.7,bronze)
+ for(let i=0;i<3;i++){
+  const y=5.6+i*.38
+  front(W,E,F+.035,y,y+.26,rib)
+  side(E+.035,41.1,F,y,y+.26,rib)
+ }
+ // Sign proportions from G. The offsets separate colour layers only.
+ front(75.65,87.75,F+.072,14.48,22.36,border)
+ front(75.87,87.52,F+.084,14.72,22.16,shade)
+ for(let i=0;i<17;i++){
+  const y=14.8+i*.43
+  front(75.91,87.48,F+.096,y,y+.225,rib)
+  front(75.91,87.48,F+.10,y,y+.055,bronze)
+ }
+ front(77.85,85.35,F+.113,17.11,20.05,charcoal)
+}
+// END COUNCIL64
+councilFragment64(0)
+const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d')
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rad=Math.PI/180
+function local([x,y,z]){
+ x+=2553.9736;z-=1454.2524
+ return [x*.974691+z*.22355-82.725,z*.974691-x*.22355-36,y-12.65]
+}
+const faces=triangles.map(([p,q,r,m])=>{
+ const a=local(p),b=local(q),c=local(r)
+ const k=Math.abs(a[0]-b[0])+Math.abs(b[0]-c[0])<.0001?.86:
+  Math.abs(a[2]-b[2])+Math.abs(b[2]-c[2])<.0001?1.04:1
+ return [a,b,c,[m>>16,m>>8&255,m&255].map(v=>Math.round(v*k))]
+})
+const presets={front:[0,0],east:[31,-10],side:[63,-2],reset:[14,-7]}
+let yaw=14,pitch=-7,zoom=1,dx=0,dy=0,queued=false,zbuf,pixels
+function schedule(){
+ yaw=clamp(yaw,0,73);pitch=clamp(pitch,-17,12);zoom=clamp(zoom,.8,3)
+ const edge=(zoom-1)*.49
+ dx=zoom>1?clamp(dx,-edge,edge):0;dy=zoom>1?clamp(dy,-edge,edge):0
+ if(!queued){queued=true;requestAnimationFrame(draw)}
+}
+function draw(){
+ queued=false
+ const w=canvas.clientWidth,h=canvas.clientHeight
+ if(!w||!h)return
+ const factor=Math.min(Math.max(1.65,window.devicePixelRatio||1),Math.sqrt(2200000/(w*h)))
+ const W=Math.round(w*factor),H=Math.round(h*factor)
+ if(!pixels||W!==canvas.width||H!==canvas.height){
+  canvas.width=W;canvas.height=H
+  pixels=ctx.createImageData(W,H);zbuf=new Float32Array(W*H)
+ }
+ zbuf.fill(0);pixels.data.fill(0)
+ const ca=Math.cos(yaw*rad),sa=Math.sin(yaw*rad),ct=Math.cos(pitch*rad),st=Math.sin(pitch*rad)
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity
+ function project([u,v,y]){
+  const f=u*sa+v*ca,iz=1/(62-ct*f-st*y)
+  const x=(ca*u-sa*v)*iz,t=(st*f-ct*y)*iz
+  minX=Math.min(minX,x);maxX=Math.max(maxX,x)
+  minY=Math.min(minY,t);maxY=Math.max(maxY,t)
+  return [x,t,iz]
+ }
+ const projected=faces.map(([a,b,c,col])=>[project(a),project(b),project(c),col])
+ const s=.87*zoom*Math.min(W/(maxX-minX),H/(maxY-minY))
+ const x0=W*(.5+dx)-s*(maxX+minX)/2,y0=H*(.5+dy)-s*(maxY+minY)/2
+ // Perspective projection and a reciprocal-depth test in screen space.
+ for(const [A,B,C,col]of projected){
+  const ax=A[0]*s+x0,ay=A[1]*s+y0,bx=B[0]*s+x0,by=B[1]*s+y0,cx=C[0]*s+x0,cy=C[1]*s+y0
+  const l=Math.max(0,Math.floor(Math.min(ax,bx,cx))),r=Math.min(W,Math.ceil(Math.max(ax,bx,cx)))
+  const t=Math.max(0,Math.floor(Math.min(ay,by,cy))),b=Math.min(H,Math.ceil(Math.max(ay,by,cy)))
+  if(l>=r||t>=b)continue
+  const u=bx-ax,v=by-ay,a=cx-ax,e=cy-ay,det=u*e-v*a
+  if(Math.abs(det)<.000001)continue
+  for(let y=t;y<b;y++){
+   const Y=y+.5-ay
+   for(let x=l;x<r;x++){
+    const X=x+.5-ax,i=y*W+x
+    const p=(X*e-Y*a)/det,q=(Y*u-X*v)/det,f=1-p-q
+    if(p<-.000001||q<-.000001||f<-.000001)continue
+    const depth=f*A[2]+p*B[2]+q*C[2]
+    if(zbuf[i]>=depth)continue
+    zbuf[i]=depth
+    const j=i*4
+    pixels.data[j]=col[0];pixels.data[j+1]=col[1];pixels.data[j+2]=col[2];pixels.data[j+3]=255
+   }
+  }
+ }
+ ctx.putImageData(pixels,0,0)
+ // Project each letter onto the same plane as the dark sign backing.
+ // No logo or hidden temporary lettering is added.
+ function signLine(text,center,base,width,height){
+  ctx.save()
+  ctx.font='700 100px "Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif'
+  ctx.fillStyle='#faf9f1'
+  ctx.textAlign='left'
+  ctx.textBaseline='middle'
+  const ko=text==='익산시의회'
+  const chars=Array.from(text),sizes=chars.map(c=>ko?100:Math.max(10,ctx.measureText(c).width))
+  // Letter outlines keep the observed Korean name readable on devices
+  // without a local Korean font. These are plain letters, not a logo.
+  function syllable(c){
+   function line(...points){
+    ctx.beginPath()
+    ctx.moveTo(points[0],points[1])
+    for(let j=2;j<points.length;j+=2)ctx.lineTo(points[j],points[j+1])
+    ctx.stroke()
+   }
+   function circle(x,y,r){
+    ctx.beginPath()
+    ctx.arc(x,y,r,0,Math.PI*2)
+    ctx.stroke()
+   }
+   ctx.lineWidth=10;ctx.strokeStyle='#fffdf5'
+   switch(c){
+    case '익':circle(34,-22,19);line(77,-47,77,4);line(17,14,77,14,77,46);break
+    case '산':line(33,-44,33,-33,27,-17,9,0);line(34,-28,44,-13,60,-3);line(73,-47,73,19);line(73,-18,93,-18);line(25,9,25,39,82,39);break
+    case '시':line(34,-39,34,-15,29,3,17,22,7,32);line(35,-13,41,2,53,19,65,29);line(81,-47,81,45);break
+    case '의':circle(37,-14,23);line(5,28,54,28,70,25);line(81,-47,81,45);break
+    case '회':line(25,-42,49,-42);line(7,-29,67,-29);circle(37,-5,15);line(37,10,37,30);line(6,31,50,31,68,28);line(81,-47,81,45);break
+   }
+  }
+  const k=width/sizes.reduce((a,v)=>a+v,0)
+  let u=center-width/2
+  const pos=(u,h)=>{
+   const [x,y]=project([u-82.725,43.115-36,h-12.65])
+   return [x0+s*x,y0+s*y]
+  }
+  for(let i=0;i<chars.length;i++){
+   const l=sizes[i],x=u+l*k
+   const a=pos(u,base),b=pos(x,base),c=pos(u,base-height)
+   ctx.setTransform((b[0]-a[0])/l,(b[1]-a[1])/l,(c[0]-a[0])/100,(c[1]-a[1])/100,a[0],a[1])
+   if(ko)syllable(chars[i]);else ctx.fillText(chars[i],0,0)
+   u=x
+  }
+  ctx.restore()
+ }
+ signLine('익산시의회',81.6,19.14,6.30,1.17)
+ signLine('Iksan City Council',81.6,17.95,6.68,.80)
+
+ $('zoom').value=Math.round(zoom*100)+'%'
+ $('minus').disabled=zoom<=.8;$('plus').disabled=zoom>=3
+ for(const id of ['front','east','side'])$(id).setAttribute('aria-pressed',String(presets[id][0]===yaw&&presets[id][1]===pitch))
+}
+function preset(id){[yaw,pitch]=presets[id];zoom=1;dx=dy=0;schedule()}
+for(const id of Object.keys(presets))$(id).onclick=()=>preset(id)
+$('minus').onclick=()=>{zoom/=1.25;schedule()}
+$('plus').onclick=()=>{zoom*=1.25;schedule()}
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault()
+ zoom*=Math.exp(-clamp(e.deltaY*(e.deltaMode?16:1),-160,160)*.0018);schedule()
+},{passive:false})
+canvas.onkeydown=e=>{
+ const keys={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,4],ArrowDown:[0,-4]}
+ if(e.key in keys){
+  const [x,y]=keys[e.key]
+  if(e.shiftKey){dx+=x*.012;dy-=y*.015}else{yaw+=x;pitch+=y}
+ }else if(e.key==='+'||e.key==='=')zoom*=1.25
+ else if(e.key==='-')zoom/=1.25
+ else if(e.key==='Home'||e.key==='0')preset('reset')
+ else return
+ e.preventDefault();schedule()
+}
+const touches=new Map()
+function touchState(){
+ const [a,b]=[...touches.values()]
+ return b?[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]:[a[0],a[1],0]
+}
+canvas.onpointerdown=e=>{
+ if(e.button!==0||touches.size>=2)return
+ canvas.setPointerCapture(e.pointerId)
+ touches.set(e.pointerId,[e.clientX,e.clientY])
+}
+canvas.onpointermove=e=>{
+ if(!touches.has(e.pointerId))return
+ const p=touchState()
+ touches.set(e.pointerId,[e.clientX,e.clientY])
+ const q=touchState(),x=(q[0]-p[0])/canvas.clientWidth,y=(q[1]-p[1])/canvas.clientHeight
+ if(touches.size===2||e.shiftKey){
+  dx+=x;dy+=y
+  if(p[2]>2&&q[2]>2)zoom*=q[2]/p[2]
+ }else{yaw-=x*99;pitch+=y*65}
+ schedule()
+}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>touches.delete(e.pointerId)
+window.addEventListener('resize',schedule)
+schedule()
+</script></body></html>

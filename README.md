@@ -1,5 +1,19 @@
 # KRmini
 
+## 미니 코리아 3D 지도
+
+**[미니 코리아 바로가기](https://mini-korea.nearbyclove128.chatgpt.site/)**  
+[https://mini-korea.nearbyclove128.chatgpt.site/](https://mini-korea.nearbyclove128.chatgpt.site/)
+
+[익산](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan) · [속초](https://mini-korea.nearbyclove128.chatgpt.site/maps/sokcho) · [양양](https://mini-korea.nearbyclove128.chatgpt.site/maps/yangyang) · [고성](https://mini-korea.nearbyclove128.chatgpt.site/maps/ganseong) · [인제](https://mini-korea.nearbyclove128.chatgpt.site/maps/inje)
+
+[영랑호](https://mini-korea.nearbyclove128.chatgpt.site/maps/sokcho#yeongnang) · [범바위 벚꽃길](https://mini-korea.nearbyclove128.chatgpt.site/maps/sokcho#beombawi) · [청초호](https://mini-korea.nearbyclove128.chatgpt.site/maps/sokcho#cheongcho) · [속초항](https://mini-korea.nearbyclove128.chatgpt.site/maps/sokcho#sokcho-port) · [유천습지](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan#yucheon-water)
+
+도로와 건물 검토 〔[익산](https://mini-korea.nearbyclove128.chatgpt.site/roads#iksan) · [속초](https://mini-korea.nearbyclove128.chatgpt.site/roads#sokcho)〕  
+[통합 사이트 빌드 및 검토 자료](portal/README.md) · [7판 변경 기록](portal/STUDIES.md)
+
+## 익산 정밀 지도 작업 기록
+
 [마스터 프롬프트 원문](MASTER_PROMPT.md) · 익산시 14개 행정동 전체가 대상입니다. 읍·면은 검수 대상에서 제외합니다. 다음 작업에서도 이 문서의 범위, 자료 확인 기준, 성능 측정 조건과 검수 대장을 먼저 확인합니다.
 
 [현장 대조 보고서](FIELDWORK.md) · [검수 재개 지점](docs/next.md) · [경계](BOUNDARIES.md) · [검수 대장 만들기](LEDGER.md) · [회전 성능](PERFORMANCE.md) · [수면 전후 비교](WATER.md)

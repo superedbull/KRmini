@@ -1,0 +1,112 @@
+"""Build both cities and their architectural walks from the source maps."""
+from importlib import import_module
+# Key, title, camera target in local metres, yaw, pitch, mobile/desktop widths, target height, display time.
+views={
+ 'iksan':[['lotte-mart','롯데마트 익산점',-1048,344,.42,.693,142,178,13,951],
+          ['lotte-front','정면과 무왕로',-1042,364,.064,.641,92,119,13,908],
+          ['iksan-station','익산역',-3561,2418,-.98,.51,152,200,11,660],
+          ['madong-church','마동교회',-2154,1870,.27,.426,55,79,13.2,933],
+          ['yucheon-water','유천습지',-962,3776,.34,.73,270,446,6,864],
+          ['sudo-park','수도산공원',-931,3290,-.44,.84,586,786,19,770]],
+ 'sokcho':[['sokcho-beach','속초해변',1633,475,2.782,.50,220,287,13,573],
+           ['sokcho-eye','속초아이',1567,454,-.475,.473,95,147,30,543],
+           ['sokcho-geumgang','금강대교',744,-1069,-1.05,.47,206,260,19,560],
+           ['sokcho-seorak','설악대교',771,-617,1.16,.45,175,232,19,950],
+           ['yeongnang','영랑호',-495,-2460,-.18,.94,1530,2320,4,870],
+           ['beombawi','범바위 벚꽃길',-810,-2164,-.26,.66,232,321,4,772],
+           ['cheongcho','청초호',269,-152,.22,.86,1250,1770,6,870],
+           ['sokcho-port','속초항',1176,-1228,.67,.96,925,1250,6,870]]}
+
+def adapt(name,src,engine):
+ if name not in views:return src,engine
+ import json
+ presets=json.dumps(views[name],ensure_ascii=False)
+ # Keep these separate from the home camera, location hashes and the app's clock controls.
+ focus="""const focusSpots=PRESETS
+let priorLand,returnToSpot=false
+function leaveScene(){
+ document.body.classList.remove('detail-study')
+ if(priorLand!==undefined){
+  showLand=priorLand;setSwitch('landToggle',showLand);priorLand=undefined
+ }
+}
+function focusScene(p,setLight){
+ const firstScene=priorLand===undefined
+ if(firstScene)priorLand=showLand
+ document.body.classList.add('detail-study')
+ const [key,title,x,z,a,e,phone,wide,lift,minute]=p
+ returnToSpot=false;exitMode();closeMenu();closePanel();stopRotate()
+ $('roadStep').hidden=true;$('hops').hidden=true
+ activeTown='';query.value=categoryEl.value='';showShops=false;showLand=false
+ setSwitch('landToggle',false);setSwitch('shopToggle',false)
+ overview=false;move=null;filter();window.cityUI.select('')
+ if((key==='sokcho-beach'||key==='sokcho-eye')&&firstScene&&setLight&&season===0)$('season-1')?.click()
+ if(key==='beombawi'&&setLight&&season!==0)$('season-0')?.click()
+ if(setLight){sunPos=minute;timeSet(minute)}
+ cam={x,z,a,e,k:min(width/(off()?phone:wide),heightPx/(off()?phone*1.17:wide*.72)),lift,px:0,py:0}
+ limit()
+ if(key==='lotte-front'||key==='sokcho-eye'){
+  const mart=key==='lotte-front'
+  const [X,Z,H,A,E]=mart?[-1073.1,400.5,8.55,.731,-.182]:[1551,351,34,2.915,.083]
+  const F=mart?min(.793*width,.752*heightPx):min(1.055*width,.826*heightPx)
+  enterMode('drone')
+  Object.assign(eye,{x:X,z:Z,y:altitude(X,Z)+H,agl:H,a:A,e:E,zoom:F/max(.57*width,.84*heightPx)})
+  returnToSpot=true;tick(0)
+ }
+ prepareCamera();layoutStamp='';dirty=true
+}
+function studyMenu(){
+ const el=document.createElement('div')
+ el.className='study-buttons'
+ for(const p of focusSpots){
+  let b=document.createElement('button')
+  b.textContent=p[1];b.onclick=()=>focusScene(p,true)
+  el.append(b)
+ }
+RIDGE_BUTTON
+ const review=document.createElement('button')
+ review.textContent='도로·건물 검토'
+ review.style.gridColumn='1/-1'
+ review.onclick=()=>location.assign('../roads.html#'+document.body.dataset.place)
+ el.append(review)
+ $('visit-options').after(el)
+}
+studyMenu()
+function openingView(){
+ const key=location.hash.slice(1)
+ const preset=focusSpots.find(p=>p[0]===key)
+ if(preset){focusScene(preset,true);return}""".replace('PRESETS',presets)
+ focus=focus.replace('RIDGE_BUTTON',"""const ridge=document.createElement('button')
+ ridge.textContent='설악산 조망'
+ ridge.style.gridColumn='1/-1'
+ ridge.onclick=()=>visitSeorak()
+ el.append(ridge)""" if name=='sokcho' else '')
+ anchor="function openingView(){\n const key=location.hash.slice(1)"
+ assert engine.count(anchor)==1
+ engine=engine.replace(anchor,focus)
+ # Back or removing the hash must restore the map even from a drone view.
+ anchor="if(!key&&!testing){\n  overview=true"
+ assert engine.count(anchor)==1
+ engine=engine.replace(anchor,"""if(!key&&!testing){
+  if(eye||touring||priorLand!==undefined||document.body.classList.contains('detail-study')){
+   exitMode();leaveScene();closeMenu();closePanel()
+   $('hops').hidden=true;$('roadStep').hidden=true;walkTag=''
+  }
+  overview=true""")
+ anchor="$('return').onclick=()=>{$('hops').hidden=true;walkTag='';exitMode()}"
+ assert engine.count(anchor)==1
+ engine=engine.replace(anchor,"""$('return').onclick=()=>{
+  $('hops').hidden=true;walkTag=''
+  const local=returnToSpot
+  exitMode()
+  if(local)focusScene(focusSpots[0],false)
+ }""")
+ engine=engine.replace("function exitMode(){","function exitMode(){\n returnToSpot=false")
+ engine=engine.replace("function resetTowns(town=''){","function resetTowns(town=''){\n leaveScene()")
+ engine=engine.replace('dpr=min(devicePixelRatio||1,gl?3:1.65','dpr=min(max(devicePixelRatio||1,!gl&&width<=700&&heightPx<=940?1.36:1),gl?3:1.65')
+ engine=engine.replace("showLand=!showLand;setSwitch","priorLand=undefined;showLand=!showLand;setSwitch")
+ local=('mart_detail',) if name=='iksan' else ('beach_detail','shore_detail','cpu_sea','summer')
+ features=('iksan_landmarks','greenway') if name=='iksan' else ('ridge','coast_city','lake_gpu','lake_cpu','yeongnang')
+ for module in local+('materials','cpu','lens','district','handset')+features+('clearance','bench'):
+  engine=import_module('detail.'+module).transform(engine)
+ return src,engine

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b211b">
+<title>미니 코리아</title>
+<meta name="description" content="익산, 속초, 양양, 고성, 인제. 지역별 3D 지도.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" as="image" href="assets/forest.webp">
+<link rel="preload" href="assets/serif.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/journey.css">
+<link rel="stylesheet" href="assets/gallery.css">
+<script src="assets/journey.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <div class="signature"><img src="assets/mark.svg" width="32" height="40" alt="">Mini Korea</div>
+  <nav aria-label="화면 설정">
+    <button id="tips" class="round" aria-haspopup="dialog" aria-label="지도 사용법" title="지도 사용법"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M9.2 9a2.85 2.85 0 0 1 5.7.2c0 2.6-2.9 2.2-2.9 4.4m0 3v.1" stroke-width="1.85"/></svg></button>
+    <button id="expand" class="round" hidden aria-label="전체 화면" title="전체 화면"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+  </nav>
+</header>
+<main class="gallery">
+  <div class="intro">
+    <h1><i aria-hidden="true"></i>도시 선택<i aria-hidden="true"></i></h1>
+
+  </div>
+  <nav class="cities" aria-label="도시 선택">
+    <a href="maps/iksan.html" data-map="iksan"><img src="assets/iksan-sm.webp" alt="벚꽃과 미륵사지 서탑을 담은 유리병" width="540" height="810"><span>익산<small lang="en">Iksan</small></span></a>
+    <a href="maps/sokcho.html" data-map="sokcho"><img src="assets/sokcho-sm.webp" alt="설악산과 바닷가 대관람차를 담은 유리병" width="540" height="810"><span>속초<small lang="en">Sokcho</small></span></a>
+    <a href="maps/yangyang.html" data-map="yangyang"><img src="assets/yangyang-sm.webp" alt="해안 절벽의 정자와 모래사장을 담은 유리병" width="540" height="810"><span>양양<small lang="en">Yangyang</small></span></a>
+    <a href="maps/ganseong.html" data-map="ganseong"><img src="assets/goseong-sm.webp" alt="호수와 항구 마을을 담은 유리병" width="540" height="810"><span>고성<small lang="en">Goseong</small></span></a>
+    <a href="maps/inje.html" data-map="inje"><img src="assets/inje-sm.webp" alt="단풍 든 산과 계곡을 잇는 다리를 담은 유리병" width="540" height="810"><span>인제<small lang="en">Inje</small></span></a>
+  </nav>
+  <button id="mk-switch" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24"><path d="m2.5 5.5 6-2.5 7 2.5 6-2.5v15.5l-6 2.5-7-2.5-6 2.5zM8.5 3v15.5m7-13V21"/></svg>
+    전체 지도 보기
+  </button>
+</main>
+<dialog id="mk-guide" class="mk-panel" aria-labelledby="guide-title">
+ <div class="mk-top"><h2 id="guide-title">지도 사용법</h2><button class="mk-close" aria-label="닫기"></button></div>
+ <section><h3>휴대폰</h3><p>한 손가락으로 지도를 밀어 이동하세요. 두 손가락을 벌리면 확대되고, 오므리면 축소돼요. 두 손가락을 비틀면 지도가 회전하고 함께 위아래로 밀면 시야가 기울어요.</p></section>
+ <section><h3>컴퓨터</h3><p>마우스로 끌어 이동하고 휠로 확대하거나 축소하세요. 오른쪽 버튼을 누른 채 끌면 방향과 기울기를 바꿀 수 있어요.</p></section>
+ <section><h3>다른 도시로 이동</h3><p>지도 왼쪽 위의 도시 이름을 누르면 도시와 세부 지역을 바꿀 수 있어요. 산책 중에는 먼저 지도로 돌아와 주세요.</p></section>
+ <p class="note">표지 이미지는 지역의 특징을 재구성한 미니어처입니다.</p>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Public build from the KRmini repository. Run as sh portal/build.sh.
+set -eu
+here=$(CDPATH='' cd "$(dirname "$0")" && pwd)
+cd "$here/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+unset VWORLD_API_KEY
+mkdir -p "$tmp/iksan" "$tmp/gangwon"
+for name in ground.webp cityhall-front.html cityhall-council.html iksan-32.png iksan.svg iksan-touch.png favicon.ico; do
+  cp "$here/inputs/$name" "$tmp/iksan/"
+done
+gzip -dc "$here/inputs/iksan95.html.gz" > "$tmp/iksan/index.html"
+for region in sokcho yangyang hajodae ganseong geojin inje yongdae; do
+  node sokcho/build.cjs "$region" "$tmp/gangwon/$region.html"
+done
+cd "$here"
+python3 -B assemble.py "$tmp/iksan" "$tmp/gangwon"
+for js in dist/assets/*.js dist/maps/*.js; do node --check "$js"; done
+node tests/district.cjs
+node tests/lens.cjs
+sh audit/regenerate.sh
+node tests/roads.cjs
