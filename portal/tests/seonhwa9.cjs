@@ -1,5 +1,6 @@
 // Run with node tests/seonhwa9.cjs after assembling the Iksan map.
 const plan = require('../detail/iksan12.json')
+const seonhwa23=require('../detail/extra18.json').paths[1450]
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const extensions=require('../detail/iksan13.json').extends
@@ -129,7 +130,10 @@ for(const [id,neighbors] of [
       'gap between R'+id+' and R'+other)
     if(!edited.includes(other)){
       const r=roads.get(other),source=D.roads[other]
-      assert.deepEqual(r.a,source[2],'unrelated road R'+other)
+      if(other===1450){
+        assert.deepEqual(source[2],seonhwa23.before,'original Seonhwa-ro 23-gil')
+        assert.deepEqual(r.a,seonhwa23.after,'edition 17 Seonhwa-ro 23-gil')
+      }else assert.deepEqual(r.a,source[2],'unrelated road R'+other)
       assert(!r.profile)
       assert.equal(r.w,widthOf(...source))
       assert.equal(r.name,source[1])
@@ -140,7 +144,7 @@ for(const [id,neighbors] of [
 // Some unchanged roads share the actual source array. Compare with the last
 // release, too, so an accidental in-place edit cannot pass both comparisons.
 const nearby=[1450,1451,1452,1453,1455,1456,1623,1644,1704,2009,2019,2292,2295,2296]
-const snapshot=nearby.map(id=>{const {name,a,w}=roads.get(id);return [id,name,a,w]})
+const snapshot=nearby.map(id=>{const {name,a,w}=roads.get(id);return [id,name,id===1450?D.roads[id][2]:a,w]})
 assert.equal(require('node:zlib').crc32(JSON.stringify(snapshot)),3789002480,'nearby roads changed')
 
 // Screen the whole road, including line crossings between widely spaced

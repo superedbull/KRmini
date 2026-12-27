@@ -11,8 +11,8 @@ if (!process.argv[2]) {
 const restoreLots = process.argv[2] === 'original'
 const heldIds = new Set(JSON.parse(fs.readFileSync(__dirname+'/../audit/iksan.holds')).map(row=>row[0]))
 assert.equal(heldIds.size, 56)
-assert.ok(!heldIds.has(20127) && !heldIds.has(27871))
-for(const i of [31160,31162,19014])assert(heldIds.has(i))
+assert.ok(!heldIds.has(20127) && !heldIds.has(27871) && !heldIds.has(34169))
+for(const i of [31160,31162,19014,30822,30832])assert(heldIds.has(i))
 const roads13 = require('../detail/iksan13.json')
 const roads12 = require('../detail/iksan12.json')
 const reviewedRoads9 = require('../detail/iksan9.json')
@@ -170,9 +170,9 @@ const checks = String.raw`
   const visible = new Set(registry.map(p=>p.b))
   const stops = new Set(frontageRuns.flat().map(([i])=>i))
   const rows = facadeRows.filter(r=>heldIds.has(r.i))
-  // Four lots have two facades and B34492 has none in the original map.
+  // Some lots have two facades and B34492 has none in the original map.
   // A global count would miss one extra facade masking another that vanished.
-  const multiple=new Set([19014,31160,25565,26210,26239,26243,32103])
+  const multiple=new Set([19014,31160,25565,26210,26239,26243,32103,30822])
   for (const i of heldIds) {
     const expected=!restoreLots||i===34492 ? 0 : multiple.has(i) ? 2 : 1
     assert.equal(rows.filter(r=>r.i===i).length,expected,'facade B'+i)

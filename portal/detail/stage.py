@@ -24,6 +24,10 @@ views={
           ['jungang-alley','중앙동 골목',-3428,2430,.3,1.17,116,171,4,850],
           ['muwang4','무왕로4길',-2565,-177,.27,1.17,122,180,4,818],
           ['iksan64','익산대로64길',-2861,-75,.16,1.21,120,203,5,816],
+          ['hanaro-rise','하나로3길',-1200,3438,-.78,.68,164,231,3.0,766],
+          ['dongcheon-bridge','동천로 제방',-1212,3622,.52,.74,217,316,4.3,774],
+          ['gyemun','계문길',-4390,-1254,.23,1.1,182,254,2.9,765],
+          ['jungang29','중앙로29길',-1534,2822,.17,1.19,136,200,1.2,770],
           ['busong-library','부송도서관',695,-144,-.014,.81,107,156,4.8,793],
           ['library-front','부송도서관 정문',692.85,-159.3,-.065,.295,63,76,6.1,726],
           ['boseok-walk','보석로 산책길',-1465,2134,1.07,.81,76,103,1.5,795],
@@ -142,5 +146,7 @@ function openingView(){
  for module in local+('materials','cpu','lens','district','handset')+features+('clearance','bench'):
   engine=import_module('detail.'+module).transform(engine)
  if name=='iksan':src=import_module('detail.terrain13').attribution(src)
- if name=='iksan':engine=import_module('detail.memory14').transform(engine)
+ if name=='iksan':
+  for module in ('gyemun17','hanaro17','east17','extra18','slope18','memory14'):
+   engine=import_module('detail.'+module).transform(engine)
  return src,engine

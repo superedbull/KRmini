@@ -38,6 +38,20 @@ node tests/library16.cjs --cpu
 node tests/madong_grade16.cjs
 node tests/madong_grade16.cjs --cpu
 python3 -B tests/songman16.py
+python3 -B tests/gyemun17.py
+node tests/hanaro17.cjs
+node tests/hanaro17.cjs --cpu
+node tests/hanaro17.cjs --original
+node tests/east17.cjs
+node tests/east17.cjs --cpu
+python3 -B tests/east17.py
+node tests/extra18.cjs
+node tests/extra18.cjs --cpu
+python3 -B tests/extra18.py
+node tests/slope18.cjs
+node tests/slope18.cjs --cpu
+node tests/integration17.cjs
+node tests/integration17.cjs --cpu
 node tests/memory14.cjs
 node tests/dongsan.cjs
 node tests/dongsan.cjs --cpu

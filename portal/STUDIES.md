@@ -140,3 +140,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [부송도서관과 도로](audit/iksan16.md) · [건물 기초 주변 지면](audit/terrace16.md) · [보석로 경사](audit/r186.md) · [부송도서관 정문](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=16#library-front)
 
 기초와 지표의 높이를 6곳에서 보완했다. 송학동·마동·인화동의 도로를 맞추고 두 건물을 다시 표시했다. 8판 중심선 관통 후보 450쌍 중 139쌍을 검토했고 311쌍이 남았다.
+
+## 2026-12-28 익산 17판
+
+[도로와 지면 검토 기록](audit/iksan17.md) · [하나로3길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=17#hanaro-rise) · [동천로 제방](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=17#dongcheon-bridge) · [계문길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=17#gyemun) · [중앙로29길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?v=17#jungang29)
+
+하나로3길과 동천로 주변 지면을 보완했다. 일반 지상 차도에서 5m 최대 경사가 15%를 넘는 후보가 6개에서 1개로 줄었다. 8판 중심선 관통 후보 450쌍 중 164쌍을 검토했다. 130쌍은 형상을 수정했고 33쌍은 별도 근거를 확인했다. 금강동 한 쌍은 판단을 보류했고 286쌍은 미검토 상태다.

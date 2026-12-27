@@ -191,6 +191,14 @@ def run(city,src,target,*scope):
                 [data['buildings'][i][j] for j in (0,1,2,3,5,7,8,13,14,15,16)]!=sig):
                 raise ValueError('Recheck Yucheon road survey B'+key)
             held.add(i)
+        # Trees and the revised road corridor supersede the former 2010
+        # outlines. Keep both in this audit and in the original-lot view.
+        for key, sig in json.loads(Path(__file__).with_name('iksan17-hanaro.json').read_text()).items():
+            i=int(key)
+            if (i not in walls or i in protected or
+                [data['buildings'][i][j] for j in (0,1,2,3,5,7,8,13,14,15,16)]!=sig):
+                raise ValueError('Recheck Hanaro 3-gil survey B'+key)
+            held.add(i)
     for group in ['roads','extras','supplement']:
         for r in data[group]:
             road=('R' if isinstance(r['id'],int) else '')+str(r['id'])
