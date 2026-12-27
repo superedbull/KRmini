@@ -20,6 +20,8 @@ for js in dist/assets/*.js dist/maps/*.js; do node --check "$js"; done
 node tests/district.cjs
 node tests/lens.cjs
 node tests/iksan-holds.cjs
+node tests/mohyeon-paint.cjs
+python3 -B tests/wku.py
 python3 -B tests/iksan-progress.py
 sh audit/regenerate.sh
 node tests/roads.cjs

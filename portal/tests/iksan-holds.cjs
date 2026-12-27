@@ -10,8 +10,9 @@ if (!process.argv[2]) {
 }
 const restoreLots = process.argv[2] === 'original'
 const heldIds = new Set(JSON.parse(fs.readFileSync(__dirname+'/../audit/iksan.holds')).map(row=>row[0]))
-assert.equal(heldIds.size, 36)
+assert.equal(heldIds.size, 37)
 const reviewedRoads9 = require('../detail/iksan9.json')
+const moh10 = require('../detail/iksan10.json')
 const reviewed = require('../detail/iksan8.json')
 const engine = fs.readFileSync(__dirname+'/../dist/maps/iksan.js','utf8')
 const end = engine.lastIndexOf('})();')
@@ -50,7 +51,7 @@ const checks = String.raw`
   assert(stalls9.length>0 && stalls9.length<56,'parking clearance')
   console.log('east parking stalls',stalls9.length)
   const roads8=new Map(paintedRoads52.map(r=>[r.id,r]))
-  for(const [id,p] of Object.entries({...reviewed.paths,...reviewedRoads9})){
+  for(const [id,p] of Object.entries({...reviewed.paths,...reviewedRoads9,...moh10.paths})){
     const r=roads8.get(+id)
     assert.deepEqual(D.roads[id][2],p.before)
     assert.deepEqual(r.a,p.after)
@@ -81,9 +82,43 @@ const checks = String.raw`
       assert(!(key==='trees'?hitsLot(x,z,.15):vehicleClips(x,z,pt[2]+(key==='bays'?PI/2:0),false,false)))
     }
   }
+  // Both rotated grid crossings and both arterial ends must still meet.
+  // An endpoint may lie between vertices on the unchanged target road.
+  const joins10 = [
+    [1701,[1705,2246,2246,2018,2256,1699,1695]],
+    [2250,[2246,2246,2018]], [2247,[2018,1699]], [2256,[1701,1715]]
+  ]
+  for(const [id,joins] of joins10){
+    const a=roads8.get(id).a
+    assert.equal(a.length,joins.length*2)
+    joins.forEach((target,n)=>{
+      const d=axisDistance8(a[2*n],a[2*n+1],roads8.get(target))
+      assert(d<.001,'R'+id+' joint '+n+' to R'+target+' gap '+d)
+    })
+  }
+  const loop10=roads8.get(2246).a
+  assert.deepEqual(loop10.slice(0,2),loop10.slice(-2))
+  for(const [id,source] of Object.entries(moh10.routes)){
+    const [points,limits]=moh10.guides[id]
+    assert.deepEqual(ST.routes[id],source)
+    assert.equal(limits.length,points.length/2-1)
+    assert.equal(routes[id].a.length,limits.length)
+    assert(limits.every(v=>v===1.17))
+    routes[id].a.forEach((s,n)=>{
+      assert.equal(s.bound,limits[n])
+      assert.deepEqual([s.x,s.z],points.slice(2*n,2*n+2))
+      assert(hypot(s.x+s.l*s.dx-points[2*n+2],s.z+s.l*s.dz-points[2*n+3])<.001)
+      // Check both the lateral offset and the heading just across a joint.
+      if(n)for(const side of [-1.35,1.35]){
+        const [x,z,a]=along(routes[id],s.s-.001,side,true)
+        const [X,Z,A]=along(routes[id],s.s+.001,side,true)
+        assert(hypot(x-X,z-Z)<.01 && cos(a-A)>.9999,'V'+id+' kink '+n)
+      }
+    })
+  }
   // Use the low-detail car rectangle in both directions, including the
   // outer corners that previously swung off the road at tight turns.
-  for(const [id,rid] of [[767,2750],[819,2912]]){
+  for(const [id,rid] of [[767,2750],[819,2912],[400,1699],[545,2018]]){
     const route=routes[id],surface=roads8.get(rid)
     for(const side of [-1.35,1.35])for(let i=0;i<=ceil(route.len*10);i++){
       const s=min(i/10,route.len),[x,z,a,blocked]=along(route,s,side,true)
@@ -121,7 +156,7 @@ const checks = String.raw`
   const visible = new Set(registry.map(p=>p.b))
   const stops = new Set(frontageRuns.flat().map(([i])=>i))
   const rows = facadeRows.filter(r=>heldIds.has(r.i))
-  assert.equal(rows.length,restoreLots ? 36 : 0)
+  assert.equal(rows.length,restoreLots ? heldIds.size : 0)
   for (const i of heldIds) {
     const b=D.buildings[i], x=b[2], z=b[3]
     assert(!oldFootprints.has(b), 'Audit must keep original B'+i)

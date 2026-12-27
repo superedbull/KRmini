@@ -154,6 +154,14 @@ def run(city,src,target,*scope):
             b[16]!='2010-01-28' or 32103 in protected or 32103 not in walls):
             raise ValueError('Recheck the Songhak-dong garden footprint')
         held.add(32103)
+        # The former single-storey survey polygon is now in the middle
+        # of the open intersection at Seonhwa-ro 3-gil, see iksan10.md.
+        b=data['buildings'][26535]
+        if ([b[j] for j in (0,1,2,3,5,7,14,15,16)] !=
+            ['yes','',-4077.22,1072.19,1,0,'모현동1가 544-5','','2010-01-28'] or
+            26535 in protected or 26535 not in walls):
+            raise ValueError('Recheck the Mohyeon-dong junction footprint')
+        held.add(26535)
         # Cross-checked against the current campus layout. Keep all the old
         # survey shapes in this report, including the former greenhouses.
         historic = json.loads(Path(__file__).with_name('iksan-koat.json').read_text())
