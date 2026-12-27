@@ -24,6 +24,10 @@ views={
           ['jungang-alley','중앙동 골목',-3428,2430,.3,1.17,116,171,4,850],
           ['muwang4','무왕로4길',-2565,-177,.27,1.17,122,180,4,818],
           ['iksan64','익산대로64길',-2861,-75,.16,1.21,120,203,5,816],
+          ['hakgon','학곤로12길',-4014.5,2654,-.31,.87,89,131,1.1,840],
+          ['iksan-alley','익산대로1길',-3655,2796,.32,.98,85,131,1.25,780],
+          ['changin-front','창인동 익산대로',-3614.24,2816.84,-1.31,.452,26,32,3.5,605],
+          ['imoksang','이목상길',-4498,4764,-.11,1.08,139,207,2.1,812],
           ['dongseo25','동서로25길',-2515,902,-.34,.516,65,91,3.2,934],
           ['dongcheon-ro','동천로 수변',-1835,3811,.34,.71,93,132,2.8,815],
           ['won-gate','원불교 익산성지 정문',-2960.31,-967.98,-.987,.37,28,37,4.3,645],
@@ -128,7 +132,7 @@ function openingView(){
  engine=engine.replace('dpr=min(devicePixelRatio||1,gl?3:1.65','dpr=min(max(devicePixelRatio||1,!gl&&width<=700&&heightPx<=940?1.36:1),gl?3:1.65')
  engine=engine.replace("showLand=!showLand;setSwitch","priorLand=undefined;showLand=!showLand;setSwitch")
  local=('mart_detail',) if name=='iksan' else ('beach_detail','shore_detail','cpu_sea','summer')
- features=('iksan_landmarks','greenway','iksan_roads','namjung','jungang','jungang_paint','terminal','iksan_paint','koat_campus','koat_labs','koat_ground','wku_museum','mohyeon_paint','gunik_paint','sindong_ground','seonhwa_paint','bukil','pyeongdong_paint','baesan_wood','contact13','terrain13','pal13','bridge13','landing13','dongcheon_axis','gate14') if name=='iksan' else ('ridge','coast_city','lake_gpu','lake_cpu','yeongnang')
+ features=('iksan_landmarks','greenway','iksan_roads','namjung','jungang','jungang_paint','terminal','iksan_paint','koat_campus','koat_labs','koat_ground','wku_museum','mohyeon_paint','gunik_paint','sindong_ground','seonhwa_paint','bukil','pyeongdong_paint','baesan_wood','contact13','terrain13','pal13','bridge13','landing13','dongcheon_axis','gate14','hakgon15','pyeong15','block15','slope15','shop15') if name=='iksan' else ('ridge','coast_city','lake_gpu','lake_cpu','yeongnang')
  for module in local+('materials','cpu','lens','district','handset')+features+('clearance','bench'):
   engine=import_module('detail.'+module).transform(engine)
  if name=='iksan':src=import_module('detail.terrain13').attribution(src)
