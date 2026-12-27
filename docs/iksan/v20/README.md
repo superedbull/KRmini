@@ -6,7 +6,7 @@
 
 ![익산 행정동 경계와 20판 지도 안팎의 면적 비교](coverage.svg)
 
-[도로 450쌍](roads.md) · [남은 110쌍](followup.md) · [아파트와 자연환경](places.md)
+[추가 지형 격자](extension.md) · [도로 450쌍](roads.md) · [남은 110쌍](followup.md) · [아파트와 자연환경](places.md)
 
 ## 동별 범위
 

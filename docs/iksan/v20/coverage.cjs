@@ -126,14 +126,18 @@ function coverage(bytes, geo) {
   return {districts, inside, outside, whole, x, z, A, H, labels}
 }
 
-const { districts, inside, outside, whole } = coverage(bytes, geo)
+const field = coverage(bytes, geo)
+const { districts, inside, outside, whole } = field
 const canonical = [1947142,22528,95035,860,94175,83735107,48618508]
 const values = [whole.full,whole.mixed,whole.original,inside.original,outside.original,
   Math.round(inside.area),Math.round(inside.covered)]
 if (values.some((v,i) => v !== canonical[i])) throw Error('Check terrain coverage changes against the v20 inputs')
-console.table(districts.map(r => ({
-  district:r.name, full:r.full, mixed:r.mixed, original:r.original,
-  km2:+(r.area/1e6).toFixed(4), shownKm2:+(r.covered/1e6).toFixed(4),
-  shownPercent:+(100*r.covered/r.area).toFixed(2)
-})))
-console.log({ inside, outside, whole })
+module.exports = { geo, field }
+if (require.main === module) {
+  console.table(districts.map(r => ({
+    district:r.name, full:r.full, mixed:r.mixed, original:r.original,
+    km2:+(r.area/1e6).toFixed(4), shownKm2:+(r.covered/1e6).toFixed(4),
+    shownPercent:+(100*r.covered/r.area).toFixed(2)
+  })))
+  console.log({ inside, outside, whole })
+}
