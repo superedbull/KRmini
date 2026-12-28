@@ -18,7 +18,9 @@ const seonhwa28=[31655,31657,31662,32288,32291]
 const seonhwa35=[31596,31597,31598,31599,31600]
 for(const id of seonhwa35)assert(heldIds.has(id))
 assert(heldIds.has(20277))
-assert.equal(heldIds.size,1+seonhwa35.length+53+3+railIds.length+mohyeonIds.length+seonhwa28.length+1)
+const shared37={4159:4158,10050:10049,19903:19902,26540:26541,35878:35877}
+for(const i of Object.keys(shared37))assert(heldIds.has(+i))
+assert.equal(heldIds.size,5+1+seonhwa35.length+53+3+railIds.length+mohyeonIds.length+seonhwa28.length+1)
 assert(heldIds.has(31586))
 for(const id of seonhwa28)assert(heldIds.has(id))
 for(const id of mohyeonIds)assert(heldIds.has(id))
@@ -210,7 +212,7 @@ const checks = String.raw`
   const rows = facadeRows.filter(r=>heldIds.has(r.i))
   // Some lots have two facades and B34492 has none in the original map.
   // A global count would miss one extra facade masking another that vanished.
-  const multiple=new Set([19014,31160,25565,26210,26239,26243,32103,30822,32288,32291,31598])
+  const multiple=new Set([19014,31160,25565,26210,26239,26243,32103,30822,32288,32291,31598,26540])
   for (const i of heldIds) {
     const expected=!restoreLots||i===34492 ? 0 : multiple.has(i) ? 2 : 1
     assert.equal(rows.filter(r=>r.i===i).length,expected,'facade B'+i)
@@ -223,14 +225,21 @@ const checks = String.raw`
     // Replaced lots can share their old center with a new model or D.
     const lotCells=occupiedLots.get(Math.floor(x/32)*1024+Math.floor(z/32))||[]
     assert.equal(lotCells.some(lot=>lot.v===b[8]),restoreLots,'collision shape B'+i)
-    if(i===20277){
+    if(shared37[i]){
+      assert(hitsLot(x,z,.5),'retained host B'+shared37[i])
+      if(!restoreLots)assert(lotCells.some(o=>o.v===D.buildings[shared37[i]][8]))
+    }else if(i===20277){
       assert(hitsLot(x,z,.5),'one shared 76-14 kitchen remains')
       if(!restoreLots)assert(lotCells.some(o=>o.v===D.buildings[20276][8]))
     }else if(!koatRegistry9[i]||restoreLots)assert.equal(hitsLot(x,z,.5),restoreLots,'collision B'+i)
     cam={x,z,a:0,e:1.55,k:calcScale(64),px:0,py:0,lift:0}
     prepareCamera()
     const [px,py]=project(x,roofs[i],z)
-    if(i===20277){
+    if(shared37[i]){
+      const owner=buildingAt(px,py)
+      if(restoreLots)assert([shared37[i],i].includes(owner))
+      else assert.equal(owner,shared37[i])
+    }else if(i===20277){
       const owner=buildingAt(px,py)
       if(restoreLots)assert([20276,20277].includes(owner))
       else assert.equal(owner,20276)

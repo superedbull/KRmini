@@ -52,13 +52,22 @@ eval(engine.slice(0,end)+`
   assert.equal(r.d.length,r.width.length+1)
   assert.equal(r.d.length*2,r.a.length)
   assert.equal(r.roads.length,r.width.length)
-  for(const t of r.pool){
+ }
+ // Route 31 now reuses two vehicles on longer runs. Check the complete
+ // source timetable on the source route, then every actual dispatch on
+ // its own clock, including replacements and both terminal approaches.
+ const active=[...byNumber25.values()].flat()
+ assert.deepEqual(lines25.flatMap(r=>r.pool.filter(t=>t.r!==r).map(t=>[r.no,t.id])),[['31',85078],['31',85079]])
+ for(const r of active)for(const t of r.pool)assert(t.r===r&&liveFleet25.includes(t))
+ for(const r of new Set([...lines25,...active])){
+  const pool=r.pool.map(t=>t.r===r?t:{...t,r,path:{...t.path}})
+  for(const t of pool){
    const phase=t.seq*gap25+r.phase
    assert(busPose25(t,1-phase))
    assert([t.x,t.y,t.z,t.a].every(Number.isFinite))
   }
   for(const leg of r.clock){
-   const t=r.pool[0]
+   const t=pool[0]
    assert(busPose25(t,leg.arrive+1-r.phase))
    assert(t.stopped&&t.next===leg.next)
    assert(Math.abs(t.s-leg.to)<.001)

@@ -12,7 +12,6 @@ geometry = (audit/'geometry.cjs').read_text()
 source = "__dirname+'/../dist/maps/'+cityName+'.js'"
 location = "location={hash:'',search:''}"
 assert geometry.count(source)==geometry.count(location)==1
-geometry = geometry.replace(source,json.dumps(str(engine)))
 plan=json.loads((root/'detail/mohyeon19.json').read_text())
 expected = {
     1457:[25028, 25030, 25034, 25051, 25055, 25056, 25068, 25069, 25072, 25225, 25237, 25245, 25246, 25259, 25261, 26836],
@@ -40,6 +39,11 @@ def screen(tmp, enabled):
                    check=True,stdout=subprocess.DEVNULL)
     return json.loads(shapes.read_text()),json.loads((tmp/'map.json').read_text())
 with tempfile.TemporaryDirectory() as out:
+    # Read the same build in both modes, even if a concurrent rebuild moves
+    # another road while the first GEOS pass is in progress.
+    snapshot=Path(out)/'engine.js'
+    snapshot.write_bytes(engine.read_bytes())
+    geometry=geometry.replace(source,json.dumps(str(snapshot)))
     unchanged,old=screen(Path(out), False)
     updated,new=screen(Path(out), True)
 for key in unchanged:

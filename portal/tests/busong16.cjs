@@ -39,7 +39,11 @@ function verifyLibrary16(){
  const view=id=>paintedRoads52.find(q=>q.id===id),road=[559,560,561].map(view)
  for(const [id,h]of [[537,1691974052],[558,1275825796],[559,2398639658],[560,944496693],[561,1411238381]]){
   assert.equal(hashText(JSON.stringify(D.roads[id][2])),h,'survey R'+id)
-  assert.deepEqual(view(id).a,fineRoads.find(t=>t.id===id).a,'zoom levels R'+id)
+  // The R537 extension north of the library is drawn in the pavement layer.
+  const base=fineRoads.find(t=>t.id===id).a
+  const expected=id===537?[553.19,-537.74,588.42,-319.44,...base]:base
+  assert.deepEqual(view(id).a,expected,'pavement and library approach R'+id)
+  if(id===537)assert.deepEqual(view(id).profile.slice(0,6),[553.19,-537.74,13.2,588.42,-319.44,13.2])
   if(id>=559)assert.notDeepEqual(view(id).a,D.roads[id][2])
  }
  assert.deepEqual(road[0].a.slice(0,2),view(558).a.slice(2,4))

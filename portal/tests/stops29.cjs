@@ -100,11 +100,11 @@ function verify(){
    .map(k=>'"'+String(k).replaceAll('"','""')+'"').join(','))
  }
  assert.deepEqual(before,liveFleet25.map(v=>[v.id,v.r.phase,v.delay26]))
- assert.equal(visitTotal,4538)
- assert.equal(departures,4273);assert.equal(misaligned,17)
+ assert.equal(visitTotal,4540)
+ assert.equal(departures,4275);assert.equal(misaligned,17)
  const csv='\ufeff'+sheet.join('\n')+'\n'
- if(process.argv.includes('--write'))fs.writeFileSync(__dirname+'/../audit/stops36.csv',csv)
- else assert.equal(fs.readFileSync(__dirname+'/../audit/stops36.csv','utf8')===csv,true)
+ if(process.argv.includes('--write'))fs.writeFileSync(__dirname+'/../audit/stops37.csv',csv)
+ else assert.equal(fs.readFileSync(__dirname+'/../audit/stops37.csv','utf8')===csv,true)
  console.log({visitTotal,departures,misaligned,low,treesNear})
  openBus25()
  $('lineQ25').value='익산역동부';listLines25()
@@ -230,7 +230,7 @@ function verify(){
    exitMode()
   }
  }
- console.log('Iksan 36 · stop search, directions, ride and hashes passed',cpu?'CPU':'GPU')
+ console.log('Iksan 37 · stop search, directions, ride and hashes passed',cpu?'CPU':'GPU')
 }
 try{eval(engine.slice(0,end)+'\n('+verify.toString()+')()\n})();')}
 catch(error){console.error(error.stack.slice(0,800));process.exitCode=1}

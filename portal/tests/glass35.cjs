@@ -32,7 +32,7 @@ nodes.relief22={...element(),dataset:{defaultFactor:'2'}}
 function verify(){
  const qa=new Map()
  let active=0,total=0
- for(const [i,model]of shopModel25){
+ for(const registry of [shopModel25,extraWest37])for(const [i,model]of registry){
   const draw=model.draw
   model.draw=(...args)=>{
    active=i
@@ -81,7 +81,7 @@ function verify(){
   assert(facingFacade(eye)&&!facingFacade({...eye,a:eye.a+Math.PI}))
   exitMode()
  }
- for(const i of [24787,21399,21477,28577])assert(qa.has(i),'glass missing B'+i)
+ for(const i of [6336,24787,21399,21477,28577])assert(qa.has(i),'glass missing B'+i)
  assert(qa.size>=35&&total>260)
  console.log({cpu,buildings:qa.size,faces:side.size,total,triangles:ptr/(cpu?19:27)})
 }
