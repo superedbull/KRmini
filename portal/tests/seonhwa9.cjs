@@ -41,7 +41,7 @@ const model = eval(engine.slice(0,end).replace('// Preserve the coverage of subp
  const iter=streetPasses81(ctx,0,0,40000,true,1)
  let result
  do { result=iter.next() } while(!result.done)
- return {seonhwa12,paintSeonhwa12,crossings6,buf,cityTiers,D,ST,F,TREES,routes,traffic,along,vehicleClips,widthOf,retiredParts,roadReviewHolds,
+ return {paveLane29,seonhwa12,paintSeonhwa12,crossings6,buf,cityTiers,D,ST,F,TREES,routes,traffic,along,vehicleClips,widthOf,retiredParts,roadReviewHolds,
          roads:new Map(result.value.map(r=>[r.id,r]))}
 })()`)
 const {D,ST,F,TREES,routes,traffic,along,vehicleClips,widthOf,retiredParts,roadReviewHolds,roads}=model
@@ -54,7 +54,7 @@ for(const id of reviewedRoads){
   const p=plan.paths[id]
   assert.deepEqual(D.roads[id][2],p.before)
   if(extensions[id])assert.deepEqual(extensions[id].before,p.after)
-  assert.deepEqual(roads.get(id).a,extensions[id]?.after??p.after)
+  assert.deepEqual(roads.get(id).a,model.paveLane29({id,a:extensions[id]?.after??p.after}).a)
   assert.equal(roads.get(id).w,p.w??p.oldWidth)
 }
 for(const [id,source] of Object.entries(plan.routes)){

@@ -15,7 +15,8 @@ const mohyeonIds=Object.keys(require('../audit/iksan19-mohyeon.json')).map(Numbe
 assert.deepEqual(mohyeonIds,[25416,25432,25441,27099,27100])
 assert.deepEqual(railIds,[12524,13768])
 const seonhwa28=[31655,31657,31662,32288,32291]
-assert.equal(heldIds.size,53+3+railIds.length+mohyeonIds.length+seonhwa28.length)
+assert.equal(heldIds.size,53+3+railIds.length+mohyeonIds.length+seonhwa28.length+1)
+assert(heldIds.has(31586))
 for(const id of seonhwa28)assert(heldIds.has(id))
 for(const id of mohyeonIds)assert(heldIds.has(id))
 assert(!heldIds.has(28069))
@@ -87,6 +88,8 @@ const checks = String.raw`
       const amended=sindong19.paths[id]
       assert.deepEqual(amended.before,prev)
       assert.deepEqual(r.a,amended.after)
+    }else if(id==='2747'||id==='3180'){
+      assert.deepEqual(r.a,paveLane29({id:+id,a:prev}).a)
     }else if(id==='3178'){
       assert.deepEqual(r.a.slice(0,-2),prev)
       assert.deepEqual(r.a.slice(-2),[-4745.702930127723,1835])

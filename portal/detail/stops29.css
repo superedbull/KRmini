@@ -1,0 +1,25 @@
+#stopCard29{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom));width:min(376px,92vw);border-radius:20px;overflow:hidden;color:#153c39;background:#fbfcf8;box-shadow:0 8px 32px #0b232e42;border:1px solid #ffffff}
+#stopCard29 .heading29{background:#0b514d;color:white;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#stopName29{font-size:18px;line-height:1.25;overflow-wrap:anywhere;letter-spacing:-.04em}
+#stopMeta29{font-size:12px;margin-top:4px;color:#ccede2}
+#stopCard29 #stopDismiss29{font-size:24px;border-radius:50%;width:34px;height:34px;background:#ffffff20;color:white;flex:none}
+#stopRows29,.stopMatches29>div{max-height:min(21dvh,178px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#stopCard29 .stopRow29{display:grid;grid-template-columns:minmax(55px,auto) 1fr auto;align-items:center;gap:10px;margin:0 15px;padding:10px 0;border-bottom:1px solid #dae6e2}
+#stopCard29 .stopRow29 b{font-size:16px;color:#075e59}
+#stopCard29 .stopRow29 strong,#stopCard29 .stopRow29 small{display:block;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;font-size:13px}
+#stopCard29 .stopRow29 small{font-size:12px;color:#657976}
+#stopCard29 .stopRow29 button{border-radius:11px;background:#11645b;color:white;font-size:14px;padding:10px 16px}
+#stopCard29 .stopNote29{font-size:13px;line-height:1.6;padding:12px 16px;word-break:keep-all}
+#stopCard29 footer{display:flex;justify-content:space-between;background:#edf3ef;align-items:center;padding:0 15px}
+#stopCard29 footer>*{font-weight:700;font-size:12px;background:transparent;color:#155851;padding:11px 0;text-decoration:none}
+.stopMatches29{border-bottom:1px solid #dfe4e2;padding:12px 0}
+.stopMatches29 h3{font-size:14px;font-weight:700;margin:0 0 7px}
+.stopMatches29 button{color:#114e4a;background:#e5efeb;text-align:left;display:block;width:100%;padding:9px 12px;border-radius:10px;margin-bottom:4px;font-size:14px}
+.stopMatches29 button small{display:block;margin-top:3px}
+.stopMatches29 button:hover,#lineRows25 ol button:hover{background:#cfe6df}
+#lineRows25 section ol button{background:transparent;margin:0;padding:7px 5px;font-size:13px;text-decoration:underline;text-underline-offset:3px;line-height:1.5}
+@media(max-width:750px){#stopCard29{bottom:calc(65px + env(safe-area-inset-bottom));width:min(355px,94vw)}#stopRows29{max-height:min(17dvh,130px)}}
+@media(max-height:600px){#stopCard29{bottom:5px}#stopCard29 .heading29{padding:7px 12px}#stopRows29{max-height:17dvh}}
+@media(max-height:520px) and (min-width:650px){#stopCard29{width:30vw;left:auto;right:8px;transform:none;bottom:44px}#stopCard29 .stopRow29{gap:4px;margin:0 8px}#stopCard29 .stopRow29 button{padding:10px 8px}}
+#stopCard29 .stopRow29 .stopWarn29{color:#963e18}
+body:has(#stopCard29:not([hidden])) :is(#town-strip,#transport,#city-tools,#map-measure,#rideBar25){display:none!important}

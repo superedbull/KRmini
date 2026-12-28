@@ -209,4 +209,10 @@ function openingView(){
  if name=='iksan':engine=import_module('detail.shop28').transform(engine)
  if name=='iksan':engine=import_module('detail.central28').transform(engine)
  if name=='iksan':engine=import_module('detail.passage28').transform(engine)
+ # v29
+ if name=='iksan':engine=import_module('detail.lane29').transform(engine)
+ if name=='iksan':engine=import_module('detail.shop29').transform(engine)
+ if name=='iksan':engine=import_module('detail.central29').transform(engine)
+ if name=='iksan':engine=import_module('detail.stops29').transform(engine)
+ if name=='iksan':src=import_module('detail.stops29').markup(src)
  return src,engine

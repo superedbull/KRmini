@@ -199,3 +199,13 @@ node tests/central28.cjs dist/maps/iksan.js --cpu
 node audit/clearI28.cjs dist/maps/iksan.js --check
 node tests/lane28.cjs dist/maps/iksan.js
 node tests/lane28.cjs dist/maps/iksan.js --cpu
+node audit/clearI29.cjs dist/maps/iksan.js --check
+node tests/lane29.cjs dist/maps/iksan.js
+node tests/lane29.cjs dist/maps/iksan.js --cpu
+node tests/shop29.cjs dist/maps/iksan.js
+node tests/shop29.cjs dist/maps/iksan.js --cpu
+node tests/central29.cjs dist/maps/iksan.js
+node tests/central29.cjs dist/maps/iksan.js --cpu
+node tests/stops29.cjs dist/maps/iksan.js
+node tests/stops29.cjs dist/maps/iksan.js --cpu
+python3 -B tests/tago29.py

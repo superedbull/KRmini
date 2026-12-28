@@ -46,7 +46,7 @@ const checks = String.raw`
   }
   for(const r of roads){
     const plan=alignment8.paths[r.id]
-    assert.deepEqual(r.a,plan.after)
+    assert.deepEqual(r.a,paveLane29({id:r.id,a:plan.after}).a)
     assert.equal(r.w,plan.w??plan.oldWidth)
     for(let i=2;i<r.a.length;i+=2)assert(hypot(r.a[i]-r.a[i-2],r.a[i+1]-r.a[i-1])>.01)
   }

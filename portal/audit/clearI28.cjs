@@ -97,7 +97,7 @@ function solve(){
 try{
  location.search='?lane28=0'
  previous28=eval(engine.slice(0,end)+'\nreturn ('+solve.toString()+')()\n})();')
- location.search=''
+ location.search='?lane29=0'
  const {report,review}=eval(engine.slice(0,end)+'\nreturn ('+solve.toString()+')()\n})();')
  const csv='\ufeff'+review.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n')+'\n'
  console.log(JSON.stringify({...report,byRoad:undefined}))
