@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>익산 38판 · 도로 양쪽 외벽 찾기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15373b;background:#f5f5ef;font:16px/1.57 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;letter-spacing:-.02em}
+main,header>div{width:min(1120px,92%);margin:auto}header{background:#0a3436;color:white;padding:28px 0}small{font-weight:700;letter-spacing:.02em;color:#ade8ce}
+h1{font-size:clamp(28px,4vw,45px);margin:14px 0 4px;letter-spacing:-.05em}p{margin:0;color:#d3e5df}
+a{color:#086954;text-underline-offset:4px;font-weight:700}header a{color:#ade8ce;font-size:14px}
+nav,section,footer,.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+section{padding:20px 0 10px;align-items:end;gap:8px}label{flex:1 1 145px;font-size:13px;font-weight:700}
+label:first-child{flex:2 1 270px}input,select,button{width:100%;border-radius:8px;color:#113c38;background:white;padding:10px;border:1px solid #c0ceca;font:inherit;font-size:16px;min-height:46px;margin-top:4px;font-weight:500}
+button,select{cursor:pointer}button{width:auto;background:#0c705d;color:white;border:none;padding:8px 18px}
+button:disabled{background:#dfe6e1;color:#657774;cursor:default}
+.bar{margin:14px 0;font-variant-numeric:tabular-nums}details{font-size:14px;color:#3c595b;max-width:780px}summary{cursor:pointer;color:#116a56;font-weight:700}
+article{display:grid;grid-template-columns:1.48fr 1.1fr 1.15fr .86fr auto;gap:12px;align-items:center;border-bottom:1px solid #dce3dd;background:white;padding:16px 18px;font-size:15px}
+article div{min-width:0;overflow-wrap:anywhere}article:first-child{border-radius:10px 10px 0 0}article:last-child{border-radius:0 0 10px 10px}
+span{display:block;color:#506667;font-size:13px}strong{color:#006655}.warn{color:#925000}footer{margin:18px 0 42px;font-size:14px}footer div{display:flex;align-items:center;gap:14px}
+@media(max-width:720px){article{grid-template-columns:1fr 1fr;padding:14px;font-size:14px;gap:8px}article a,article>span{grid-column:1/-1;padding:8px 0}label{flex-basis:42%}label:first-child{flex-basis:100%}section>button{flex:1}footer div{width:100%;justify-content:space-between}p{font-size:14px}}
+</style>
+<header><div><nav><small>미니 코리아　/　익산 38판</small><a href="changes38.html">전후 비교 ↗</a></nav>
+<h1>도로 양쪽 외벽 찾기</h1><p>외벽 39,876면 중 거리 사진으로 일부 대조한 229면을 표시했습니다. 지도를 열면 선택한 벽 쪽을 바라봅니다.</p></div></header>
+<main>
+<section>
+<label>도로명 또는 건물 번호<input id="q" type="search" placeholder="무왕로, 서동로8길, B5794"></label>
+<label>거리 사진 및 도형<select id="status"><option value="">전체</option><option value="new">38판에 반영</option><option value="photo">사진 일부 대조</option><option value="open">사진 미대조</option><option value="near">세 점 모두 1m 이내</option><option value="off">일부 1m 초과</option><option value="none">겹친 도형 없음</option><option value="hit">차도 겹침 후보</option><option value="hold">표시 보류</option></select></label>
+<label>도로 기준<select id="side"><option value="">양쪽</option><option>왼쪽</option><option>오른쪽</option></select></label>
+<label>건물 구분<select id="kind"><option value="">전체</option><option>아파트</option><option>상가</option><option>일반</option></select></label>
+<button id="clear">초기화</button>
+</section>
+<div class="bar" id="top"><b id="total" role="status">대장을 읽는 중…</b><details><summary>검사 기준과 한계</summary>
+좌우는 대장에 기록한 진행 방향 기준입니다. 건물과 겹친 수치지도 도형 중 교집합과 합집합의 면적비가 가장 높은 하나를 골랐습니다. 벽 길이의 10%, 50%, 90% 위치에서 그 경계까지 평면 거리를 쟀습니다. 세 점이 가까워도 외관이나 높이가 맞는지는 별도 확인이 필요합니다. 대응 도형이 없어도 철거를 뜻하지 않습니다. 차도 겹침은 건물 전체와 모든 도로를 비교한 결과입니다. 표시 보류 건물은 지도 연결을 껐습니다. 눈높이 자리가 없으면 위에서 보여줍니다.</details></div>
+<div id="items"></div>
+<footer><div><button id="prev" disabled>이전</button><b id="page"></b><button id="next" disabled>다음</button></div><a href="walls38.csv" download>검수표 내려받기 ↓</a></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),fields=['q','status','side','kind'],size=20;
+let data=[],found=[],page=0;
+const number=n=>n.toLocaleString('ko-KR');
+function filter(){
+ const [q,status,side,kind]=fields.map(id=>el(id).value.trim().replace(/\s/g,'').toUpperCase());
+ found=data.filter(r=>{
+  if(q&&r[8].replace(/\s/g,'').toUpperCase().indexOf(q)<0&&q!=='B'+r[0]&&q!==r[0]&&q!==r[3].toUpperCase())return false;
+  if(side&&side!==r[10]||kind&&kind!==r[11])return false;
+  switch(status){
+   case 'NEW':return r[12]==='38';
+   case 'PHOTO':return !!r[12];
+   case 'OPEN':return !r[12];
+   case 'NEAR':return r[6]==='3';
+   case 'OFF':return r[6]!==''&&r[6]!=='3';
+   case 'NONE':return r[6]==='';
+   case 'HIT':return r[13]!=='0';
+   case 'HOLD':return r[4]==='0';
+   default:return true;
+  }
+ });
+ page=0;draw();
+}
+function draw(){
+ const list=el('items'),pages=Math.ceil(found.length/size);
+ list.replaceChildren();
+ el('total').textContent=found.length?'외벽 '+number(found.length)+'면  ·  '+number(page*size+1)+'–'+number(Math.min((page+1)*size,found.length))+'번째':'검색 결과가 없습니다. 다른 도로명이나 조건을 선택해 주세요.';
+ el('prev').disabled=page===0;el('next').disabled=page+1>=pages;
+ el('page').textContent=pages?number(page+1)+' / '+number(pages):'';
+ for(const r of found.slice(page*size,page*size+size)){
+  const row=document.createElement('article');
+  function add(tag,text,host=row){
+   const n=document.createElement(tag);n.textContent=text;host.append(n);return n;
+  }
+  function cell(title,subtitle,tag='div'){
+   const host=add('div','');add(tag,title,host);add('span',subtitle,host);return host;
+  }
+  cell(r[8],r[9]+' · '+r[10],'b');
+  cell('B'+r[0]+' · 벽 '+r[1],r[11]+' · 도로 '+r[2]);
+  cell(r[6]===''?'겹친 도형 없음':r[6]+'/3점 1m 이내',r[6]===''?'별도 확인 필요':'최대 이격 '+r[7]+'m');
+  const state=cell(r[12]?r[12]+'판 사진 대조':'사진 미대조',r[4]==='0'?'표시 보류':['차도 겹침 없음','차도 가장자리 겹침','차도 중심선 겹침'][+r[13]],r[12]?'strong':'div');
+  if(r[13]!=='0')state.lastChild.className='warn';
+  if(r[4]==='1'&&/^road-\d+-\d+$/.test(r[3])){
+   const a=add('a','지도 보기 ↗');a.href='../maps/iksan#'+r[3].replace(/^road-/,'front-');
+   a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',r[8]+' B'+r[0]+' 벽 '+r[1]+' 지도 보기');
+  }else add('span','연결 보류');
+  list.append(row);
+ }
+}
+function fill(text){
+ const rows=text.trim().split(/\r?\n/).slice(1).map(x=>x.split(','));
+ if(rows.length!==39876||rows.some(r=>r.length!==14))throw Error('의도하지 않은 대장 형식');
+ data=rows;filter();
+ for(const id of fields)el(id).oninput=filter;
+ el('clear').onclick=()=>{for(const id of fields)el(id).value='';filter()};
+ for(const [id,n] of [['prev',-1],['next',1]])el(id).onclick=()=>{page+=n;draw();el('top').scrollIntoView()};
+}
+fetch('walls38.csv').then(r=>r.text()).then(fill).catch(()=>{el('total').textContent='대장을 읽지 못했습니다. 아래 검수표를 내려받아 확인할 수 있습니다.'});
+</script></html>

@@ -50,7 +50,7 @@ function verify(){
  const roads=new Map(paintedRoads52.map(r=>[r.id,r]))
  const widths=[[1383,5.68,5.68],[1441,5.68,5.68],[1449,5.68,3.3],
   [1564,4.02,3.9],[1575,4.02,3.2],[1599,4.02,4.50],[1798,5.68,5.68]]
- assert.equal(previous37.size,widths.length)
+ assert.equal(previous37.size,widths.length+Object.keys(lanes38).length)
  for(const [id,was,now] of widths){
   const r=roads.get(id),old=previous37.get(id)
   assert.equal(paintedRoads52.filter(q=>q.id===id).length,1)

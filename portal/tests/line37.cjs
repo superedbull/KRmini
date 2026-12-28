@@ -245,7 +245,8 @@ function verify(){
    last={u,v,y:h.y,s};shared++
   }
  }
- assert.equal(shared,5314)
+ // The new departure leg on route 1 shifts the 25 cm sampling grid by a fraction of a step.
+ assert.equal(shared,5315)
  let simultaneous=0
  for(let time=0;time<gap25;time+=.1){
   const a=parts[0].pool[0],b=parts[1].pool[0]

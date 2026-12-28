@@ -286,4 +286,10 @@ function openingView(){
  if name=='iksan':engine=import_module('detail.west37').transform(engine)
  if name=='iksan':engine=import_module('detail.line37').transform(engine)
  if name=='iksan':src=import_module('detail.ledger37').markup(src)
+ # v38
+ if name=='iksan':engine=import_module('detail.roads38').transform(engine)
+ if name=='iksan':engine=import_module('detail.east38').transform(engine)
+ if name=='iksan':engine=import_module('detail.west38').transform(engine)
+ if name=='iksan':engine=import_module('detail.line38').transform(engine)
+ if name=='iksan':src=import_module('detail.ledger38').markup(src)
  return src,engine
