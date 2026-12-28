@@ -234,6 +234,19 @@ def run(city,src,target,*scope):
                     [data['buildings'][i][j] for j in (0,1,2,3,5,7,8,13,14,15,16)]!=sig):
                     raise ValueError('Recheck Pyeonghwa road B'+key)
                 held.add(i)
+    # A002 survey intersections independently verified against World Imagery.
+    # The same five original polygons are preserved for the review overlay.
+    seonhwa28={}
+    if ik and any(r['id']==2721 and len(r['a'])>200 for r in data['roads']):
+        seonhwa28={
+            31655:('R2721',-4619.65,1540.95,85.662,'모현동1가 762-3'),
+            31657:('R2721',-4628.54,1556.92,100.,'모현동1가 762-4'),
+            31662:('R2721',-4626.62,1540.15,90.765,'모현동1가 762-8'),
+            32288:('R2745',-4748.70,1849.63,95.819,'송학동 283-15'),
+            32291:('R2745',-4751.16,1842.42,60.195,'송학동 284-3'),
+            # Existing v27 hold. The relocated road still bisects this footprint.
+            31629:('R2745',-4726.79,1806.67,75.192,'모현동1가 758-41'),
+        }
     for group in ['roads','extras','supplement']:
         for r in data[group]:
             road=('R' if isinstance(r['id'],int) else '')+str(r['id'])
@@ -258,6 +271,13 @@ def run(city,src,target,*scope):
                 entry=[zones[i],f'B{i}',b[1],b[14] if len(b)>14 else '',b[0],road,r.get('name',''),kind,r['k'],r['w'],round(size,6),round(size*100/number(area,p),3),round(cross,4),round(lon+x/sx,7),round(lat-z/sz,7)]
                 if (i not in protected and kind=='차도' and cross>.001 and
                         abs(size-number(area,p))<1e-6 and r.get('k') not in ('local_paint','service','track')):
+                    held.add(i)
+                if i in seonhwa28 and road==seonhwa28[i][0]:
+                    _,x0,z0,ratio,address=seonhwa28[i]
+                    if (kind!='차도' or cross<.001 or i in data['custom'] or
+                        b[0]!='yes' or b[1] or b[2:4]!=[x0,z0] or b[14]!=address or
+                        abs(entry[11]-ratio)>.01 or (i in protected)!=(i in (31662,32291))):
+                        raise ValueError('Recheck Seonhwa-ro footprint '+str(i))
                     held.add(i)
                 # Two existing holds on Nonsan-gil no longer intersect the
                 # centre line after the v26 shift. Most of each footprint

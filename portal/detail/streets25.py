@@ -138,6 +138,9 @@ def markup(src):
 <p>버스는 정류장 순서를 지도 도로에 맞춰 약 5분 간격으로 모의 운행합니다. 지도 밖이나 경로가 불확실한 구간은 이어 그리지 않았습니다. 실제 시간표와 차량 위치는 다를 수 있습니다.</p>
 <p>건물은 지도에 등록된 도로 양쪽을 따라 배치했습니다. 개별 매장 사진을 대조한 곳 외에는 건물 대장, 점포 정보와 벽면 폭을 바탕으로 만든 외관이 포함됩니다.</p>
 <p><a href="../audit/{prefix}bus25.csv" download>버스 경유지 집계</a> · <a href="../audit/{prefix}gaps25.csv" download>미연결 구간</a> · <a href="../audit/{prefix}road-sides25.csv" download>도로 양쪽 검수 대장</a></p>"""
+    if not sokcho:
+        sources=sources.replace('audit/bus25.csv','audit/bus28.csv').replace('audit/gaps25.csv','audit/gaps28.csv')
+        sources+='<p><a href="../audit/passage28.csv" download>중앙지하차도 경유 17개 노선</a></p>'
     style="""<style>
 body #roadStep #kind25{flex:0 0 auto;background:#f3edef;color:var(--plum);border:0;font-size:13px;font-weight:650;height:34px;border-radius:10px;padding:0 5px;width:auto}
 body #roadStep #streetCounter{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}

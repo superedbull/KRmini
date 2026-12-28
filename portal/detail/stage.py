@@ -203,4 +203,10 @@ function openingView(){
  if name=='iksan':engine=import_module('detail.coach27').transform(engine)
  if name=='sokcho':engine=import_module('detail.laneS27').transform(engine)
  if name=='sokcho':engine=import_module('detail.cross27').transform(engine)
+ # v28
+ if name=='iksan':engine=import_module('detail.visible28').transform(engine)
+ if name=='iksan':engine=import_module('detail.lane28').transform(engine)
+ if name=='iksan':engine=import_module('detail.shop28').transform(engine)
+ if name=='iksan':engine=import_module('detail.central28').transform(engine)
+ if name=='iksan':engine=import_module('detail.passage28').transform(engine)
  return src,engine

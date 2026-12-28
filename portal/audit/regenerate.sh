@@ -25,3 +25,5 @@ done
 cp audit/iksan-clearance26.csv dist/audit/
 python3 -B audit/terminal27.py
 cp audit/iksan-clearance27.csv dist/audit/
+python3 -B audit/passage28.py
+cp audit/iksan-clearance28.csv dist/audit/

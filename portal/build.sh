@@ -186,3 +186,16 @@ node tests/coach27.cjs dist/maps/iksan.js 1
 node tests/coach27.cjs dist/maps/iksan.js 1.5
 node tests/coach27.cjs dist/maps/iksan.js 2
 node tests/coach27.cjs dist/maps/iksan.js 2 --cpu
+node tests/visible28.cjs dist/maps/iksan.js
+node tests/visible28.cjs dist/maps/iksan.js --cpu
+node tests/shop28.cjs dist/maps/iksan.js
+node tests/shop28.cjs dist/maps/iksan.js --cpu
+node tests/passage28.cjs dist/maps/iksan.js 1
+node tests/passage28.cjs dist/maps/iksan.js 1.5
+node tests/passage28.cjs dist/maps/iksan.js 2
+node tests/passage28.cjs dist/maps/iksan.js 2 --cpu
+node tests/central28.cjs dist/maps/iksan.js
+node tests/central28.cjs dist/maps/iksan.js --cpu
+node audit/clearI28.cjs dist/maps/iksan.js --check
+node tests/lane28.cjs dist/maps/iksan.js
+node tests/lane28.cjs dist/maps/iksan.js --cpu

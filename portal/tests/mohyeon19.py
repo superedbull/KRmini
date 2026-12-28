@@ -33,7 +33,7 @@ expected = {
 }
 def screen(tmp, enabled):
     runner=tmp/'audit.cjs'
-    runner.write_text(geometry if enabled else geometry.replace(location,"location={hash:'',search:'?mohyeon19=0'}"))
+    runner.write_text(geometry.replace(location,"location={hash:'',search:'?lane28=0'}" if enabled else "location={hash:'',search:'?lane28=0&mohyeon19=0'}"))
     shapes=tmp/'geometry.json'
     subprocess.run(['node',runner,'iksan',shapes],check=True,stdout=subprocess.DEVNULL)
     subprocess.run([sys.executable,'-B',audit/'screen.py','iksan',shapes,tmp/'map.csv',audit/'iksan-dongs.geojson'],

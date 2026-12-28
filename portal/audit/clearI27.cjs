@@ -24,7 +24,8 @@ function element(){
 const nodes={drawer:{...element(),hidden:true}}
 const document={querySelectorAll:()=>[],createElement:element,getElementById:id=>nodes[id]??=element(),
   body:element(),addEventListener:noop}
-const location={hash:'',search:''}
+// This regression checks the original stage, before the Seonhwa-ro extension.
+const location={hash:'',search:'?lane28=0'}
 const Option=function(){}, Path2D=function(){}, innerWidth=390, innerHeight=740, devicePixelRatio=2.625
 const requestAnimationFrame=noop, matchMedia=()=>({matches:true}), navigator={}
 const window={...element(),cityUI:{bind:noop,select:noop},matchMedia}
