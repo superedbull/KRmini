@@ -90,6 +90,15 @@ const checks = String.raw`
       assert.deepEqual(r.a,amended.after)
     }else if(id==='2747'||id==='3180'){
       assert.deepEqual(r.a,paveLane29({id:+id,a:prev}).a)
+    }else if(id==='2903'){
+      // The reviewed junction moved in v32. Only X at Z=1738.99 may
+      // change and the new point must lie exactly on the paved R2745.
+      const k=prev.findIndex((x,i)=>i%2&&Math.abs(x-1738.99)<.001)
+      assert(k>0)
+      const expected=prev.slice()
+      expected[k-1]=-4696.1889648739
+      assert.deepEqual(r.a,expected)
+      assert(axisDistance8(r.a[k-1],r.a[k],roads8.get(2745))<.001)
     }else if(id==='3178'){
       assert.deepEqual(r.a.slice(0,-2),prev)
       assert.deepEqual(r.a.slice(-2),[-4745.702930127723,1835])

@@ -238,4 +238,13 @@ function openingView(){
  if name=='iksan':engine=import_module('detail.gunik32').transform(engine)
  if name=='iksan':engine=import_module('detail.board32').transform(engine)
  if name=='iksan':src=import_module('detail.poly32').markup(src)
+ # v33
+ if name=='iksan':engine=import_module('detail.school33').transform(engine)
+ if name=='iksan':engine=import_module('detail.shop33').transform(engine)
+ if name=='iksan':engine=import_module('detail.central33').transform(engine)
+ if name=='iksan':engine=import_module('detail.line33').transform(engine)
+ if name=='iksan':engine=import_module('detail.terminal33').transform(engine)
+ if name=='iksan':engine=import_module('detail.auto33').transform(engine)
+ if name=='iksan':engine=import_module('detail.life33').transform(engine)
+ if name=='iksan':src=import_module('detail.ledger33').markup(src)
  return src,engine

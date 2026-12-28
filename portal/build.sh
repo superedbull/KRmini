@@ -241,5 +241,17 @@ node tests/poly32.cjs dist/maps/iksan.js
 node tests/poly32.cjs dist/maps/iksan.js --cpu
 node tests/gunik32.cjs dist/maps/iksan.js
 node tests/gunik32.cjs dist/maps/iksan.js --cpu
-node tests/sequence32.cjs dist/maps/iksan.js
-python3 -B tests/ledger32.py
+node tests/sequence33.cjs dist/maps/iksan.js
+python3 -B tests/ledger33.py
+node tests/line33.cjs dist/maps/iksan.js
+node tests/line33.cjs dist/maps/iksan.js --cpu
+node tests/central33.cjs dist/maps/iksan.js
+node tests/central33.cjs dist/maps/iksan.js --cpu
+node tests/shop33.cjs dist/maps/iksan.js
+node tests/shop33.cjs dist/maps/iksan.js --cpu
+node tests/life33.cjs dist/maps/iksan.js
+node tests/life33.cjs dist/maps/iksan.js --cpu
+node tests/auto33.cjs dist/maps/iksan.js
+node tests/auto33.cjs dist/maps/iksan.js --cpu
+node tests/prom33.cjs dist/maps/iksan.js
+node tests/prom33.cjs dist/maps/iksan.js --cpu

@@ -236,3 +236,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [선화로와 군익로 검증](audit/version32.md) · [33번 따라가기](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=cda1c65f#section-east_33) · [67번 따라가기](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=cda1c65f#section-poly_67) · [도로 양쪽 부분 대조](dist/audit/front32.csv)
 
 군익로 13건을 연결했고 2건의 역행과 선화로 4건의 중복 주행을 바로잡았다. 158개 번호 중 144개가 지도 안 모든 순번에 닿고 정류장 403곳 중 377곳에서 출발한다. 인접 정류장 연결 54건과 방향 검토 20건이 남았다. 익산대로·중앙로 일대 누적 67동 88면은 사진으로 확인한 범위만 반영했다. 이어서 송학지안리즈아파트·모현현대2차 접근부, 선화로6길의 건물과 포장 경계, 학교 4곳 및 아파트 동별 외벽을 확인한다.
+
+## 2026-12-28 익산 33판
+
+[누적 대장과 검증](audit/version33.md) · [가족 나들이](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=dc76b81b#life-family) · [중앙체육공원 단체 운동](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=dc76b81b#life-aero) · [111번 부평행](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=dc76b81b#section-bupyeong_111)
+
+공원과 시내의 인물·의상·동작, 근접 승용차와 휠을 변경했다. 익산대로 6동과 중앙로 일대 4동의 14면을 부분 반영했다. 27~33판 누적 77동 102면 중 도로 대장 동일면은 75개다. 9개 버스 번호의 14쌍을 연결해 26개 번호 40쌍과 정류장 진행 방향 재검토 20건이 남았다. 운동장 3곳과 안뜰 1곳을 보정했다. 학교 부속 도형 16건은 미확인이다. 지형은 기본 2배, 시내버스는 약 25분 간격의 모의 운행이다. 지도 범위와 속초는 유지했다.

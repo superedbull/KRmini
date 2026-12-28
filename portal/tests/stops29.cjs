@@ -100,11 +100,11 @@ function verify(){
    .map(k=>'"'+String(k).replaceAll('"','""')+'"').join(','))
  }
  assert.deepEqual(before,liveFleet25.map(v=>[v.id,v.r.phase,v.delay26]))
- assert.equal(visitTotal,4538)
- assert.equal(departures,4241);assert.equal(misaligned,20)
+ assert.equal(visitTotal,4542)
+ assert.equal(departures,4255);assert.equal(misaligned,20)
  const csv='\ufeff'+sheet.join('\n')+'\n'
- if(process.argv.includes('--write'))fs.writeFileSync(__dirname+'/../audit/stops32.csv',csv)
- else assert.equal(fs.readFileSync(__dirname+'/../audit/stops32.csv','utf8')===csv,true)
+ if(process.argv.includes('--write'))fs.writeFileSync(__dirname+'/../audit/stops33.csv',csv)
+ else assert.equal(fs.readFileSync(__dirname+'/../audit/stops33.csv','utf8')===csv,true)
  console.log({visitTotal,departures,misaligned,low,treesNear})
  openBus25()
  $('lineQ25').value='익산역동부';listLines25()
@@ -198,7 +198,8 @@ function verify(){
   exitMode()
  }
  assert(!rideSection32('east','67')&&!rideSection32('toString','33'))
- for(const [dir,labels] of [['poly','67 67-1 67-4 2400'],['east','33 33-2 39 39-1 39-2 39-4 39-5 39-7 108'],['west','33 39 39-1 39-2 39-3 39-4']]){
+ for(const [dir,labels] of [['poly','67 67-1 67-4 2400'],['east','33 33-2 39 39-1 39-2 39-4 39-5 39-7 108'],['west','33 39 39-1 39-2 39-3 39-4'],
+  ['bupyeong','73 75 78 111'],['mohsouth','59 59-1 75 75-1 300 300-1'],['mohnorth','59 59-1 75 300']]){
   const [from,to,label]=sections32[dir]
   for(const no of labels.split(' ')){
    location.hash='#section-'+dir+'_'+no
@@ -228,7 +229,7 @@ function verify(){
    exitMode()
   }
  }
- console.log('Iksan 32 · stop search, directions, ride and hashes passed',cpu?'CPU':'GPU')
+ console.log('Iksan 33 · stop search, directions, ride and hashes passed',cpu?'CPU':'GPU')
 }
 try{eval(engine.slice(0,end)+'\n('+verify.toString()+')()\n})();')}
 catch(error){console.error(error.stack.slice(0,800));process.exitCode=1}

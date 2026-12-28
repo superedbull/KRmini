@@ -38,7 +38,16 @@ function verify(){
  const hidden=new Set([...retiredParts,...hiddenHall62,...hiddenRail78,...hiddenRear93,...hiddenCentral94])
  const hits=[],badTrees=[],outside=[]
  const fields=[]
- for(const {name,field:[x,z,w,h,a],outline} of campusViews){
+ for(const {name,field:[x,z,w,h,a,type],outline} of campusViews){
+  if(type==='courtyard'){
+   assert(schoolAdjust33)
+   assert.equal(name,'이리여자고등학교')
+   continue
+  }
+  if(schoolAdjust33){
+   const size={'이일여자고등학교':[55.31,27.46],'익산궁동초등학교':[68.5,35.38],'익산초등학교':[62.5,37.7]}[name]
+   if(size)assert(Math.abs(w-size[0])+Math.abs(h-size[1])<.00001)
+  }
   const f=name==='팔봉초등학교'?.65:1.1
   const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].flatMap(([i,j])=>{
    const u=i*(w/2+f),v=j*(h/2+f)
@@ -47,9 +56,30 @@ function verify(){
   fields.push([name,ring,0,outline])
  }
  yeongGround42(ctx,()=>true,(p,w,color)=>{if(color==='#dccaab')fields.push(['이리영등초등학교',p.slice(2),.775])},1)
- assert.equal(fields.length,36)
+ assert.equal(fields.length,schoolAdjust33?35:36)
+ assert.equal(campusViews.length,35)
+ const courtyard=campusViews.find(o=>o.name==='이리여자고등학교')
+ assert.equal(courtyard.field[5],schoolAdjust33?'courtyard':'sand')
+ assert.deepEqual(courtyard.field.slice(0,5),[-3124.99,1825.92,58,33.64,2.21601])
+ // Isolate the courtyard in this test only. Retain campus drawing but
+ // require both original pitch paint and goal assemblies to disappear.
+ const allSites=campusViews.slice(),oldBox=box
+ let painted=0,posts=0
+ try{
+  campusViews.splice(0,campusViews.length,courtyard)
+  box=()=>{posts++}
+  const brush=Object.create(ctx)
+  brush.fillRect=()=>{painted++}
+  schoolGround(brush,()=>true,noop,1)
+  schoolObjects()
+ }finally{
+  box=oldBox
+  campusViews.splice(0,campusViews.length,...allSites)
+ }
+ if(schoolAdjust33)assert.deepEqual([painted,posts],[0,0])
+ else assert(painted>0&&posts>0)
  shapes30.frame=[D.lon,D.lat,D.dx,D.dy]
- shapes30[schoolAdjust30?'after':'before']=fields.map(([name,p,pad])=>[name,p,pad])
+ shapes30[schoolAdjust33?'current':schoolAdjust30?'after':'before']=fields.map(([name,p,pad])=>[name,p,pad])
  const edges=(p,closed=true)=>{
   const a=[]
   for(let i=closed?0:2;i<p.length;i+=2){
@@ -95,7 +125,7 @@ function verify(){
    if(withinRing(p,X,Z)||border.some(e=>pointDistance(e,X,Z)<pad+.4))badTrees.push(name)
   }
  }
- console.log({scale:reliefFactor22,adjusted:schoolAdjust30,count,spread,hits,badTrees,outside})
+ console.log({scale:reliefFactor22,adjusted:schoolAdjust30,schoolAdjust33,count,spread,hits,badTrees,outside})
  assert.equal(reliefFactor22,Number(process.argv[3]||2))
  if(schoolAdjust30){
   assert.deepEqual(hits,[]);assert.deepEqual(badTrees,[]);assert.deepEqual(outside,[])
@@ -109,6 +139,8 @@ function verify(){
 try{
  const run=()=>eval(body+'\n('+verify.toString()+')()\n})();')
  const after=run()
+ location.search+='&school33=0'
+ assert.equal(run(),after)
  location.search+='&school30=0'
  assert.equal(run(),after)
 }catch(e){console.error(e.stack.slice(0,1050));process.exitCode=1}
@@ -124,7 +156,7 @@ from survey14 import read,polygon,model
 d=json.load(sys.stdin)
 data=read(sys.argv[1],d['frame'],(-5100,-1610,2580,3590))
 walls=[(k,h,h.GetEnvelope())for k,h in data if k.startswith(('B001','A002'))]
-for phase in ('before','after'):
+for phase in ('before','after','current'):
  hits=Counter();measure=Counter();sites=0
  for name,p,pad in d[phase]:
   shape=polygon(model(p))
@@ -140,9 +172,11 @@ for phase in ('before','after'):
     if k.startswith('B'):anyWall=True
   sites+=int(anyWall)
  print(phase,sites,dict(hits),{k:round(v,3) for k,v in measure.items()})
- expected=(21,9,2287.652) if phase=='before' else (16,4,322.414)
+ expected=(21,9,2287.652) if phase=='before' else (16,4,322.414) if phase=='after' else (12,0,0)
  assert hits["A0023210"]==(1 if phase=="before" else 0)
  assert (sites,hits['B0014111'])==expected[:2] and abs(measure['B0014111']-expected[2])<.01
+ if phase=='current':
+  assert hits['B0014118']==0 and hits['B0014116']==16 and abs(measure['B0014116']-637.75)<.01
 `
  const directory=process.env.IKSAN_AUDIT||require('node:path').resolve(__dirname,'../audit')
  const result=require('node:child_process').spawnSync(process.env.PYTHON_GDAL||'/usr/bin/python3',

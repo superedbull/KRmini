@@ -36,7 +36,18 @@ function verify(){
  assert.equal(new Set(linked.map(r=>r.no)).size,17)
  const joined = runs.flatMap(r=>r.link28?[r.link28.a,r.link28.b]:[r]).filter(r=>r.gunik32?.merge)
  assert.equal(joined.length,12)
- assert.equal(runs.length,lines25.length-linked.length-runs.filter(r=>r.song31?.b).length-joined.length)
+ // The 33rd version combines feeder journeys either before (0306)
+ // or after (0304) Songhak. A Bupyeong extension has no second feeder.
+ function joined33(r){
+  if(!r)return 0
+  if(r.line33)return Number(!!r.line33.b)+joined33(r.line33.a)+joined33(r.line33.b)
+  if(r.pal30)return joined33(r.pal30.core)
+  if(r.song31)return joined33(r.song31.a)+joined33(r.song31.b)
+  return 0
+ }
+ const feeders=runs.reduce((n,r)=>n+joined33(r),0)
+ assert.equal(feeders,10)
+ assert.equal(runs.length,lines25.length-linked.length-runs.filter(r=>r.song31?.b).length-joined.length-feeders)
  assert.equal(gap25,1500)
  assert.equal(new Set(liveFleet25.map(v=>v.id)).size,liveFleet25.length)
  assert.equal(liveFleet25.length,runs.reduce((n,r)=>n+r.pool.length,0))
