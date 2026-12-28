@@ -100,11 +100,11 @@ function verify(){
    .map(k=>'"'+String(k).replaceAll('"','""')+'"').join(','))
  }
  assert.deepEqual(before,liveFleet25.map(v=>[v.id,v.r.phase,v.delay26]))
- assert.equal(visitTotal,4537)
- assert.equal(departures,4228);assert.equal(misaligned,20)
+ assert.equal(visitTotal,4538)
+ assert.equal(departures,4241);assert.equal(misaligned,20)
  const csv='\ufeff'+sheet.join('\n')+'\n'
- if(process.argv.includes('--write'))fs.writeFileSync(__dirname+'/../audit/stops31.csv',csv)
- else assert.equal(fs.readFileSync(__dirname+'/../audit/stops31.csv','utf8')===csv,true)
+ if(process.argv.includes('--write'))fs.writeFileSync(__dirname+'/../audit/stops32.csv',csv)
+ else assert.equal(fs.readFileSync(__dirname+'/../audit/stops32.csv','utf8')===csv,true)
  console.log({visitTotal,departures,misaligned,low,treesNear})
  openBus25()
  $('lineQ25').value='익산역동부';listLines25()
@@ -197,7 +197,38 @@ function verify(){
   }
   exitMode()
  }
- console.log('Iksan 31 · stop search, directions, ride and hashes passed',cpu?'CPU':'GPU')
+ assert(!rideSection32('east','67')&&!rideSection32('toString','33'))
+ for(const [dir,labels] of [['poly','67 67-1 67-4 2400'],['east','33 33-2 39 39-1 39-2 39-4 39-5 39-7 108'],['west','33 39 39-1 39-2 39-3 39-4']]){
+  const [from,to,label]=sections32[dir]
+  for(const no of labels.split(' ')){
+   location.hash='#section-'+dir+'_'+no
+   openingView()
+   assert.equal(mode,'ride')
+   const v=focusCar
+   assert(v.playback25&&v.r.no===no)
+   assert(!liveFleet25.includes(v))
+   const i=v.r.stops.findIndex((q,j)=>q[2]===from&&v.r.stops[j+1]?.[2]===to)
+   assert(i>=0)
+   const leg=v.r.clock[i]
+   for(let time=leg.depart+.01;time<leg.arrive+7.98;time+=.5){
+    simTime=time-v.r.phase
+    assert(followVehicle25(v,.1))
+    assert.equal(focusCar,v)
+    assert.equal(v.next,leg.next)
+    assert(Number.isFinite(eye.x+eye.y+eye.z))
+   }
+   exitMode()
+   location.hash='#route-'+no
+   openingView()
+   const el=$('lineRows25').children.find(n=>n.children[0]?.className==='line25')
+   const action=el.children[1].children.filter(c=>c.textContent===label+' 탑승')
+   assert.equal(action.length,1)
+   action[0].onclick()
+   assert.equal(mode,'ride');assert.equal(focusCar.r.no,no)
+   exitMode()
+  }
+ }
+ console.log('Iksan 32 · stop search, directions, ride and hashes passed',cpu?'CPU':'GPU')
 }
 try{eval(engine.slice(0,end)+'\n('+verify.toString()+')()\n})();')}
 catch(error){console.error(error.stack.slice(0,800));process.exitCode=1}

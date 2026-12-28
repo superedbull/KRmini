@@ -91,23 +91,42 @@ function solve(){
   if(y-altitude(x,z)<5)clearance(x,z)
  }
  prepareLines25()
- let links=0,moved=0,part395=0
+ // Compare the older lane on the original metres, reversing the shift
+ // of the Gun'ik-ro link. Inside the new bend there is no raw chainage.
+ // Check its actual polyline independently, including road IDs.
+ let links=0,moved=0,part395=0,inside32=0,restored32=0
+ function prior(part,s,p){
+  const h=part.gunik32
+  if(!h)return beforeLane29(part,s)
+  if(s<h.start&&h.a){restored32++;return beforeLane29(h.a,s)}
+  if(s>h.stop){restored32++;return beforeLane29(h.b,s-h.stop+h.oldEnd)}
+  const u=s-h.start
+  let k=0
+  while(k<h.ids.length-1&&h.d[k+1]<=u)k++
+  const t=(u-h.d[k])/(h.d[k+1]-h.d[k]),a=h.xy[k],b=h.xy[k+1]
+  assert(t>=-1e-7&&t<=1+1e-7)
+  assert.equal(p[2],h.ids[k])
+  assert(hypot(a[0]+t*(b[0]-a[0])-p[0],a[1]+t*(b[1]-a[1])-p[1])<1e-6)
+  inside32++
+  return null
+ }
  for(const parts of byNumber25.values())for(const r of parts)if(r.link28){
   const {a,b,start,stop}=r.link28
   for(const part of [a,b])for(let s=part===a?1:75;s<(part===a?start:part.length);s+=.5){
    const p=linePoint25(part,s)
    if(!ids.has(p[2]))continue
-   const q=linePoint25(r,part===a?s:s+stop),base=beforeLane29(part,s)
+   const q=linePoint25(r,part===a?s:s+stop),base=prior(part,s,p)
    assert(hypot(q[0]-p[0],q[1]-p[1])<.001&&q[2]===p[2])
    links++
-   if(hypot(p[0]-base[0],p[1]-base[1])>.001){
+   if(base&&hypot(p[0]-base[0],p[1]-base[1])>.001){
     moved++
     if(r.no==='39-5'&&p[2]===2721)part395++
    }
   }
  }
- console.log({links,moved,part395})
+ console.log({links,moved,part395,inside32,restored32})
  assert(part395>0)
+ assert.deepEqual([links,moved,part395,inside32,restored32],[6909,3406,156,304,3474])
  function probe(r,s,get){
   const [x,z,id]=get(r,s),a=get(r,s-4.7),b=get(r,s+4.7)
   const angle=Math.atan2(b[1]-a[1],b[0]-a[0])
@@ -152,7 +171,8 @@ function solve(){
  console.log(JSON.stringify(checks))
  for(const t of checks){
   assert.equal(t.samples,t.step===11?616:13501)
-  assert(t.moved>200&&t.maxOffset<18)
+  assert.equal(t.moved,t.step===11?252:5499)
+  assert(t.maxOffset<18)
   assert.equal(t.byRoad[2721].centre29,0)
   assert(t.byRoad[2721].body29<=(t.step===11?0:6))
   assert.equal(t.newCentre+t.newBody+t.wrongSide+t.outside,0)

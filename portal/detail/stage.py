@@ -230,4 +230,12 @@ function openingView(){
  if name=='iksan':engine=import_module('detail.shop31').transform(engine)
  if name=='iksan':engine=import_module('detail.central31').transform(engine)
  if name=='iksan':src=import_module('detail.song31').markup(src)
+ # v32
+ if name=='iksan':engine=import_module('detail.poly32').transform(engine)
+ if name=='iksan':engine=import_module('detail.shop32').transform(engine)
+ if name=='iksan':engine=import_module('detail.central32').transform(engine)
+ if name=='iksan':engine=import_module('detail.corner32').transform(engine)
+ if name=='iksan':engine=import_module('detail.gunik32').transform(engine)
+ if name=='iksan':engine=import_module('detail.board32').transform(engine)
+ if name=='iksan':src=import_module('detail.poly32').markup(src)
  return src,engine

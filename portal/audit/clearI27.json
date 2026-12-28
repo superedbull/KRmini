@@ -1,6 +1,6 @@
 {
   "domain": "iksan",
-  "points": 171236,
+  "points": 171061,
   "before": {
     "center": 212,
     "body": 1006
@@ -11,7 +11,7 @@
   },
   "newCenter": 0,
   "newBody": 0,
-  "changed": 6071,
+  "changed": 6150,
   "byRoad": {
     "1": {
       "center25": 0,

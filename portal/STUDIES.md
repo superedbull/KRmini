@@ -230,3 +230,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [송학사거리와 고현로](audit/version31.md) · [75번 탑승](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=b1884fe5#songhak-east_75) · [벽면별 근거](dist/audit/front31.csv)
 
 9개 번호의 23개 정류장 연결을 보완해 403곳 중 400곳에 모의 경로가 닿고 376곳에서 탑승할 수 있다. 양측 노면과 지하차도 높이를 구분하고 고현로 포장 폭과 차량 경로를 맞췄다. 익산대로와 중앙로의 12동 18면을 부분 반영했다. 27~31판 두 도로의 54동 73면 중 대장에 있는 52면과 별도 21면을 구분했다. 다음 순서는 배산 더샵 일대, 모현현대2차 인근 연결과 양측 미확인 건물이다.
+
+## 2026-12-28 익산 32판
+
+[선화로와 군익로 검증](audit/version32.md) · [33번 따라가기](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=cda1c65f#section-east_33) · [67번 따라가기](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=cda1c65f#section-poly_67) · [도로 양쪽 부분 대조](dist/audit/front32.csv)
+
+군익로 13건을 연결했고 2건의 역행과 선화로 4건의 중복 주행을 바로잡았다. 158개 번호 중 144개가 지도 안 모든 순번에 닿고 정류장 403곳 중 377곳에서 출발한다. 인접 정류장 연결 54건과 방향 검토 20건이 남았다. 익산대로·중앙로 일대 누적 67동 88면은 사진으로 확인한 범위만 반영했다. 이어서 송학지안리즈아파트·모현현대2차 접근부, 선화로6길의 건물과 포장 경계, 학교 4곳 및 아파트 동별 외벽을 확인한다.

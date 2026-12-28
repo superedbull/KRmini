@@ -35,6 +35,21 @@ let previous28
 function solve(){
  resize();if(typeof buildCity14==='function')buildCity14();else city()
  prepareLines25()
+ // Keep fixed sample counts on both passes, including the exact effect
+ // of eliminating the four duplicate traversals at Polytechnic College.
+ const baseline32=new Map([
+  ['ISB308000670',['67',420,4616.893683]],
+  ['ISB308090392',['67-1',420,4616.893683]],
+  ['ISB308090395',['67-4',420,4616.893683]],
+  ['ISB308024000',['2400',1105,12146.688970]]
+ ])
+ for(const r of lines25)if(r.stops.some(v=>v[2]==='ISB308000767')){
+  const [no,n,length]=baseline32.get(r.id)
+  assert.equal(no,r.no);assert.equal(Math.ceil((r.length-1)/11),n)
+  assert(Math.abs(r.length-length)<.00001)
+  baseline32.delete(r.id)
+ }
+ assert.equal(baseline32.size,0)
  const test=typeof hitsLot==='function'?hitsLot:(x,z,r)=>overlapsBuilding(x,z,-999,0,r,r)
  function body(x,z,a){
   const dx=Math.cos(a)*1.5,dz=Math.sin(a)*1.5
@@ -50,16 +65,26 @@ function solve(){
  }
  if(!lane28Enabled){
   // Re-run the complete previous geometry, including every original lot.
-  const flags=new Uint8Array(171236),roads=new Uint16Array(flags.length)
+  const flags=new Uint8Array(171061),roads=new Uint16Array(flags.length)
+  // Preserve the control coordinates, not only the occupancy flags.
+  // The berth envelope and reverse 108 offset can exist in both passes.
+  const xy=new Float64Array(flags.length*2),limits=[]
   let i=0
   for(const r of lines25)for(let s=1;s<r.length;s+=11){
    const p=unpack(r,s,linePoint25)
+   xy[2*i]=p.x;xy[2*i+1]=p.z
    flags[i]=+p.inside+2*p.clip;roads[i++]=p.id
   }
   assert.equal(i,flags.length)
-  return {flags,roads}
+  for(const r of lines25)for(let j=1;j<r.d.length-1;j++){
+   for(const side of [-.0001,.0001]){
+    const p=linePoint25(r,r.d[j]+side)
+    limits.push(p[0],p[1])
+   }
+  }
+  return {flags,roads,xy,limits}
  }
- let jumps=0,worst=0
+ let jumps=0,worst=0,cursor=0
  for(const r of lines25){
   for(let s=1;s<r.length;s+=11){
    const a=unpack(r,s,beforeLane28),b=unpack(r,s,linePoint25)
@@ -74,7 +99,8 @@ function solve(){
    report.before.center+=+a.inside;report.after.center+=+b.inside
    if(!a.inside&&b.inside)report.newCenter++
    if(!a.clip&&b.clip)report.newBody++
-   if(hypot(a.x-b.x,a.z-b.z)>.001)report.changed++
+   const base=previous28.xy,k=2*(report.points-1)
+   if(hypot(base[k]-b.x,base[k+1]-b.z)>.001)report.changed++
    if(a.inside||a.clip||b.inside||b.clip){
     const t=report.byRoad[b.id]??={center27:0,center28:0,body27:0,body28:0}
     t.center27+=+a.inside;t.center28+=+b.inside;t.body27+=+a.clip;t.body28+=+b.clip
@@ -83,14 +109,17 @@ function solve(){
   // Compare one-sided limits of the added displacement at every vertex.
   for(let j=1;j<r.d.length-1;j++){
    const delta=s=>{
-    const [x,z]=linePoint25(r,s),q=beforeLane28(r,s)
-    return [x-q[0],z-q[1]]
+    const [x,z]=linePoint25(r,s),q=previous28.limits
+    const offset=[x-q[cursor++],z-q[cursor++]]
+    assert(Number.isFinite(offset[0]+offset[1]))
+    return offset
    }
    const l=delta(r.d[j]-.0001),u=delta(r.d[j]+.0001),d=hypot(u[0]-l[0],u[1]-l[1])
    if(d>.005)jumps++
    worst=max(worst,d)
   }
  }
+ assert.equal(cursor,previous28.limits.length)
  report.joinDiscontinuities=jumps;report.maxJoinDelta=Number(worst.toFixed(5))
  return {report,review}
 }
@@ -107,7 +136,7 @@ try{
   if(check)assert.equal(fs.readFileSync(file,'utf8')===content,true,name)
   else fs.writeFileSync(file,content)
  }
- assert.equal(report.points,171236)
+ assert.equal(report.points,171061)
  assert.deepEqual(report.before,{center:9,body:252})
  assert.equal(report.newCenter+report.newBody+report.joinDiscontinuities,0)
 }catch(e){console.error(e.stack.slice(0,550));process.exitCode=1}

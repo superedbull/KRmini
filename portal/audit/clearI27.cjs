@@ -90,7 +90,7 @@ try{
   if(check)assert.equal(fs.readFileSync(file,'utf8')===content,true,name)
   else fs.writeFileSync(file,content)
  }
- assert.equal(report.points,171236)
+ assert.equal(report.points,171061)
  assert.deepEqual(report.before,{center:212,body:1006})
  assert.equal(report.newCenter+report.newBody+report.joinDiscontinuities,0)
 }catch(e){console.error(e.stack.slice(0,550));process.exitCode=1}

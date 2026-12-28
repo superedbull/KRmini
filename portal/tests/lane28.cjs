@@ -58,6 +58,20 @@ function solve(){
   const a=roads.get(main).a,b=roads.get(side).a,k=index<0?b.length+index:index
   assert(a.some((x,i)=>!(i%2)&&hypot(x-b[k],a[i+1]-b[k+1])<.001),'disconnected R'+side)
  }
+ // R2903 crosses R2745 at an interior vertex, between two densified
+ // pavement samples. Its far endpoint is more than 200 m from the join.
+ {
+  const a=roads.get(2745).a,b=roads.get(2903).a,raw=old.get(2903).a
+  const j=raw.findIndex((v,i)=>i%2===1&&abs(v-1738.99)<.001)
+  assert(j>0&&abs(raw[j-1]+4694.556175)<.001)
+  assert.equal(b.length,raw.length)
+  assert(b.every((x,i)=>i===j-1||x===raw[i]))
+  const k=a.findIndex((v,i)=>i%2===1&&v>=b[j])
+  assert(k>=3)
+  const x=mix(a[k-3],a[k-1],(b[j]-a[k-2])/(a[k]-a[k-2]))
+  assert(abs(x-b[j-1])<.001,'disconnected R2903')
+  assert(abs(x+4696.188965)<.001)
+ }
  assert.equal(roads.get(2300).profile.length,1.5*roads.get(2300).a.length)
  for(const [key,reference] of Object.entries(holdsLane28)){
   const id=Number(key),building=D.buildings[id]
@@ -112,12 +126,13 @@ function solve(){
  console.log(JSON.stringify(checks))
  for(const t of checks){
   assert.equal(t.samples,t.step===11?391:8489)
-  assert(t.moved>100)
+  assert.equal(t.moved,t.step===11?141:3110)
   assert(t.maxOffset<18)
   if(t.step===11){
    assert.deepEqual([1702,2721,2745].map(id=>t.byRoad[id].centre28),[0,2,0])
-   assert.deepEqual([1702,2721,2745].map(id=>t.byRoad[id].body28),[0,49,5])
+   assert.deepEqual([1702,2721,2745].map(id=>t.byRoad[id].body28),[0,49,2])
   }
+  if(t.step===.5)assert.deepEqual([1702,2721,2745].map(id=>t.byRoad[id].body28),[0,1076,44])
   assert.equal(t.newCentre+t.newBody+t.wrongSide+t.outside,0)
  }
 }

@@ -47,8 +47,9 @@ function verify(){
   assert.equal(idx,i);assert.equal(r.address,'익산대로 '+n);assert.equal(r.side,side)
   assert.equal(r.road,road);assert(r.edges.has(j))
   assert.deepEqual(F.shops[i].map(t=>t[2]).sort(),keys)
-  const model=shopModel25.get(i),draw=model.draw
-  assert.deepEqual([...model.walls],i===12701?[4,5]:[j])
+  const corner=i===11678&&typeof stationEdge32==='function'
+  const model=shopModel25.get(corner?11677:i),draw=model.draw
+  assert.deepEqual([...model.walls],i===12701?[4,5]:corner?[0,5]:[j])
   model.draw=(...args)=>{
    const first=ptr
    draw(...args)
@@ -64,16 +65,18 @@ function verify(){
   assert(geo[i]>45)
   const group=panels.filter(p=>p.index===i)
   assert.deepEqual(group.filter(p=>p.idStore!=null).map(p=>p.idStore).sort(),keys)
-  const b=D.buildings[i],flat=b[8]
+  const corner=i===11678&&typeof stationEdge32==='function'
+  const host=corner?11677:i,b=D.buildings[host],flat=b[8]
   const face=Array.from({length:b[13]},(_,k)=>[flat[k*2],0,flat[k*2+1]])
-  const expected=sectionOf(face,j)
+  const expected=sectionOf(face,corner?0:j)
   for(const p of group.filter(p=>p.streetShop27)){
    const e=i===12701&&abs(p.dx-expected.dx)>.1?sectionOf(face,5):expected
+   if(corner){assert.equal(p.host32,11677);assert.equal(p.edge32,0)}
    assert(Number.isFinite(p.x+p.y+p.z)&&p.w>0&&p.h>0)
    const u=(p.x-e.x)*e.dx+(p.z-e.z)*e.dz
    assert(Math.abs(u)+p.w/2<=e.l/2+.005,'width '+i+' '+p.siteText)
    assert(Math.abs(p.dx-e.dx)<1e-6&&Math.abs(p.dz-e.dz)<1e-6)
-   assert(p.y+p.h/2<roofs[i]&&p.y-p.h/2>altitude(p.x,p.z),'height '+i+' '+p.siteText)
+   assert(p.y+p.h/2<roofs[host]&&p.y-p.h/2>altitude(p.x,p.z),'height '+i+' '+p.siteText)
    if(p.observed28){assert.equal(observed28.get(p.idStore)[2],p.siteText);seen.add(p.idStore)}
    drawBoard(p,{getContext:()=>ctx,width:512})
   }

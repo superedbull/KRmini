@@ -70,7 +70,7 @@ function verify(){
  const all=[...byNumber25.values()].flat()
  const served=new Set(all.flatMap(r=>r.stops.map(t=>r.id+'/'+t[3])))
  console.log('unique public stop sequences',served.size)
- assert.equal(served.size,4510)
+ assert.equal(served.size,4511)
  assert.equal(nearbyFleetCheck(),0)
  function nearbyFleetCheck(){
   let overlap=0
