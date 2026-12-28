@@ -1,0 +1,21 @@
+#cockpit34:not([hidden]),#pads34:not([hidden]){display:flex;position:fixed;align-items:center;z-index:23;touch-action:none;user-select:none}
+#cockpit34{top:calc(env(safe-area-inset-top) + 68px);left:50%;transform:translateX(-50%);gap:4px;padding:5px;background:#132c31ed;color:white;font-size:12px;box-shadow:0 4px 16px #00171225;border:1px solid #ffffff35;border-radius:15px;white-space:nowrap}
+#cockpit34 strong{color:#ffda72;text-align:center;min-width:80px;font-size:14px;font-variant-numeric:tabular-nums}
+#cockpit34 button{background:#ffffff17;color:white;border-radius:10px;padding:10px 12px;font-size:12px}
+#cockpit34 #toggle34,#pads34 [data-key=KeyW]{background:#ffda72;color:#112d30}
+#pads34{inset:auto max(15px,env(safe-area-inset-right)) calc(25px + env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left));justify-content:space-between;pointer-events:none}
+#pads34 div{display:flex;gap:8px}
+#pads34 small{font-weight:700;color:white;background:#132c31d9;border-radius:13px;padding:10px 14px;font-size:13px}
+#pads34 button{touch-action:none;pointer-events:auto;display:grid;place-items:center;border:1px solid #ffffff82;border-radius:22px;width:clamp(53px,14.6vw,76px);height:clamp(65px,10vh,91px);font-size:17px;font-weight:750;background:#132c31e6;color:#fff;box-shadow:0 4px 13px #001b1436;-webkit-touch-callout:none}
+#pads34 div:first-child button{font-size:30px}#pads34 button:active,#cockpit34 button:active{filter:brightness(.74);transform:scale(.97)}
+body.rockRide34 :is(#credit,#light,#helpMoves,#stick,#town-strip,#city-tools,#toast){display:none!important}
+body.rockRide34 #dock{bottom:auto!important;left:12px!important;right:auto!important;top:max(12px,env(safe-area-inset-top))}
+body.rockRide34 #return{padding:10px 12px;font-size:13px}
+@media(max-width:750px),(pointer:coarse){#pads34 small{display:none}#cockpit34{top:calc(54px + env(safe-area-inset-top))}#cockpit34 button{padding:10px 8px}#cockpit34 strong{min-width:73px;font-size:12px}}
+@media(max-height:500px){body.rockRide34 #hud{display:none}#cockpit34{top:max(10px,env(safe-area-inset-top))}#pads34{bottom:max(10px,env(safe-area-inset-bottom))}}
+@media(max-width:850px){#pads34 small{font-size:12px;padding:8px;white-space:nowrap}}
+@media(max-width:375px){#cockpit34 button{font-size:11px;padding:10px 6px}#cockpit34 strong{min-width:61px}}
+@media(min-width:851px) and (pointer:fine){#pads34 div{visibility:hidden}#pads34 small{white-space:nowrap}}
+body.manualRide34 #transport{display:none!important}
+@media(max-width:600px){body.rockRide34 #hud{display:none}body.rockRide34:not(.manualRide34) #transport{left:var(--edge)}}
+@media(max-height:500px) and (max-width:590px){#cockpit34{top:calc(54px + env(safe-area-inset-top))}}

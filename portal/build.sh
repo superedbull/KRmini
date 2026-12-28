@@ -241,8 +241,8 @@ node tests/poly32.cjs dist/maps/iksan.js
 node tests/poly32.cjs dist/maps/iksan.js --cpu
 node tests/gunik32.cjs dist/maps/iksan.js
 node tests/gunik32.cjs dist/maps/iksan.js --cpu
-node tests/sequence33.cjs dist/maps/iksan.js
-python3 -B tests/ledger33.py
+node tests/sequence34.cjs dist/maps/iksan.js
+python3 -B tests/ledger34.py
 node tests/line33.cjs dist/maps/iksan.js
 node tests/line33.cjs dist/maps/iksan.js --cpu
 node tests/central33.cjs dist/maps/iksan.js
@@ -255,3 +255,26 @@ node tests/auto33.cjs dist/maps/iksan.js
 node tests/auto33.cjs dist/maps/iksan.js --cpu
 node tests/prom33.cjs dist/maps/iksan.js
 node tests/prom33.cjs dist/maps/iksan.js --cpu
+node tests/line34.cjs dist/maps/iksan.js
+node tests/line34.cjs dist/maps/iksan.js --cpu
+node tests/city34.cjs dist/maps/iksan.js
+node tests/city34.cjs dist/maps/iksan.js --cpu
+node tests/shop34.cjs dist/maps/iksan.js
+node tests/shop34.cjs dist/maps/iksan.js --cpu
+node tests/central34.cjs dist/maps/iksan.js
+node tests/central34.cjs dist/maps/iksan.js --cpu
+node tests/gait34.cjs dist/maps/iksan.js
+node tests/gait34.cjs dist/maps/iksan.js --cpu
+node tests/lod34.cjs dist/maps/iksan.js
+node tests/lod34.cjs dist/maps/iksan.js --cpu
+node tests/cars34.cjs dist/maps/iksan.js --city
+node tests/cars34.cjs dist/maps/iksan.js --cpu --city
+node tests/pass34.cjs dist/maps/iksan.js
+node tests/pass34.cjs dist/maps/iksan.js --cpu
+node tests/drive34.cjs dist/maps/iksan.js
+node tests/drive34.cjs dist/maps/iksan.js --cpu
+node tests/wait34.cjs dist/maps/iksan.js
+node tests/wait34.cjs dist/maps/iksan.js --cpu
+node tests/curbs34.cjs dist/maps/iksan.js
+node tests/crowd34.cjs dist/maps/iksan.js
+node tests/crowd34.cjs dist/maps/iksan.js --cpu

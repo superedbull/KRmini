@@ -47,7 +47,9 @@ function verify(){
  }
  const feeders=runs.reduce((n,r)=>n+joined33(r),0)
  assert.equal(feeders,10)
- assert.equal(runs.length,lines25.length-linked.length-runs.filter(r=>r.song31?.b).length-joined.length-feeders)
+ const links34=runs.filter(r=>r.line34&&r.line34.b)
+ assert.equal(links34.length,8)
+ assert.equal(runs.length,lines25.length-linked.length-runs.filter(r=>r.song31?.b).length-joined.length-feeders-links34.length)
  assert.equal(gap25,1500)
  assert.equal(new Set(liveFleet25.map(v=>v.id)).size,liveFleet25.length)
  assert.equal(liveFleet25.length,runs.reduce((n,r)=>n+r.pool.length,0))

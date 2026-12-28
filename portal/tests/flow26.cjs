@@ -38,7 +38,7 @@ function verify(){
  // Count each active journey once, even when it needs several buses.
  const routes=sokcho?lines25:[...byNumber25.values()].flat()
  if(!sokcho){
-  assert.equal(routes.length,287)
+  assert.equal(routes.length,279)
   assert.deepEqual(new Set(routes.flatMap(r=>r.pool)),new Set(liveFleet25))
  }
  const trips=routes.map(r=>[r.duration,r.interval25||gap25,r.phase])

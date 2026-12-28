@@ -34,7 +34,7 @@ function verify(){
  indexStops29()
  const all=[...byNumber25.values()].flat(),runs=all.filter(r=>r.song31)
  assert.equal(runs.length,15)
- assert.equal(all.length,287)
+ assert.equal(all.length,279)
  assert.equal(new Set(runs.map(r=>r.no)).size,9)
  assert.equal(gap25,1500)
  assert.equal(new Set(liveFleet25.map(t=>t.id)).size,liveFleet25.length)

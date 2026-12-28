@@ -41,12 +41,17 @@ function verify(){
  for(const {name,field:[x,z,w,h,a,type],outline} of campusViews){
   if(type==='courtyard'){
    assert(schoolAdjust33)
-   assert.equal(name,'이리여자고등학교')
+   assert(name==='이리여자고등학교'||(schoolAdjust34&&name==='이리남창초등학교'))
    continue
   }
   if(schoolAdjust33){
    const size={'이일여자고등학교':[55.31,27.46],'익산궁동초등학교':[68.5,35.38],'익산초등학교':[62.5,37.7]}[name]
    if(size)assert(Math.abs(w-size[0])+Math.abs(h-size[1])<.00001)
+  }
+  if(schoolAdjust34){
+   const turf=['이리고등학교','이리동북초등학교']
+   if(turf.includes(name))assert.equal(type,'turf')
+   if(name==='이리백제초등학교')assert.equal(type,'sand')
   }
   const f=name==='팔봉초등학교'?.65:1.1
   const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].flatMap(([i,j])=>{
@@ -56,7 +61,7 @@ function verify(){
   fields.push([name,ring,0,outline])
  }
  yeongGround42(ctx,()=>true,(p,w,color)=>{if(color==='#dccaab')fields.push(['이리영등초등학교',p.slice(2),.775])},1)
- assert.equal(fields.length,schoolAdjust33?35:36)
+ assert.equal(fields.length,schoolAdjust34?34:schoolAdjust33?35:36)
  assert.equal(campusViews.length,35)
  const courtyard=campusViews.find(o=>o.name==='이리여자고등학교')
  assert.equal(courtyard.field[5],schoolAdjust33?'courtyard':'sand')
@@ -79,7 +84,7 @@ function verify(){
  if(schoolAdjust33)assert.deepEqual([painted,posts],[0,0])
  else assert(painted>0&&posts>0)
  shapes30.frame=[D.lon,D.lat,D.dx,D.dy]
- shapes30[schoolAdjust33?'current':schoolAdjust30?'after':'before']=fields.map(([name,p,pad])=>[name,p,pad])
+ shapes30[schoolAdjust34?'revised':schoolAdjust33?'current':schoolAdjust30?'after':'before']=fields.map(([name,p,pad])=>[name,p,pad])
  const edges=(p,closed=true)=>{
   const a=[]
   for(let i=closed?0:2;i<p.length;i+=2){
@@ -125,7 +130,7 @@ function verify(){
    if(withinRing(p,X,Z)||border.some(e=>pointDistance(e,X,Z)<pad+.4))badTrees.push(name)
   }
  }
- console.log({scale:reliefFactor22,adjusted:schoolAdjust30,schoolAdjust33,count,spread,hits,badTrees,outside})
+ console.log({scale:reliefFactor22,adjusted:schoolAdjust30,schoolAdjust33,schoolAdjust34,count,spread,hits,badTrees,outside})
  assert.equal(reliefFactor22,Number(process.argv[3]||2))
  if(schoolAdjust30){
   assert.deepEqual(hits,[]);assert.deepEqual(badTrees,[]);assert.deepEqual(outside,[])
@@ -139,6 +144,8 @@ function verify(){
 try{
  const run=()=>eval(body+'\n('+verify.toString()+')()\n})();')
  const after=run()
+ location.search+='&school34=0'
+ assert.equal(run(),after)
  location.search+='&school33=0'
  assert.equal(run(),after)
  location.search+='&school30=0'
@@ -156,7 +163,7 @@ from survey14 import read,polygon,model
 d=json.load(sys.stdin)
 data=read(sys.argv[1],d['frame'],(-5100,-1610,2580,3590))
 walls=[(k,h,h.GetEnvelope())for k,h in data if k.startswith(('B001','A002'))]
-for phase in ('before','after','current'):
+for phase in ('before','after','current','revised'):
  hits=Counter();measure=Counter();sites=0
  for name,p,pad in d[phase]:
   shape=polygon(model(p))
@@ -169,12 +176,14 @@ for phase in ('before','after','current'):
    value=segment.GetArea() if k.startswith('B') else segment.Length()
    if value>0:
     hits[k]+=1;measure[k]+=value
+    if phase=="revised":print(name,k,value)
     if k.startswith('B'):anyWall=True
   sites+=int(anyWall)
  print(phase,sites,dict(hits),{k:round(v,3) for k,v in measure.items()})
- expected=(21,9,2287.652) if phase=='before' else (16,4,322.414) if phase=='after' else (12,0,0)
+ expected=(21,9,2287.652) if phase=='before' else (16,4,322.414) if phase=='after' else (12,0,0) if phase=="current" else (0,0,0)
  assert hits["A0023210"]==(1 if phase=="before" else 0)
  assert (sites,hits['B0014111'])==expected[:2] and abs(measure['B0014111']-expected[2])<.01
+ if phase=='revised':assert not hits
  if phase=='current':
   assert hits['B0014118']==0 and hits['B0014116']==16 and abs(measure['B0014116']-637.75)<.01
 `

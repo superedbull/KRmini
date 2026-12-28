@@ -247,4 +247,17 @@ function openingView(){
  if name=='iksan':engine=import_module('detail.auto33').transform(engine)
  if name=='iksan':engine=import_module('detail.life33').transform(engine)
  if name=='iksan':src=import_module('detail.ledger33').markup(src)
+ # v34
+ if name=='iksan':engine=import_module('detail.school34').transform(engine)
+ if name=='iksan':engine=import_module('detail.shop34').transform(engine)
+ if name=='iksan':engine=import_module('detail.central34').transform(engine)
+ if name=='iksan':engine=import_module('detail.line34').transform(engine)
+ if name=='iksan':engine=import_module('detail.city34').transform(engine)
+ if name=='iksan':engine=import_module('detail.cars34').transform(engine)
+ if name=='iksan':engine=import_module('detail.lod34').transform(engine)
+ if name=='iksan':engine=import_module('detail.pass34').transform(engine)
+ if name=='iksan':engine=import_module('detail.mark34').transform(engine)
+ if name=='iksan':engine=import_module('detail.wait34').transform(engine)
+ if name=='iksan':engine=import_module('detail.crowd34').transform(engine)
+ if name=='iksan':src=import_module('detail.ledger34').markup(src)
  return src,engine

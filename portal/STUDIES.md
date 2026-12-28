@@ -242,3 +242,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [누적 대장과 검증](audit/version33.md) · [가족 나들이](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=dc76b81b#life-family) · [중앙체육공원 단체 운동](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=dc76b81b#life-aero) · [111번 부평행](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=dc76b81b#section-bupyeong_111)
 
 공원과 시내의 인물·의상·동작, 근접 승용차와 휠을 변경했다. 익산대로 6동과 중앙로 일대 4동의 14면을 부분 반영했다. 27~33판 누적 77동 102면 중 도로 대장 동일면은 75개다. 9개 버스 번호의 14쌍을 연결해 26개 번호 40쌍과 정류장 진행 방향 재검토 20건이 남았다. 운동장 3곳과 안뜰 1곳을 보정했다. 학교 부속 도형 16건은 미확인이다. 지형은 기본 2배, 시내버스는 약 25분 간격의 모의 운행이다. 지도 범위와 속초는 유지했다.
+
+## 2026-12-28 익산 34판
+
+[누적 대장과 검사](audit/version34.md) · [직접 운전](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=cc5d0d9b#car-drive) · [길가의 반응](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=cc5d0d9b#car-crowd)
+
+무왕로의 락로보틱스 전용차에 방향키·터치 운전과 추월을 넣었다. 손발 교차 보행과 속도를 고치고 공원·상가의 동작을 늘렸다. 길가 보행자와 365개 정류장의 대기자를 추가했다. 낮 기준 추가 배정 인원은 각각 2,958명과 877명이다. 익산대로·중앙로 일대 25동 31면을 부분 반영했고, 7개 버스 번호의 인접 순번 8쌍과 학교 12곳을 보완했다. 미연결 순번 32쌍과 새로 대조할 전면, R2745 간섭 및 현장 측량 등은 남아 있다.
