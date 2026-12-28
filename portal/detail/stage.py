@@ -215,4 +215,12 @@ function openingView(){
  if name=='iksan':engine=import_module('detail.central29').transform(engine)
  if name=='iksan':engine=import_module('detail.stops29').transform(engine)
  if name=='iksan':src=import_module('detail.stops29').markup(src)
+ # v30
+ if name=='iksan':engine=import_module('detail.gian30').transform(engine)
+ if name=='iksan':engine=import_module('detail.shop30').transform(engine)
+ if name=='iksan':engine=import_module('detail.central30').transform(engine)
+ if name=='iksan':engine=import_module('detail.school30').transform(engine)
+ if name=='iksan':engine=import_module('detail.roof30').transform(engine)
+ if name=='iksan':engine=import_module('detail.roster30').transform(engine)
+ if name=='iksan':src=import_module('detail.gian30').markup(src)
  return src,engine

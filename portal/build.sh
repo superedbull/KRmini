@@ -209,3 +209,15 @@ node tests/central29.cjs dist/maps/iksan.js --cpu
 node tests/stops29.cjs dist/maps/iksan.js
 node tests/stops29.cjs dist/maps/iksan.js --cpu
 python3 -B tests/tago29.py
+node tests/central30.cjs dist/maps/iksan.js
+node tests/central30.cjs dist/maps/iksan.js --cpu
+node tests/shop30.cjs dist/maps/iksan.js
+node tests/shop30.cjs dist/maps/iksan.js --cpu
+node tests/school30.cjs dist/maps/iksan.js 1
+node tests/school30.cjs dist/maps/iksan.js 1.5
+node tests/school30.cjs dist/maps/iksan.js 2
+node tests/roof30.cjs dist/maps/iksan.js
+node tests/roof30.cjs dist/maps/iksan.js --cpu
+node tests/gian30.cjs dist/maps/iksan.js
+node tests/gian30.cjs dist/maps/iksan.js --cpu
+python3 -B audit/roster30.py

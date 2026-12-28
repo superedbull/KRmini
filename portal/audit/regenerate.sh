@@ -29,3 +29,7 @@ python3 -B audit/passage28.py
 cp audit/iksan-clearance28.csv dist/audit/
 cp audit/iksan-clearance29.csv dist/audit/
 cp audit/stops29.csv dist/audit/
+cp audit/stops30.csv dist/audit/
+python3 -B audit/gian30.py
+python3 -B audit/roster30.py
+cp audit/roster30.csv dist/audit/

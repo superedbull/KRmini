@@ -218,3 +218,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [정류장 검수](audit/version29.md) · [정류장 403곳](audit/stops29.csv) · [익산역동부](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=5fef5e46#stop-ISB308000098)
 
 395곳을 모의 운행에 연결하고 그중 372곳에서 탑승을 지원한다. 실제 차량 위치는 미연동 상태다. 익산대로와 중앙로의 12동 18면을 사진과 부분 대조했다. 39-5번과 108번의 중심 겹침을 바로잡았다. 이후 기안아파트 등 8곳의 연결, 방향이 다른 출발 20건과 차체 여유 175개, 도로 양쪽 미검수 면과 현장 표고 39곳의 검증이 남는다.
+
+## 2026-12-28 익산 30판
+
+[번호·정류장과 건물 검수](audit/version30.md) · [시간표 셀 대조](audit/roster30.csv) · [2-4번](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=f07d420f#route-2-4) · [기안아파트](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=f07d420f#stop-ISB308000441)
+
+익산시 213개 번호 중 지도 운행 158개의 시간표 행과 공개 ID를 확인했다. 399개 정류장에 연결하고 375개에서 모의 탑승을 지원한다. 15개 노선 32개 연결을 추가했다. 25분 모의 배차와 기본 지형 2배를 유지한다. 익산대로·중앙로 13동 16면, 아파트 옥상 5동, 학교 운동장 경계 8곳을 보완했다. 미연결 정류장 ID 4개와 실제 회차 경로, 미검수 건물, 미실측 지점이 남았다.

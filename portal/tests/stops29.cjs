@@ -14,7 +14,7 @@ const ctx = new Proxy({
 }, {get:(obj,key)=>obj[key] || noop})
 function element(){
   return {
-    dataset:{},style:{},value:'',hidden:false,firstElementChild:{after:noop},
+    get childElementCount(){return this.children.length},dataset:{},style:{},value:'',hidden:false,firstElementChild:{after:noop},
     classList:{toggle:noop,add:noop,remove:noop},setAttribute(k,v){this[k]=v},
     getContext:k=>k==='2d'?ctx:k==='webgl2'&&!cpu?{}:null,
     remove:noop,after:noop,children:[],append(n){this.children.push(n)},blur:noop,replaceChildren(){this.children=[]},showModal(){this.open=true},close(){this.open=false},
@@ -34,12 +34,12 @@ function verify(){
  indexStops29()
  const all=[...stopIndex29.values()]
  assert.equal(all.length,403)
- assert.equal(all.filter(p=>p.numbers.size).length,395)
+ assert.equal(all.filter(p=>p.numbers.size).length,399)
  assert.equal(all.filter(p=>p.estimated).length,3)
- assert.equal(all.filter(p=>p.form==='pin').length,9)
+ assert.equal(all.filter(p=>p.form==='pin').length,5)
  const signs=panels.filter(q=>q.stopId29)
- assert.equal(signs.length,393)
- assert.equal(new Set(signs.map(q=>q.stopId29)).size,393)
+ assert.equal(signs.length,397)
+ assert.equal(new Set(signs.map(q=>q.stopId29)).size,397)
  const fine=paintedRoads52.filter(r=>!['footway','path','cycleway','steps','pedestrian'].includes(r.k))
  let visitTotal=0,departures=0,misaligned=0,low=Infinity,treesNear=Infinity
  simTime=1797.5
@@ -100,11 +100,11 @@ function verify(){
    .map(k=>'"'+String(k).replaceAll('"','""')+'"').join(','))
  }
  assert.deepEqual(before,liveFleet25.map(v=>[v.id,v.r.phase,v.delay26]))
- assert.equal(visitTotal,4495)
- assert.equal(departures,4173);assert.equal(misaligned,20)
+ assert.equal(visitTotal,4527)
+ assert.equal(departures,4205);assert.equal(misaligned,20)
  const csv='\ufeff'+sheet.join('\n')+'\n'
- if(process.argv.includes('--write'))fs.writeFileSync(__dirname+'/../audit/stops29.csv',csv)
- else assert.equal(fs.readFileSync(__dirname+'/../audit/stops29.csv','utf8')===csv,true)
+ if(process.argv.includes('--write'))fs.writeFileSync(__dirname+'/../audit/stops30.csv',csv)
+ else assert.equal(fs.readFileSync(__dirname+'/../audit/stops30.csv','utf8')===csv,true)
  console.log({visitTotal,departures,misaligned,low,treesNear})
  openBus25()
  $('lineQ25').value='익산역동부';listLines25()
@@ -137,7 +137,46 @@ function verify(){
   closeStop29()
   assert.equal(selectedStop29,null)
  }
- console.log('Iksan 29 · stop search, directions, ride and hashes passed',cpu?'CPU':'GPU')
+ // A direct link reveals the same public ID and workbook reference
+ // as expanding a line in search. Unmatched records never get a fake cell.
+ for(const [no,row,id] of [['2-4',15,'ISB308090427'],['16-1',9,'ISB308090357'],
+  ['20-3',9,'ISB308090433'],['109',12,'ISB308001090'],['111',9,'ISB308001110'],['35-4',0,null]]){
+  location.hash='#route-'+no
+  openingView()
+  assert.equal($('lineQ25').value,no)
+  const item=$('lineRows25').children.find(n=>n.children[0]?.className==='line25')
+  assert.equal(item.children[0].children[0].children[0].textContent,no+'번')
+  const more=item.children[1],e=more.children[0]
+  assert(!more.hidden&&e.className==='source30')
+  if(!row){assert(e.children[0].textContent.includes('확인되지'));continue}
+  assert(e.children[0].href.includes('iksan.go.kr/'))
+  assert(e.children[2].textContent.endsWith('A'+row))
+  if(no==='20-3')assert(e.children[2].textContent.includes('55,56,56-1~5'))
+  assert.equal(e.children[3].href,'https://tagobus.com/route/35030/'+id)
+  $('busDialog25').close()
+ }
+ const tally={}
+ const openInfo=(label)=>{
+  location.hash='#route-'+label;openingView()
+  const item=$('lineRows25').children.find(n=>n.children[0]?.className==='line25')
+  const [top,more]=item.children
+  assert.equal(top.children[0].children[0].textContent,label.replace(/D$/,'')+'번')
+  assert(!more.hidden)
+  const count=more.childElementCount
+  top.children[0].onclick();assert(more.hidden)
+  top.children[0].onclick();assert(!more.hidden)
+  assert.equal(more.childElementCount,count)
+  $('busDialog25').close()
+  return [top.children[1].textContent,more.children[0].children.at(-1).href]
+ }
+ for(const {no,id}of registry25){
+  const [state,href]=openInfo(no)
+  assert.equal(href,'https://tagobus.com/route/35030/'+id)
+  tally[state]=(tally[state]||0)+1
+  if(no.endsWith('D'))assert.deepEqual(openInfo(no.slice(0,-1)),[state,href])
+ }
+ assert.deepEqual(tally,{'따라가기':158,'지도 밖':55,'시간표 미확인':11})
+ console.log('Iksan 30 · stop search, directions, ride and hashes passed',cpu?'CPU':'GPU')
 }
 try{eval(engine.slice(0,end)+'\n('+verify.toString()+')()\n})();')}
 catch(error){console.error(error.stack.slice(0,800));process.exitCode=1}
