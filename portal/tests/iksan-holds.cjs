@@ -17,7 +17,8 @@ assert.deepEqual(railIds,[12524,13768])
 const seonhwa28=[31655,31657,31662,32288,32291]
 const seonhwa35=[31596,31597,31598,31599,31600]
 for(const id of seonhwa35)assert(heldIds.has(id))
-assert.equal(heldIds.size,seonhwa35.length+53+3+railIds.length+mohyeonIds.length+seonhwa28.length+1)
+assert(heldIds.has(20277))
+assert.equal(heldIds.size,1+seonhwa35.length+53+3+railIds.length+mohyeonIds.length+seonhwa28.length+1)
 assert(heldIds.has(31586))
 for(const id of seonhwa28)assert(heldIds.has(id))
 for(const id of mohyeonIds)assert(heldIds.has(id))
@@ -222,11 +223,18 @@ const checks = String.raw`
     // Replaced lots can share their old center with a new model or D.
     const lotCells=occupiedLots.get(Math.floor(x/32)*1024+Math.floor(z/32))||[]
     assert.equal(lotCells.some(lot=>lot.v===b[8]),restoreLots,'collision shape B'+i)
-    if(!koatRegistry9[i]||restoreLots)assert.equal(hitsLot(x,z,.5),restoreLots,'collision B'+i)
+    if(i===20277){
+      assert(hitsLot(x,z,.5),'one shared 76-14 kitchen remains')
+      if(!restoreLots)assert(lotCells.some(o=>o.v===D.buildings[20276][8]))
+    }else if(!koatRegistry9[i]||restoreLots)assert.equal(hitsLot(x,z,.5),restoreLots,'collision B'+i)
     cam={x,z,a:0,e:1.55,k:calcScale(64),px:0,py:0,lift:0}
     prepareCamera()
     const [px,py]=project(x,roofs[i],z)
-    if(i===32611){
+    if(i===20277){
+      const owner=buildingAt(px,py)
+      if(restoreLots)assert([20276,20277].includes(owner))
+      else assert.equal(owner,20276)
+    }else if(i===32611){
       // D's taller, current roof covers the old shed center in both views.
       assert.equal(buildingAt(px,py),32588,'D roof over the historical outbuilding')
     }else assert.equal(buildingAt(px,py)===i,restoreLots,'pick B'+i)

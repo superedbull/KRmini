@@ -85,6 +85,18 @@ function verify(){
  const report={cpu,n,covered:data.length,passengers:accepted.length,roadMin,treeMin,separate}
  if(process.argv.includes('--emit')){console.error(report);console.log(JSON.stringify(data));return}
  assert.deepEqual(waitSlots34,data)
+ // The opposite Desian stops moved from Mahan-ro to the new road.
+ // Require the same seven people, on their own bus's right-hand side.
+ for(const [id,count]of [['ISB555000019',4],['ISB555000020',3]]){
+  const p=stopIndex29.get(id),group=waiters34.filter(t=>t.pole===p)
+  assert.equal(group.length,count)
+  for(const v of p.visits){
+   const [x,z,road]=linePoint25(v.r,v.s)
+   assert.equal(road,537)
+   assert(!v.checkSide)
+   for(const t of group)assert((t.z-z)*cos(p.a)-(t.x-x)*sin(p.a)>1.84,id)
+  }
+ }
  assert.equal(waiting33.length,3)
  assert.equal(new Set(poles.map(p=>p.id.slice(-4))).size,poles.length)
  assert.equal(waiters34.length,accepted.length)

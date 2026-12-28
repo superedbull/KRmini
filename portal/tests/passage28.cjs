@@ -51,7 +51,19 @@ function verify(){
  assert.equal(links34.length,8)
  const links35=runs.flatMap(r=>r.link28?[r.link28.a,r.link28.b]:[r]).filter(r=>r.line35&&r.line35.b)
  assert.equal(links35.length,2)
- assert.equal(runs.length,lines25.length-linked.length-runs.filter(r=>r.song31?.b).length-joined.length-feeders-links34.length-links35.length)
+ // Songhak wraps both 106 journeys after the Busong merge. The 104
+ // turnbacks each replace two parts, and 107-2 replaces three.
+ const links36=runs.flatMap(r=>r.song31?[r.song31.a,r.song31.b]:[r]).filter(r=>r?.line36)
+ assert.equal(links36.length,11)
+ const merges36=links36.reduce((n,r)=>{
+  const parts=lines25.filter(p=>p.id===r.id&&p.stops[0][3]>=r.stops[0][3]&&p.stops.at(-1)[3]<=r.stops.at(-1)[3])
+  assert.equal(parts.length,r.no==='107-2'?3:2)
+  assert.equal(parts[0].stops[0][3],r.stops[0][3])
+  assert.equal(parts.at(-1).stops.at(-1)[3],r.stops.at(-1)[3])
+  return n+parts.length-1
+ },0)
+ assert.equal(merges36,12)
+ assert.equal(runs.length,lines25.length-linked.length-runs.filter(r=>r.song31?.b).length-joined.length-feeders-links34.length-links35.length-merges36)
  assert.equal(gap25,1500)
  assert.equal(new Set(liveFleet25.map(v=>v.id)).size,liveFleet25.length)
  assert.equal(liveFleet25.length,runs.reduce((n,r)=>n+r.pool.length,0))

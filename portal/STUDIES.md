@@ -254,3 +254,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [근거와 누적 대장](audit/version35.md) · [서동로 양쪽 상가](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=e3fe8e8c#street-seodong143) · [락로보틱스 차량](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=e3fe8e8c#car-logo)
 
 익산대로·중앙로33길·서동로·무왕로 일대 32동 42면을 새로 부분 반영했다. 27~35판 누계 134동 175면 중 도로 대장과 같은 벽면은 129개다. 상가 앞 보행 시점 네 곳을 넣고 유리 2,722개와 서동로 보행 구간을 조정했다. 차량 로고의 표시 범위를 넓히고 추적 중 상하 드래그를 바꿨다. 선화로6길 일대의 기존 건물 5개를 표시 보류하고 1개 경계를 수정했다. 41-7번과 108번을 각 한 구간 연결해 인접 정류장 4,295쌍 중 4,265쌍을 연결했다. 30쌍과 현장 실측 39점은 남아 있다. 무왕로 1107·1109와 중앙로 167·173 정면, 서동로30길 7의 도로 경계는 추가 확인이 필요하다.
+
+## 2026-12-28 익산 36판
+
+[검수 기록](audit/version36.md) · [서동로30길 눈높이](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=753ee30b#front-222-8) · [터미널 승차장](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=753ee30b#coach-platform) · [부송데시앙 107번](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=753ee30b#section-desian_107)
+
+마동·영등동·어양동에 31동 43면을 새로 부분 반영했다. 27~36판 누계는 165동 218면이며 그중 도로 대장과 일치하는 면은 162개다. 서동로30길 중복 한 쌍과 건물·차도 겹침 세 곳을 정리했다. 터미널 경사판 보행 높이와 부송4지구 정류장 간 22곳을 수정했다. 남은 14개 번호 22쌍의 연결, 무왕로 1107·1109 정면과 중앙로 미확인 면, 중복 26쌍 및 차도 겹침 후보 1,450쌍을 다음 대조 대상으로 남겼다. 익산 기본 지형 2배와 속초 보류를 유지한다.

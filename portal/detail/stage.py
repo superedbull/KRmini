@@ -272,4 +272,12 @@ function openingView(){
  if name=='iksan':engine=import_module('detail.glass35').transform(engine)
  if name=='iksan':engine=import_module('detail.walk35').transform(engine)
  if name=='iksan':src=import_module('detail.ledger35').markup(src)
+ # v36
+ if name=='iksan':engine=import_module('detail.madong36').transform(engine)
+ if name=='iksan':engine=import_module('detail.east36').transform(engine)
+ if name=='iksan':engine=import_module('detail.west36').transform(engine)
+ if name=='iksan':engine=import_module('detail.line36').transform(engine)
+ if name=='iksan':engine=import_module('detail.yard36').transform(engine)
+ if name=='iksan':engine=import_module('detail.walk36').transform(engine)
+ if name=='iksan':src=import_module('detail.ledger36').markup(src)
  return src,engine
