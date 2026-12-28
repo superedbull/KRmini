@@ -1,0 +1,734 @@
+{
+ "iksan": [
+  {
+   "building": 26112,
+   "wall": 0,
+   "floor": 5,
+   "address": "선화로 110",
+   "name": "펀앤핏휘트니스센터",
+   "keep": 7505,
+   "aliases": [
+    7806
+   ],
+   "view": "#road-1-36",
+   "side": "오른쪽"
+  },
+  {
+   "building": 20179,
+   "wall": 1,
+   "floor": 1,
+   "address": "선화1로 108",
+   "name": "자르뎅",
+   "keep": 8366,
+   "aliases": [
+    8409
+   ],
+   "view": "#road-238-60",
+   "side": "오른쪽"
+  },
+  {
+   "building": 16992,
+   "wall": 1,
+   "floor": 1,
+   "address": "인북로 17",
+   "name": "세븐일레븐익산인북로점",
+   "keep": 8361,
+   "aliases": [
+    8367
+   ],
+   "view": "#road-3-4",
+   "side": "왼쪽"
+  },
+  {
+   "building": 28314,
+   "wall": 0,
+   "floor": 1,
+   "address": "무왕로 801",
+   "name": "서해고속LPG충전소",
+   "keep": 6156,
+   "aliases": [
+    7432
+   ],
+   "view": "#road-0-35",
+   "side": "왼쪽"
+  },
+  {
+   "building": 29432,
+   "wall": 2,
+   "floor": 1,
+   "address": "무왕로 866-5",
+   "name": "양인베이커리",
+   "keep": 7458,
+   "aliases": [
+    8196
+   ],
+   "view": "#road-0-108",
+   "side": "오른쪽"
+  },
+  {
+   "building": 28469,
+   "wall": 2,
+   "floor": 1,
+   "address": "무왕로 893",
+   "name": "뉴욕버거",
+   "keep": 8365,
+   "aliases": [
+    8411
+   ],
+   "view": "#road-0-143",
+   "side": "왼쪽"
+  },
+  {
+   "building": 13903,
+   "wall": 0,
+   "floor": 1,
+   "address": "익산대로 57",
+   "name": "수모텔",
+   "keep": 4907,
+   "aliases": [
+    8061
+   ],
+   "view": "#road-322-24",
+   "side": "왼쪽"
+  },
+  {
+   "building": 12893,
+   "wall": 1,
+   "floor": 1,
+   "address": "인북로3길 28",
+   "name": "노블레스",
+   "keep": 8406,
+   "aliases": [
+    8410
+   ],
+   "view": "#road-365-45",
+   "side": "왼쪽"
+  },
+  {
+   "building": 13317,
+   "wall": 0,
+   "floor": 1,
+   "address": "평동로3길 3",
+   "name": "스마트모텔",
+   "keep": 5451,
+   "aliases": [
+    8274
+   ],
+   "view": "#road-446-5",
+   "side": "왼쪽"
+  },
+  {
+   "building": 19240,
+   "wall": 0,
+   "floor": 1,
+   "address": "평동로 714",
+   "name": "동네방네주유소",
+   "keep": 8225,
+   "aliases": [
+    8475
+   ],
+   "view": "#road-443-327",
+   "side": "오른쪽"
+  },
+  {
+   "building": 17354,
+   "wall": 0,
+   "floor": 1,
+   "address": "목천로2길 49",
+   "name": "영광건설기계",
+   "keep": 5989,
+   "aliases": [
+    6674
+   ],
+   "view": "#road-123-49",
+   "side": "왼쪽"
+  },
+  {
+   "building": 15164,
+   "wall": 2,
+   "floor": 1,
+   "address": "주현로 27",
+   "name": "으뜸노래연습장",
+   "keep": 5503,
+   "aliases": [
+    8001
+   ],
+   "view": "#road-406-41",
+   "side": "왼쪽"
+  },
+  {
+   "building": 16963,
+   "wall": 0,
+   "floor": 1,
+   "address": "인북로1길 13",
+   "name": "블링블링",
+   "keep": 6909,
+   "aliases": [
+    7685
+   ],
+   "view": "#road-363-30",
+   "side": "오른쪽"
+  },
+  {
+   "building": 17631,
+   "wall": 3,
+   "floor": 1,
+   "address": "인북로4길 25",
+   "name": "GS25익산남부점",
+   "keep": 8362,
+   "aliases": [
+    6235
+   ],
+   "view": "#road-366-19",
+   "side": "왼쪽"
+  },
+  {
+   "building": 17696,
+   "wall": 2,
+   "floor": 1,
+   "address": "목천로13길 18",
+   "name": "세븐일레븐익산인화점",
+   "keep": 5948,
+   "aliases": [
+    8510
+   ],
+   "view": "#road-132-12",
+   "side": "오른쪽"
+  },
+  {
+   "building": 19256,
+   "wall": 6,
+   "floor": 1,
+   "address": "평동로12길 21",
+   "name": "미생동산점",
+   "keep": 7196,
+   "aliases": [
+    7564
+   ],
+   "view": "#road-453-6",
+   "side": "오른쪽"
+  },
+  {
+   "building": 19887,
+   "wall": 4,
+   "floor": 1,
+   "address": "서동로 88",
+   "name": "제일풍경채공인중개사사무소",
+   "keep": 5662,
+   "aliases": [
+    7214
+   ],
+   "view": "#road-220-21",
+   "side": "오른쪽"
+  },
+  {
+   "building": 22649,
+   "wall": 4,
+   "floor": 1,
+   "address": "인북로28길 4",
+   "name": "GS25익산인북로점",
+   "keep": 5413,
+   "aliases": [
+    8408
+   ],
+   "view": "#road-380-1",
+   "side": "오른쪽"
+  },
+  {
+   "building": 24949,
+   "wall": 2,
+   "floor": 1,
+   "address": "익산대로19길 12",
+   "name": "현대마트",
+   "keep": 5015,
+   "aliases": [
+    8511
+   ],
+   "view": "#road-335-25",
+   "side": "왼쪽"
+  },
+  {
+   "building": 26511,
+   "wall": 5,
+   "floor": 1,
+   "address": "선화로13길 63",
+   "name": "민들레꽃집",
+   "keep": 5652,
+   "aliases": [
+    6739
+   ],
+   "view": "#road-253-124",
+   "side": "왼쪽"
+  },
+  {
+   "building": 25622,
+   "wall": 0,
+   "floor": 1,
+   "address": "선화로23길 9",
+   "name": "서해막걸리",
+   "keep": 5313,
+   "aliases": [
+    8150
+   ],
+   "view": "#road-260-9",
+   "side": "왼쪽"
+  },
+  {
+   "building": 25897,
+   "wall": 0,
+   "floor": 1,
+   "address": "고현로 55",
+   "name": "양평해장국",
+   "keep": 4209,
+   "aliases": [
+    8074
+   ],
+   "view": "#road-34-202",
+   "side": "왼쪽"
+  },
+  {
+   "building": 32047,
+   "wall": 1,
+   "floor": 1,
+   "address": "배산로 32",
+   "name": "GS25송학현대점",
+   "keep": 8876,
+   "aliases": [
+    8702
+   ],
+   "view": "#road-161-24",
+   "side": "오른쪽"
+  },
+  {
+   "building": 28533,
+   "wall": 0,
+   "floor": 1,
+   "address": "익산대로72길 14",
+   "name": "GS25뉴원광타운점",
+   "keep": 6162,
+   "aliases": [
+    8385
+   ],
+   "view": "#road-360-27",
+   "side": "왼쪽"
+  }
+ ],
+ "sokcho": [
+  {
+   "building": 11239,
+   "wall": 13,
+   "floor": 1,
+   "address": "중앙로 51",
+   "name": "동아약국",
+   "keep": 1830,
+   "aliases": [
+    1831
+   ],
+   "view": "#road-236-93",
+   "side": "왼쪽"
+  },
+  {
+   "building": 6843,
+   "wall": 4,
+   "floor": 2,
+   "address": "중앙로 71",
+   "name": "머리박사미용실",
+   "keep": 6508,
+   "aliases": [
+    6509
+   ],
+   "view": "#road-236-145",
+   "side": "왼쪽"
+  },
+  {
+   "building": 3665,
+   "wall": 1,
+   "floor": 1,
+   "address": "번영로105번길 36",
+   "name": "컴포즈커피영랑호점",
+   "keep": 3105,
+   "aliases": [
+    3106
+   ],
+   "view": "#road-100-65",
+   "side": "오른쪽"
+  },
+  {
+   "building": 1593,
+   "wall": 0,
+   "floor": 1,
+   "address": "영랑해안길 183",
+   "name": "더블유에이",
+   "keep": 3718,
+   "aliases": [
+    3719
+   ],
+   "view": "#road-182-42",
+   "side": "왼쪽"
+  },
+  {
+   "building": 11289,
+   "wall": 3,
+   "floor": 1,
+   "address": "만천5길 27-2",
+   "name": "이스트7",
+   "keep": 587,
+   "aliases": [
+    588
+   ],
+   "view": "#road-143-60",
+   "side": "왼쪽"
+  },
+  {
+   "building": 2191,
+   "wall": 2,
+   "floor": 1,
+   "address": "영금정로 32",
+   "name": "속초홍게",
+   "keep": 3283,
+   "aliases": [
+    3284
+   ],
+   "view": "#road-158-96",
+   "side": "오른쪽"
+  },
+  {
+   "building": 4979,
+   "wall": 3,
+   "floor": 1,
+   "address": "중앙시장로6길 30",
+   "name": "천하젓갈",
+   "keep": 6313,
+   "aliases": [
+    6314
+   ],
+   "view": "#road-235-6",
+   "side": "왼쪽"
+  },
+  {
+   "building": 4466,
+   "wall": 3,
+   "floor": 1,
+   "address": "청초호반로 328-1",
+   "name": "뽀끼보끼",
+   "keep": 6369,
+   "aliases": [
+    6370
+   ],
+   "view": "#road-276-379",
+   "side": "오른쪽"
+  },
+  {
+   "building": 7608,
+   "wall": 0,
+   "floor": 1,
+   "address": "교동로7길 8",
+   "name": "세렝게티커피",
+   "keep": 147,
+   "aliases": [
+    148
+   ],
+   "view": "#road-10-14",
+   "side": "오른쪽"
+  },
+  {
+   "building": 10734,
+   "wall": 1,
+   "floor": 1,
+   "address": "미시령로 3373-11",
+   "name": "진왕돌판구이",
+   "keep": 967,
+   "aliases": [
+    968
+   ],
+   "view": "#road-2-245",
+   "side": "오른쪽"
+  },
+  {
+   "building": 15750,
+   "wall": 8,
+   "floor": 1,
+   "address": "동해대로 3920",
+   "name": "더블루테라",
+   "keep": 4053,
+   "aliases": [
+    4054
+   ],
+   "view": "#road-43-353",
+   "side": "오른쪽"
+  },
+  {
+   "building": 15827,
+   "wall": 4,
+   "floor": 1,
+   "address": "동해대로 3957",
+   "name": "별헤는밤",
+   "keep": 4146,
+   "aliases": [
+    4147
+   ],
+   "view": "#road-43-426",
+   "side": "왼쪽"
+  },
+  {
+   "building": 14954,
+   "wall": 1,
+   "floor": 1,
+   "address": "조양상가길 5",
+   "name": "GS25조양대로점",
+   "keep": 5303,
+   "aliases": [
+    5304
+   ],
+   "view": "#road-43-622",
+   "side": "왼쪽"
+  },
+  {
+   "building": 9225,
+   "wall": 5,
+   "floor": 1,
+   "address": "만천1길 36",
+   "name": "리에스테틱",
+   "keep": 502,
+   "aliases": [
+    503
+   ],
+   "view": "#road-52-76",
+   "side": "오른쪽"
+  },
+  {
+   "building": 8320,
+   "wall": 1,
+   "floor": 1,
+   "address": "밤골3길 3",
+   "name": "러브올스튜디오",
+   "keep": 1249,
+   "aliases": [
+    1250
+   ],
+   "view": "#road-81-3",
+   "side": "왼쪽"
+  },
+  {
+   "building": 10616,
+   "wall": 1,
+   "floor": 1,
+   "address": "만천3길 8",
+   "name": "푸드달리",
+   "keep": 567,
+   "aliases": [
+    568
+   ],
+   "view": "#road-54-8",
+   "side": "오른쪽"
+  },
+  {
+   "building": 8680,
+   "wall": 3,
+   "floor": 1,
+   "address": "중앙로55번길 8",
+   "name": "세븐일레븐속초블루핀점",
+   "keep": 1915,
+   "aliases": [
+    1916
+   ],
+   "view": "#road-242-15",
+   "side": "왼쪽"
+  },
+  {
+   "building": 10524,
+   "wall": 13,
+   "floor": 1,
+   "address": "만천길 4",
+   "name": "리에스테틱",
+   "keep": 643,
+   "aliases": [
+    644
+   ],
+   "view": "#road-60-2",
+   "side": "오른쪽"
+  },
+  {
+   "building": 10465,
+   "wall": 0,
+   "floor": 1,
+   "address": "먹거리길 16",
+   "name": "교동할인마트",
+   "keep": 908,
+   "aliases": [
+    909
+   ],
+   "view": "#road-70-23",
+   "side": "오른쪽"
+  },
+  {
+   "building": 11225,
+   "wall": 0,
+   "floor": 1,
+   "address": "엑스포로 175",
+   "name": "보구밍샵",
+   "keep": 1661,
+   "aliases": [
+    1662
+   ],
+   "view": "#road-154-12",
+   "side": "오른쪽"
+  },
+  {
+   "building": 10118,
+   "wall": 7,
+   "floor": 1,
+   "address": "먹거리1길 35",
+   "name": "이마트24속초세무서점",
+   "keep": 671,
+   "aliases": [
+    672
+   ],
+   "view": "#road-61-41",
+   "side": "왼쪽"
+  },
+  {
+   "building": 10459,
+   "wall": 0,
+   "floor": 1,
+   "address": "먹거리8길 22",
+   "name": "속떡속떡",
+   "keep": 877,
+   "aliases": [
+    878
+   ],
+   "view": "#road-64-52",
+   "side": "오른쪽"
+  },
+  {
+   "building": 11345,
+   "wall": 4,
+   "floor": 1,
+   "address": "엑스포로2길 13",
+   "name": "GS25속초체스터톤스점",
+   "keep": 1671,
+   "aliases": [
+    1672
+   ],
+   "view": "#road-156-4",
+   "side": "왼쪽"
+  },
+  {
+   "building": 12765,
+   "wall": 0,
+   "floor": 1,
+   "address": "동해대로 3992",
+   "name": "이마트24속초고속",
+   "keep": 4184,
+   "aliases": [
+    4185
+   ],
+   "view": "#road-285-2",
+   "side": "오른쪽"
+  },
+  {
+   "building": 14025,
+   "wall": 1,
+   "floor": 1,
+   "address": "청호로1길 31",
+   "name": "강원함바식당",
+   "keep": 5554,
+   "aliases": [
+    5555
+   ],
+   "view": "#road-285-11",
+   "side": "오른쪽"
+  },
+  {
+   "building": 15891,
+   "wall": 5,
+   "floor": 1,
+   "address": "동해대로 4091-1",
+   "name": "워크업속초",
+   "keep": 4350,
+   "aliases": [
+    4351
+   ],
+   "view": "#road-133-7",
+   "side": "왼쪽"
+  },
+  {
+   "building": 12846,
+   "wall": 7,
+   "floor": 1,
+   "address": "선사로 14",
+   "name": "속초중독",
+   "keep": 4655,
+   "aliases": [
+    4656
+   ],
+   "view": "#road-128-27",
+   "side": "오른쪽"
+  },
+  {
+   "building": 15842,
+   "wall": 7,
+   "floor": 1,
+   "address": "조양로64번길 7",
+   "name": "원조옛날통닭",
+   "keep": 5247,
+   "aliases": [
+    5248
+   ],
+   "view": "#road-228-4",
+   "side": "왼쪽"
+  },
+  {
+   "building": 15250,
+   "wall": 2,
+   "floor": 1,
+   "address": "동해대로3930번길 16",
+   "name": "비키베이크샵",
+   "keep": 4532,
+   "aliases": [
+    4533
+   ],
+   "view": "#road-44-56",
+   "side": "오른쪽"
+  },
+  {
+   "building": 15391,
+   "wall": 2,
+   "floor": 1,
+   "address": "청대마을길 16-1",
+   "name": "신태용축구교실",
+   "keep": 5454,
+   "aliases": [
+    5455
+   ],
+   "view": "#road-274-81",
+   "side": "왼쪽"
+  },
+  {
+   "building": 14549,
+   "wall": 1,
+   "floor": 1,
+   "address": "동해대로 4135",
+   "name": "이브자리코디센속초조양점",
+   "keep": 4395,
+   "aliases": [
+    4396
+   ],
+   "view": "#road-232-38",
+   "side": "왼쪽"
+  },
+  {
+   "building": 21403,
+   "wall": 4,
+   "floor": 1,
+   "address": "장사항해안길 45",
+   "name": "장사어촌체험마을",
+   "keep": 3892,
+   "aliases": [
+    3893
+   ],
+   "view": "#road-204-42",
+   "side": "왼쪽"
+  }
+ ]
+}

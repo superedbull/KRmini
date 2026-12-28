@@ -259,6 +259,18 @@ def run(city,src,target,*scope):
                 if (i not in protected and kind=='차도' and cross>.001 and
                         abs(size-number(area,p))<1e-6 and r.get('k') not in ('local_paint','service','track')):
                     held.add(i)
+                # Two existing holds on Nonsan-gil no longer intersect the
+                # centre line after the v26 shift. Most of each footprint
+                # still occupies a traffic lane. Retain both in the review
+                # view and require a new review if either polygon changes.
+                if not ik and road=='R782' and i in (14467,14470):
+                    x0,z0,part26={14467:(-177.63,975.55,83.059),
+                                  14470:(-175.33,920,98.294)}[i]
+                    if (i in protected or kind!='차도' or b[14]!='조양동 732-7' or
+                        b[2:4]!=[x0,z0] or b[0]!='yes' or b[1] or b[5]!=1 or
+                        abs(entry[11]-part26)>.01 or cross>.001):
+                        raise ValueError('Recheck Nonsan-gil footprint '+str(i))
+                    held.add(i)
                 hits.append(entry+[diagram(p,body,line)])
             free(body)
             if line:free(line)

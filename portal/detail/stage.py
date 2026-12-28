@@ -181,4 +181,18 @@ function openingView(){
    engine=mod.transform(engine)
    if hasattr(mod,'markup'):src=mod.markup(src)
  if name in ('iksan','sokcho'):engine=import_module('detail.lane25').transform(engine,name)
+ if name=='iksan':engine=import_module('detail.clearI26').transform(engine)
+ if name=='iksan':engine=import_module('detail.floor26').transform(engine)
+ if name=='iksan':engine=import_module('detail.shopB26').transform(engine)
+ if name=='iksan':engine=import_module('detail.shopM26').transform(engine)
+ if name=='iksan':engine=import_module('detail.terminal26').transform(engine)
+ if name=='sokcho':
+  for module in ('clearS26','shopS26'):
+   engine=import_module('detail.'+module).transform(engine)
+ if name in ('iksan','sokcho'):engine=import_module('detail.signs26').transform(engine)
+ if name in ('iksan','sokcho'):
+  engine=import_module('detail.cam26').transform(engine)
+  flow=import_module('detail.flow26')
+  engine=flow.transform(engine)
+  src=flow.markup(src)
  return src,engine

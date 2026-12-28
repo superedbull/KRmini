@@ -22,3 +22,4 @@ for name in bus25 gaps25; do
  cp "audit/transit25/iksan/$name.csv" "dist/audit/$name.csv"
  cp "audit/transit25/sokcho/$name.csv" "dist/audit/sokcho-$name.csv"
 done
+cp audit/iksan-clearance26.csv dist/audit/

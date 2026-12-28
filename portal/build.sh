@@ -146,5 +146,29 @@ node tests/streets25.cjs dist/maps/iksan.js
 node tests/streets25.cjs dist/maps/sokcho.js
 node tests/streets25.cjs dist/maps/iksan.js --cpu
 node tests/streets25.cjs dist/maps/sokcho.js --cpu
-node audit/lane25.cjs dist/maps/iksan.js --check
-node audit/lane25.cjs dist/maps/sokcho.js --check
+node audit/clearI26.cjs dist/maps/iksan.js --check
+node tests/clearI26.cjs dist/maps/iksan.js
+node tests/clearS26.cjs dist/maps/sokcho.js
+node tests/clearS26.cjs dist/maps/sokcho.js --dense
+node tests/shopS26.cjs dist/maps/sokcho.js
+node tests/shopS26.cjs dist/maps/sokcho.js --cpu
+node tests/signs26.cjs dist/maps/iksan.js
+node tests/signs26.cjs dist/maps/iksan.js --cpu
+node tests/signs26.cjs dist/maps/sokcho.js
+node tests/signs26.cjs dist/maps/sokcho.js --cpu
+node tests/jointI26.cjs dist/maps/iksan.js
+node tests/jointI26.cjs dist/maps/iksan.js --cpu
+node tests/shopB26.cjs dist/maps/iksan.js
+node tests/shopB26.cjs dist/maps/iksan.js --cpu
+node tests/flow26.cjs dist/maps/iksan.js
+node tests/flow26.cjs dist/maps/sokcho.js
+node tests/shopM26.cjs dist/maps/iksan.js
+node tests/shopM26.cjs dist/maps/iksan.js --cpu
+node tests/floor26.cjs dist/maps/iksan.js
+node tests/floor26.cjs dist/maps/iksan.js --cpu
+node tests/cam26.cjs dist/maps/iksan.js
+node tests/cam26.cjs dist/maps/sokcho.js
+node tests/terminal26.cjs dist/maps/iksan.js
+node tests/terminal26.cjs dist/maps/iksan.js --cpu
+node tests/cam26.cjs dist/maps/iksan.js --cpu
+node tests/cam26.cjs dist/maps/sokcho.js --cpu

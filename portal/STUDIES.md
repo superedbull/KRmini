@@ -194,3 +194,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [상세 변경 및 검증 기록](audit/version25.md) · [익산 109번](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=c093dce1#bus-109) · [속초 7번](https://mini-korea.nearbyclove128.chatgpt.site/maps/sokcho?build=91c475f1#bus-7)
 
 기본 지형 2배와 낮은 카메라, 차량 추적을 두 도시에 적용했다. 익산역 10개 선로와 익산 158개, 속초 23개 버스 번호의 연결 구간을 모의 운행한다. [도로 양쪽 검수 대장](audit/frontages25.md)의 63,527면은 검수 대상이다. 개별 사진 대조와 차로 간섭 보정은 계속 필요하다.
+
+## 2026-12-28 익산·속초 26판
+
+[변경 기록과 잔여 항목](audit/version26.md) · [2-4번 평화동 고가교](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=ec70c5ef#pyeonghwa-bridge) · [익산 터미널](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=ec70c5ef#road-322-16) · [속초 동해대로 상가](https://mini-korea.nearbyclove128.chatgpt.site/maps/sokcho?build=511a02e3#road-43-395)
+
+두 도시의 모의 배차를 약 25분으로 바꿨다. 평화동 버스가 교량 아래로 내려가던 문제, 추적 시야와 차간 간격을 보정했다. 익산 터미널과 상가·병원, 속초 동해대로 양쪽과 아파트 상가를 포함한 14곳의 사진을 대조했다. 다음 검토 대상은 익산 선화로6길·용곤길·군익로2길과 속초 청호로 마을3번 구간, 미확인 전면과 운동장이다. 현장 표고 39점은 실측 전이다.

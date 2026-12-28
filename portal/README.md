@@ -12,6 +12,8 @@
 | 고성 | [간성](https://mini-korea.nearbyclove128.chatgpt.site/maps/ganseong) · [거진](https://mini-korea.nearbyclove128.chatgpt.site/maps/geojin) | |
 | 인제 | [인제](https://mini-korea.nearbyclove128.chatgpt.site/maps/inje) · [용대](https://mini-korea.nearbyclove128.chatgpt.site/maps/yongdae) | |
 
+[26판 주행·터미널 검수 기록](audit/version26.md) · [2-4번 평화동 고가교 탑승](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=ec70c5ef#pyeonghwa-bridge) · [익산시외고속버스터미널](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=ec70c5ef#road-322-16)
+
 ## 공개본 빌드
 
 KRmini 전체 저장소를 내려받고 루트에서 실행합니다. Linux에서 Node.js 24, Python 3, WebP 지원 Pillow, GEOS C 라이브러리, gzip을 사용합니다.

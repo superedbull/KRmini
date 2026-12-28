@@ -37,7 +37,7 @@ function verifySokcho(){
  assert.ok(byNumber25.size>0&&liveFleet25.length>0)
  const refs=new Map(registry25.map(r=>[r.id,r]))
  const numbers=new Set(timetable25.services.map(s=>s.no))
- assert.equal(gap25,300)
+ assert.equal(gap25,1500)
  assert.equal(numbers.size,23)
  assert.equal(byNumber25.size,numbers.size)
  const originalRoadIDs=routes.map(r=>r.id)
@@ -51,8 +51,8 @@ function verifySokcho(){
   assert.ok(numbers.has(no))
   const ids=[...new Set(lines.map(r=>r.id))]
   const offsets=ids.map(id=>lines.find(r=>r.id===id).phase)
-  for(let i=1;i<offsets.length;i++)assert.ok(Math.abs(offsets[i-1]-offsets[i]-300)<1e-6)
-  for(const r of lines)assert.equal(r.interval25,300*ids.length)
+  for(let i=1;i<offsets.length;i++)assert.ok(Math.abs(offsets[i-1]-offsets[i]-1500)<1e-6)
+  for(const r of lines)assert.equal(r.interval25,1500*ids.length)
   for(const r of lines){
    assert.equal(r.no,refs.get(r.id).no)
    assert.equal(r.a.length,r.lane.length)
