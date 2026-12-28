@@ -15,7 +15,9 @@ const mohyeonIds=Object.keys(require('../audit/iksan19-mohyeon.json')).map(Numbe
 assert.deepEqual(mohyeonIds,[25416,25432,25441,27099,27100])
 assert.deepEqual(railIds,[12524,13768])
 const seonhwa28=[31655,31657,31662,32288,32291]
-assert.equal(heldIds.size,53+3+railIds.length+mohyeonIds.length+seonhwa28.length+1)
+const seonhwa35=[31596,31597,31598,31599,31600]
+for(const id of seonhwa35)assert(heldIds.has(id))
+assert.equal(heldIds.size,seonhwa35.length+53+3+railIds.length+mohyeonIds.length+seonhwa28.length+1)
 assert(heldIds.has(31586))
 for(const id of seonhwa28)assert(heldIds.has(id))
 for(const id of mohyeonIds)assert(heldIds.has(id))
@@ -207,7 +209,7 @@ const checks = String.raw`
   const rows = facadeRows.filter(r=>heldIds.has(r.i))
   // Some lots have two facades and B34492 has none in the original map.
   // A global count would miss one extra facade masking another that vanished.
-  const multiple=new Set([19014,31160,25565,26210,26239,26243,32103,30822,32288,32291])
+  const multiple=new Set([19014,31160,25565,26210,26239,26243,32103,30822,32288,32291,31598])
   for (const i of heldIds) {
     const expected=!restoreLots||i===34492 ? 0 : multiple.has(i) ? 2 : 1
     assert.equal(rows.filter(r=>r.i===i).length,expected,'facade B'+i)

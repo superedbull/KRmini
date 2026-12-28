@@ -241,8 +241,8 @@ node tests/poly32.cjs dist/maps/iksan.js
 node tests/poly32.cjs dist/maps/iksan.js --cpu
 node tests/gunik32.cjs dist/maps/iksan.js
 node tests/gunik32.cjs dist/maps/iksan.js --cpu
-node tests/sequence34.cjs dist/maps/iksan.js
-python3 -B tests/ledger34.py
+node tests/sequence35.cjs dist/maps/iksan.js
+python3 -B tests/ledger35.py
 node tests/line33.cjs dist/maps/iksan.js
 node tests/line33.cjs dist/maps/iksan.js --cpu
 node tests/central33.cjs dist/maps/iksan.js
@@ -278,3 +278,22 @@ node tests/wait34.cjs dist/maps/iksan.js --cpu
 node tests/curbs34.cjs dist/maps/iksan.js
 node tests/crowd34.cjs dist/maps/iksan.js
 node tests/crowd34.cjs dist/maps/iksan.js --cpu
+node tests/badge35.cjs dist/maps/iksan.js
+node tests/badge35.cjs dist/maps/iksan.js --cpu
+node tests/seon35.cjs dist/maps/iksan.js
+node tests/seon35.cjs dist/maps/iksan.js --cpu
+node tests/line35.cjs dist/maps/iksan.js
+node tests/line35.cjs dist/maps/iksan.js --cpu
+node tests/shop35.cjs dist/maps/iksan.js
+node tests/shop35.cjs dist/maps/iksan.js --cpu
+node tests/central35.cjs dist/maps/iksan.js
+node tests/central35.cjs dist/maps/iksan.js --cpu
+node tests/shopnorth35.cjs dist/maps/iksan.js
+node tests/shopnorth35.cjs dist/maps/iksan.js --cpu
+node tests/glass35.cjs dist/maps/iksan.js
+node tests/glass35.cjs dist/maps/iksan.js --cpu
+node audit/clearI29.cjs dist/maps/iksan.js --seon35 --check
+node tests/east35.cjs dist/maps/iksan.js
+node tests/east35.cjs dist/maps/iksan.js --cpu
+node tests/eoyang35.cjs dist/maps/iksan.js
+node tests/eoyang35.cjs dist/maps/iksan.js --cpu

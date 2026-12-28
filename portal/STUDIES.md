@@ -248,3 +248,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [누적 대장과 검사](audit/version34.md) · [직접 운전](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=cc5d0d9b#car-drive) · [길가의 반응](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=cc5d0d9b#car-crowd)
 
 무왕로의 락로보틱스 전용차에 방향키·터치 운전과 추월을 넣었다. 손발 교차 보행과 속도를 고치고 공원·상가의 동작을 늘렸다. 길가 보행자와 365개 정류장의 대기자를 추가했다. 낮 기준 추가 배정 인원은 각각 2,958명과 877명이다. 익산대로·중앙로 일대 25동 31면을 부분 반영했고, 7개 버스 번호의 인접 순번 8쌍과 학교 12곳을 보완했다. 미연결 순번 32쌍과 새로 대조할 전면, R2745 간섭 및 현장 측량 등은 남아 있다.
+
+## 2026-12-28 익산 35판
+
+[근거와 누적 대장](audit/version35.md) · [서동로 양쪽 상가](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=e3fe8e8c#street-seodong143) · [락로보틱스 차량](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=e3fe8e8c#car-logo)
+
+익산대로·중앙로33길·서동로·무왕로 일대 32동 42면을 새로 부분 반영했다. 27~35판 누계 134동 175면 중 도로 대장과 같은 벽면은 129개다. 상가 앞 보행 시점 네 곳을 넣고 유리 2,722개와 서동로 보행 구간을 조정했다. 차량 로고의 표시 범위를 넓히고 추적 중 상하 드래그를 바꿨다. 선화로6길 일대의 기존 건물 5개를 표시 보류하고 1개 경계를 수정했다. 41-7번과 108번을 각 한 구간 연결해 인접 정류장 4,295쌍 중 4,265쌍을 연결했다. 30쌍과 현장 실측 39점은 남아 있다. 무왕로 1107·1109와 중앙로 167·173 정면, 서동로30길 7의 도로 경계는 추가 확인이 필요하다.

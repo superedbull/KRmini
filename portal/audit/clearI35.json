@@ -1,0 +1,127 @@
+{
+  "domain": "iksan",
+  "points": 171061,
+  "before": {
+    "center": 2,
+    "body": 221
+  },
+  "after": {
+    "center": 0,
+    "body": 170
+  },
+  "newCenter": 0,
+  "newBody": 0,
+  "changed": 252,
+  "byRoad": {
+    "1": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 3,
+      "body29": 3
+    },
+    "1650": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 1,
+      "body29": 1
+    },
+    "1710": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 10,
+      "body29": 10
+    },
+    "1715": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 56,
+      "body29": 56
+    },
+    "1792": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 3,
+      "body29": 3
+    },
+    "1865": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 14,
+      "body29": 14
+    },
+    "1929": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 1,
+      "body29": 1
+    },
+    "2136": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 28,
+      "body29": 28
+    },
+    "2142": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 1,
+      "body29": 1
+    },
+    "2640": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 4,
+      "body29": 4
+    },
+    "2642": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 15,
+      "body29": 15
+    },
+    "2717": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 1,
+      "body29": 1
+    },
+    "2721": {
+      "center28": 2,
+      "center29": 0,
+      "body28": 49,
+      "body29": 0
+    },
+    "2736": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 8,
+      "body29": 8
+    },
+    "2745": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 2,
+      "body29": 0
+    },
+    "2889": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 5,
+      "body29": 5
+    },
+    "2916": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 2,
+      "body29": 2
+    },
+    "2990": {
+      "center28": 0,
+      "center29": 0,
+      "body28": 18,
+      "body29": 18
+    }
+  },
+  "joinDiscontinuities": 0,
+  "maxJoinDelta": 0.00013
+}

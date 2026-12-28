@@ -83,8 +83,9 @@ function verifyFleet(){
   const f=fleet25.coachwork33(k),name=['sedan','suv','mini','coupe','wedge'][k]
   assert.equal(f,fleet25.coachwork33(k))
   validate(f.base,name);validate(f.spokes,name+'Spokes')
-  const count=counts[name]+counts[name+'Spokes']
-  assert.ok(count>=900&&count<=2500,name+' mesh budget '+count)
+  const geometry=counts[name]+counts[name+'Spokes']
+  const count=geometry+(k===4?786:0)
+  assert.ok(geometry>=900&&geometry<=2500,name+' mesh budget '+count)
   let xlo=Infinity,xhi=-Infinity,ylo=Infinity,yhi=-Infinity,zhi=-Infinity
   for(let i=0;i<f.base.length;i+=8){
    xlo=Math.min(xlo,f.base[i]);xhi=Math.max(xhi,f.base[i])
@@ -142,8 +143,8 @@ function verifyFleet(){
    assert.equal(col,superColours34[0])
    focusCar={...t,id,col,rock34:true};ptr=0
    carMesh(focusCar)
-   assert.equal(ptr/27-count,786,'two door marks, roof and hood')
-   assert.equal(count,2372,'unbranded supercar')
+   assert.equal(ptr/27-geometry,786,'two door marks, roof and hood')
+   assert.equal(geometry,2372,'underlying supercar')
    assert(buf.subarray(0,ptr).every(Number.isFinite))
    focusCar=null
   }

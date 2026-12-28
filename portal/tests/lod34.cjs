@@ -84,14 +84,15 @@ function verifyFleet(){
    for(const a of instances)a.length=0
    const t={x:12,y:1,z:31,a:.37,slope:.085,col,id}
    carMesh(t)
+   const ink=k===4&&i?(i===1?62:786):0
    if(gl){
-    assert.equal(ptr,0)
+    assert.equal(ptr,ink*27)
     const bin=instances[i===3?(k===1?3:2):i],tag=bin[5]
     assert.equal(instances.flat().length,6)
     assert.equal(Math.floor(tag),col);assert.equal((tag-col)*8,k)
     assert.equal(bin[3],t.slope)
    }else{
-    assert.equal(ptr,counts[k+'-'+i]*27)
+    assert.equal(ptr,(counts[k+'-'+i]+ink)*27)
     const a=fleet25.car(i,k)
     for(let j=0;j<a.length;j+=8)assert.equal(buf[j/8*9+6],a[j+6]<0?col:a[j+6])
    }
@@ -113,7 +114,7 @@ function verifyFleet(){
    if(gl&&!n)assert.equal(ptr,0)
    else{
     const m=fleet25.car(n,k)
-    assert.equal(ptr,counts[k+'-'+n]*27)
+    assert.equal(ptr,(counts[k+'-'+n]+(k===4&&n?786:0))*27)
     for(let j=0;j<m.length;j+=8)assert.equal(buf[j/8*9+6],m[j+6]<0?col:m[j+6])
    }
   }

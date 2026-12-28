@@ -126,16 +126,18 @@ function solve(){
 try{
  location.search='?lane29=0'
  previous29=eval(engine.slice(0,end)+'\nreturn ('+solve.toString()+')()\n})();')
- location.search=''
+ const current=process.argv.includes('--seon35')
+ location.search=current?'':'?seon35=0'
  const {report,review}=eval(engine.slice(0,end)+'\nreturn ('+solve.toString()+')()\n})();')
  const csv='\ufeff'+review.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n')+'\n'
  console.log(JSON.stringify({...report,byRoad:undefined}))
  const check=process.argv.includes('--check')
  for(const [name,content] of [['clearI29.json',JSON.stringify(report,null,2)+'\n'],['iksan-clearance29.csv',csv]]){
-  const file=path.join(__dirname,name)
+  const file=path.join(__dirname,current?name.replace('29.','35.'):name)
   if(check)assert.equal(fs.readFileSync(file,'utf8')===content,true,name)
   else fs.writeFileSync(file,content)
  }
+ if(current)assert.deepEqual(report.after,{center:0,body:170})
  assert.equal(report.points,171061)
  assert.deepEqual(report.before,{center:2,body:221})
  assert.equal(report.newCenter+report.newBody+report.joinDiscontinuities,0)
