@@ -36,7 +36,7 @@ const model = eval(engine.slice(0,end).replace('// Preserve the coverage of subp
  const iter=streetPasses81(ctx,0,0,40000,true,1)
  let result
  do { result=iter.next() } while(!result.done)
- return {fineRoads,buf,cityTiers,D,ST,F,TREES,routes,traffic,along,vehicleClips,widthOf,retiredParts,roadReviewHolds,
+ return {sourcesI26,paveI27,fineRoads,buf,cityTiers,D,ST,F,TREES,routes,traffic,along,vehicleClips,widthOf,retiredParts,roadReviewHolds,
          roads:new Map(result.value.map(r=>[r.id,r]))}
 })()`)
 const {D,ST,F,TREES,routes,traffic,along,vehicleClips,widthOf,retiredParts,roadReviewHolds,roads}=model
@@ -73,7 +73,7 @@ function touches(line,ring,radius){
 
 // Keep the 13th release source geometry, widths, lots, and street connectivity.
 // Fixed structures are validated from the generated vertices and the live tree list.
-const {buf,cityTiers}=model
+const {sourcesI26,paveI27,buf,cityTiers}=model
 const keys=Object.keys(plan.paths).map(Number)
 const lots=new Map()
 for(const [id,b] of D.buildings.entries()){
@@ -85,7 +85,9 @@ for(const [id,b] of D.buildings.entries()){
 for(const id of keys){
  const edit=plan.paths[id],source=D.roads[id],display=roads.get(id)
  assert.deepEqual(source[2],edit.before)
- assert.deepEqual(display.a,edit.after)
+ const prior=id===1835?sourcesI26.find(t=>t.id===id):display
+ assert.deepEqual(prior.a,edit.after)
+ assert.deepEqual(display.a,paveI27(prior).a)
  assert.equal(source[1],edit.oldName)
  assert.equal(widthOf(...source),edit.oldWidth)
  assert.equal(display.w,id===2510?3:id===1376?9.08:edit.oldWidth)
@@ -95,7 +97,7 @@ for(const id of keys){
    assert.equal(display.n,3)
    assert(TREES.some(([x,z,r])=>x===-1862.07&&z===3894.62&&r===2.41))
  }
- const next=spans(points(edit.after)),prev=spans(points(edit.before))
+ const next=spans(points(display.a)),prev=spans(points(edit.before))
  for(const [b,outlines] of lots){
   const ringHits=outlines.filter(ring=>next.some((seg,j)=>touches([seg],ring,id===1376&&j<12?2.84:display.w/2)))
   if(!ringHits.length)continue

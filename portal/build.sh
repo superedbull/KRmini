@@ -146,7 +146,7 @@ node tests/streets25.cjs dist/maps/iksan.js
 node tests/streets25.cjs dist/maps/sokcho.js
 node tests/streets25.cjs dist/maps/iksan.js --cpu
 node tests/streets25.cjs dist/maps/sokcho.js --cpu
-node audit/clearI26.cjs dist/maps/iksan.js --check
+node audit/clearI27.cjs dist/maps/iksan.js --check
 node tests/clearI26.cjs dist/maps/iksan.js
 node tests/clearS26.cjs dist/maps/sokcho.js
 node tests/clearS26.cjs dist/maps/sokcho.js --dense
@@ -172,3 +172,17 @@ node tests/terminal26.cjs dist/maps/iksan.js
 node tests/terminal26.cjs dist/maps/iksan.js --cpu
 node tests/cam26.cjs dist/maps/iksan.js --cpu
 node tests/cam26.cjs dist/maps/sokcho.js --cpu
+node tests/cross27.cjs dist/maps/iksan.js
+node tests/cross27.cjs dist/maps/sokcho.js
+node tests/shop27.cjs dist/maps/iksan.js
+node tests/shop27.cjs dist/maps/iksan.js --cpu
+node tests/laneS27.cjs dist/maps/sokcho.js
+node tests/laneS27.cjs dist/maps/sokcho.js --dense
+node tests/laneS27.cjs dist/maps/sokcho.js --dense --footprints
+node tests/laneS27.cjs dist/maps/sokcho.js --fine
+node tests/laneI27.cjs dist/maps/iksan.js
+node tests/laneI27.cjs dist/maps/iksan.js --cpu
+node tests/coach27.cjs dist/maps/iksan.js 1
+node tests/coach27.cjs dist/maps/iksan.js 1.5
+node tests/coach27.cjs dist/maps/iksan.js 2
+node tests/coach27.cjs dist/maps/iksan.js 2 --cpu

@@ -200,3 +200,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [변경 기록과 잔여 항목](audit/version26.md) · [2-4번 평화동 고가교](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=ec70c5ef#pyeonghwa-bridge) · [익산 터미널](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=ec70c5ef#road-322-16) · [속초 동해대로 상가](https://mini-korea.nearbyclove128.chatgpt.site/maps/sokcho?build=511a02e3#road-43-395)
 
 두 도시의 모의 배차를 약 25분으로 바꿨다. 평화동 버스가 교량 아래로 내려가던 문제, 추적 시야와 차간 간격을 보정했다. 익산 터미널과 상가·병원, 속초 동해대로 양쪽과 아파트 상가를 포함한 14곳의 사진을 대조했다. 다음 검토 대상은 익산 선화로6길·용곤길·군익로2길과 속초 청호로 마을3번 구간, 미확인 전면과 운동장이다. 현장 표고 39점은 실측 전이다.
+
+## 2026-12-28 익산 27판
+
+[검수 기록](audit/version27.md) · [평화동 고속버스 승차장·주차장](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=a6321293#coach-yard)
+
+정차 고속버스 9대는 운행 차량과 분리했다. 익산대로 4동 5면과 터미널 연결 6개 노선을 수정했다. 다음 순서는 익산 선화로6길과 선화로1길의 중심 겹침 9개 표본, 잔여 144개 미연결 구간과 도로 양측 미검수 전면이다. 속초는 청호로까지 보존하고 추가 작업을 보류한다.

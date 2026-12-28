@@ -195,4 +195,12 @@ function openingView(){
   flow=import_module('detail.flow26')
   engine=flow.transform(engine)
   src=flow.markup(src)
+ # v27
+ if name=='iksan':engine=import_module('detail.terminal27').transform(engine)
+ if name=='iksan':engine=import_module('detail.laneI27').transform(engine)
+ if name=='iksan':engine=import_module('detail.shop27').transform(engine)
+ if name=='iksan':engine=import_module('detail.cross27').transform(engine)
+ if name=='iksan':engine=import_module('detail.coach27').transform(engine)
+ if name=='sokcho':engine=import_module('detail.laneS27').transform(engine)
+ if name=='sokcho':engine=import_module('detail.cross27').transform(engine)
  return src,engine

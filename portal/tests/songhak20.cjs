@@ -69,18 +69,21 @@ function testSonghak20(){
  for(const r of selected){
   const p=plan20.paths[r.id],a=r.a
   assert.deepEqual(D.roads[r.id][2],p.before)
-  assert.deepEqual(r.a,p.after)
+  const prior=r.id===2987?sourcesI26.find(v=>v.id===2987):r
+  assert.deepEqual(prior.a,p.after)
+  const expected=paveI27(prior)
+  assert.deepEqual(r.a,expected.a)
   assert.equal(r.w,p.w)
-  if(p.profile)assert.deepEqual(r.profile,p.profile)
+  if(p.profile){assert.deepEqual(prior.profile,p.profile);assert.deepEqual(r.profile,expected.profile)}
   for(let j=2;j<a.length;j+=2){
    const x=a[j-2],z=a[j-1],u=a[j]-x,v=a[j+1]-z,n=ceil(hypot(u,v)*8)
    assert(n>0)
    for(let k=0;k<=n;k++){
-    const w=p.profile?mix(p.profile[j*1.5-1],p.profile[j*1.5+2],k/n):r.w
+    const w=r.profile?mix(r.profile[j*1.5-1],r.profile[j*1.5+2],k/n):r.w
     if(hitsLot(x+k*u/n,z+k*v/n,w/2)){
      // The western branch beyond R2990 retains its previous pavement
      // and all existing raw-registry contacts outside the audit boundary.
-     assert(r.id===2987&&j===a.length-2,'unexpected footprint on R'+r.id+' at '+j)
+     assert(r.id===2987&&x<=p.after.at(-4)&&z>2000,'unexpected footprint on R'+r.id+' at '+j)
      blockers.set(r.id,[x+k*u/n,z+k*v/n])
     }
     roadSamples++

@@ -271,6 +271,14 @@ def run(city,src,target,*scope):
                         abs(entry[11]-part26)>.01 or cross>.001):
                         raise ValueError('Recheck Nonsan-gil footprint '+str(i))
                     held.add(i)
+                # R2368. Adjacent B16399/16408/16412/16417 are original
+                # holds. Check road coverage, imagery notes and parcel.
+                if not ik and road=='R2368' and i==16463:
+                    if (i in protected or kind!='차도' or b[14]!='청호동 1207' or
+                        b[2:4]!=[917.73,-401.98] or b[0]!='yes' or b[1] or b[5]!=1 or
+                        abs(entry[11]-91.607)>.01 or abs(cross-3.9868)>.01):
+                        raise ValueError('Recheck Cheongho-ro B16463')
+                    held.add(i)
                 hits.append(entry+[diagram(p,body,line)])
             free(body)
             if line:free(line)

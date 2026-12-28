@@ -23,3 +23,5 @@ for name in bus25 gaps25; do
  cp "audit/transit25/sokcho/$name.csv" "dist/audit/sokcho-$name.csv"
 done
 cp audit/iksan-clearance26.csv dist/audit/
+python3 -B audit/terminal27.py
+cp audit/iksan-clearance27.csv dist/audit/

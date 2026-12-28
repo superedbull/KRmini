@@ -13,6 +13,12 @@ source = "__dirname+'/../dist/maps/'+cityName+'.js'"
 location = "location={hash:'',search:''}"
 assert geometry.count(source)==geometry.count(location)==1
 geometry = geometry.replace(source,json.dumps(str(engine)))
+# Check the original Songhak axis separately, retaining the full v27 GEOS checks.
+assert geometry.count("a:r.a,w:r.w")==1
+geometry=geometry.replace(
+    "a:r.a,w:r.w",
+    "a:r.a,w:r.w,original20:r.id===2987?sourcesI26.find(t=>t.id===2987).a:undefined",
+)
 plan=json.loads((root/'detail/songhak20.json').read_text())
 expected = {
     1733:[27763],
@@ -55,5 +61,21 @@ assert len(closed)==28 and sum(before[k][12]>.001 for k in closed)==15
 assert set(old['held'])==set(new['held'])
 assert all(before[k][-1]=='확인 필요' for k in closed)
 assert not any(before[k]!=after[k] for k in after)
-assert all(b[i]['a']==p['after'] and a[i]['a']==p['before'] for key,p in plan['paths'].items() for i in [int(key)])
+# Keep checking every original edit. R2987 also receives the local v27
+# realignment, so test its final painted endpoints and width profile.
+for key,edit in plan['paths'].items():
+    i=int(key)
+    for road,field in [(a[i],'before'),(b[i],'after')]:
+        axis=road['a']
+        if i!=2987:
+            assert axis==edit[field], (i,field)
+            continue
+        original=road['original20']
+        assert original==edit[field], (i,field)
+        assert axis[:2]==original[:2] and axis[-2:]==original[-2:]
+        assert axis!=original and len(axis)>len(original)
+        if road['profile']:
+            profile=road['profile']
+            assert profile[::3]==axis[::2] and profile[1::3]==axis[1::2]
+            assert all(w>0 for w in profile[2::3])
 print('PASS Songhak GEOS: 28 raw pairs and 15 axis crossings cleared, no new or changed remaining pair')
