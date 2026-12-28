@@ -20,6 +20,15 @@ for js in dist/assets/*.js dist/maps/*.js; do node --check "$js"; done
 node tests/journey.cjs
 node tests/district.cjs
 node tests/terrain13.cjs
+node tests/grade22.cjs
+node tests/grade22.cjs --cpu
+node tests/relief22.cjs
+node tests/north23.cjs
+node tests/north23.cjs --cpu
+node tests/south23.cjs
+node tests/south23.cjs dist/maps/iksan.js 1.5
+node tests/south23.cjs dist/maps/iksan.js 2
+python3 -B tests/coverage21.py
 node tests/slope15.cjs
 node tests/slope15.cjs --cpu
 node tests/pyeong15.cjs
@@ -107,3 +116,35 @@ python3 -B tests/wku.py
 python3 -B tests/iksan-progress.py
 sh audit/regenerate.sh
 node tests/roads.cjs
+node tests/crossings23.cjs
+node tests/crossings23.cjs dist/maps/iksan.js 1.5
+node tests/crossings23.cjs dist/maps/iksan.js 2
+node tests/school24.cjs dist/maps/iksan.js 1
+node tests/school24.cjs dist/maps/iksan.js 1.5
+node tests/school24.cjs dist/maps/iksan.js 2
+node tests/rail24.cjs dist/maps/iksan.js 1
+node tests/rail24.cjs dist/maps/iksan.js 1.5
+node tests/rail24.cjs dist/maps/iksan.js 2
+node tests/baesan24.cjs
+node tests/baesan24.cjs --cpu
+node tests/places24.cjs
+node tests/places24.cjs --cpu
+node tests/train25.cjs dist/maps/iksan.js 2
+node tests/train25.cjs dist/maps/iksan.js 1.5
+node tests/train25.cjs dist/maps/iksan.js 1
+node tests/vehicles25.cjs
+node tests/vehicles25.cjs --cpu
+node tests/rides25.cjs
+node tests/rides25.cjs --cpu
+node tests/terrainS25.cjs dist/maps/sokcho.js
+node tests/terrainS25.cjs dist/maps/sokcho.js 1
+node tests/terrainS25.cjs dist/maps/sokcho.js 1.5
+node tests/terrainS25.cjs dist/maps/sokcho.js 2
+node tests/sokride25.cjs
+node tests/sokride25.cjs --cpu
+node tests/streets25.cjs dist/maps/iksan.js
+node tests/streets25.cjs dist/maps/sokcho.js
+node tests/streets25.cjs dist/maps/iksan.js --cpu
+node tests/streets25.cjs dist/maps/sokcho.js --cpu
+node audit/lane25.cjs dist/maps/iksan.js --check
+node audit/lane25.cjs dist/maps/sokcho.js --check

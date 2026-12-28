@@ -204,7 +204,9 @@
   return
  }
  if(host)document.body.dataset.miniHosted=''
- const curtain=host?null:cover(here)
+ // A visible Iksan frame can reload its own geometry on a relief change.
+ // Its parent cover has already been removed by then.
+ const curtain=host&&(here!=='iksan'||host.inert)?null:cover(here)
  const status=el('status'),label=el('loading')
  const observer=new MutationObserver(check)
  function check(){
@@ -214,7 +216,7 @@
   const failure=status.hidden?'':/webgl|그래픽/i.test(message)?
    '이 브라우저에서 3D 그래픽을 시작할 수 없어요.':'지도를 불러오지 못했어요. 다시 시도해 주세요.'
   if(host)host.dispatchEvent(new CustomEvent('mini-ready',{detail:failure}))
-  else curtain.finish(failure)
+  if(curtain)curtain.finish(failure)
  }
  observer.observe(status,{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true,characterData:true})
  window.addEventListener('error',e=>{

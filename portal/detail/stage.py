@@ -62,7 +62,9 @@ views={
           ['won-gate','원불교 익산성지 정문',-2960.31,-967.98,-.987,.37,28,37,4.3,645],
           ['wku-museum','원광대 박물관',-2637,-480,1.53,.49,105,157,8,895],
           ['koat-gate','농업기술진흥원 후문',-4781,2627,.28,1.27,157,250,3,785],
-          ['koat','농업기술진흥원',-4887,2694,.27,.83,281,394,6,823]],
+          ['koat','농업기술진흥원',-4887,2694,.27,.83,281,394,6,823],
+          ['seonhwa4-grade','선화로4길 경사',-4944,1543,-.73,.42,137,202,4,943],
+          ['west-grade','서쪽 도로와 지형',-5432,2354,.35,.48,173,258,4,843]],
  'sokcho':[['sokcho-beach','속초해변',1633,475,2.782,.50,220,287,13,573],
            ['sokcho-eye','속초아이',1567,454,-.475,.473,95,147,30,543],
            ['sokcho-geumgang','금강대교',744,-1069,-1.05,.47,206,260,19,560],
@@ -166,6 +168,17 @@ function openingView(){
   engine=import_module('detail.'+module).transform(engine)
  if name=='iksan':src=import_module('detail.terrain13').attribution(src)
  if name=='iksan':
-  for module in ('gyemun17','hanaro17','east17','extra18','slope18','sindong18','sindong19','wonroad19','mohyeon18','mohyeon19','hanaro_paint18','rail18','namjung20','songhak20','central20','memory14'):
+  for module in ('gyemun17','hanaro17','east17','extra18','slope18','sindong18','sindong19','wonroad19','mohyeon18','mohyeon19','hanaro_paint18','rail18','namjung20','songhak20','central20','memory14','grade22','entry22','banks22','relief22','north23','hydro23','south23','crossings23','places24','cityhall24','rail24','school24','baesan24','train25','vehicles25','rides25','streets25'):
    engine=import_module('detail.'+module).transform(engine)
+  src=import_module('detail.relief22').markup(src)
+  src=import_module('detail.crossings23').markup(src)
+  src=import_module('detail.places24').markup(src)
+  src=import_module('detail.rides25').markup(src)
+  src=import_module('detail.streets25').markup(src)
+ if name=='sokcho':
+  for module in ('terrainS25','sokride25','streets25'):
+   mod=import_module('detail.'+module)
+   engine=mod.transform(engine)
+   if hasattr(mod,'markup'):src=mod.markup(src)
+ if name in ('iksan','sokcho'):engine=import_module('detail.lane25').transform(engine,name)
  return src,engine

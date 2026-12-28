@@ -50,7 +50,8 @@ function verifyRail18(){
  const elevations=[]
  for(let x=-4150;x<=-3460;x+=2)for(let z=2080;z<=3120;z+=2)elevations.push(round(altitude(x,z)*1e5))
  const ground=hashText(JSON.stringify(elevations))
- assert.equal(ground,3621973557,'railway and tunnel heights changed')
+ // v24 includes the level rail profile and trimmed school mesh at Iri Middle School.
+ assert.equal(ground,2316990977,'railway and tunnel heights changed')
  const near=(x,z)=>x> -3850&&x< -3460&&z>2560&&z<3070
  const visible=new Set(registry.map(p=>p.b))
  for(const [key,h]of Object.entries(plan.hold)){

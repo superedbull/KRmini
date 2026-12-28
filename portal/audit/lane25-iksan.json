@@ -1,0 +1,16 @@
+{
+  "domain": "iksan",
+  "points": 170600,
+  "before": {
+    "center": 864,
+    "body": 1736
+  },
+  "after": {
+    "center": 212,
+    "body": 994
+  },
+  "changed": 2200,
+  "newCenter": 0,
+  "maxInward": 3.63,
+  "rows": 99
+}

@@ -88,7 +88,7 @@ function observe15(a,b){
  }
 }
 const engine=source.slice(0,end).replace(anchor,'const oldTerrain15=Y.slice();'+(variant==='on'?anchor:'if(false){'))
- .replace(' const limit13=(i,j)=>',' observe15(oldTerrain15,Y); const limit13=(i,j)=>')
+ .replace(' let formation24=',' observe15(oldTerrain15,Y); let formation24=')
 try{eval(engine+'\n('+check15.toString()+')()\n})();')}catch(e){console.error(e.stack.slice(0,1100));process.exitCode=1}
 
 function check15(){

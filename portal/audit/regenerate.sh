@@ -12,3 +12,13 @@ for city in sokcho iksan; do
  if [ "$city" = iksan ]; then python3 -B tests/koat.py "$dir/scene.json"; fi
 done
 cp "$dir"/iksan.csv "$dir"/iksan.json "$dir"/sokcho.csv "$dir"/sokcho.json dist/audit/
+# The field sheet always references the physical-scale terrain in this build.
+python3 -B audit/update24.py
+cp audit/field24.csv audit/field24.geojson dist/audit/
+node audit/frontages25.cjs
+node audit/frontages25.cjs dist/maps/sokcho.js --sokcho
+for name in road-sides25 sokcho-road-sides25; do cp "audit/$name.csv" dist/audit/; done
+for name in bus25 gaps25; do
+ cp "audit/transit25/iksan/$name.csv" "dist/audit/$name.csv"
+ cp "audit/transit25/sokcho/$name.csv" "dist/audit/sokcho-$name.csv"
+done

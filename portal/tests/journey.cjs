@@ -199,6 +199,11 @@ for(const [id,[slug,name,sub]] of Object.entries(maps)){
   p.paint(); p.paint(); p.tick(749); assert(!p.card().classList.has('mk-done'))
   p.tick(1); assert(p.card().classList.has('mk-done'))
   p.tick(340); assert(!p.card())
+  if(id==='iksan'){
+    const reload=page(id,f,true)
+    cover(reload,id); reload.ready(); reload.paint(); reload.paint(); reload.tick(0)
+    assert(!reload.card()&&!f.inert&&!p.card())
+  }
   p.back(); gallery(p); p.forward(); p.paint(); p.paint()
   assert.equal(p.frame().src,mapURL(id)); assert.equal(p.history.length,2)
 

@@ -55,11 +55,11 @@ if(process.argv[2]==='iksan'){
     const p=focusSpots.find(row=>row[0]===key)
     assert(p[5]>=.36&&p[5]<.5)
   }
-  assert.equal(relief.topographicSites,1982182)
+  assert.equal(relief.topographicSites,2077217)
   console.log('NGII interpolated sites (including margins)',relief.topographicSites,
     'fallback GLO-30 spacing',D.step.map(v=>v.toFixed(2)),'independent DTM samples',relief.provided)
 }
-assert.equal(focusSpots.length,process.argv[2]==='iksan'?61:8)
+assert.equal(focusSpots.length,process.argv[2]==='iksan'?63:8)
 assert.equal(roadReviewHolds.size,JSON.parse(fs.readFileSync(__dirname+'/../audit/'+process.argv[2]+'.holds')).length)
 assert.equal(registry.some(x=>roadReviewHolds.has(x.b)),false)
 `

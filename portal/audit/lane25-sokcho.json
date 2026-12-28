@@ -1,0 +1,16 @@
+{
+  "domain": "sokcho",
+  "points": 42038,
+  "before": {
+    "center": 169,
+    "body": 756
+  },
+  "after": {
+    "center": 9,
+    "body": 97
+  },
+  "changed": 1333,
+  "newCenter": 0,
+  "maxInward": 3.83,
+  "rows": 63
+}

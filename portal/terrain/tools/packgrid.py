@@ -1,4 +1,4 @@
-"""Serialize the graded terrain field and blend weights for the v13 map."""
+"""Serialize the graded terrain field and blend weights for the fixed Iksan map."""
 import base64
 from pathlib import Path
 import zlib
@@ -7,7 +7,7 @@ import numpy as np
 from scipy.ndimage import maximum_filter
 
 
-def pack(folder, archive):
+def pack(folder, archive, *, name='iksan13.b64'):
     with np.load(archive) as data:
         fit, weight, area = (data[k] for k in ('fit', 'weight', 'area'))
     rows, cols = 1529, 1665
@@ -52,7 +52,7 @@ def pack(folder, archive):
             out.append(int(code[i]))
             i += 1
     asset = base64.encodebytes(zlib.compress(out, 9))
-    Path(folder, 'iksan13.b64').write_bytes(asset)
+    Path(folder, name).write_bytes(asset)
     print('Encoded bytes:', len(asset))
 
 

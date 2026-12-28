@@ -164,3 +164,33 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [남중동·송학동·중앙동·평화동 검토](audit/iksan20.md) · [남중동 골목](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=c3a531e2#namjung-lane) · [고잔1길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=c3a531e2#gojan1)
 
 도로 41개와 차량·보행 동선을 조정했다. 표시 보류 지물까지 대조한 평면 겹침은 157쌍 감소했다. 8판 기준 450쌍 중 371쌍을 검토했다. 형상 수정 307쌍, 별도 판정 33쌍, 판단 보류 31쌍이며 79쌍이 남았다.
+
+## 2026-12-28 익산 21판
+
+[지형 검토 기록](audit/iksan21.md) · [선화로4길 경사](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=b3f45fc4#seonhwa4-grade) · [서쪽 도로와 지형](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=b3f45fc4#west-grade)
+
+외곽선과 건물·도로 평면을 유지했다. 기존 자료와 섞이거나 수치지형도가 적용되지 않았던 117,563점을 보완해 현재 표시 격자 2,064,705점 전부에 수치지형도를 적용했다. 보완 구간의 표고점 278곳에서 절대 차이 중앙값은 0.83m에서 0.20m로 감소했다. 현장 측량을 통한 검증은 남아 있다.
+
+## 2026-12-28 익산 22판
+
+[지형 표시와 검증](audit/iksan22.md) · [동산동 서동로10길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=1fd86b92#seodong-rise) · [그린팰리스 옹벽](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=1fd86b92#dongsan-bank)
+
+지도 외곽선과 원본 표고 입력을 유지했다. 도로 3곳과 진입로 1곳의 경사를 보정하고 동산동 옹벽 11구간을 추가했다. 지형의 기본 배율은 1배이며 1.5배와 2배로 높이 차를 강조할 수 있다.
+
+## 2026-12-28 익산 23판
+
+[표고 대조와 검증](audit/iksan23.md) · [표고점별 결과](audit/iksan23.csv) · [유천습지 언덕](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=21cb3c0a#yucheon-hill) · [목천로 평화교](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=21cb3c0a#pyeonghwa-bridge)
+
+기존 지도 범위 안에서 지면 3곳과 입체 교차부를 검토했다. 유천습지 언덕과 산책로를 복원하고 평화교·무왕로2길의 상판과 고가 선로 높이를 분리했다. 지표만 비교할 때 5m를 초과하는 30곳은 구조물로 확인했다. 선화로 옹벽 뒤, 동천로 제방, 선로 수평 위치와 개별 교각은 후속 확인 대상으로 남겼다.
+
+## 2026-12-28 익산 24판
+
+[변경 및 검증 기록](audit/iksan24.md) · [배산 벚꽃길](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=81d39896#baesan-cherry) · [시청](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=81d39896#cityhall) · [조사표](https://mini-korea.nearbyclove128.chatgpt.site/field)
+
+지형 기본 배율을 2배로 올렸다. 철도 212개 구간, 운동장·축구장 38곳, 수도산공원 남쪽, 익산시청과 시의회, 배산 벚꽃길을 반영했다. 39개 표고 확인 후보를 등록했고 현장 관측은 아직 0건이다. 다음 대조 대상은 동산동 기준점과 인접한 지표 및 수관에 가려진 수도산 동쪽이다.
+
+## 2026-12-28 익산·속초 25판
+
+[상세 변경 및 검증 기록](audit/version25.md) · [익산 109번](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=c093dce1#bus-109) · [속초 7번](https://mini-korea.nearbyclove128.chatgpt.site/maps/sokcho?build=91c475f1#bus-7)
+
+기본 지형 2배와 낮은 카메라, 차량 추적을 두 도시에 적용했다. 익산역 10개 선로와 익산 158개, 속초 23개 버스 번호의 연결 구간을 모의 운행한다. [도로 양쪽 검수 대장](audit/frontages25.md)의 63,527면은 검수 대상이다. 개별 사진 대조와 차로 간섭 보정은 계속 필요하다.

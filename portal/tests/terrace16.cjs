@@ -32,7 +32,7 @@ const window={...element(),cityUI:{bind:noop,select:noop},matchMedia}
 
 // Capture the pre-fit ordinates in the real terrain closure, and use the
 // engine's own height() interpolator for both versions of each sample.
-const start=' if(heights13.count&&!source){',finish=' for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){\n  const tile=i+cols*j'
+const start=' if(heights13.count&&!source){',finish=' // North23 start.' // isolate only the building fit
 for(const token of [start,finish])assert.equal(source.split(token).length,2,'Check terrace fit order')
 let oldGrid16,changes16,toggle16
 const engine=source.slice(0,end)

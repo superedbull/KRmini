@@ -19,11 +19,15 @@ def components(geometry):
             yield from components(child)
 
 
-def extract(archive, boundary):
+def extract(archive, boundary, *, support=None):
     gdal.UseExceptions()
     # Spot heights are INSERT elevations, not text anchors or expanded symbols.
     gdal.SetConfigOption('DXF_INLINE_BLOCKS', 'FALSE')
     cells, area = select(boundary)
+    if support is not None:
+        # Additional control points for the existing map boundary only.
+        area = support
+        Path('boundary.json').write_text(area.ExportToJson(), encoding='utf-8')
     mask = area.CreatePreparedGeometry()
     with ZipFile(archive) as package:
         files = Counter(package.namelist())
@@ -55,7 +59,7 @@ def extract(archive, boundary):
                 contours.extend([h, length, xy] for length, xy in components(area.Intersection(g)))
         layer = ds = None
     points = np.unique(np.array(spots), axis=0)
-    if len(points) != 7022 or len(contours) != 1183:
+    if support is None and (len(points) != 7022 or len(contours) != 1183):
         raise ValueError(f'Check survey edition: {len(points)} spots, {len(contours)} contours')
     np.save('points.npy', points)
     Path('contours.json').write_text(json.dumps(contours), encoding='utf-8')

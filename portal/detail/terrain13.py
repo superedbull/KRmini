@@ -3,15 +3,15 @@ from pathlib import Path
 import base64
 import zlib
 
-DATA=Path(__file__).resolve().parents[1]/'terrain'/'iksan13.b64'
-NOTE="""<p><a href="https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?svcCde=MK&amp;dsId=30203" target="_blank" rel="noopener">국토지리정보원 · 브이월드 수치지형도 1:5,000</a> (CC BY, 2026년 3월 갱신본)의 등고선과 표고점으로 익산 동 지역의 지면을 보간했습니다. 약 5m 간격의 모형이며 도로·수변·건물 주변은 접지에 맞게 보정했습니다. 일부 경계와 자료가 부족한 곳에는 """
+DATA=Path(__file__).resolve().parents[1]/'terrain'/'iksan21.b64'
+NOTE="""<p><a href="https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?svcCde=MK&amp;dsId=30203" target="_blank" rel="noopener">국토지리정보원 · 브이월드 수치지형도 1:5,000</a> (CC BY, 2026년 3월 갱신본)의 등고선과 표고점으로 익산 동 지역의 지면을 보간했습니다. 현재 지도 테두리까지 약 5m 간격으로 지형을 만들고 도로와 수변, 건물 주변의 높이를 조정했습니다. 기존 지형 자료는 """
 
 def attribution(src):
     old='의 약 30m 간격 지표면 모형에는 건물과 나무도 포함됩니다. 광역 기복을 완화한 뒤 도로와 아파트 기단에 맞춰 표면을 조정했습니다.'
     tag='<p><a href="https://registry.opendata.aws/copernicus-dem/"'
     if src.count(tag)!=1 or src.count(old)!=1:
         raise ValueError('Recheck elevation credits')
-    return src.replace(tag,NOTE+tag[3:]).replace(old,'을 사용했습니다.')
+    return src.replace(tag,NOTE+tag[3:]).replace(old,'입니다.')
 
 def transform(engine):
     def once(old,new):

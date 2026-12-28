@@ -53,7 +53,8 @@ const ctx=new Proxy({measureText:t=>({width:String(t).length*12}),createLinearGr
 function element(){return {dataset:{},style:{},value:'',hidden:false,firstElementChild:{after:noop},classList:{toggle:noop,add:noop,remove:noop},setAttribute(k,v){this[k]=v},getContext:k=>k==='2d'?ctx:k==='webgl2'&&backend!=='cpu'?{}:null,remove:noop,after:noop,append:noop,blur:noop,replaceChildren:noop,addEventListener:noop,insertAdjacentHTML:noop}}
 const nodes={drawer:{...element(),hidden:true}}
 const document={querySelectorAll:()=>[],createElement:element,getElementById:id=>nodes[id]??=element(),body:element(),addEventListener:noop}
-const location={hash:'',search:''},Option=function(){},Path2D=function(){},innerWidth=390,innerHeight=740,devicePixelRatio=2.625
+const displayQA=process.argv.find(v=>v.startsWith('--relief='))?.split('=')[1]
+const location={hash:'',search:displayQA?'?relief='+displayQA:''},Option=function(){},Path2D=function(){},innerWidth=390,innerHeight=740,devicePixelRatio=2.625
 const requestAnimationFrame=noop,matchMedia=()=>({matches:true}),navigator={},window={...element(),cityUI:{bind:noop,select:noop},matchMedia}
 const markerQA='join(bottom,face,special?pearl:wall,.99)',endQA=engine.lastIndexOf('})();')
 assertQA.equal(engine.split(markerQA).length,2,'Recheck generic wall writer')
@@ -341,7 +342,22 @@ function structuresQA(){
  }
  for(const [x,z] of [[-1612,3655],[-1847.5,3912.7]])pinQA('streamCrossings',x,z,8.2+.26*clamp((3913-z)/275,0,1))
  stationsQA(wetlandDeck,(x,z)=>pinQA('wetlandDeck',x,z))
- for(let z=3650;z<=3900;z+=5)for(let x=-1030;x<=-760;x+=5)pinQA('pondInterior',x,z,6.77)
+ const normal23=h=>6.77+(h-6.77)/reliefFactor22
+ // 35604030 #262E is on the dry hill inside the former flat rectangle.
+ // Keep all of the pond samples and check the hill separately.
+ for(let z=3650;z<=3900;z+=5)for(let x=-1030;x<=-760;x+=5){
+  if(!submerged(x,z)&&x>=-993&&x<=-923&&z>=3800&&z<3820)
+   okQA(Math.abs(normal23(hQA(x,z))-6.77)<.01,'R3373 north approach')
+  else if(x< -993||x> -923||z<3820||submerged(x,z))pinQA('pondInterior',x,z,6.77)
+  else okQA(hQA(x,z)>6.50&&normal23(hQA(x,z))<14.5,'Wetland ridge outside its surveyed range')
+ }
+ const summit=hQA(-963.078,3874.493)
+ okQA(!submerged(-963.078,3874.493)&&Math.abs(normal23(summit)-14.41)<.06,'Yucheon ridge 35604030 #262E')
+ for(const [x,z] of [[-969.724,3843.779],[-943.443,3880.578],[-958.795,3895.232],
+                     [-969.724,3891.104],[-981.201,3864.243],[-978.477,3857.584]])
+  okQA(Math.abs(normal23(hQA(x,z))-10)<.8,'Yucheon 10m contour #3F0 and #33A')
+ for(let z=3820;z<=3900;z++)for(let x=-1015;x<=-910;x++)
+  if(submerged(x,z))pinQA('pondInterior',x,z,6.77)
  for(let x=-1399;x<=-565;x+=2)pinQA('channel',x,3633-(x+1399)*.106,6.88+.00041*(x+1399))
  stationsQA(waterfront,(x,z)=>pinQA('stream',x,z))
  if(palWing84)q.palbong={from:D.w,to:palWing84.east,north:palWing84.north,south:palWing84.south}
@@ -379,5 +395,10 @@ const measured={sourceSHA:qa.sourceSHA,mesh:qa.mesh,wing:qa.wing,pavement:qa.pav
   deckAbove:Math.min(...s.bridges.filter(r=>r.at).map(r=>r.edgeAboveGround)),
   deckGrade:Math.max(...s.bridges.map(r=>r.grade))
  }}
+if(displayQA){
+ const points=[[-2054.985,3618.530],[-2003.196,3656.464],[-1927.609,3331.048],[-1909.866,3450.313],
+              [-1305.44,3100.09],[2734,-231],[3010,-468]]
+ measured.display={factor:reliefFactor22,heights:points.map(([x,z])=>hQA(x,z))}
+}
 console.log(JSON.stringify({measured,cost:qa.cost}))
 }
