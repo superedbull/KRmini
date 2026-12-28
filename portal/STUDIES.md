@@ -224,3 +224,9 @@ assemble.py가 기존 지도에 ui_patch를 적용한 다음 detail/stage.py로 
 [번호·정류장과 건물 검수](audit/version30.md) · [시간표 셀 대조](audit/roster30.csv) · [2-4번](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=f07d420f#route-2-4) · [기안아파트](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=f07d420f#stop-ISB308000441)
 
 익산시 213개 번호 중 지도 운행 158개의 시간표 행과 공개 ID를 확인했다. 399개 정류장에 연결하고 375개에서 모의 탑승을 지원한다. 15개 노선 32개 연결을 추가했다. 25분 모의 배차와 기본 지형 2배를 유지한다. 익산대로·중앙로 13동 16면, 아파트 옥상 5동, 학교 운동장 경계 8곳을 보완했다. 미연결 정류장 ID 4개와 실제 회차 경로, 미검수 건물, 미실측 지점이 남았다.
+
+## 2026-12-28 익산 31판
+
+[송학사거리와 고현로](audit/version31.md) · [75번 탑승](https://mini-korea.nearbyclove128.chatgpt.site/maps/iksan?build=b1884fe5#songhak-east_75) · [벽면별 근거](dist/audit/front31.csv)
+
+9개 번호의 23개 정류장 연결을 보완해 403곳 중 400곳에 모의 경로가 닿고 376곳에서 탑승할 수 있다. 양측 노면과 지하차도 높이를 구분하고 고현로 포장 폭과 차량 경로를 맞췄다. 익산대로와 중앙로의 12동 18면을 부분 반영했다. 27~31판 두 도로의 54동 73면 중 대장에 있는 52면과 별도 21면을 구분했다. 다음 순서는 배산 더샵 일대, 모현현대2차 인근 연결과 양측 미확인 건물이다.

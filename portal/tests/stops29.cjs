@@ -34,12 +34,12 @@ function verify(){
  indexStops29()
  const all=[...stopIndex29.values()]
  assert.equal(all.length,403)
- assert.equal(all.filter(p=>p.numbers.size).length,399)
+ assert.equal(all.filter(p=>p.numbers.size).length,400)
  assert.equal(all.filter(p=>p.estimated).length,3)
- assert.equal(all.filter(p=>p.form==='pin').length,5)
+ assert.equal(all.filter(p=>p.form==='pin').length,4)
  const signs=panels.filter(q=>q.stopId29)
- assert.equal(signs.length,397)
- assert.equal(new Set(signs.map(q=>q.stopId29)).size,397)
+ assert.equal(signs.length,398)
+ assert.equal(new Set(signs.map(q=>q.stopId29)).size,398)
  const fine=paintedRoads52.filter(r=>!['footway','path','cycleway','steps','pedestrian'].includes(r.k))
  let visitTotal=0,departures=0,misaligned=0,low=Infinity,treesNear=Infinity
  simTime=1797.5
@@ -100,11 +100,11 @@ function verify(){
    .map(k=>'"'+String(k).replaceAll('"','""')+'"').join(','))
  }
  assert.deepEqual(before,liveFleet25.map(v=>[v.id,v.r.phase,v.delay26]))
- assert.equal(visitTotal,4527)
- assert.equal(departures,4205);assert.equal(misaligned,20)
+ assert.equal(visitTotal,4537)
+ assert.equal(departures,4228);assert.equal(misaligned,20)
  const csv='\ufeff'+sheet.join('\n')+'\n'
- if(process.argv.includes('--write'))fs.writeFileSync(__dirname+'/../audit/stops30.csv',csv)
- else assert.equal(fs.readFileSync(__dirname+'/../audit/stops30.csv','utf8')===csv,true)
+ if(process.argv.includes('--write'))fs.writeFileSync(__dirname+'/../audit/stops31.csv',csv)
+ else assert.equal(fs.readFileSync(__dirname+'/../audit/stops31.csv','utf8')===csv,true)
  console.log({visitTotal,departures,misaligned,low,treesNear})
  openBus25()
  $('lineQ25').value='익산역동부';listLines25()
@@ -176,7 +176,28 @@ function verify(){
   if(no.endsWith('D'))assert.deepEqual(openInfo(no.slice(0,-1)),[state,href])
  }
  assert.deepEqual(tally,{'따라가기':158,'지도 밖':55,'시간표 미확인':11})
- console.log('Iksan 30 · stop search, directions, ride and hashes passed',cpu?'CPU':'GPU')
+ // Test the actual URL entry path and the driver through the intersection.
+ for(const [no,east] of [['27',true],['75',false],['300',true]]){
+  location.hash='#songhak-'+(east?'east':'west')+'_'+no
+  openingView()
+  assert.equal(mode,'ride')
+  const v=focusCar,road=v.r.song31
+  assert.equal(v.r.no,no)
+  assert.equal(road.east,east)
+  assert(v.playback25&&road.legs.length>0)
+  for(const leg of road.legs){
+   simTime=leg.arrive-v.r.phase-.1
+   for(let j=0;j<6;j++){
+    tick(.1)
+    assert.equal(mode,'ride')
+    assert.equal(focusCar,v)
+    assert(Number.isFinite(eye.x+eye.y+eye.z))
+    assert(v.y>=altitude(v.x,v.z))
+   }
+  }
+  exitMode()
+ }
+ console.log('Iksan 31 · stop search, directions, ride and hashes passed',cpu?'CPU':'GPU')
 }
 try{eval(engine.slice(0,end)+'\n('+verify.toString()+')()\n})();')}
 catch(error){console.error(error.stack.slice(0,800));process.exitCode=1}

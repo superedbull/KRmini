@@ -223,4 +223,11 @@ function openingView(){
  if name=='iksan':engine=import_module('detail.roof30').transform(engine)
  if name=='iksan':engine=import_module('detail.roster30').transform(engine)
  if name=='iksan':src=import_module('detail.gian30').markup(src)
+ # v31
+ if name=='iksan':engine=import_module('detail.surface31').transform(engine)
+ if name=='iksan':engine=import_module('detail.song31').transform(engine)
+ if name=='iksan':engine=import_module('detail.goh31').transform(engine)
+ if name=='iksan':engine=import_module('detail.shop31').transform(engine)
+ if name=='iksan':engine=import_module('detail.central31').transform(engine)
+ if name=='iksan':src=import_module('detail.song31').markup(src)
  return src,engine

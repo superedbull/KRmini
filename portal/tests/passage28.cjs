@@ -34,7 +34,7 @@ function verify(){
  const runs=[...byNumber25.values()].flat(),linked=runs.filter(r=>r.link28)
  assert.equal(linked.length,24)
  assert.equal(new Set(linked.map(r=>r.no)).size,17)
- assert.equal(runs.length,lines25.length-linked.length)
+ assert.equal(runs.length,lines25.length-linked.length-runs.filter(r=>r.song31?.b).length)
  assert.equal(gap25,1500)
  assert.equal(new Set(liveFleet25.map(v=>v.id)).size,liveFleet25.length)
  assert.equal(liveFleet25.length,runs.reduce((n,r)=>n+r.pool.length,0))

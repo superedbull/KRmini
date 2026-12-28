@@ -15,7 +15,10 @@ cp "$dir"/iksan.csv "$dir"/iksan.json "$dir"/sokcho.csv "$dir"/sokcho.json dist/
 # The field sheet always references the physical-scale terrain in this build.
 python3 -B audit/update24.py
 cp audit/field24.csv audit/field24.geojson dist/audit/
-node audit/frontages25.cjs
+cp audit/frontages25.cjs "$dir/"
+node "$dir/frontages25.cjs" dist/maps/iksan.js --records
+cp "$dir/road-sides25.csv" audit/
+python3 -B audit/front31.py "$dir/road-records25.csv"
 node audit/frontages25.cjs dist/maps/sokcho.js --sokcho
 for name in road-sides25 sokcho-road-sides25; do cp "audit/$name.csv" dist/audit/; done
 for name in bus25 gaps25; do
@@ -33,3 +36,5 @@ cp audit/stops30.csv dist/audit/
 python3 -B audit/gian30.py
 python3 -B audit/roster30.py
 cp audit/roster30.csv dist/audit/
+cp audit/stops31.csv dist/audit/
+python3 -B audit/song31.py

@@ -34,7 +34,14 @@ function verify(){
  resize();if(typeof buildCity14==='function')buildCity14();else city()
  prepareLines25()
  assert.equal(gap25,1500)
- const trips=lines25.map(r=>[r.duration,r.interval25||gap25,r.phase])
+ // Merged lines replace several raw fragments with one timed journey.
+ // Count each active journey once, even when it needs several buses.
+ const routes=sokcho?lines25:[...byNumber25.values()].flat()
+ if(!sokcho){
+  assert.equal(routes.length,309)
+  assert.deepEqual(new Set(routes.flatMap(r=>r.pool)),new Set(liveFleet25))
+ }
+ const trips=routes.map(r=>[r.duration,r.interval25||gap25,r.phase])
  const balance=trips.reduce((n,[d,g])=>n+d/g,0)
  const snapshot=simTime=>liveFleet25.filter(t=>busPose25(t,simTime)).length
  let sum=0,low=Infinity,high=0

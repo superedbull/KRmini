@@ -221,3 +221,13 @@ node tests/roof30.cjs dist/maps/iksan.js --cpu
 node tests/gian30.cjs dist/maps/iksan.js
 node tests/gian30.cjs dist/maps/iksan.js --cpu
 python3 -B audit/roster30.py
+node tests/surface31.cjs dist/maps/iksan.js
+node tests/surface31.cjs dist/maps/iksan.js --cpu
+node tests/song31.cjs dist/maps/iksan.js
+node tests/song31.cjs dist/maps/iksan.js --cpu
+node tests/goh31.cjs dist/maps/iksan.js
+node tests/goh31.cjs dist/maps/iksan.js --cpu
+node tests/central31.cjs dist/maps/iksan.js
+node tests/central31.cjs dist/maps/iksan.js --cpu
+node tests/shop31.cjs dist/maps/iksan.js
+node tests/shop31.cjs dist/maps/iksan.js --cpu
